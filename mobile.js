@@ -10,7 +10,7 @@
   '<div id="touchGuide" aria-hidden="true">Слева движение · жест по экрану: обзор</div>';
  hud.append(controls);
  const stick=$('touchStick'), knob=$('touchKnob'), use=$('touchAct'), phone=$('touchPhone'), guide=$('touchGuide');
- let moveId=null,look=null,work=null,lastTouch=-Infinity,ignoreToolClick=false;
+ let moveId=null,look=null,lastTouch=-Infinity;
  let guideTimer;
  const isTouch=e=>e.pointerType==='touch'||e.pointerType==='pen';
  function activate(){
@@ -36,22 +36,18 @@
  }
  function stopLook(){
   const p=look;look=null;
+  touchInput.tool=false;
   if(p)release(view,p.id)
  }
- function stopWork(){
-  const p=work;work=null;touchInput.tool=false;use.classList.remove('holding');
-  if(p)release(use,p.id)
- }
- touchInput.reset=()=>{stopMove();stopLook();stopWork()};
+ touchInput.reset=()=>{stopMove();stopLook()};
  touchInput.showAction=(fn,label)=>{
   const tool=fn===useTool;
-  if(!tool&&work)stopWork();
-  use.hidden=!fn;
-  use.classList.toggle('is-tool',tool);
-  use.textContent=tool?'Держи инструмент':(label||'Действие');
-  use.setAttribute('aria-label',tool?'Удерживай инструмент и веди пальцем для прицеливания':(label||'Действие'));
-  if(tool)guide.textContent='Держи инструмент и веди пальцем, чтобы целиться';
-  else guide.textContent='Слева движение · жест по экрану: обзор'
+  if(!tool)touchInput.tool=false;
+  use.hidden=!fn||tool;
+  use.textContent=label||'Действие';
+  use.setAttribute('aria-label',use.textContent);
+  guide.textContent=tool?'Веди пальцем по пятнам или фарам':'Слева движение · жест по экрану для обзора';
+  if(tool)showGuide();else guide.hidden=true
  };
  guide.hidden=true;
  if(coarse.matches)activate();
@@ -76,38 +72,30 @@
  },true);
  stick.addEventListener('pointerdown',e=>{
   if(!isTouch(e)||moveId!==null||!play())return;
-  e.preventDefault();moveId=e.pointerId;capture(stick,moveId);updateMove(e);showGuide();dismissGuide()
+  e.preventDefault();moveId=e.pointerId;capture(stick,moveId);updateMove(e);if(!action){showGuide();dismissGuide()}
  });
  stick.addEventListener('pointermove',e=>{
   if(e.pointerId===moveId&&play()){e.preventDefault();updateMove(e)}
  });
  view.addEventListener('pointerdown',e=>{
   if(!isTouch(e)||look||!play())return;
-  e.preventDefault();look={id:e.pointerId,x:e.clientX,y:e.clientY};capture(view,e.pointerId)
+  e.preventDefault();look={id:e.pointerId,x:e.clientX,y:e.clientY};capture(view,e.pointerId);
+  if(action===useTool){
+   touchInput.u=e.clientX/innerWidth*2-1;touchInput.v=1-e.clientY/innerHeight*2;
+   touchInput.tool=touchHitsCar()
+  }
  });
  view.addEventListener('pointermove',e=>{
-  if(e.pointerId===look?.id&&play()){e.preventDefault();aim(e,look)}
+  if(e.pointerId===look?.id&&play()){e.preventDefault();
+   if(touchInput.tool){touchInput.u=e.clientX/innerWidth*2-1;touchInput.v=1-e.clientY/innerHeight*2}
+   else aim(e,look)}
  });
- use.addEventListener('pointerdown',e=>{
-  if(work){if(isTouch(e))e.preventDefault();return}
-  ignoreToolClick=false;
-  if(!isTouch(e)||action!==useTool||!play())return;
-  e.preventDefault();ignoreToolClick=true;
-  work={id:e.pointerId,x:e.clientX,y:e.clientY};capture(use,e.pointerId);
-  touchInput.tool=true;use.classList.add('holding');showGuide();dismissGuide()
- });
- use.addEventListener('pointermove',e=>{
-  if(e.pointerId===work?.id&&play()){e.preventDefault();aim(e,work)}
- });
- use.addEventListener('click',e=>{
-  if(ignoreToolClick&&e.detail!==0){ignoreToolClick=false;return}
-  if(play())interact()
- });
+ use.addEventListener('click',()=>{if(play())interact()});
  phone.addEventListener('click',()=>{if(play())openPage('home')});
  function end(e){
   if(e.pointerId===moveId)stopMove();
   if(e.pointerId===look?.id)stopLook();
-  if(e.pointerId===work?.id)stopWork()
+
  }
  for(const el of [stick,view,use])el.addEventListener('lostpointercapture',end);
  window.addEventListener('pointerup',end);

@@ -31,8 +31,6 @@
  text-align:center;pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent
 }
 .touch-actions #touchAct{min-height:54px;background:#e7ff52;color:#182328;border-color:#263227}
-.touch-actions #touchAct.is-tool{touch-action:none}
-.touch-actions #touchAct.holding{background:#fff681;box-shadow:0 0 0 4px #efff5866}
 #touchPhone svg{width:20px;height:20px;flex:none}
 #touchGuide{
  position:absolute;left:50%;transform:translateX(-50%);bottom:calc(172px + env(safe-area-inset-bottom));width:max-content;
@@ -45,4 +43,28 @@
  #touchStick{width:99px;height:99px;left:calc(13px + env(safe-area-inset-left));bottom:calc(10px + env(safe-area-inset-bottom))}
  .touch-actions{right:calc(12px + env(safe-area-inset-right));bottom:calc(9px + env(safe-area-inset-bottom))}
  .touch-actions #touchAct{min-height:44px}
+}
+
+.touch-mode #touchAct{position:fixed;left:50%;bottom:calc(87px + env(safe-area-inset-bottom));transform:translateX(-50%);border-radius:12px;min-height:48px;max-width:65vw}
+.touch-mode #touchPhone{position:fixed;right:max(12px,env(safe-area-inset-right));top:calc(49px + env(safe-area-inset-top));min-width:40px;width:44px;font-size:0;gap:0}
+.touch-mode #goal{max-width:calc(100% - 88px)}
+.touch-mode #task{bottom:calc(142px + env(safe-area-inset-bottom))}
+.touch-mode #touchGuide{bottom:calc(190px + env(safe-area-inset-bottom))}
+@media(orientation:landscape){
+ .touch-mode #touchAct{bottom:calc(10px + env(safe-area-inset-bottom))}
+ .touch-mode #task{bottom:calc(61px + env(safe-area-inset-bottom))}
+ .touch-mode #touchGuide{bottom:calc(16px + env(safe-area-inset-bottom));max-width:40vw}
+}
+@media(orientation:portrait){
+ .touch-mode #touchAct{bottom:calc(142px + env(safe-area-inset-bottom))}
+ .touch-mode #task{bottom:calc(196px + env(safe-area-inset-bottom))}
+ .touch-mode #touchGuide{bottom:calc(101px + env(safe-area-inset-bottom));left:68%;max-width:55vw}
+}
+
+body>canvas{display:block;width:100vw;height:100vh;height:100dvh}
+.touch-mode #hud,.touch-mode #touchControls{overflow:hidden}
+.touch-mode #touchAct:not([hidden]){z-index:2}
+@media(orientation:portrait){
+ .touch-mode #touchAct{bottom:calc(138px + env(safe-area-inset-bottom))}
+ .touch-mode #task{bottom:calc(191px + env(safe-area-inset-bottom))}
 }

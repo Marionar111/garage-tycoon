@@ -54,6 +54,55 @@ function buildAuto(){
  auto.traverse(o=>o.castShadow=false)
 }
 buildAuto();
+const driverDoor=group(auto,1.04,0,.79);
+const doorSkin=obj(driverDoor,white,.014,.705,-.62,.038,.62,1.19);doorSkin.material=paintBody;
+obj(driverDoor,metal,.03,1.31,-.62,.045,.58,1.19);
+obj(driverDoor,glass,.064,1.31,-.62,.041,.5,1.08);
+obj(driverDoor,white,.08,.91,-1,.026,.047,.21);
+const chrome=0xc6cbce;
+for(let j of [-1,1]){
+ obj(auto,dark,j*.41,1.145,.92,.72,.026,.038).rotation.z=j*.075;
+ obj(auto,chrome,j*.77,.96,1.91,.039,.025,.4).rotation.x=.12;
+ obj(auto,chrome,j*1.042,.7,-.94,.035,.044,1.95);
+ obj(auto,dark,j*.7,.49,2.184,.29,.12,.02);
+ obj(auto,white,j*.7,.49,2.198,.194,.065,.016);
+ for(let k of [-1,1])obj(auto,metal,j*1.042,.99,k*1.32,.08,.05,.8)
+}
+const trims=regularCars.map((model,i)=>{
+ const a=group(auto);
+ sign(a,['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52'][i],0,.52,2.209,.64,.142,'#fffef3','#142028');
+ sign(a,['В А З','НИВА','LADA','Г А З'][i],0,.762,2.194,.34,.087,'#212b35','#faf5db');
+ if(i===1){
+  obj(a,0x65724a,0,1.35,-1.45,1.8,.66,1.05);
+  obj(a,glass,0,1.36,-1.986,1.56,.45,.04);
+  for(let j of [-1,1])obj(a,dark,j*.72,1.77,-.85,.07,.15,2.2);
+  for(let k=0;k<5;k++)obj(a,metal,0,1.842,-1.82+k*.48,1.78,.05,.085);
+  obj(a,dark,0,.85,-2.22,1,1,1,new T.TorusGeometry(.35,.115,7,24))
+ }
+ if(i===2){
+  obj(a,0x2868b8,0,1.39,-1.36,1.72,.59,.79);
+  obj(a,dark,0,1.74,-1.62,1.91,.08,.44)
+ }
+ if(i===0||i===3){
+  obj(a,chrome,0,.37,2.173,1.94,.12,.057);
+  obj(a,chrome,0,.9,2.145,1.77,.029,.035);
+  for(let j of [-1,1]){
+   obj(a,chrome,j*.93,1.07,-.15,.048,.045,2.41);
+   for(let k of (i===0?[-1,1]:[0])){
+    obj(a,chrome,j*.68+k*.114,.785,2.187,1,1,1,new T.TorusGeometry(i?.102:.092,.014,5,20))
+   }
+  }
+  if(i===3)for(let k=-6;k<=6;k++)obj(a,chrome,k*.062,.692,2.18,.018,.34,.018)
+ }
+ a.traverse(o=>o.castShadow=false);
+ return a
+});
+driverDoor.traverse(o=>o.castShadow=false);
+function touchHitsCar(){
+ camera.updateMatrixWorld();auto.updateMatrixWorld();
+ ray.setFromCamera({x:touchInput.u,y:touchInput.v},camera);
+ return ray.intersectObject(auto,true).length>0
+}
 const tool=group(camera,.24,-.24,-.42),jet=group(camera),washer=group(tool),buffer=group(tool);
 scene.add(camera);
 obj(washer,dark,0,0,0,.105,.14,.43);
@@ -72,6 +121,8 @@ let polishing=false,targets=[],aim=-1;
 function startDetail(){
  polishing=!!(s.orders++%2);progress=0;
  paintBody.color.set(ticket.color);
+ trims.forEach((a,i)=>a.visible=regularCars[i]===ticket);
+ driverDoor.rotation.y=0;
  targets=(polishing?lights:dirt).map(mesh=>({mesh,left:1}));
  dirt.forEach(m=>{m.visible=!polishing;m.scale.setScalar(1)});
  lights.forEach(m=>{m.material.color.set(polishing?0x837652:0xfff9dc);m.material.emissive.setHex(polishing?0:0x514b34)});
@@ -101,7 +152,10 @@ function aimTool(dt,now){
  if(!tool.visible)return;
  washer.visible=!polishing;buffer.visible=polishing;
  camera.updateMatrixWorld();auto.updateMatrixWorld();
- ray.setFromCamera({x:0,y:0},camera);
+ const ndc=touchInput.tool?{x:touchInput.u,y:touchInput.v}:{x:0,y:0};
+ ray.setFromCamera(ndc,camera);
+ const slope=Math.tan(camera.fov*Math.PI/360);
+ tool.position.set(.24+ndc.x*slope*camera.aspect*.56,-.24+ndc.y*slope*.56,-.42);
  let distance=Infinity;
  targets.forEach(({mesh,left},i)=>{
   if(!left)return;
@@ -111,12 +165,13 @@ function aimTool(dt,now){
  });
  if(aim>=0)$('dot').classList.add('target');
  if(!(drag||down('KeyE')||touchInput.tool))return;
- if(polishing)disc.rotation.y=now*.03;
+ if(polishing){disc.rotation.y=now*.03;
+ if(touchInput.tool)tool.position.set(ndc.x*slope*camera.aspect*.69,ndc.y*slope*.69,-.42)}
  else{
-  jet.visible=true;tip.set(.24,-.24,-.56);
+  jet.visible=true;tip.set(tool.position.x,tool.position.y,-.56);
   let len=aim<0?3:camera.position.distanceTo(targets[aim].mesh.getWorldPosition(point));
   jet.children.forEach((m,i)=>{
-   along.set((rand()-.5)*.11,(rand()-.5)*.11,-len);
+   along.set(ndc.x*slope*camera.aspect*len+(rand()-.5)*.11,ndc.y*slope*len+(rand()-.5)*.11,-len);
    m.position.lerpVectors(tip,along,.5);
    m.scale.z=tip.distanceTo(along);
    m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),along.sub(tip).normalize())

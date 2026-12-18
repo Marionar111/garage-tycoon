@@ -103,16 +103,28 @@ function home(){
 function reset(){if(confirm('Начать демо заново?')){localStorage.removeItem(key);onpagehide=null;onblur=null;location.reload()}}
 const steps={
  3:['Мойка ВД, пеногенератор и пылесос',22000,'Детейлинг открыт! Принимай первую машину.'],
- 4:['Выкупить соседний бокс №2',19000,'Теперь купи стол в разделе «Склад».'],
+
  5:['Маникюрный стол и УФ-лампа',5500,'Маникюр открыт слева в боксе №2.'],
  6:['Открыть кальянную справа',8500,'Пикми-зал в сборе!'],
- 7:['Надстроить этаж · Джампинг 40+',12000,'Лифт слева у входа в детейлинг.']
+
 };
+function rentals(){
+ let out='<h3>ГСК «Ржавый Болт»</h3><div class="duo-table">';
+ for(let i=0;i<3;i++){
+  const stage=[1,4,7][i],label='0'+(i+1)+' · '+names[i];
+  if(s.stage>stage)out+='<p>✓ '+label+' · в аренде</p>';
+  else if(s.stage===stage)out+=buy('Снять бокс №'+(i+1)+' · '+names[i],i===1?19000:12000,()=>{
+   s.stage++;note(i===1?'Бокс №2 твой! Купи стол на Складе.':'Бокс №3 открыт! Встань на правый батут.')
+  },'ads');
+  else out+='<p>'+label+' · '+(i===1?'открой детейлинг':'открой кальянную')+'</p>'
+ }
+ return out+'</div><p>Дядя Миша · Боксы в ряд, ключи у сторожа. Платишь один раз за всю демоверсию.</p>'
+}
 function store(){
  if(s.stage===2)return '<p>Сначала убери весь хлам в гараже.</p>';
  let v=steps[s.stage],out='';
  if(v)out+=buy(v[0],v[1],()=>{s.stage++;if(s.stage===4)Object.assign(s,{x:0,z:4.7,yaw:0,pitch:-.08});note(v[2])},s.stage===3?'ready':'store');
- else out+='<p>Всё открыто!</p>';
+ else out+=s.stage<8?go('Аренда гаражей → Объявы','ads'):'<p>Всё открыто!</p>';
  let stock='';
  if(s.stage>=4)stock+=buy('Пена +10 л',1500,()=>s.foam=+(s.foam+10).toFixed(2));
  if(s.stage>=6)stock+=buy('Лаки +12',2400,()=>s.polish+=12);
@@ -140,14 +152,14 @@ function storefront(){
  const sofa='<svg viewBox="0 0 160 94" aria-hidden="true"><ellipse cx="80" cy="79" rx="66" ry="9" fill="#3c2954" opacity=".27"/><rect x="28" y="19" width="104" height="44" rx="13" fill="#514166"/><rect x="19" y="45" width="122" height="25" rx="8" fill="#776389"/><rect x="21" y="37" width="15" height="32" rx="7" fill="#9d86b1"/><rect x="125" y="37" width="15" height="32" rx="7" fill="#9d86b1"/><path d="M32 68v9m96-9v9" stroke="#3d314a" stroke-width="5"/><path d="M79 22v23" stroke="#8c7c9d" stroke-width="2"/></svg>';
  const neon='<svg viewBox="0 0 160 94" aria-hidden="true"><path d="M96 14 52 52h30l-11 30 43-41H85z" fill="none" stroke="#ad89fa" opacity=".3" stroke-width="15" stroke-linejoin="round"/><path d="M96 14 52 52h30l-11 30 43-41H85z" fill="none" stroke="#f4dcff" stroke-width="4" stroke-linejoin="round"/></svg>';
  const product=(id,art,n,sub,action)=>'<article class="duo-product"><div class="duo-art '+id+'">'+art+'</div><div><h3>'+n+'</h3><p>'+sub+'</p>'+action+'</div></article>';
- return '<div class="duo-shop-grid">'+product('sofa',sofa,'Диван','Меньше жалоб',s.sofa?'<p>✓ Установлен</p>':buy('Купить диван',4000,()=>s.sofa=true,'shop'))+
+ return decorShop()+'<h3>Детейлинг · мебель и свет</h3><div class="duo-shop-grid">'+product('sofa',sofa,'Диван','Меньше жалоб',s.sofa?'<p>✓ Установлен</p>':buy('Купить диван',4000,()=>s.sofa=true,'shop'))+
  product('neon',neon,'Неон','+500 ₽ за заказ',s.neon?'<p>✓ Установлен</p>':buy('Купить неон',6000,()=>s.neon=true,'shop'))+'</div>'
 }
 function appBody(id){
  switch(id){
  case 'home':return home();
  case 'beta':return '<div class="duo-bank-grid"><div class="duo-bank"><small>БЕТА-БАНК / DUO</small><strong>'+rub(s.cash)+'</strong><p>Доступный баланс</p></div><div class="duo-grant"><small>ТОЛЬКО В БЕТЕ</small><h3>Пополнить счёт</h3><p>Дядя Миша одобрил беспроцентный грант. Сколько раз нажмёшь, столько раз и получишь.</p>'+btn('+ 100 000 ₽',()=>{s.cash+=100000;note('Бета-банк · +100 000 ₽');sync();openPage('beta')},'primary')+'</div></div>';
- case 'ads':return s.stage===1?listings():'<div class="duo-person"><h3>Арендовано</h3><p>ГСК «Ржавый Болт», 35 м²</p><div class="bubble">Дядя Миша · Ключи у сторожа. Пауки теперь твои.</div></div>';
+ case 'ads':return s.stage===1?listings():rentals();
  case 'store':return store();
  case 'maps':return garageMap();
  case 'hh':return recruitment();
@@ -165,9 +177,9 @@ function openPage(id){
  $('name').focus();sheet.querySelector('form').onsubmit=e=>{e.preventDefault();s.name=$('name').value.trim()||'Игрок';s.stage=1;save();openPage('ads')};return
  }
  if(id==='clean'||id==='ready'){
- sheet.innerHTML=id==='clean'?'<small>УБОРКА · 5 ИЗ 5</small><h2>Открыть детейлинг?</h2><p>Осталось купить оборудование через приложение «Склад».</p>'+go('Открыть Склад · 22 000 ₽','store','primary'):'<h2>Детейлинг открыт!</h2><p>Нажми E, чтобы принять клиента. Кликни в игру для обзора. Зажми левую кнопку и веди прицел по пятнам или фарам. Esc вернёт курсор. Телефон всегда под рукой — клавиша T.</p>'+btn('В гараж',closePage,'primary');return
+ sheet.innerHTML=id==='clean'?'<small>УБОРКА · 5 ИЗ 5</small><h2>Открыть детейлинг?</h2><p>Осталось купить оборудование через приложение «Склад».</p>'+go('Открыть Склад · 22 000 ₽','store','primary'):'<h2>Детейлинг открыт!</h2><p>Прими клиента у ворот. На телефоне проводи пальцем прямо по грязи или фарам. На компьютере используй E и левую кнопку мыши. Esc вернёт курсор.</p>'+btn('В гараж',closePage,'primary');return
  }
- if(['nail','mix','jump'].includes(id)){sheet.innerHTML=serviceUI(id);return}
+ if(['nail','mix'].includes(id)){sheet.innerHTML=serviceUI(id);return}
  renderPhone(id)
 }
 let wide=false,back=false;
@@ -231,9 +243,6 @@ function startService(i){
 function finish(i,amount,msg){depart(i);earn(amount,msg);closePage()}
 function serviceUI(id){
  let q=service,out='';
- if(id==='jump')return '<h2>Джампинг 40+</h2><p>«Тренер, сосед снизу уже прыгает вместе с нами!»</p>'+btn('Прыжок в такт · '+(q.jumps||0)+'/5',()=>{
- if((q.jumps=(q.jumps||0)+1)>=5){q.jumps=0;earn(3200,'Чувствую себя на 39!');closePage()}else openPage(id)
- },'primary')+btn('Выйти',closePage);
  if(id==='nail'){
  out='<h2>Маникюр · 4 800 ₽</h2><p>«Хочу как у начальницы, только дороже». Выбери лак и покрась все пять ногтей.</p><div id="fingers">'+[85,128,150,134,106].map((h,i)=>btn('<span class="nail" style="background:'+ (q.done[i]||'#fff3ef')+'"></span><style>#fingers button:nth-child('+(i+1)+'){height:'+h+'px}</style>',()=>{
  q.done[i]=q.paint;

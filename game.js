@@ -3,9 +3,11 @@ const $=id=>document.getElementById(id), T=THREE, key='garage3d_story2';
 // Touch input stays separate from keyboard keys so one input never releases the other.
 const touchInput={x:0,z:0,tool:false,active:false,reset:null,showAction:null};
 const coarsePointer=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
-let s={clock:480,orders:0,nailStaff:false,barStaff:false,cash:50000,stage:0,name:'',chats:[],clean:[],jobs:0,x:0,z:6,up:false,yaw:0,pitch:-.08,
+let s={clock:480,orders:0,nailStaff:false,barStaff:false,cash:50000,stage:0,name:'',chats:[],clean:[],jobs:0,x:0,z:6,decor:[0,0,0],yaw:0,pitch:-.08,
  foam:10,polish:12,coals:10,workers:0,sofa:false,neon:false,reviews:[],rating:3.5,tax:0,time:90,auto:false,paid:0,notes:[]};
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{}
+if(s.up)Object.assign(s,{x:16,z:1,yaw:0,pitch:-.3});
+delete s.up;
 function save(){try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
 const renderer=new T.WebGLRenderer({antialias:true});
 document.body.prepend(renderer.domElement);
@@ -21,7 +23,7 @@ sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-24,right:24,top:21,bo
 sun.shadow.mapSize.set(coarsePointer?1024:2048,coarsePointer?1024:2048);sun.shadow.normalBias=.026;
 const skyLight=new T.HemisphereLight(0xfffaff,0xb5b7df,1.65);
 scene.add(sun,sun.target,skyLight);
-const bulbs=[0,8].map(x=>{let l=new T.PointLight(0xffefcf,13,9);l.position.set(x,3,-1);scene.add(l);return l});
+const bulbs=[0,8,16].map(x=>{let l=new T.PointLight(0xffefcf,13,9);l.position.set(x,3,-1);scene.add(l);return l});
 const night=new T.Color(0x101731),day=new T.Color(0x98cdee),dusk=new T.Color(0xfba974);
 let minute=-1;
 function clockTick(dt){
@@ -35,8 +37,8 @@ function clockTick(dt){
  bulbs.forEach(l=>l.intensity=16-11*light)
 }
 function resize(){
- camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setPixelRatio(Math.min(devicePixelRatio,coarsePointer||touchInput.active?1.25:1.6));renderer.setSize(innerWidth,innerHeight)
+ camera.aspect=innerWidth/innerHeight;camera.fov=Math.max(72,Math.min(110,2*Math.atan(.60/camera.aspect)*180/Math.PI));camera.updateProjectionMatrix();
+ renderer.setPixelRatio(Math.min(devicePixelRatio,coarsePointer||touchInput.active?1.25:1.6));renderer.setSize(innerWidth,innerHeight,false)
 }
 resize();onresize=resize;
 const cube=new T.BoxGeometry(),round=new T.CylinderGeometry(1,1,1,16),mats=new Map();
@@ -89,20 +91,14 @@ for(let x of [-7,24]){
  obj(scene,glass,x,1.9,2,4,1.7,.1);
  for(let i=-2;i<=2;i++)obj(scene,white,x+i,1.9,2.1,.06,1.7,.1)
 }
-car(scene,-6,5.7,0xf5ae36).rotation.y=1.57;
-car(scene,24,5.7,teal).rotation.y=-1.57;
-const regularCars = [
-            { name: 'ВАЗ-2114 «Четырка»', baseReward: 2400, color: '#3b82f6', isVip: false, clientShirt: '#475569' },
-            { name: 'Hyundai Solaris (Такси)', baseReward: 2750, color: '#eab308', isVip: false, clientShirt: '#ca8a04' },
-            { name: 'Kia Rio (После дачи)', baseReward: 3100, color: '#9ca3af', isVip: false, clientShirt: '#059669' },
-            { name: 'Toyota Camry 3.5', baseReward: 3800, color: '#e5e7eb', isVip: false, clientShirt: '#1e293b' }
-        ];
-
-        const vipBmwCars = [
-            { name: 'VIP BMW X6 M-Competition', baseReward: 7200, color: '#111827', isVip: true, clientShirt: '#090d16' },
-            { name: 'VIP BMW M5 F90', baseReward: 7800, color: '#1d4ed8', isVip: true, clientShirt: '#1e3a8a' }
-        ];
-
+const traffic=[car(scene,-6,6.1,0xf5ae36),car(scene,24,9.8,teal)];
+traffic.forEach((v,i)=>{v.rotation.y=i?-Math.PI/2:Math.PI/2;v.traverse(o=>o.castShadow=false)});
+const regularCars=[
+ {name:'ВАЗ-2106 «Шестёрка»',color:0x992d21,baseReward:2800},
+ {name:'Лада Нива 4×4',color:0x65724a,baseReward:3400},
+ {name:'ВАЗ-2114 «Четырка»',color:0x2868b8,baseReward:3000},
+ {name:'ГАЗ-24 «Волга»',color:0x23252e,baseReward:5200}
+];
         const hookahFlavors = [
             { id: 'watermelon', name: '🍉 Ледяной Арбуз + Мята', req: '«Хочу что-то свежее: Ледяной Арбуз + Мята!»' },
             { id: 'mango', name: '🥭 Манго-Маракуйя (12+)', req: '«Сделайте тропический микс: Манго-Маракуйя!»' },
@@ -110,9 +106,9 @@ const regularCars = [
             { id: 'citrus', name: '🍋 Цитрусовый Фреш', req: '«Забейте бодрящий Цитрусовый Фреш!»' }
         ];
 
-        const names=['Детейлинг','Пикми-зал','Яма • скоро','Джампинг 40+'],colors=[teal,0xca5581,metal,0xd9752f],rooms=[];
+        const names=['Детейлинг','Пикми-зал','Джампинг 40+'],colors=[teal,0xca5581,0xd9752f],rooms=[];
 function room(i){
- let x=i===3?0:i*8,a=group(scene,x,i===3?4.5:0,0),c=colors[i],inside=group(a),door=group(a),roof=group(a);
+ let x=i*8,a=group(scene,x,0,0),c=colors[i],inside=group(a),door=group(a),roof=group(a);
  rooms.push({a,inside,door,roof});
  obj(a,0xb8b6a9,0,-.08,-2,8,.18,8);
  obj(a,0xcac5af,0,2.2,-5.9,8,4.4,.2);
@@ -133,7 +129,7 @@ function room(i){
  sign(roof,'0'+(i+1)+'   /   '+names[i].toUpperCase(),0,4.61,2.19,5.45,.87);
  obj(door,0x657785,0,2,1.81,6.4,4,.21);
  for(let j=0;j<14;j++)obj(door,metal,0,.1+j*.29,1.94,6.32,.055,.06);
- sign(door,i===1?'ПРОДАМ  •  СМ. СКЛАД':i===0?'СДАЮ  •  ДЯДЯ МИША':'ЗАКРЫТО',0,2.18,1.99,3.8,.66,'#ffb337','#17293c');
+ sign(door,i?'АРЕНДА  •  ОБЪЯВЫ':'СДАЮ  •  ДЯДЯ МИША',0,2.18,1.99,3.8,.66,'#ffb337','#17293c');
  for(let k of [-2,2])obj(a,0xfff8d3,k,4.18,-2,.27,.11,4);
  if(i)return;
  obj(inside,metal,0,.5,-5,6.4,1,.94);obj(inside,0xd99050,0,1.07,-5,6.6,.15,1.1);
@@ -146,11 +142,7 @@ function room(i){
  obj(inside,red,-2.93,.65,-3,.96,1.26,1.1);
  for(let j=0;j<4;j++)obj(inside,dark,-2.93,.28+j*.27,-2.43,.8,.05,.06);
 }
-for(let i=0;i<4;i++)room(i);
-const lift=group(scene,-3.3,0,3.2);
-obj(lift,gold,0,.06,0,1.42,.12,1.45);
-obj(lift,dark,-.67,1,0,.12,2,.14);
-sign(lift,'▲  2 ЭТ.',0,2,0,1.45,.52);
+for(let i=0;i<3;i++)room(i);
 function person(x,shirt){
 const hero=group(scene,x,0,9),limbs=[],skin=0xefab7b,cloth=shirt;
 obj(hero,cloth,0,1,0,.63,.74,.46);
@@ -193,22 +185,23 @@ const pink=0xf786af,violet=0x71358a;
 for(let [p,c,title] of [[nails,pink,'МАНИКЮР'],[lounge,violet,'КАЛЬЯННАЯ']]){
  obj(p,c,0,1.95,-4,3.77,3.9,.12);sign(p,title,0,2.68,-3.9,3.35,.55,'#231530','#ffe6f4');
  obj(p,c,0,.02,0,3.56,.025,5.7);
- for(let j of [-1,1]){obj(p,white,1.46*j,.5,0,.12,1,.75);obj(p,0xffddbe,j*1.52,2,-3.88,.07,3,.06)}
- obj(p,white,0,1.05,0,3.1,.15,.9);
+ for(let j of [-1,1]){if(p===nails)obj(p,white,1.46*j,.5,0,.12,1,.75);obj(p,0xffddbe,j*1.52,2,-3.88,.07,3,.06)}
+ if(p===nails)obj(p,white,0,1.05,0,3.1,.15,.9);
  obj(p,c,0,.42,-2.36,3.2,.73,1);obj(p,c,0,1,-2.8,3.2,.74,.28)
 }
 obj(nails,white,-.89,1.43,0,.76,.62,.56);obj(nails,violet,-.89,1.31,.29,.61,.32,.04);
 for(let j=0;j<5;j++){cyl(nails,[red,teal,gold,pink,violet][j],.12+j*.23,1.24,0,.09,.22);cyl(nails,dark,.12+j*.23,1.4,0,.05,.13)}
-cyl(lounge,teal,0,1.34,0,.26,.45);cyl(lounge,gold,0,1.88,0,.062,.76);cyl(lounge,dark,0,2.19,0,.31,.05);cyl(lounge,red,0,2.3,0,.14,.17);
-obj(lounge,dark,0,0,0,1,1,1,new T.TubeGeometry(new T.CatmullRomCurve3([new T.Vector3(0,1.6,0),new T.Vector3(.5,1.2,.4),new T.Vector3(1,.7,.64),new T.Vector3(1.3,1.5,.3)]),20,.035,6));
+const bowl=group(lounge,.91,-.56,-.49);
+cyl(bowl,metal,0,.83,0,.18,.55);cyl(bowl,white,0,1.06,0,.6,.11);
+cyl(bowl,teal,0,1.34,0,.26,.45);cyl(bowl,gold,0,1.88,0,.062,.76);cyl(bowl,dark,0,2.19,0,.31,.05);cyl(bowl,red,0,2.3,0,.14,.17);
 let sofa=group(scene,-3,0,-2.8),neon=group(scene);
 obj(sofa,teal,0,.43,0,1,.76,2.24);obj(sofa,teal,-.47,.96,0,.22,.85,2.24);
 for(let j of [-1,1])obj(neon,0x33ffee,3.17*j,2.25,2.1,.072,3.8,.08).material.emissive.setHex(0x13cabc);
 for(let x of [-1.7,1.7]){
- cyl(rooms[3].a,gold,x,.27,-2,1.37,.5);cyl(rooms[3].a,dark,x,.54,-2,1.22,.06)
+ cyl(rooms[2].inside,gold,x,.27,-2,1.37,.5);cyl(rooms[2].inside,dark,x,.54,-2,1.22,.06)
 }
-sign(rooms[3].a,'40+   •   БЕРЕГИ МЕНИСК',0,2.36,-5.62,5,.65);
-let coach=person(-1.7,red);coach.hero.position.z=-2;
+sign(rooms[2].inside,'40+   •   БЕРЕГИ МЕНИСК',0,2.36,-5.62,5,.65);
+let coach=person(14.3,red);coach.hero.position.z=-2;
 const guests=[person(2.04,teal),person(6.1,pink),person(9.9,0x9463fc)];
 const auto=group(scene,0,0,-1.5);
 // Светильники и отделка зала
@@ -232,12 +225,13 @@ let keys=new Set(),rub=n=>n.toLocaleString('ru-RU')+' ₽';
 function toast(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>$('toast').hidden=true,2400)}
 function note(msg){s.notes.unshift(msg);s.notes.length=Math.min(6,s.notes.length);toast(msg)}
 function sync(){
- rooms.forEach(({a,door,inside},i)=>{a.visible=i!==3||s.stage>=8;door.visible=[2,5,99,8][i]>s.stage;inside.visible=s.stage>=[4,5,99,8][i]});
- nails.visible=s.stage>=6;lounge.visible=s.stage>=7;lift.visible=s.stage>=8&&!s.up;sofa.visible=s.sofa;neon.visible=s.neon;
+ rooms.forEach(({door,inside},i)=>{door.visible=s.stage<[2,5,8][i];inside.visible=s.stage>=[4,5,8][i]});
+ nails.visible=s.stage>=6;lounge.visible=s.stage>=7;sofa.visible=s.sofa;neon.visible=s.neon;
  coach.hero.visible=s.stage>=8;
+ applyDecor();
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
  $('taxDue').textContent='Налог  '+rub(s.tax);$('cash').textContent=rub(s.cash)+'  ·  ★ '+s.rating.toFixed(1);
- $('goal').textContent=['','','Уборка '+s.clean.length+'/5 · подойди к жёлтым меткам','Открой детейлинг через Склад','Заказы → Склад → бокс №2','Склад → маникюрный стол','Склад → кальянная справа','Склад → второй этаж','Джампинг 40+ · лифт слева от мойки'][s.stage];
+ $('goal').textContent=['','','Уборка '+s.clean.length+'/5 · подойди к жёлтым меткам','Открой детейлинг через Склад','Объявы → аренда бокса №2','Склад → маникюрный стол','Склад → кальянная справа','Объявы → аренда бокса №3','Джампинг 40+ · бокс №3 справа'][s.stage];
  $('phoneBtn').textContent='▣ Телефон · T'+(s.tax?'  🔴':'');
  renderer.shadowMap.needsUpdate=true;save()
 }
@@ -251,12 +245,16 @@ function earn(sum,review){
 function arrive(i){
  let g=guests[i];g.hero.visible=true;g.hero.position.z=8.5;g.work=0;g.state='in';g.hero.rotation.y=Math.PI;
  if(!i){
- if(!s.up&&Math.abs(s.x)<1.56&&s.z> -3.8&&!s.workers){s.x=-2;s.z=1.55;s.yaw=-.59;s.pitch=-.22}
- ticket=Math.random()<.13?vipBmwCars[0]:regularCars[s.jobs%4];progress=0;
- startDetail();
+  g.hero.visible=false;g.state='parking';auto.position.z=9;auto.visible=true;
+  ticket=regularCars[s.orders%regularCars.length];progress=0;
+  startDetail()
  }
 }
-function depart(i){let g=guests[i];g.state='out';g.hero.rotation.y=0}
+function depart(i){
+ let g=guests[i];g.hero.rotation.y=0;
+ if(i===2){g.state='toSofa';g.route=[[8.33,-.32],[8.33,-3.15],[9.72,-3.43]];return}
+ g.state=i?'out':'boarding'
+}
 const crew=[person(-1.85,0xf5b629),person(6.1,0xf0f0ea),person(9.9,0x353547)];
 crew.forEach(({hero},i)=>{
  hero.visible=false;hero.position.z=i?-2.55:-.7;
@@ -283,23 +281,20 @@ function staffTick(dt){
 function tickGuests(dt,t){
  guests.forEach((g,i)=>{
  let h=g.hero;
- if(!g.state){h.visible=false;if(i&&s.stage>=i+5&&(g.cool=(g.cool||0)-dt)<=0)arrive(i);return}
+ if(i===0){driveClient(g,dt,t);return}
+ if(i===2&&loungeVisit(g,dt,t))return;
+ if(!g.state){h.visible=false;if(s.stage>=i+5&&(g.cool=(g.cool||0)-dt)<=0)arrive(i);return}
  let dir=g.state==='in'?-1:g.state==='out'?1:0;
  if(dir){
  h.position.z+=dir*dt*3.3;
  g.limbs.forEach((l,k)=>l.rotation.x=Math.sin(t*.012)*[.57,-.52,-.57,.52][k]);
- if(h.position.z<=(i?-.34:-1.3)){g.state='ready';
- if(!i&&!s.up&&!s.workers&&Math.abs(s.x)<3&&s.z>0&&s.z<6)Object.assign(s,{x:0,z:2.55,yaw:0,pitch:-.39});
+ if(h.position.z<=-.34){g.state='ready';
  if(i===2)note('Кальянная · пришёл гость');
  h.rotation.y=0;g.limbs.forEach(l=>l.rotation.x=0)}
- if(h.position.z>9){g.state=null;g.cool=i===2?38+rand()*32:7-s.rating;h.visible=false;if(!i){ticket=null;wait=7-s.rating}}
+ if(h.position.z>9){g.state=null;g.cool=i===2?38+rand()*32:7-s.rating;h.visible=false}
  }
  });
- auto.visible=!!ticket;
- if(ticket){auto.position.z=guests[0].hero.position.z-.2;
- if(Math.abs(s.x)<1.48&&Math.abs(s.z-auto.position.z)<2.47&&!s.up)s.x=s.x<0?-1.57:1.57;
- }
- wait-=dt;staffTick(dt);
+  wait-=dt;staffTick(dt);
  if(s.workers){
  if(!ticket&&wait<=0&&(s.orders%2||s.foam>=.12))arrive(0);
  if(guests[0].state==='ready')workAt(targets.findIndex(o=>o.left),dt*s.workers*(polishing?.19:1))
@@ -307,7 +302,11 @@ function tickGuests(dt,t){
 }
 function context(){
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
- if(s.up)return z>1?['Лифт','Спуститься',()=>elevator(false)]:['Джампинг 40+','Провести тренировку',()=>openPage('jump')];
+ if(s.stage>=4&&x>12.3&&z<6){
+  if(s.stage<8)return ['Бокс №3 · Джампинг 40+','Объявы',()=>openPage('ads')];
+  if(!onMat())return ['Встань на правый батут · '+Math.ceil(dist(17.7,-2))+' м'];
+  return ['Джампинг 40+ · '+bounce.count+'/5 · '+(bounce.y>0?'В воздухе':touchInput.active?'На батуте':'Пробел или E'),'Прыгнуть',launch]
+ }
  if(s.stage===2){
  let item=trash.filter(t=>t.a.visible).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];
  if(dist(item.x,item.z)<2.35)return [item.name,'Убрать',()=>{
@@ -315,11 +314,10 @@ function context(){
  return ['Ближе всего · '+item.name+' · '+Math.ceil(dist(item.x,item.z))+' м']
  }
  if(s.stage===3)return ['В гараже чисто','Открыть детейлинг',()=>openPage('store')];
- if(lift.visible&&dist(-3.3,3.2)<1.32)return ['Второй этаж','Подняться',()=>elevator(true)];
  if(Math.abs(x)<3.65&&z<6.9){
  if(!ticket)return wait>0?['Следующий клиент через '+Math.ceil(wait)+' с']:['Детейлинг · пена '+s.foam+' л','Принять клиента',()=>{
  arrive(0)}];
- if(guests[0].state!=='ready')return [guests[0].state==='in'?'Клиент заезжает…':'Клиент уезжает…'];
+ if(guests[0].state!=='ready')return [({parking:'Машина заезжает…',exiting:'Водитель выходит…',boarding:'Водитель садится…',driving:'Клиент уезжает…'})[guests[0].state]];
  if(!polishing&&s.foam<.12&&s.cash<1500)return ['Дядя Миша делится остатками','Забрать 2 л пены',()=>{s.foam=2;sync()}];
  if(!polishing&&s.foam<.12)return ['Нет пены','Заказать на Складе',()=>openPage('store')];
  if(dist(0,-1.5)>5.2)return ['Подойди к машине'];
@@ -327,22 +325,25 @@ function context(){
  }
  if(x>4.25&&x<11.75&&z<5.9){
  let i=x<8?1:2;
- if(s.stage<i+5)return [s.stage<5?'Бокс №2':i===1?'Маникюр':'Кальянная','Открыть Склад',()=>openPage('store')];
+ if(s.stage<5)return ['Бокс №2 · Пикми-зал','Объявы',()=>openPage('ads')];
+ if(i===2&&guests[2].state==='seated')return ['Гость отдыхает · '+Math.ceil(guests[2].rest)+' с'];
+ if(i===2&&guests[2].state==='toSofa')return ['Гость идёт к дивану'];
+ if(s.stage<i+5)return [i===1?'Маникюр':'Кальянная','Открыть Склад',()=>openPage('store')];
  if(z>2.4)return ['Зайди в зал · маникюр слева, кальянная справа'];
  if(guests[i].state!=='ready')return [i===2&&guests[i].cool>0?'Кальянная · бронь через '+Math.ceil(guests[i].cool)+' с':'Ждём гостя…'];
  return [i===1?'Маникюрный стол':'Кальянная · фруктовые миксы','Обслужить гостя',()=>{
  if(!s[i===1?'polish':'coals']){toast('Пополните запасы');return openPage('store')}
  startService(i)}]
  }
- return ['← Детейлинг　 •　Пикми-зал →','Телефон',()=>openPage('home')]
+ return [x<8?'← Детейлинг　 •　Пикми-зал →':'← Пикми-зал　 •　Джампинг →','Телефон',()=>openPage('home')]
 }
-function elevator(up){Object.assign(s,{up,x:up?0:-3.3,z:up?1.4:3.2,yaw:0,pitch:0});sync()}
 function valid(x,z){
- if(s.up)return Math.abs(x)<3&&z<1.88&&z> -4.7&&(z>-.5||Math.abs(x)<.4);
- if(x< -4.55||x>20||z>10||z< -4)return false;
+ if(bounce.y>0&&!onMat(x,z))return false;
+ if(x< -4.55||x>20||z>Math.max(4.86,s.z)||z< -4)return false;
  if(ticket&&Math.abs(x)<1.48&&Math.abs(z-auto.position.z)<2.47)return false;
  if(z>2.43)return true;
  if(Math.abs(x)<2.78)return s.stage<4||z> -1.99||Math.abs(x)<2.05;
+ if(s.stage>=8&&Math.abs(x-16)<2.78)return Math.hypot(x-14.3,z+2)>1.42;
  return s.stage>=5&&Math.abs(x-8)<2.77&&z>-.67
 }
 const play=()=>$('veil').hidden;
@@ -352,6 +353,7 @@ onkeydown=e=>{
  if(e.target.tagName==='INPUT'||e.repeat)return;
  if(['KeyT','Escape'].includes(e.code)){if(play()){if(e.code==='Escape')releaseMouse();if(e.code==='KeyT')openPage('home')}else if(s.stage>=2)closePage();return}
  if(!play())return;
+ if(e.code==='Space'&&onMat()){e.preventDefault();launch();return}
  keys.add(e.code);if(e.code==='KeyE')interact()
 };
 onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();releaseMouse();save()};onpagehide=save;
@@ -391,14 +393,14 @@ function frame(now){
  let x=s.x+(a*c+b*d)*v,z=s.z+(b*c-a*d)*v;
  if(valid(x,s.z))s.x=x;if(valid(s.x,z))s.z=z;
  walking=a||b?walking+dt*10:0;
- clockTick(dt);tickGuests(dt,now);
+ streetTick(dt);clockTick(dt);tickGuests(dt,now);
  if(s.stage>=4&&(s.time-=dt)<=0){s.time=90;s.tax+=1500;if(s.auto&&s.cash>=s.tax+1500)payTax();else note('Налог · к оплате '+rub(s.tax));sync()}
  let [hint,label,fn]=context();action=fn;
  if(hint+label!==lastHint){$('hint').textContent=hint;$('use').hidden=!fn;$('use').textContent=fn===useTool?label:'E   /   '+label;$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}
  }
  s.pitch=Math.max(-1.32,Math.min(1.32,s.pitch));
- camera.position.set(s.x,(s.up?4.5:0)+1.62+Math.sin(walking)*.036,s.z);
+ camera.position.set(s.x,(onMat()?.57:0)+bounce.y+1.62+Math.sin(walking)*.036,s.z);
  camera.rotation.set(s.pitch,s.yaw,0,'YXZ');
- coach.hero.position.y=5.08+1.12*Math.abs(Math.sin(now*.003));
+ coach.hero.position.y=.57+1.12*Math.abs(Math.sin(now*.003));
  aimTool(dt,now);renderer.render(scene,camera);requestAnimationFrame(frame)
 }
