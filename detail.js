@@ -110,7 +110,7 @@ function aimTool(dt,now){
   if(d<distance&&d<(polishing?.27:.22)&&camera.position.z>point.z-.08){aim=i;distance=d}
  });
  if(aim>=0)$('dot').classList.add('target');
- if(!(drag||down('KeyE')))return;
+ if(!(drag||down('KeyE')||touchInput.tool))return;
  if(polishing)disc.rotation.y=now*.03;
  else{
   jet.visible=true;tip.set(.24,-.24,-.56);

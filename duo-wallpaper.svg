@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 644"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#b2c8db"/><stop offset=".62" stop-color="#e7ddd0"/><stop offset="1" stop-color="#e2cfad"/></linearGradient><linearGradient id="dune" x2=".7" y2="1"><stop stop-color="#eed9b7"/><stop offset="1" stop-color="#b69569"/></linearGradient></defs>
+<rect width="360" height="644" fill="url(#sky)"/>
+<path d="M0 415 39 402 73 370 114 386 158 344 191 359 225 321 278 363 303 354 360 392V644H0Z" fill="#8d8a82"/>
+<path d="M0 436 53 395 85 413 136 378 180 413 223 392 284 430 360 408V644H0Z" fill="#646a68"/>
+<path d="M0 475C108 528 250 442 360 477V644H0Z" fill="#d2b88f"/>
+<path d="M0 550C129 465 201 571 360 516V644H0Z" fill="url(#dune)"/>
+<path d="M0 583C167 513 198 624 360 568V644H0Z" fill="#c7ac87" opacity=".8"/></svg>

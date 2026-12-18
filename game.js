@@ -1,5 +1,8 @@
 'use strict';
 const $=id=>document.getElementById(id), T=THREE, key='garage3d_story2';
+// Touch input stays separate from keyboard keys so one input never releases the other.
+const touchInput={x:0,z:0,tool:false,active:false,reset:null,showAction:null};
+const coarsePointer=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
 let s={clock:480,orders:0,nailStaff:false,barStaff:false,cash:50000,stage:0,name:'',chats:[],clean:[],jobs:0,x:0,z:6,up:false,yaw:0,pitch:-.08,
  foam:10,polish:12,coals:10,workers:0,sofa:false,neon:false,reviews:[],rating:3.5,tax:0,time:90,auto:false,paid:0,notes:[]};
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{}
@@ -15,7 +18,7 @@ scene.fog=new T.FogExp2(0xffdeb8,.009);
 const sun=new T.DirectionalLight(0xffe1b4,2.25);
 sun.position.set(-15,24,12);sun.target.position.set(6,0,0);
 sun.castShadow=true;Object.assign(sun.shadow.camera,{left:-24,right:24,top:21,bottom:-21,near:1,far:65});
-sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.026;
+sun.shadow.mapSize.set(coarsePointer?1024:2048,coarsePointer?1024:2048);sun.shadow.normalBias=.026;
 const skyLight=new T.HemisphereLight(0xfffaff,0xb5b7df,1.65);
 scene.add(sun,sun.target,skyLight);
 const bulbs=[0,8].map(x=>{let l=new T.PointLight(0xffefcf,13,9);l.position.set(x,3,-1);scene.add(l);return l});
@@ -33,7 +36,7 @@ function clockTick(dt){
 }
 function resize(){
  camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();
- renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight)
+ renderer.setPixelRatio(Math.min(devicePixelRatio,coarsePointer||touchInput.active?1.25:1.6));renderer.setSize(innerWidth,innerHeight)
 }
 resize();onresize=resize;
 const cube=new T.BoxGeometry(),round=new T.CylinderGeometry(1,1,1,16),mats=new Map();
@@ -360,10 +363,10 @@ function softMode(){
  softLook=true;canvas.style.cursor='none';
  $('help').textContent='WASD  Ходить     ЛКМ  Инструмент     E  Действие     T  Телефон     Esc  Курсор'
 }
-function releaseMouse(){softLook=false;canvas.style.cursor='';$('help').textContent='Клик по игре  Обзор мышью     WASD  Ходить     E  Действие     T  Телефон';drag=false;if(document.pointerLockElement)document.exitPointerLock()}
+function releaseMouse(){touchInput.reset?.();softLook=false;canvas.style.cursor='';$('help').textContent='Клик по игре  Обзор мышью     WASD  Ходить     E  Действие     T  Телефон';drag=false;if(document.pointerLockElement)document.exitPointerLock()}
 document.addEventListener('pointerlockchange',()=>{drag=false;keys.clear();$('help').textContent=document.pointerLockElement?'WASD  Ходить     ЛКМ  Инструмент     E  Действие     T  Телефон     Esc  Курсор':'Клик по игре  Обзор мышью     WASD  Ходить     E  Действие     T  Телефон'});
 canvas.onmousedown=e=>{
- if(!play()||e.button!==0)return;
+ if(!play()||e.button!==0||e.sourceCapabilities?.firesTouchEvents)return;
  if(!softLook&&document.pointerLockElement!==canvas){
   if(!canvas.requestPointerLock)softMode();
   else canvas.requestPointerLock()?.catch(softMode);
@@ -384,14 +387,14 @@ function frame(now){
  if(play()){
  s.yaw+=(down('ArrowLeft')-down('ArrowRight'))*dt*2.15;
  s.pitch+=(down('ArrowUp')-down('ArrowDown'))*dt*1.48;
- let a=down('KeyD')-down('KeyA'),b=down('KeyS')-down('KeyW'),v=4.2*dt/(Math.hypot(a,b)||1),c=Math.cos(s.yaw),d=Math.sin(s.yaw);
+ let a=down('KeyD')-down('KeyA')+touchInput.x,b=down('KeyS')-down('KeyW')+touchInput.z,v=4.2*dt/Math.max(1,Math.hypot(a,b)),c=Math.cos(s.yaw),d=Math.sin(s.yaw);
  let x=s.x+(a*c+b*d)*v,z=s.z+(b*c-a*d)*v;
  if(valid(x,s.z))s.x=x;if(valid(s.x,z))s.z=z;
  walking=a||b?walking+dt*10:0;
  clockTick(dt);tickGuests(dt,now);
  if(s.stage>=4&&(s.time-=dt)<=0){s.time=90;s.tax+=1500;if(s.auto&&s.cash>=s.tax+1500)payTax();else note('Налог · к оплате '+rub(s.tax));sync()}
  let [hint,label,fn]=context();action=fn;
- if(hint+label!==lastHint){$('hint').textContent=hint;$('use').hidden=!fn;$('use').textContent=fn===useTool?label:'E   /   '+label;$('use').disabled=fn===useTool;lastHint=hint+label}
+ if(hint+label!==lastHint){$('hint').textContent=hint;$('use').hidden=!fn;$('use').textContent=fn===useTool?label:'E   /   '+label;$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}
  }
  s.pitch=Math.max(-1.32,Math.min(1.32,s.pitch));
  camera.position.set(s.x,(s.up?4.5:0)+1.62+Math.sin(walking)*.036,s.z);
