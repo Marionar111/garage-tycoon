@@ -1,0 +1,51 @@
+:root{--ink:#131918;--paper:#efeddf;--acid:#e7ff52}
+body{font-family:"Helvetica Neue",Arial,sans-serif}
+canvas{cursor:crosshair}
+.panel,button,input,#sheet,.row{border-radius:1px}
+#hud{font:700 14px/1.3 "Courier New",monospace}
+#top{inset:0 0 auto;max-width:none;padding:0 2.6%;display:flex;align-items:center;gap:3vw;height:52px;background:var(--ink);border:0;border-bottom:2px solid #e7ff52;font-variant-numeric:tabular-nums}
+#cash{color:var(--acid);font-size:18px}
+#phoneBtn{position:static;margin-left:auto;padding:8px 13px;background:var(--acid);color:var(--ink);font:inherit}
+#goal{position:absolute;top:66px;left:2.6%;background:var(--paper);color:var(--ink);padding:10px 15px;border-left:7px solid #ff6938}
+#help{white-space:pre-wrap;font-size:13px}
+#toast{left:auto;right:2.6%;top:68px;transform:none;max-width:330px;background:var(--ink);border:0;border-left:6px solid var(--acid);box-shadow:0 6px 24px #0003}
+#task{padding:0;border:none;min-width:0;background:#111713ee}
+#hint{padding:10px 20px}
+#use{background:var(--acid);margin:0!important;padding:9px 16px}
+#use:disabled{opacity:1}
+#dot{width:12px;height:12px;margin-top:-6px;background:#0006}
+#dot.target{border-color:var(--acid);background:#dfff4066;box-shadow:0 0 0 4px #1117}
+#sheet:not(.phone){background:var(--ink);border:none;border-top:8px solid var(--acid);box-shadow:10px 10px 0 #1119}
+#sheet:not(.phone) b,#sheet:not(.phone) small{color:var(--acid)}
+.primary{background:var(--acid);color:var(--ink)}
+#veil{background:#121c2066;backdrop-filter:blur(4px)}
+#sheet.phone{--size:min(610px,90vh,130vw);height:var(--size);width:min(94vw,calc(var(--size)*.714));border:7px solid #0a0c11;outline:2px solid #aeb9ca;border-radius:33px;padding:12px 15px 9px;color:#162338;background:linear-gradient(145deg,#dae9fa 0,#f6f7fa 47%,#d1e3ed 100%);box-shadow:-5px 1px 0 1px #526077,0 30px 70px #0008,inset 0 0 0 1px white;transition:width .38s cubic-bezier(.22,.7,.25,1);position:relative;overflow:hidden;font-size:14px}
+#sheet.phone.wide{width:min(95vw,calc(var(--size)*1.397));box-shadow:0 2px 0 2px #526077,0 30px 70px #0009}
+.wide:after{content:"";position:absolute;inset:0 49% 0 49%;background:linear-gradient(90deg,transparent,#3b4c6511,#fff5,transparent);pointer-events:none}
+.phone section{display:flex;min-height:0;flex:1;gap:4%}
+.phone main,.phone aside{scrollbar-width:thin;padding:6px;overflow:auto;min-width:0}
+.phone aside{width:46%;flex:none}
+.phone aside>button:not(.row){display:flex;align-items:center;gap:12px;width:100%;margin-top:5px;padding:6px;background:transparent}
+.phone aside>button.active{background:#fff}
+.phone aside span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:white;font-size:18px}
+.phone .bar{position:relative;height:28px;padding:0 6px 8px}
+.phone .bar i{position:absolute;left:50%;transform:translateX(-50%);height:20px}
+.phone h2{font-size:25px;letter-spacing:-.7px;margin:6px 0 12px}
+.phone button,.phone .row,.phone .bubble{border:0;background:#ffffffcc;color:#1b2b45;border-radius:12px}
+.phone .row{padding:11px 13px}
+.phone button:hover{background:#c9e2ff;filter:none}
+.phone small,.phone p{color:#56667b}
+.phone b{color:#124f9a}
+.phone .primary,.phone .mine{background:#1768dc;color:white}
+.phone .grid{grid-template-columns:repeat(4,1fr);margin:12px 0 20px}
+.phone .grid button{background:transparent}
+.phone .grid span{color:white;width:49px;height:49px;border-radius:13px}
+.phone nav{border-top:1px solid #182d411c;padding-top:8px;margin-top:6px}
+.phone nav button{padding:10px 4px;font-size:12px}
+#sheet.back{background:linear-gradient(145deg,#414f66,#182638 70%,#273750);border:3px solid #526276;justify-content:space-between}
+.camera{display:flex;gap:12px;align-items:center;background:linear-gradient(120deg,#1b2537,#34465e);padding:17px;border-radius:25px;box-shadow:0 5px 10px #0007}
+.camera i{width:64px;height:64px;background:radial-gradient(circle at 42% 42%,#655aa8,#040713 12%,#1d3348 26%,#04060a 36%);border:4px solid #65728a;border-radius:50%}
+.camera em{margin-left:auto;width:20px;height:20px;border-radius:50%;background:#fff8df}
+.back strong{align-self:center;letter-spacing:7px;color:#ffffff55}
+@media(max-width:720px){#top{gap:7px;font-size:11px}#cash{font-size:12px}#phoneBtn{padding:6px}#toast{top:120px}.phone .grid{grid-template-columns:repeat(3,1fr)}}
+.leaf{position:absolute;inset:0 50% 0 0;background:linear-gradient(110deg,#d9e7f8,#f2f6ff 84%,#bfcbdd);transform-origin:right;box-shadow:0 0 22px #17223755;border-right:1px solid #fff;pointer-events:none}
