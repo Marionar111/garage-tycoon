@@ -92,12 +92,12 @@ function chat(i){
 }
 const apps=[
  ['stats','Статистика'],['bank','Банк'],['store','Склад'],['hh','Найм'],['maps','МКарты'],['shop','ЗОНЗОН'],
- ['music','Музыка'],['tax','Налог'],['guide','Помощь'],['settings','Настройки'],['ads','Объявы']
+ ['club','ПК-клуб'],['music','Музыка'],['tax','Налог'],['guide','Помощь'],['settings','Настройки'],['ads','Объявы']
 ];
 const duoIcon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 let showAllNotes=false;
 function home(){
- const appTile=a=>go(appIcon(a),a[0],a[0]==='shop'&&atCounter()?'duo-app parcelReady':'duo-app');
+ const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
  const dock=['ads','store','bank','settings'];
  const notes=s.notes.slice(0,showAllNotes?6:1).map(m=>'<p>'+escapeHTML(m)+'</p>').join('');
  return '<div class="homescreen"><div class="widgets">'+
@@ -150,18 +150,18 @@ function rentals(){
   if(s.stage<stage)out+='<p>'+(i===1?'Сначала открой детейлинг':'Сначала открой кальянную')+'</p>';
   out+='</section></article>'
  }
- return '<p>ГСК «Ржавый Болт» · разовый платёж. На фото пример обстановки.</p>'+out+'</div>'
+ return '<p>ГСК «Ржавый Болт» · разовый платёж. На фото пример обстановки.</p>'+out+clubListing()+'</div>'
 }
 function store(){
  if(s.stage===2)return '<p>Сначала убери весь хлам в гараже.</p>';
  let v=steps[s.stage],out='';
  if(v)out+=cardPic(({3:'wash',5:'nail',6:'bowl'})[s.stage])+buy(v[0],v[1],()=>{s.stage++;if(s.stage===4)Object.assign(s,{x:0,z:4.7,yaw:0,pitch:-.08});note(v[2])},s.stage===3?'ready':'store');
- else out+=s.stage<8?go('Аренда гаражей → Объявы','ads'):'<p>Всё открыто!</p>';
+ else out+=!club.open?go('Аренда гаражей → Объявы','ads'):'<p>Всё открыто!</p>';
  let stock='';
  if(s.stage>=4)stock+=cardPic('foam')+buy('Пена +10 л',1500,()=>s.foam=+(s.foam+10).toFixed(2));
  if(s.stage>=6)stock+=cardPic('lacquer')+buy('Лаки +12',2400,()=>s.polish+=12);
  if(s.stage>=7)stock+=cardPic('coal')+buy('Миксы и угли +10',2600,()=>s.coals+=10);
- const pickup=s.stage>=4?go(s.parcel?'5 л в коробке · отнеси к воротам 01 →':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Бесплатно · 5 л пены в киоске 04 →','maps','pickup'):'';
+ const pickup=s.stage>=4?go(s.parcel?'5 л в коробке · отнеси к воротам 01 →':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Бесплатно · 5 л пены в киоске «5 л» →','maps','pickup'):'';
  return pickup+'<div class="duo-stock"><div><strong>'+s.foam+' л</strong><small>Пена</small></div><div><strong>'+s.polish+'</strong><small>Лаки</small></div><div><strong>'+s.coals+'</strong><small>Миксы</small></div></div><h3>Расширение</h3><div class="duo-table">'+out+'</div>'+
  (stock?'<h3>Расходники</h3><div class="stocklist">'+stock+'</div>':'')+decorShop()
 }
@@ -169,10 +169,11 @@ function payTax(){if(!s.tax||s.cash<s.tax)return toast('Недостаточно
 function recruitment(){
  if(s.stage<4)return '<div class="duo-person"><h3>Команда гаража</h3><p>Сначала открой детейлинг.</p></div>';
  const card=(n,job,detail,action)=>'<article class="duo-person"><span class="duo-avatar">'+n+'</span><h3>'+job+'</h3><p>'+detail+'</p>'+action+'</article>';
- return '<div class="duo-crew"><small>СОТРУДНИКИ</small><strong>'+(s.workers+Number(s.nailStaff)+Number(s.barStaff))+' в штате</strong></div><div class="duo-people">'+
+ return '<div class="duo-crew"><small>СОТРУДНИКИ</small><strong>'+(s.workers+Number(s.nailStaff)+Number(s.barStaff)+Number(club.admin))+' в штате</strong></div><div class="duo-people">'+
  card('ИП','Илья · детейлер',s.workers?'Уровень '+(1+s.skill)+'/3 · скорость '+(100+25*s.skill)+'%':'Выполняет все заказы. Доля мастера 28%.',!s.workers?s.jobs<3?'<p>Выполни заказы · '+s.jobs+'/3</p>':buy('Нанять мойщика',prices.staff[0],()=>s.workers=1,'hh'):s.skill<2?buy('Обучить · +25% скорости',14500+8500*s.skill,()=>s.skill++,'hh'):'<p>✓ Высший уровень</p>')+
  (s.stage>=6?card('ИЛ','Ирина · маникюр','За работу мастера ты получаешь 2 400 ₽.',s.nailStaff?'<p>✓ В штате</p>':buy('Нанять мастера маникюра',prices.staff[1],()=>s.nailStaff=true,'hh')):'')+
  (s.stage>=7?card('АР','Артур · кальянщик','За работу мастера ты получаешь 3 250 ₽.',s.barStaff?'<p>✓ В штате</p>':buy('Нанять кальянщика',prices.staff[2],()=>s.barStaff=true,'hh')):'')+
+ (club.open?card('АД','Администратор ПК-клуба','Сам запускает каждый сеанс.',club.admin?'<p>✓ В штате</p>':adminButton('hh')):'')+
  '</div><p class="duo-note">В телефоне игровое время на паузе.</p>'
 }
 function garageMap(){
@@ -182,7 +183,7 @@ function garageMap(){
 function report(){
  const a=s.stats,total=a.sales.reduce((x,y)=>x+y,0),n=a.count.reduce((x,y)=>x+y,0);
  return '<div class="revenue"><small>ВЫРУЧКА</small><strong>'+rub(total)+'</strong><p>Средний чек '+rub(n?Math.round(total/n):0)+'</p></div>'+
- '<div class="chart">'+['Детейлинг','Маникюр','Кальянная','Джампинг'].map((name,i)=>'<div>'+name+' × '+a.count[i]+'<b>'+rub(a.sales[i])+'</b><i style="width:'+100*a.sales[i]/Math.max(...a.sales,1)+'%"></i></div>').join('')+'</div>'+
+ '<div class="chart">'+['Детейлинг','Маникюр','Кальянная','Джампинг','ПК-клуб'].map((name,i)=>'<div>'+name+' × '+a.count[i]+'<b>'+rub(a.sales[i])+'</b><i style="width:'+100*a.sales[i]/Math.max(...a.sales,1)+'%"></i></div>').join('')+'</div>'+
  '<p>Покупки и аренда <b>'+rub(a.spent)+'</b></p><p>Налоги <b>'+rub(a.taxes)+'</b></p><p>Итого <b>'+rub(total-a.spent-a.taxes-(a.interest||0))+'</b></p>'+
  '<p>Проценты по закрытым кредитам <b>'+rub(a.interest||0)+'</b></p><p>Рекорд дня <b>'+rub(Math.max(s.daily,s.recordDay||0))+'</b></p><small>Без тела кредита'+(a.prior?' · до обновления выполнено заказов: '+a.prior:'')+'</small><h3>Операции</h3>'+
  a.log.map(r=>'<p><b>'+(r.value>0?'+':'')+rub(r.value)+'</b>Д'+r.day+' · '+escapeHTML(r.label)+'</p>').join('')
@@ -191,6 +192,7 @@ function cardPic(id){return '<img class="cardpic" src="goods/'+id+'.webp" alt=""
 function appBody(id){
  switch(id){
  case 'home':return home();
+ case 'club':return clubPanel();
  case 'stats':return report();
  case 'bank':return loanPanel();
  case 'offer':return loanPanel(loanOffer);
@@ -209,6 +211,7 @@ function appBody(id){
  }
 }
 function openPage(id){
+ if(id==='club'&&!club.open)id='ads';
  if(s.failed)id='failed';
  const pocket=play()&&id==='home'?$(document.body.classList.contains('touch-mode')?'touchPhone':'phoneBtn').getBoundingClientRect?.():null;
  drawPage(id);syncDanceAudio();
@@ -238,6 +241,7 @@ function drawPage(id){
 }
 let wide=false,back=false;
 const duoMeta={
+ club:['NIGHT SHIFT','Управление клубом'],
  music:['DUO FM','Фоновый звук'],
  stats:['ОТЧЁТЫ','Доходы от заказов и расходы'],
  home:['ГСК «РЖАВЫЙ БОЛТ»','Рабочий экран телефона'],

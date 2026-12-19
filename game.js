@@ -102,14 +102,10 @@ for(let j=0;j<9;j++)obj(scene,white,12,.006,6.11+j*.645,2.75,.012,.34);
 for(let i=-36;i<46;i+=3){
  for(let j=0;j<2;j++){
  let x=i+rand()*2,z=-9-rand()*7,y=2+rand()*4;
+ if(x>19&&x<34)z=Math.min(-10.8,z);
  cyl(scene,0x654942,x,.8,z,.18,2);
  for(let k=0;k<3;k++)obj(scene,[0x275958,0x387360,0x608755][k],x,y*(.45+.23*k),z,1.65-k*.29,y*.63,1.65-k*.29,new T.ConeGeometry(1,1,8))
  }}
-for(let x of [24]){
- obj(scene,0xae654b,x,2,-2,5,4,8);obj(scene,metal,x,4,-2,5.4,.33,8.4);
- obj(scene,glass,x,1.9,2,4,1.7,.1);
- for(let i=-2;i<=2;i++)obj(scene,white,x+i,1.9,2.1,.06,1.7,.1)
-}
 const regularCars=[
  {name:'ВАЗ-2106 «Шестёрка»',color:0x992d21,baseReward:2800},
  {name:'Лада Нива 4×4',color:0x65724a,baseReward:3400},
@@ -194,7 +190,7 @@ hero.scale.setScalar(.85);return {hero,limbs,x}
 // ГСК
 for(let j=-4;j<8;j++){
  if(j===2||j===0)continue;
- let a=group(scene,j*6,0,17);a.rotation.y=Math.PI;
+ let a=group(scene,j*6,0,j===1||j===4?19.5:17);a.rotation.y=Math.PI;
  obj(a,0xab8063,0,2,0,6,4,4);obj(a,metal,0,4,0,6,.2,4.4);
  obj(a,j%2?dark:teal,0,1.65,2.1,5,3.3,.12);sign(a,'ГСК   /   '+(j+21),0,3.63,2.2,1.6,.41)
 }
@@ -269,7 +265,7 @@ function sync(){
  clearPlayerSpace();
  rooms.forEach(({door,inside},i)=>{door.visible=s.stage<[2,5,8][i];inside.visible=s.stage>=[4,5,8][i]});
  nails.visible=s.stage>=6;lounge.visible=s.stage>=7;sofa.visible=s.sofa;neon.visible=s.neon;
- syncExtras();trophy.visible=s.jobs>=60;syncFurniture();
+ syncClub();syncExtras();trophy.visible=s.jobs>=60;syncFurniture();
  applyDecor();
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
  $('taxDue').textContent=tr('Налог  '+rub(s.tax));$('cash').textContent=rub(s.cash)+'  ·  ★ '+s.rating.toFixed(1);
@@ -363,7 +359,7 @@ function tickGuests(dt,t){
 }
 function context(){
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
- const extra=districtAction(x,z);if(extra)return extra;
+ const extra=clubAction(x,z)||districtAction(x,z);if(extra)return extra;
  if(s.stage>=4&&x>12.3&&x<20&&z<6){
   if(s.stage<8)return ['Бокс №3 · Джампинг 40+','Объявы',()=>openPage('ads')];
   return classPrompt();
@@ -403,13 +399,15 @@ function context(){
 }
 function valid(x,z){
  if(lesson.mode==='live'&&onMat()&&!onMat(x,z))return false;
- if(z>14.45)return Math.abs(x)<2.57&&z<19.17;
+ if(z>14.45)return Math.abs(x)<(z<16?1.67:2.57)&&z<18.98;
  if(x< -15.75||x>31.5)return false;
  if(x< -4.55&&x> -15.6&&z<=2.43)return z> -7.43&&Math.hypot(x+10,z+7)>.42&&Math.hypot(x+14,z-2.31)>1&&Math.hypot(x+5,z-2.31)>1;
+ if(x>20&&z<=2.43)return clubWalkable(x,z);
  if(z< -4)return false;
  if(z>5.65&&z<12.02){
   if(Math.abs(x-12)>1.21||(crossingBlocked()&&(s.z<=5.65||s.z>=12.02)))return false
  }
+ if(z>13.36&&Math.abs(x-24)<3.05)return false;
  if(z>11.98&&(x< -15.5||x>31||Math.abs(x-4)<2.05&&z>13.88))return false;
  if(z<2.96&&[-14,-5,21,30].some(a=>Math.abs(x-a)<1.08))return false;
  if(z<2.43&&(x< -3.8||x>19.8))return false;
@@ -500,7 +498,7 @@ function frame(now){
  walkSound(moved);
  walking=moved&&!freeJump.y&&!bounce.y?walking+moved*Math.PI/1.32:0;
  clockTick(dt);if(s.failed)return;
- streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);winterTick(dt,now);orderTick();if(!play())return;
+ streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);winterTick(dt,now);clubTick(dt,now);orderTick();if(!play())return;
  let [hint,label,fn]=context();action=fn;
  $('task').classList.toggle('washing',fn===useTool);if(fn===useTool)$('task').style.setProperty('--clean',progress+'%');
  if(hint+label!==lastHint){$('hint').textContent=tr(hint);$('use').hidden=!fn;$('use').textContent=tr(fn===useTool||fn===chargeShot?label:'E   /   '+label);$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}

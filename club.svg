@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#606898"/><stop offset="1" stop-color="#f9aa90"/></linearGradient><linearGradient id="snow" x2="0" y2="1"><stop stop-color="#b2bdda"/><stop offset="1" stop-color="#586294"/></linearGradient></defs>
+<path fill="url(#sky)" d="M0 0H640V320H0Z"/><circle fill="#fff6df" cx="492" cy="50" r="32"/>
+<path fill="#41415f" d="M0 220V23H99V120H150V48H345V200H542V60H640V220Z"/>
+<path stroke="#ffcd88" stroke-width="12" stroke-dasharray="14 12" d="M4 50H90M14 78H92M164 69H332M552 84H640"/>
+<path fill="url(#snow)" d="M0 220H640V320H0Z"/>
+<path fill="#202539" d="M53 94H587V257H53Z"/><path stroke="#eff4ff" stroke-width="12" d="M45 94H595"/>
+<path fill="#090f23" d="M209 147H431V257H209Z"/><path stroke="#7cf6ef" stroke-width="5" fill="none" d="M209 257V147H431V257M86 218L120 140M115 218L149 140M144 218L178 140"/>
+<path stroke="#ab95ff" stroke-width="7" d="M465 218L499 140M494 218L528 140M523 218L557 140"/>
+<text font-family="Helvetica,Arial" text-anchor="middle" x="320" y="130" font-weight="900" font-size="24" fill="#86ffed">04 / NIGHT SHIFT</text>
+<path stroke="#6b69ee" stroke-width="21" stroke-dasharray="40 12" d="M219 201H421"/><path stroke="#494668" stroke-width="10" d="M220 221H420"/>
+<path fill="#6aeef3" opacity=".22" d="M200 260H440L520 320H120Z"/></svg>

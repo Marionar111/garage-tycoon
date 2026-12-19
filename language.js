@@ -1,6 +1,49 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+После джампинга арендуй бокс №4 в Объявах. Купи ПК и запускай сеансы в приложении клуба или найми администратора.|After opening the gym, rent unit 4 in Listings. Buy a PC and start sessions in the club app or hire a manager.
+ПК-клуб|PC club
+ПК-КЛУБ|PC CLUB
+Сначала арендуй бокс №4 в Объявах|Rent unit 4 in Listings first
+Администратор ПК-клуба|PC club manager
+Сам запускает каждый сеанс.|Starts every session automatically.
+Нанять администратора|Hire manager
+Администратор в штате|Manager hired
+Объявы → бокс №4 · ПК-клуб|Listings → unit 4 · PC club
+ПК-клуб открыт · купи первый компьютер|PC club open · buy your first PC
+купи первый компьютер|buy your first PC
+Киоск пены|Foam kiosk
+ПЕНА  /  5 Л|FOAM  /  5 L
+БЕСПЛАТНО|FREE
+Снять бокс №4|Rent unit 4
+Два зала · 126 м²|Two rooms · 126 m²
+Сначала открой джампинг.|Open the gym first.
+гость ждёт запуска|guest waiting to start
+Ждёт запуска|Waiting
+Идёт с улицы|Arriving
+Идёт к месту|Taking a seat
+Уходит|Leaving
+пустой зал|empty room
+Начать сеанс|Start session
+Управление клубом|Manage club
+В игре · выручка клуба|Playing · club sales
+В телефоне время на паузе. Закрой его, чтобы пришли гости.|Time is paused. Close the phone to let guests arrive.
+Компьютер №|Computer #
+купи четыре ПК для открытия зала|buy four PCs to unlock
+два компьютера|two PCs
+Зона PS5|PS5 area
+Автомат с едой|Snack machine
+Автомат ·|Snacks ·
+за каждый сеанс|per session
+за сеанс|per session
+сеанс|session
+нужна замена техники|replace broken equipment
+Нужна замена|Broken
+Заменить ·|Replace ·
+Мышь|Mouse
+Клавиатура|Keyboard
+Монитор|Monitor
+заверши оснащение|finish outfitting the club
 Оформление применено|Decor applied
 Оба стиля сразу|Both styles instantly
 Оформление гаражей|Garage decor
@@ -27,7 +70,7 @@ const lexicon=`
 Снегопад|Heavy snow
 Лёгкий снег|Light snow
 ЗОНЗОН · заказы идут 25 секунд игрового времени. Дождись уведомления. Забери коробку в ПВЗ 05 или закажи доставку внизу ЗОНЗОН.|ZonZon takes 25 seconds of play. Wait for the notice, then collect at 05 or book delivery at the bottom of ZonZon.
-На Складе доступны три набора отделки. Для финала установи все 12 улучшений и проведи три оплаченных занятия. После награды игра продолжается.|Three decor packs are available in Storage. Install all 12 upgrades and run three paid classes to finish. Play continues after the reward.
+На Складе доступны три набора отделки. Для финала полностью оснасти ПК-клуб, установи все 12 улучшений и проведи три оплаченных занятия. После награды игра продолжается.|Three decor packs are available in Storage. Fully equip the PC club, install all 12 upgrades and run three paid classes to finish. Play continues after the reward.
 Баскетбол слева от мойки. Возьми мяч, зажми E или кнопку броска и отпусти в зелёной зоне.|Basketball is left of the car wash. Take the ball, hold E or the shot button and release in the green zone.
 ПВЗ|Pickup
 ЗОНЗОН · выдача через 25 с игры|ZonZon · ready in 25 game seconds
@@ -53,10 +96,10 @@ const lexicon=`
 за киоском пены|past the foam kiosk
 Премия за прохождение|Completion bonus
 Поздравляем, магнат!|Congratulations, tycoon!
-Все три бокса открыты, обстановка собрана, занятия проведены. Теперь можно играть в свободном режиме.|All three units are open, fully furnished and classes complete. Enjoy free play!
+Все четыре бокса открыты, клуб оснащён, занятия проведены. Теперь можно играть в свободном режиме.|All four units are open, the club is equipped and classes are complete. Enjoy free play!
 Баскетбол|Basketball
 Продолжить игру|Continue playing
-От перехода иди направо мимо киоска 04, затем во двор 05. Забери коробку и установи у ворот своего бокса.|Turn right after the crossing. Walk past kiosk 04 into courtyard 05, collect your box and install it at your unit’s gate.
+От перехода иди направо мимо киоска пены, затем во двор 05. Забери коробку и установи у ворот своего бокса.|Turn right after the crossing. Walk past foam kiosk into courtyard 05, collect your box and install it at your unit’s gate.
 Мои заказы|My orders
 доставка за 25 с игры|ready in 25 game seconds
 Забери в ПВЗ и установи у ворот.|Collect at pickup 05 and install at your gate.
@@ -88,9 +131,9 @@ const lexicon=`
 Вернись к воротам 01 и прими доставку|Go to gate 01 and complete delivery
 5 л в коробке · отнеси к воротам 01|5 L boxed · take to gate 01
 Пена из киоска получена · ещё завтра|Foam collected · more tomorrow
-Бесплатно · 5 л пены в киоске 04|Free · 5 L of foam at kiosk 04
+Бесплатно · 5 л пены в киоске «5 л»|Free · 5 L of foam at foam kiosk
 Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».|Take the foam to gate 01 and press Complete delivery.
-Раз в день в киоске 04 дают 5 л пены. Перейди по зебре, поверни направо и забери коробку. Вернись к воротам 01.|Get 5 L of foam free each day. Cross at the zebra crossing, turn right to kiosk 04 and carry the box back to gate 01.
+Раз в день в киоске «5 л» дают 5 л пены. Перейди по зебре, поверни направо и забери коробку. Вернись к воротам 01.|Get 5 L of foam free each day. Cross at the zebra crossing, turn right to foam kiosk and carry the box back to gate 01.
 
 Найм · теперь доступен детейлер|Hiring · detailer unlocked
 открыт доступ к боксу №|unlocked unit #
@@ -487,7 +530,7 @@ const lexicon=`
 Переход|Crossing
 иди прямо|go straight
 Подожди, пока проедут машины|Wait for traffic
-киоск посылок напротив|parcel kiosk across road
+киоск пены напротив|foam kiosk across road
 Боксы и переход|Garages and crossing
 Снегопад · +25% за детейлинг|Heavy snow · +25% for detailing
 Лёгкий снег · обычные тарифы|Light snow · normal rates

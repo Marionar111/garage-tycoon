@@ -51,7 +51,7 @@ function crossingBlocked(){
  return [...traffic,auto].some(v=>v.visible&&Math.abs(v.position.x-12)<3.54&&v.position.z>5.85)
 }
 function crossingBusy(){
- return (s.z>5.65&&s.z<12.02)||[...guests,...dancers].some(({hero:h})=>h.visible&&Math.abs(h.position.x-12)<1.55&&h.position.z>5.09&&h.position.z<12.15)
+ return (s.z>5.65&&s.z<12.02)||[...guests,...dancers,...clubGuests].some(({hero:h})=>h.visible&&Math.abs(h.position.x-12)<1.55&&h.position.z>5.09&&h.position.z<12.15)
 }
 // Positive Z is south. Both westbound vehicles share the north lane.
 function approachSpeed(v,target,dt){

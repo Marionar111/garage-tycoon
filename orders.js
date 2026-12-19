@@ -70,6 +70,13 @@ function shippingGoal(){
  if(s.parcel)return '';
  if(item)return 'ЗОНЗОН · установи у ворот '+boxNum(goods(item.id).room);
  if(atCounter())return 'ПВЗ 05 · самовывоз или доставка в ЗОНЗОН';
+ if(club.open){
+  if(!club.pcs)return 'ПК-клуб · купи первый компьютер';
+  if(club.faults.some(Boolean))return 'ПК-клуб · нужна замена техники';
+  if(waitingGuest())return 'ПК-клуб · гость ждёт запуска'
+ }
+ if(s.stage===8&&!club.open)return 'Объявы → бокс №4 · ПК-клуб';
+ if(s.stage===8&&!s.won&&s.stats.count[3]>=3&&!missingGoods()&&!clubReady())return 'ПК-клуб · заверши оснащение';
  if(s.stage===8&&!s.won)return 'Джампинг '+Math.min(3,s.stats.count[3])+'/3 · Улучшения '+(products.length-missingGoods())+'/'+products.length;
  return ''
 }
@@ -103,7 +110,7 @@ function install(item){
  s.shipments.splice(s.shipments.indexOf(item),1);note('Установлено · '+title);sync();checkVictory()
 }
 function checkVictory(){
- if(s.failed||s.won||s.stage!==8||s.stats.count[3]<3||missingGoods())return;
+ if(s.failed||s.won||!clubReady()||s.stage!==8||s.stats.count[3]<3||missingGoods())return;
  s.won=true;s.showWin=true;s.cash+=100000;record('Премия за прохождение',100000);save();sync()
 }
 function orderTick(){
@@ -116,7 +123,7 @@ function orderTick(){
  if(s.showWin&&play())openPage('victory')
 }
 function winScreen(){
- return '<div class="won"><small>★　 ГСК «РЖАВЫЙ БОЛТ»　 ★</small><h2>Поздравляем, магнат!</h2><p>Все три бокса открыты, обстановка собрана, занятия проведены. Теперь можно играть в свободном режиме.</p><strong>+100 000 ₽</strong><dl>'+
+ return '<div class="won"><small>★　 ГСК «РЖАВЫЙ БОЛТ»　 ★</small><h2>Поздравляем, магнат!</h2><p>Все четыре бокса открыты, клуб оснащён, занятия проведены. Теперь можно играть в свободном режиме.</p><strong>+100 000 ₽</strong><dl>'+
  [['День',dayNumber()],['Выполнено заказов',s.jobs],['ВЫРУЧКА',rub(s.stats.sales.reduce((x,y)=>x+y,0))],['Джампинг',s.stats.count[3]],['Улучшения',products.length+'/'+products.length],['Баскетбол',s.baskets+'/'+s.shots]].map(([k,v])=>'<div><dt>'+k+'</dt><dd>'+v+'</dd></div>').join('')+'</dl>'+btn('Продолжить игру',closePage,'primary')+'</div>'
 }
 function consignmentList(){
@@ -132,9 +139,9 @@ function orderMap(){
  const px=(s.x+17)*7.9,py=57+s.z*8,route=s.shipments.some(i=>!i.courier)&&!s.parcel;
  const tx=held?134+r*63:route?134:166,ty=held?84:route?211:171;
  const path=route?'M'+(134+r*63)+' 84H229 V162H134V211':'M134 84H229V162H166V171';
- const text=held?'Нести в бокс '+boxNum(r):route?'От перехода иди направо мимо киоска 04, затем во двор 05. Забери коробку и установи у ворот своего бокса.':s.parcel?'Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Раз в день в киоске 04 дают 5 л пены. Перейди по зебре, поверни направо и забери коробку. Вернись к воротам 01.';
+ const text=held?'Нести в бокс '+boxNum(r):route?'От перехода иди направо мимо киоска пены, затем во двор 05. Забери коробку и установи у ворот своего бокса.':s.parcel?'Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Раз в день в киоске «5 л» дают 5 л пены. Перейди по зебре, поверни направо и забери коробку. Вернись к воротам 01.';
  return '<div>'+mapBase()+
- '<path d="'+path+'" stroke="#ffd690" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="'+tx+'" cy="'+ty+'" r="6" fill="#ff9139" stroke="white" stroke-width="2"/><circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg><p>Синяя точка · ты здесь</p><p class="route">'+text+'</p><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 Пена · 05 ПВЗ</p>'+consignmentList()+'</div>'
+ '<path d="'+path+'" stroke="#ffd690" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="'+tx+'" cy="'+ty+'" r="6" fill="#ff9139" stroke="white" stroke-width="2"/><circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg><p>Синяя точка · ты здесь</p><p class="route">'+text+'</p><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 ПК-клуб · 5L Пена · 05 ПВЗ</p>'+consignmentList()+'</div>'
 }
 function catalog(){
  if(s.stage<4)return '<p>Сначала открой детейлинг.</p>';
@@ -154,13 +161,13 @@ const extraArt={
 };
 
 function mapBase(){
- const tiles=[[134,47,'01','#5ee6cf'],[197,47,'02','#ff91bb'],[260,47,'03','#ffc364'],[169,188,'04','#ffb573'],[134,221,'05','#bbabff']];
+ const tiles=[[134,47,'01','#5ee6cf'],[197,47,'02','#ff91bb'],[260,47,'03','#ffc364'],[335,47,'04','#99a6ff'],[169,188,'5L','#ffb573'],[134,221,'05','#bbabff']];
  const path='<path fill="none" stroke="#293e54" stroke-width="9" d="M0 68H380M0 170H390M17 0V250M320 0V250M134 165V222"/>';
  return '<svg class="localMap" viewBox="0 0 390 244"><rect width="390" height="244" fill="#101e30"/>'+path+
  '<path fill="#21374b" d="M0 78h390v84H0zM292 12h80v45h-80zM207 182h101v50H207zM27 180h62v50H27z"/>'+
  '<path fill="#435773" d="M0 100h390v50H0z"/><path d="M0 125h390" stroke="#b3c5db" stroke-dasharray="14 12" stroke-width="3"/><path stroke="#e4edff" stroke-width="21" stroke-dasharray="4 5" d="M229 101v48"/>'+
  '<g stroke="#ffac6d" stroke-width="3" fill="none"><rect x="30" y="12" width="62" height="59" rx="8"/><circle cx="61" cy="41" r="20" fill="#fb9951" stroke="none"/><path stroke="#482923" d="M42 41h38M61 21v40M47 27q15 14 0 28M75 27q-15 14 0 28"/></g>'+
- '<path d="M346 48l10-25 10 25-10-6z" fill="#d0dfef"/>'+
+ '<path d="M339 220l10-25 10 25-10-6z" fill="#d0dfef"/>'+
  tiles.map(([x,y,t,c])=>'<g transform="translate('+x+' '+y+')"><rect x="-27" y="-22" width="54" height="44" rx="10" fill="'+c+'"/><text text-anchor="middle" y="9" font-family="system-ui" font-size="27" font-weight="850" fill="#101d2e">'+t+'</text></g>').join('')
 }
 $('miniMap').innerHTML=mapBase()+'<g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#95eeff44"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#1e9eff"/></g></svg>';

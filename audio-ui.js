@@ -45,6 +45,7 @@ const icons9={
  ads:['#fff','<rect x="9" y="11" width="38" height="30" rx="11" fill="#0484fc"/><path fill="#0484fc" d="m17 37-3 12 16-10"/><circle cx="20" cy="25" r="5" fill="#afffe4"/><circle cx="35" cy="25" r="7" fill="#fbda48"/>'],
  music:['#fa466c','<path fill="#fff" d="M21 15 43 9v28c0 8-14 10-14 2 0-4 4-6 10-6V19l-14 4v17c0 8-14 10-14 3 0-4 5-7 10-7z"/>']
 };
+icons9.club=['#37269e','<path fill="#ae9aff" d="M0 0h56v14L0 40Z"/><rect x="8" y="12" width="40" height="28" rx="4" fill="#141437" stroke="#fff" stroke-width="2"/><path stroke="#7cf9db" stroke-width="3" fill="none" d="M16 31l6-9 6 8 8-11 5 7M28 40v5m-10 0h20"/>'];
 function appIcon([id,name]){
  const [bg,art]=icons9[id];
  return '<span class="duo-icon" style="background:'+bg+'"><svg viewBox="0 0 56 56" aria-hidden="true">'+art+'</svg></span><span>'+name+'</span>'

@@ -90,13 +90,15 @@ function groundAt(x,z){
  if(onCourt(x,z))return 'court';
  if(z<2.43||z>17)return 'floor';
  if(z>5.65&&z<12.02)return 'road';
- return 'snow'
+ if(z>=12.02&&z<12.08&&Math.abs(x-12)>2.5&&Math.abs(x-3)>5)return 'snow';
+ if(z>5.28&&z<=5.65&&[-14,-11,-8,-4,4,20,23,26,29].some(a=>Math.abs(x-a)<1.17))return 'snow';
+ return 'paving'
 }
 function stepBuffer(ctx,surface,side){
  const key=surface+side;
  if(footfalls.has(key))return footfalls.get(key);
  const [pitch,impact,grit,tail]={
-  snow:[86,.14,.53,.074],road:[111,.24,.31,.043],
+  paving:[126,.25,.115,.032],snow:[86,.14,.53,.074],road:[111,.24,.31,.043],
   floor:[148,.29,.16,.056],court:[94,.32,.13,.064]
  }[surface];
  const rate=ctx.sampleRate,buffer=ctx.createBuffer(1,Math.floor(rate*.24),rate);

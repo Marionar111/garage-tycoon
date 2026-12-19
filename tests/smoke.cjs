@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Начать поиск/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -191,9 +191,48 @@ run(`s.stats.count[3]=3;s.cash=300000;
  closePage();for(const p of products){if(installed(p))continue;orderGoods(p);orderGoods(p);closePage()}`);
 assert(run("s.shipments.length===missingGoods()&&!s.won"));
 run('s.clock+=101;orderTick();while(s.shipments.length){s.x=0;s.z=18;interact();if(!carrying())throw Error("Pickup failed");s.x=goods(carrying().id).room*8;s.z=3;interact()}orderTick()');
+assert(run('!s.won&&!missingGoods()&&!club.open'));
+run(`
+function clubClick(label){
+ const id=handlers.findIndex((h,i)=>sheet.innerHTML.includes('data-n="'+i+'">'+label));
+ if(id<0)throw Error('Missing button '+label);
+ handlers[id]()
+}
+s.cash=700000;openPage('club');if(page!=='ads')throw Error('Locked');
+clubClick('Снять бокс №4');
+if(page!=='club'||s.cash!==545000||!valid(26,1)||valid(23,2.1))throw Error('Rent');
+clubClick('Компьютер №1');
+if(hasSeat(1)||club.vip||!hasSeat(0))throw Error('Early upgrade');
+closePage();s.x=26.25;s.z=1.1;
+traffic.forEach(v=>v.visible=false);auto.visible=false;
+function runClub(n){for(let j=0;j<n;j++)clubTick(.05,j*50)}
+runClub(550);
+if(!waitingGuest()||context()[1]!=='Начать сеанс')throw Error('Waiting');
+interact();runClub(75);
+if(club.sessions[0].phase!=='playing'||!clubGuests[0].seat)throw Error('Manual seating');
+let clubBefore=s.cash;
+finishSession(0,0);
+if(!club.faults[0]||s.cash!==clubBefore+1400||s.stats.sales[4]!==1400)throw Error('Breakdown');
+runClub(656);if(club.sessions[0])throw Error('Broken seat filled');
+openPage('club');clubClick('Заменить · ');
+if(club.faults[0])throw Error('Repair');
+for(let i=2;i<=4;i++)clubClick('Компьютер №'+i);
+clubClick('VIP · два');clubClick('Зона PS5');clubClick('Автомат с едой');
+if(s.won)throw Error('Early victory');
+clubClick('Нанять администратора');closePage();orderTick();
+`);
 assert(run('s.won&&page==="victory"&&!play()&&!missingGoods()'));
 run('let winBalance=s.cash;closePage();checkVictory();orderTick()');
 assert(run('s.cash===winBalance&&play()&&!s.showWin'));
+run(`
+club.next=0;runClub(610);
+const activeRig=club.sessions.findIndex(a=>a?.phase==='playing');
+if(activeRig<0||!clubReady())throw Error('Administrator');
+const paidBefore=s.cash;finishSession(activeRig,.99);
+if(s.cash!==paidBefore+seats[activeRig].rate+400)throw Error('Vending');
+if(groundAt(2,4)!=='paving'||groundAt(5,13)!=='paving'||groundAt(4,5.5)!=='snow')throw Error('Paving');
+`);
+console.log("Club rental, manual check-in, fault lockout, repair, admin and vending passed.");
 console.log("Basket, exclusive Matiz reward, pickup, courier pricing, instant decor and one-time victory passed.");
 run(`
 s.x=-10;s.z=.86;s.pitch=0;shot.mode='held';

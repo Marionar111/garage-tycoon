@@ -1,0 +1,24 @@
+#sheet.duo-home .clubLocked .duo-icon{position:relative;filter:saturate(.38)}
+#sheet.duo-home .clubLocked .duo-icon:after{content:'🔒';position:absolute;bottom:0;right:0;font-size:15px}
+#sheet.duo-club{--duo-bg:#111526;--duo-rail:#222943;--duo-action:#69efd3}
+#sheet.duo-club .duo-content{background:#101424;color:white}
+#sheet.duo-club .duo-head{display:none}
+#sheet.duo-club .clubDash header{display:grid;gap:6px;border-radius:16px;background:linear-gradient(125deg,#432fb7,#764cef 74%,#6544de 74% 84%,#8169fc 84%);padding:17px}
+#sheet.duo-club .clubDash header strong{font-size:21px;letter-spacing:-.7px}
+#sheet.duo-club .clubDash header span{font-size:12px}
+#sheet.duo-club .clubDash header small{font-weight:850;letter-spacing:1.6px;color:#8effea}
+#sheet.duo-club .clubDash p,#sheet.duo-club .rig small{color:#bdc7e1;line-height:1.5;font-size:12px}
+#sheet.duo-club .clubDash h3{color:#fff;font-size:17px}
+#sheet.duo-club .rig{border-left:3px solid #57617c;padding:11px 12px;background:#1f253c;margin:7px 0;border-radius:4px 12px 12px 4px}
+#sheet.duo-club .rig div,#sheet.duo .clubBuy{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#sheet.duo-club .rig div{font-size:13px;margin-bottom:4px}
+#sheet.duo-club .rig.busy{border-color:#72f7da}
+#sheet.duo-club .rig.busy span{color:#72f7da}
+#sheet.duo-club .rig.fault{border-color:#ff8676}
+#sheet.duo .clubBuy,#sheet.duo .clubStart{background:#75f2da;color:#121e33;padding:12px;border-radius:12px;font-size:13px;font-weight:700;width:100%;margin-top:7px;min-height:44px;text-align:left}
+#sheet.duo .clubBuy b{white-space:nowrap;margin:0;font-size:12px;color:#141940}
+#sheet.duo-club .fault .clubBuy{background:#ffa192}
+#sheet.duo-club .clubStart{text-align:center}
+#sheet.duo-club{--duo-ink:#f2f6ff;--duo-muted:#ccd5ff}
+#sheet.duo-club .duo-rail,#sheet.duo-club .duo-nav{color:#f3f6ff}
+#sheet.duo-club .duo-rail svg{color:#f3f6ff}
