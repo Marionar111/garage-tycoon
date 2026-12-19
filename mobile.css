@@ -68,3 +68,12 @@ body>canvas{display:block;width:100vw;height:100vh;height:100dvh}
  .touch-mode #touchAct{bottom:calc(138px + env(safe-area-inset-bottom))}
  .touch-mode #task{bottom:calc(191px + env(safe-area-inset-bottom))}
 }
+
+#hud #freeHop{position:absolute;bottom:calc(38px + env(safe-area-inset-bottom));right:calc(23px + env(safe-area-inset-right));width:62px;height:62px;display:grid;place-items:center;touch-action:manipulation;border:2px solid #fff9;border-radius:50%;background:#213033d1;color:white;font:700 29px system-ui;padding:0}
+#track{position:absolute;left:50%;top:24%;transform:translateX(-50%);width:min(485px,80vw);text-align:center;pointer-events:none}
+#beatLane{position:relative;background:repeating-linear-gradient(90deg,#0d1828ec 0 8%,#263349ef 8% 8.25%);height:48px;overflow:hidden;border:2px solid #fff7;border-radius:9px}
+#beatLane:before{content:"";position:absolute;inset:0 auto 0 12.41%;width:15.18%;background:#c9f93645;border-inline:2px solid var(--acid)}
+#beatLane span{position:absolute;top:50%;transform:translate(-50%,-50%);background:#f8fafc;color:#152341;border-radius:50%;font:900 20px/32px system-ui;width:32px}
+#beatLane .now{background:var(--acid)}#beatLane .hit{background:#45fdd5}
+#grade{display:inline-block;background:#111b26;color:var(--acid);padding:4px 12px}
+@media(max-height:500px){#track{top:22%;width:54vw}#beatLane{height:36px}#beatLane span{font-size:16px;line-height:24px;width:24px}}

@@ -5,7 +5,7 @@
  const controls=document.createElement('div');
  controls.id='touchControls';
  controls.innerHTML='<div id="touchStick" aria-hidden="true"><div class="touch-stick-tick"></div><div id="touchKnob"></div></div>'+
-  '<div class="touch-actions"><button type="button" id="touchPhone" aria-label="Открыть телефон"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2" stroke-linecap="round"/></svg>Телефон</button>'+
+  '<button id="freeHop" aria-label="Прыжок">↑</button><div class="touch-actions"><button type="button" id="touchPhone" aria-label="Открыть телефон"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2" stroke-linecap="round"/></svg>Телефон</button>'+
   '<button type="button" id="touchAct" hidden></button></div>'+
   '<div id="touchGuide" aria-hidden="true">Слева движение · жест по экрану: обзор</div>';
  hud.append(controls);
@@ -91,6 +91,7 @@
    else aim(e,look)}
  });
  use.addEventListener('click',()=>{if(play())interact()});
+ $('freeHop').addEventListener('click',jump);
  phone.addEventListener('click',()=>{if(play())openPage('home')});
  function end(e){
   if(e.pointerId===moveId)stopMove();

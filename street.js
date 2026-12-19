@@ -1,14 +1,8 @@
 'use strict';
 // Старые сохранения могли оставлять игрока посреди проезжей части.
-s.z=Math.min(s.z,4.8);
+s.z=Math.min(s.z,5.58);
 function streetTick(dt){
- traffic.forEach((v,i)=>{
-  let x=v.position.x,dir=i?-1:1;
-  let crossing=ticket&&Math.abs(v.position.z-auto.position.z)<3.6;
-  if(crossing&&dir*x<0&&Math.abs(x)<4.4)return;
-  v.position.x+=dir*dt*(i?7:5.7);
-  if(dir*(v.position.x-8)>40)v.position.x=8-dir*40
- });
+ moveTraffic(dt);
  tickClass(dt);
 }
 function walkPose(g,t,moving){
@@ -17,19 +11,13 @@ function walkPose(g,t,moving){
 function driveClient(g,dt,t){
  if(!ticket)return;
  const h=g.hero,carPos=auto.position;
- if(g.state==='parking'||g.state==='driving'){
-  const entering=g.state==='parking';
-  h.visible=false;
-  carPos.z+=dt*(entering?-3.4:3.6);
-  if(Math.abs(s.x)<1.48&&Math.abs(s.z-carPos.z)<2.47)s.x=s.x<0?-1.57:1.57;
-  if(entering&&carPos.z<=-.67){
-   carPos.z=-.67;g.state='exiting';g.exit=0
-  }else if(!entering&&carPos.z>10){
-   ticket=null;auto.visible=false;g.state=null;wait=7-s.rating
-  }
+ if(g.state==='ready'){waitForCar(g,dt,t);return}
+ if(g.state==='returning'){
+  if(walkPath(g,dt,t))g.state='boarding';
   return
  }
- if(g.state!=='boarding'&&g.state!=='exiting')return;
+ if(g.state!=='boarding'&&g.state!=='exiting'){moveClientCar(g,dt);return}
+
  const leaving=g.state==='boarding';
  g.exit=Math.min(1,Math.max(0,g.exit+dt*(leaving?-.72:.72)));
  let f=g.exit;
@@ -70,7 +58,7 @@ function loungeVisit(g,dt,t){
    m.scale.setScalar(Math.max(.01,Math.sin(r*3.1))*1.23)
   });
   if(!g.rest){
-   vapor.visible=hose.visible=false;h.position.y=0;walkPose(g,t,false);
+   vapor.visible=hose.visible=false;sit(g,false);walkPose(g,t,false);
    g.state='fromSofa';g.route=[[8.33,-3.15],[8.33,-.32],[9.9,.26]]
   }
   return true
@@ -84,9 +72,9 @@ function loungeVisit(g,dt,t){
    h.rotation.y=0;walkPose(g,t,false);
    if(g.state==='toSofa'){
     g.state='seated';g.rest=20;h.position.y=.23;
-    g.limbs[0].rotation.x=g.limbs[2].rotation.x=-1.42;
+    sit(g,true,.23);
     hose.visible=true
-   }else g.state='out'
+   }else leaveStreet(g)
   }
  }else{h.position.x+=dx*step/d;h.position.z+=dz*step/d}
  return true

@@ -36,7 +36,7 @@
 #sheet.duo button:focus-visible{outline:2px solid #418eea;outline-offset:2px}
 #sheet.duo .primary,#sheet.duo .mine{background:var(--duo-action);color:#fff;font-weight:730}
 #sheet.duo-beta .primary{color:#152f26}
-#sheet.duo .duo-rail{display:flex;flex-direction:column;align-items:center;min-height:0;gap:8px;padding:12px 3px 9px;border-left:1px solid #6c82822c;background:var(--duo-rail);overflow-y:auto;scrollbar-width:none;color:var(--duo-ink)}
+#sheet.duo .duo-rail{display:flex;flex-direction:column;align-items:center;min-height:0;gap:8px;padding:12px 3px 9px;border-left:1px solid #6c82822c;background:var(--duo-rail);overflow:hidden;scrollbar-width:none;color:var(--duo-ink)}
 #sheet.duo .duo-rail::-webkit-scrollbar{display:none}
 #sheet.duo .duo-camera{width:15px;height:29px;flex:none;border-radius:12px;background:#0a1014;position:relative}
 #sheet.duo .duo-camera:after{content:"";position:absolute;top:5px;left:4px;width:7px;height:7px;border-radius:50%;background:radial-gradient(circle,#7793ad,#132433 70%)}
@@ -138,7 +138,7 @@
 #sheet.duo .pills button{border-radius:20px;min-height:35px;font-size:13px;font-weight:650;padding:7px 10px;background:#e8edf2}
 #sheet.duo .pills button.chosen{color:white;background:var(--duo-action)}
 #sheet.duo-home .duo-launcher{order:-1}
-#sheet.duo-home .duo-notes{max-height:160px;overflow:auto}
+#sheet.duo-home .duo-notes{max-height:none;overflow:visible}
 #sheet.duo-home .duo-app{font-size:clamp(10px,2.7cqw,13px)}
 #sheet.duo-hh{--duo-bg:#fff;--duo-action:#ce2b41}
 #sheet.duo-hh .duo-person{display:grid;grid-template-columns:46px 1fr;border-bottom:1px solid #dadfe6;border-radius:0;padding:12px 0}
@@ -167,3 +167,31 @@
 #sheet.duo-maps .duo-map{border-radius:8px;min-height:200px}
 #sheet.duo-maps .duo-rating{margin-top:-22px;position:relative}
 #sheet.duo-beta .duo-bank:after{content:"••••   2040                DUO";white-space:pre;font:600 14px monospace}
+#sheet.duo-home .duo-notes{padding:10px 0;background:none;border-radius:0}
+#sheet.duo-home .duo-notes p{border-bottom:1px solid #2d4d4536;padding:10px 0;margin:0;color:#142d37;font-size:14px}
+#sheet.duo-home .moreNotes{background:none;color:#105575;font-weight:650;padding:7px 0}
+#sheet.duo .duo-rail{padding:8px 2px;gap:4px}
+#sheet.duo .duo-nav{background:transparent}
+#sheet.duo .duo-gesture{height:min(40px,6vh)}
+@media(max-height:415px){
+ #sheet.duo .duo-rail{padding:3px 0;gap:2px}
+ #sheet.duo .duo-controls{gap:0}
+ #sheet.duo .duo-status svg,#sheet.duo .duo-status span{display:none}
+ #sheet.duo .duo-nav{min-height:32px;height:clamp(32px,11vh,43px)}
+}
+#sheet.duo-ads .leaseList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:16px;margin-top:12px}
+#sheet.duo-ads .leaseList article{min-width:0;border-bottom:1px solid #dfe4ea}
+#sheet.duo-ads .leaseList article>div{position:relative}
+#sheet.duo-ads .leaseList img{display:block;width:100%;border-radius:11px;aspect-ratio:640/392}
+#sheet.duo-ads .leaseList section{display:block;padding:9px 0}
+#sheet.duo-ads .leaseList h3{color:#1474be;font-size:16px;margin:6px 0}
+#sheet.duo-ads .leaseList strong{font-size:21px}
+#sheet.duo-ads .leaseList .row{background:#0878ce;color:white}
+#sheet.duo-ads .leaseList .row small{color:white}
+#sheet.duo-ads .leaseList div small{position:absolute;top:10px;left:8px;padding:5px 9px;border-radius:6px;color:white;background:#122831e6}
+#sheet.duo-home .duo-app{font-size:clamp(10px,2.4cqw,12px)}
+#sheet.duo-home .duo-launcher{align-content:start}
+#sheet.duo-home .duo-app>span:last-child{line-height:1.15}
+#sheet.duo-home .duo-notes h3{margin:0 0 4px}
+#sheet.duo-home .duo-notes p{font-size:13px}
+#sheet.duo-home .duo-status span{color:inherit}

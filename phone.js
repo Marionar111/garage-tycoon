@@ -103,9 +103,10 @@ const duoIcon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 function appIcon([,name,dark,light,path]){
  return '<span class="duo-icon" style="--dark:'+dark+';--light:'+light+'">'+duoIcon(path)+'</span><span>'+name+'</span>'
 }
+let showAllNotes=false;
 function home(){
  return '<div class="duo-home-grid"><div><div class="duo-wallet"><small>БАЛАНС ИГРОКА</small><strong>'+rub(s.cash)+'</strong><p>'+s.jobs+' заказов · '+escapeHTML(s.name)+'</p></div><div class="duo-notes"><h3>Уведомления</h3>'+
- (s.notes.map(m=>'<p>'+escapeHTML(m)+'</p>').join('')||'<p>Пока тихо.</p>')+'</div></div>'+
+ (s.notes.slice(0,showAllNotes?6:2).map(m=>'<p>'+escapeHTML(m)+'</p>').join('')||'<p>Пока тихо.</p>')+(s.notes.length>2?btn(showAllNotes?'Свернуть':'Все уведомления · '+s.notes.length,()=>{showAllNotes=!showAllNotes;openPage('home')},'moreNotes'):'')+'</div></div>'+
  '<div class="duo-launcher" aria-label="Приложения">'+apps.map(a=>go(appIcon(a),a[0],'duo-app')).join('')+'</div></div>'+btn('Начать заново',reset,'duo-reset')
 }
 function reset(){if(confirm('Начать демо заново?')){localStorage.removeItem(key);onpagehide=null;onblur=null;location.reload()}}
@@ -117,16 +118,19 @@ const steps={
 
 };
 function rentals(){
- let out='<h3>ГСК «Ржавый Болт»</h3><div class="duo-table">';
+ let out='<div class="leaseList">';
+ const descriptions=['Детейлинг · 35 м²','Две зоны · под салон и лаунж','Спортивный зал · 7 батутов'];
  for(let i=0;i<3;i++){
-  const stage=[1,4,7][i],label='0'+(i+1)+' · '+names[i];
-  if(s.stage>stage)out+='<p>✓ '+label+' · в аренде</p>';
-  else if(s.stage===stage)out+=buy('Снять бокс №'+(i+1)+' · '+names[i],i===1?19000:12000,()=>{
-   s.stage++;note(i===1?'Бокс №2 твой! Купи стол на Складе.':'Бокс №3 открыт! Встань на правый батут.')
+  const stage=[1,4,7][i],price=[15000,19000,12000][i];
+  const status=s.stage>stage?'Арендовано':s.stage===stage?'Свободно':'Позже';
+  out+='<article><div><img src="box'+i+'.jpg" alt="'+names[i]+' · пример обстановки"><small>'+status+'</small></div><section><strong>'+rub(price)+'</strong><h3>Бокс №'+(i+1)+' · '+names[i]+'</h3><p>'+descriptions[i]+'</p>';
+  if(s.stage===stage)out+=buy('Снять бокс №'+(i+1)+' · '+names[i],price,()=>{
+   s.stage++;note(i===1?'Бокс №2 твой! Купи стол на Складе.':'Бокс №3 открыт! Набери группу на джампинг.')
   },'ads');
-  else out+='<p>'+label+' · '+(i===1?'открой детейлинг':'открой кальянную')+'</p>'
+  if(s.stage<stage)out+='<p>'+(i===1?'Сначала открой детейлинг':'Сначала открой кальянную')+'</p>';
+  out+='</section></article>'
  }
- return out+'</div><p>Дядя Миша · Боксы в ряд, ключи у сторожа. Платишь один раз за всю демоверсию.</p>'
+ return '<p>ГСК «Ржавый Болт» · разовый платёж. На фото пример обстановки.</p>'+out+'</div>'
 }
 function store(){
  if(s.stage===2)return '<p>Сначала убери весь хлам в гараже.</p>';
@@ -189,7 +193,7 @@ function appBody(id){
  case 'maps':return garageMap();
  case 'hh':return recruitment();
  case 'shop':return storefront();
- case 'tax':return '<article class="duo-receipt"><small>СЧЁТ · ГСК «РЖАВЫЙ БОЛТ»</small><hr><p>К оплате</p><strong>'+rub(s.tax)+'</strong><p>Уплачено '+rub(s.paid)+'</p><p>Следующие 1 500 ₽ через '+Math.ceil(s.time)+' с работы</p><hr>'+
+ case 'tax':return '<article class="duo-receipt"><small>СЧЁТ · ГСК «РЖАВЫЙ БОЛТ»</small><hr><p>К оплате</p><strong>'+rub(s.tax)+'</strong><p>Уплачено '+rub(s.paid)+'</p><p>Сегодня заработано '+rub(s.daily)+'</p><p>В полночь · 8% выручки за день</p><p>Прогноз '+rub(taxEstimate())+'</p>'+(s.lastBill?'<p>День '+s.lastBill.day+' · начислено '+rub(s.lastBill.amount)+'</p>':'')+'<hr>'+
  btn('<span>Автооплата</span><span class="duo-switch'+(s.auto?' on':'')+'">'+(s.auto?'Вкл.':'Выкл.')+'</span>',()=>{s.auto=!s.auto;save();openPage(id)},'row duo-autopay')+
  (s.tax?btn('Оплатить',()=>{payTax();openPage(id)},'primary'):'')+'</article>';
  default:return chat(id)

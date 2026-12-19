@@ -4,10 +4,23 @@ const $=id=>document.getElementById(id), T=THREE, key='garage3d_story2';
 const touchInput={x:0,z:0,tool:false,active:false,reset:null,showAction:null};
 const coarsePointer=typeof matchMedia==='function'&&matchMedia('(pointer: coarse)').matches;
 let s={clock:480,orders:0,nailStaff:false,barStaff:false,cash:50000,stage:0,name:'',chats:[],clean:[],jobs:0,x:0,z:6,decor:[0,0,0],yaw:0,pitch:-.08,
- foam:10,polish:12,coals:10,workers:0,sofa:false,neon:false,reviews:[],rating:3.5,tax:0,time:90,auto:false,paid:0,notes:[]};
+ foam:10,polish:12,coals:10,workers:0,sofa:false,neon:false,reviews:[],rating:3.5,tax:0,auto:false,paid:0,notes:[]};
 try{Object.assign(s,JSON.parse(localStorage.getItem(key)))}catch{}
 if(s.up)Object.assign(s,{x:16,z:1,yaw:0,pitch:-.3});
 delete s.up;
+s.daily??=0;
+s.lastBill??=null;
+delete s.time;
+function taxEstimate(){return Math.round(s.daily*.08)}
+function closeBusinessDay(day){
+ const amount=taxEstimate();
+ s.lastBill={day,amount,sales:s.daily};s.daily=0;s.tax+=amount;
+ if(s.stage>=4){
+  if(amount&&s.auto&&s.cash>=s.tax)payTax();
+  else note('День '+day+' · налог '+rub(amount));
+ }
+ sync()
+}
 s.skill??=s.workers>1?2:0;
 s.workers=Number(!!s.workers);
 s.furn??={};
@@ -36,7 +49,9 @@ const bulbs=[0,8,16].map(x=>{let l=new T.PointLight(0xffefcf,13,9);l.position.se
 const night=new T.Color(0x101731),day=new T.Color(0x98cdee),dusk=new T.Color(0xfba974);
 let minute=-1;
 function clockTick(dt){
+ const before=Math.floor(s.clock/1440);
  s.clock+=dt*4;
+ if(Math.floor(s.clock/1440)>before)closeBusinessDay(before+1);
  if(minute===Math.floor(s.clock))return;
  minute=Math.floor(s.clock);
  let h=Math.floor(minute/60)%24,light=T.MathUtils.clamp((Math.cos((minute%1440-780)*Math.PI/720)+.18)*2,0,1);
@@ -80,13 +95,15 @@ function car(p,x,z,c){
 }
 let seed=53;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 obj(scene,0x809376,5,-.35,0,150,.5,110);
-obj(scene,0x566270,6,-.15,7,100,.28,9);
-obj(scene,0xa9a59a,5,-.085,2,70,.17,4.5);
-for(let i=-16;i<38;i+=3)obj(scene,white,i,.002,8,1.57,.015,.1);
-for(let i=-11;i<30;i+=4){
- obj(scene,0xada997,i,.03,4.18,3.94,.12,.19);
- obj(scene,0x847f79,i+2,.006,3,.025,.01,2.25)
+obj(scene,0x566270,6,-.15,8.75,100,.28,6);
+obj(scene,0xb7b4ab,5,-.085,2.85,100,.17,6);
+obj(scene,0xb7b4ab,5,-.085,12.42,100,.17,1.58);
+for(let i=-17;i<38;i+=3)if(Math.abs(i-12)>2)obj(scene,white,i,.002,8.75,1.57,.015,.1);
+for(let i=-15;i<35;i+=2){
+ if(Math.abs(i)>2&&Math.abs(i-12)>1)obj(scene,0xe3dfcd,i,.03,5.8,1.96,.105,.17);
+ obj(scene,0x89857e,i+1,.005,3.98,.02,.008,3.6)
 }
+for(let j=0;j<9;j++)obj(scene,white,12,.006,6.11+j*.645,2.75,.012,.34);
 for(let i=-36;i<46;i+=3){
  let h=3+rand()*9;
  obj(scene,[0x948e87,0x788591,0xb77956][Math.floor(rand()*3)],i,h/2,-24-rand()*6,3.5,h,6);
@@ -100,7 +117,7 @@ for(let x of [-7,24]){
  obj(scene,glass,x,1.9,2,4,1.7,.1);
  for(let i=-2;i<=2;i++)obj(scene,white,x+i,1.9,2.1,.06,1.7,.1)
 }
-const traffic=[car(scene,-6,6.1,0xf5ae36),car(scene,24,9.8,teal)];
+const traffic=[car(scene,6,7.23,0xf5ae36),car(scene,24,10.22,teal)];
 traffic.forEach((v,i)=>{v.rotation.y=i?-Math.PI/2:Math.PI/2;v.traverse(o=>o.castShadow=false)});
 const regularCars=[
  {name:'ВАЗ-2106 «Шестёрка»',color:0x992d21,baseReward:2800},
@@ -168,7 +185,9 @@ for(let j of [-1,1]){
  obj(hero,dark,j*.15,1.7,.3,.065,.09,.03);
  obj(hero,dark,j*.078,1.23,.24,.023,.24,.025);
  let leg=group(hero,j*.18,.7,0),arm=group(hero,j*.41,1.32,0);limbs.push(leg,arm);
- obj(leg,0x33587b,0,-.28,0,.275,.58,.35);obj(leg,dark,0,-.59,.05,.31,.19,.46);obj(leg,white,0,-.67,.05,.32,.06,.47);
+ obj(leg,0x33587b,0,-.16,0,.275,.34,.35);
+ const knee=group(leg,0,-.31,0);leg.knee=knee;
+ obj(knee,0x33587b,0,-.124,0,.27,.27,.335);obj(knee,dark,0,-.28,.05,.31,.19,.46);obj(knee,white,0,-.36,.05,.32,.06,.47);
  obj(arm,cloth,0,-.26,0,.21,.56,.38);obj(arm,skin,0,-.6,0,.19,.19,.28)
 }
 obj(hero,0x864532,0,1.54,.3,.13,.025,.02);
@@ -178,6 +197,7 @@ hero.scale.setScalar(.85);return {hero,limbs,x}
 }
 // ГСК
 for(let j=-4;j<8;j++){
+ if(j===2)continue;
  let a=group(scene,j*6,0,15);a.rotation.y=Math.PI;
  obj(a,0xab8063,0,2,0,6,4,4);obj(a,metal,0,4,0,6,.2,4.4);
  obj(a,j%2?dark:teal,0,1.65,2.1,5,3.3,.12);sign(a,'ГСК   /   '+(j+21),0,3.63,2.2,1.6,.41)
@@ -207,8 +227,12 @@ for(let j=0;j<5;j++){cyl(nails,[red,teal,gold,pink,violet][j],.12+j*.23,1.24,0,.
 const bowl=group(lounge,.91,-.56,-.49);
 cyl(bowl,metal,0,.83,0,.18,.55);cyl(bowl,white,0,1.06,0,.6,.11);
 cyl(bowl,teal,0,1.34,0,.26,.45);cyl(bowl,gold,0,1.88,0,.062,.76);cyl(bowl,dark,0,2.19,0,.31,.05);cyl(bowl,red,0,2.3,0,.14,.17);
-let sofa=group(scene,-3,0,-2.8),neon=group(scene);
-obj(sofa,teal,0,.43,0,1,.76,2.24);obj(sofa,teal,-.47,.96,0,.22,.85,2.24);
+let sofa=group(scene,3.12,0,-.16),neon=group(scene);
+obj(sofa,teal,0,.25,0,.95,.45,2.26);obj(sofa,teal,.39,.8,0,.2,.91,2.26);
+for(let side of [-1,1]){
+ obj(sofa,0x43b5a8,-.08,.525,side*.493,.73,.11,.95);
+ obj(sofa,teal,-.04,.58,side*1.08,.9,.42,.18)
+}
 for(let j of [-1,1])obj(neon,0x33ffee,3.17*j,2.25,2.1,.072,3.8,.08).material.emissive.setHex(0x13cabc);
 const guests=[person(2.04,teal),person(6.1,pink),person(9.9,0x9463fc)];
 const auto=group(scene,0,0,-1.5);
@@ -244,7 +268,7 @@ function sync(){
  renderer.shadowMap.needsUpdate=true;save()
 }
 function earn(sum,review,source=0){
- sum+=s.neon?500:0;s.cash+=sum;s.jobs++;
+ sum+=s.neon?500:0;s.cash+=sum;s.daily+=sum;s.jobs++;
  s.stats.count[source]++;s.stats.sales[source]+=sum;record(['Детейлинг','Маникюр','Кальянная','Джампинг'][source],sum);
  let stars=s.sofa?5:3+s.jobs%3;
  s.rating=Math.round((s.rating*3+stars)*2.5)/10;
@@ -252,9 +276,11 @@ function earn(sum,review,source=0){
  note('+'+rub(sum)+' · Новый отзыв в МКартах');sync()
 }
 function arrive(i){
- let g=guests[i];g.hero.visible=true;g.hero.position.z=8.5;g.work=0;g.state='in';g.hero.rotation.y=Math.PI;
+ let g=guests[i];g.work=0;g.state='in';
+ if(i){enterStreet(g,i===1?6.1:9.9,i===1?-.77:-.34,i===1?-.47:.46);return}
  if(!i){
-  g.hero.visible=false;g.state='parking';auto.position.z=9;auto.visible=true;
+  g.hero.visible=false;g.state='approach';auto.position.set(-23,0,7.23);auto.rotation.y=Math.PI/2;auto.visible=true;
+  g.walk=[];g.seat=false;g.pause=0;
   ticket=regularCars[s.orders%regularCars.length];progress=0;
   startDetail()
  }
@@ -262,7 +288,8 @@ function arrive(i){
 function depart(i){
  let g=guests[i];g.hero.rotation.y=0;
  if(i===2){g.state='toSofa';g.route=[[8.33,-.32],[8.33,-3.15],[9.72,-3.43]];return}
- g.state=i?'out':'boarding'
+ if(i===1){leaveStreet(g);return}
+ sit(g,false);g.state='returning';g.walk=[[2.18,-.81]]
 }
 const crew=[person(-1.85,0xf5b629),person(6.1,0xf0f0ea),person(9.9,0x353547)];
 crew.forEach(({hero},i)=>{
@@ -276,7 +303,9 @@ guests[2].cool=18;
 function staffTick(dt){
  crew.forEach(({hero,limbs},i)=>{
  hero.visible=!![s.workers,s.nailStaff,s.barStaff][i];
- let working=guests[i].state==='ready';
+ if(i===0)return;
+  if(i===1){manicurePose(crew[1],false,guests[i].state==='ready');return}
+  let working=guests[i].state==='ready';
  limbs[1].rotation.x=working?-1.25+.27*Math.sin(performance.now()*.009):0;
  limbs[3].rotation.x=working?-1.15:0
  });
@@ -293,20 +322,20 @@ function tickGuests(dt,t){
  if(i===0){driveClient(g,dt,t);return}
  if(i===2&&loungeVisit(g,dt,t))return;
  if(!g.state){h.visible=false;if(s.stage>=i+5&&(g.cool=(g.cool||0)-dt)<=0)arrive(i);return}
- let dir=g.state==='in'?-1:g.state==='out'?1:0;
- if(dir){
- h.position.z+=dir*dt*3.3;
- g.limbs.forEach((l,k)=>l.rotation.x=Math.sin(t*.012)*[.57,-.52,-.57,.52][k]);
- if(h.position.z<=-.34){g.state='ready';
- if(i===2)note('Кальянная · пришёл гость');
- h.rotation.y=0;g.limbs.forEach(l=>l.rotation.x=0)}
- if(h.position.z>9){g.state=null;g.cool=i===2?38+rand()*32:7-s.rating;h.visible=false}
+ if(g.state==='in'||g.state==='out'){
+  if(walkPath(g,dt,t)){
+   if(g.state==='in'){
+    g.state='ready';h.rotation.y=0;
+    if(i===2)note('Кальянная · пришёл гость')
+   }else{g.state=null;g.cool=i===2?38+rand()*32:7-s.rating;h.visible=false}
+  }
  }
+ if(i===1&&g.state==='ready')manicurePose(g,true,true);
  });
-  wait-=dt;staffTick(dt);
+  wait-=dt;staffTick(dt);detailWorker(dt,t);
  if(s.workers){
  if(!ticket&&wait<=0&&(!needsFoam()||s.foam>=.12))arrive(0);
- if(guests[0].state==='ready')workAt(targets.findIndex(o=>o.left),dt*(1+.25*s.skill)*(polishing?.24:1.55))
+
  }
 }
 function context(){
@@ -326,7 +355,7 @@ function context(){
  if(!ticket&&needsFoam()&&s.foam<.12&&s.cash<1500)return ['Дядя Миша делится остатками','Забрать 3 л пены',()=>{s.foam=3;sync()}];
  if(!ticket)return wait>0?['Следующий клиент через '+Math.ceil(wait)+' с']:['Детейлинг · пена '+s.foam+' л','Принять клиента',()=>{
  arrive(0)}];
- if(guests[0].state!=='ready')return [({parking:'Машина заезжает…',exiting:'Водитель выходит…',boarding:'Водитель садится…',driving:'Клиент уезжает…'})[guests[0].state]];
+ if(guests[0].state!=='ready')return [({approach:'Клиент едет по улице…',turn:'Клиент паркуется…',returning:'Водитель идёт к машине…',merge:'Выезд на дорогу…',away:'Клиент уезжает…',parking:'Машина заезжает…',exiting:'Водитель выходит…',boarding:'Водитель садится…',driving:'Клиент уезжает…'})[guests[0].state]];
  if(phase==='foam'&&s.foam<.12&&targets.some(t=>t.left===1)&&s.cash<1500)return ['Дядя Миша делится остатками','Забрать 2 л пены',()=>{s.foam=2;sync()}];
  if(phase==='foam'&&s.foam<.12&&targets.some(t=>t.left===1))return ['Нет пены','Заказать на Складе',()=>openPage('store')];
  return detailPrompt()
@@ -346,9 +375,11 @@ function context(){
  return [x<8?'← Детейлинг　 •　Пикми-зал →':'← Пикми-зал　 •　Джампинг →','Телефон',()=>openPage('home')]
 }
 function valid(x,z){
- if(bounce.y>0&&!onMat(x,z))return false;
- if(x< -4.55||x>20||z>Math.max(4.86,s.z)||z< -4)return false;
- if(ticket&&Math.abs(x)<1.48&&Math.abs(z-auto.position.z)<2.47)return false;
+ if(lesson.mode==='live'&&onMat()&&!onMat(x,z))return false;
+ if(x< -4.55||x>20||z>Math.max(5.66,s.z)||z< -4)return false;
+ if(ticket&&Math.abs(x-auto.position.x)<1.48&&Math.abs(z-auto.position.z)<2.47)return false;
+ if(s.sofa&&x>2.36&&x<3.65&&z<1.17&&z> -1.5)return false;
+ if(s.stage>=6&&Math.hypot(x-6.1,z+.77)<.69)return false;
  if(z>2.43)return true;
  if(Math.abs(x)<2.78)return s.stage<4||z> -1.99||Math.abs(x)<2.05;
  if(s.stage>=8&&Math.abs(x-16)<2.78)return z> -1.05;
@@ -361,7 +392,7 @@ onkeydown=e=>{
  if(e.target.tagName==='INPUT'||e.repeat)return;
  if(['KeyT','Escape'].includes(e.code)){if(play()){if(e.code==='Escape')releaseMouse();if(e.code==='KeyT')openPage('home')}else if(s.stage>=2)closePage();return}
  if(!play())return;
- if(e.code==='Space'&&onMat()){e.preventDefault();interact();return}
+ if(e.code==='Space'){e.preventDefault();jump();return}
  if(e.code==='KeyM'&&lesson.mode==='live'){lesson.muted=!lesson.muted;return}
  keys.add(e.code);if(e.code==='KeyE')interact()
 };
@@ -402,15 +433,15 @@ function frame(now){
  let x=s.x+(a*c+b*d)*v,z=s.z+(b*c-a*d)*v;
  if(valid(x,s.z))s.x=x;if(valid(s.x,z))s.z=z;
  walking=a||b?walking+dt*10:0;
- streetTick(dt);clockTick(dt);tickGuests(dt,now);
- if(s.stage>=4&&(s.time-=dt)<=0){s.time=90;s.tax+=1500;if(s.auto&&s.cash>=s.tax+1500)payTax();else note('Налог · к оплате '+rub(s.tax));sync()}
+ streetTick(dt);clockTick(dt);tickGuests(dt,now);tickJump(dt);
  let [hint,label,fn]=context();action=fn;
  if(hint+label!==lastHint){$('hint').textContent=hint;$('use').hidden=!fn;$('use').textContent=fn===useTool?label:'E   /   '+label;$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}
  }
  s.pitch=Math.max(-1.32,Math.min(1.32,s.pitch));
  const stepUp=action===useTool&&Math.abs(s.x)>1.34&&Math.abs(s.z-auto.position.z)<1.9;
  cameraHeight+=((stepUp?2.16:1.62)-cameraHeight)*Math.min(1,dt*7);
- camera.position.set(s.x,(onMat()?.34:0)+bounce.y+cameraHeight+Math.sin(walking)*.036,s.z);
+ camera.position.set(s.x,(onMat()?.34:0)+bounce.y+freeJump.y+cameraHeight+Math.sin(walking)*.036,s.z);
+ updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
  aimTool(dt,now);renderer.render(scene,camera);requestAnimationFrame(frame)
