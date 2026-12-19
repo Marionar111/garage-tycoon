@@ -191,6 +191,7 @@ function report(){
  const a=s.stats,total=a.sales.reduce((x,y)=>x+y,0),n=a.count.reduce((x,y)=>x+y,0);
  return '<div class="revenue"><small>ВЫРУЧКА</small><strong>'+rub(total)+'</strong><p>Средний чек '+rub(n?Math.round(total/n):0)+'</p></div>'+
  '<div class="chart">'+['Детейлинг','Маникюр','Кальянная','Джампинг','ПК-клуб'].map((name,i)=>'<div>'+name+' × '+a.count[i]+'<b>'+rub(a.sales[i])+'</b><i style="width:'+100*a.sales[i]/Math.max(...a.sales,1)+'%"></i></div>').join('')+'</div>'+
+ (a.equipment?'<p>Из них за ТВ и приставку <b>'+rub(a.equipment)+'</b></p>':'')+
  (district.bonus?'<p>Премии двора <b>'+rub(district.bonus)+'</b></p>':'')+
  '<p>Покупки и аренда <b>'+rub(a.spent)+'</b></p><p>Налоги <b>'+rub(a.taxes)+'</b></p><p>Итого <b>'+rub(total+district.bonus-a.spent-a.taxes-(a.interest||0))+'</b></p>'+
  '<p>Проценты по закрытым кредитам <b>'+rub(a.interest||0)+'</b></p><p>Рекорд дня <b>'+rub(Math.max(s.daily,s.recordDay||0))+'</b></p><small>Без тела кредита'+(a.prior?' · до обновления выполнено заказов: '+a.prior:'')+'</small><h3>Операции</h3>'+
@@ -312,14 +313,14 @@ function renderPhone(id){
  '<div class="duo-view">'+adPanel+'<main class="duo-main">'+mainContent+'</main></div></div>'+rail+'</div>';
 }
 function startService(i){
- service={paint:'#de367c',done:[],want:Math.floor(Math.random()*4),heat:0,smoke:0};
+ service={paint:'#de367c',done:[],want:i===2?guests[2].persona.want:0,heat:0,smoke:0};
  openPage(i===1?'nail':'mix')
 }
 function finish(i,amount,msg){depart(i);earn(amount,msg,i);closePage()}
 function serviceUI(){
  const id='mix';
  let q=service,out='';
- out='<h2>Кальянная</h2><p>'+hookahFlavors[q.want].req+'</p>';
+ out='<h2>Кальянная · '+guests[2].persona.name+'</h2><p>'+hookahFlavors[q.want].req+'</p>';
  if(q.pick==null)out+=hookahFlavors.map((v,i)=>btn(v.name,()=>{q.pick=i;openPage(id)})).join('');
  else if(!(q.coals>=3))out+='<p>Переложи три уголька щипцами на чашу.</p>'+[1,2,3].map(n=>btn(q['coal'+n]?'✓ На чаше':'◈  Уголь '+n,()=>{if(!q['coal'+n]){q['coal'+n]=true;q.coals=(q.coals||0)+1;openPage(id)}})).join('')
  else out+='<b>'+hookahFlavors[q.pick].name+'</b><p>Прогрев · цель 65–95%</p><progress max="100" value="'+q.heat+'"></progress>'+btn('Раздуть угли · '+q.heat+'%',()=>{q.heat+=18;if(q.heat>95){q.heat=25;toast('Перегрев! Сброс до 25%')}openPage(id)})+(q.smoke===100?btn('Подать гостю',()=>{s.coals--;finish(2,q.pick===q.want?6500:4200,q.pick===q.want?'Микс шикарный. Аромат шин в подарок.':'Вкус перепутали!')},'primary'):q.heat>=65?btn('Раскурить · '+q.smoke+'%',()=>{

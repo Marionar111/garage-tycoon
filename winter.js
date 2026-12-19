@@ -42,7 +42,7 @@ obj(pickup,zzoak,.92,1.28,-1.41,.59,.38,.53);
 obj(pickup,zzviolet,.92,1.28,-1.41,.11,.39,.54);
 const clerk=person(.05,zzviolet);
 clerk.hero.position.set(.05,.15,19.5);clerk.hero.rotation.y=Math.PI;
-obj(clerk.hero,white,.16,1.29,.27,.19,.115,.016);
+
 const counterLamp=new T.PointLight(0xffdfb1,4.2,4.6);
 counterLamp.position.set(0,2.38,17.92);scene.add(counterLamp);
 obj(pickup,zzplum,0,.031,-2.46,3.38,.014,1.17);

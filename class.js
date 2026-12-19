@@ -13,25 +13,8 @@ sign(gym,'ДЖАМПИНГ  40+',0,3,-5.61,4,.65);
 const dancers=uniforms.map((c,i)=>{
  let x=1.93*(i%3-1)+(i<3?.46:-.46),z=i<3?-4.32:-2.19;
  trampoline(x,z,c,.87);
- let g=person(16+x,c),hair=[0xbab9af,0x863e2e,0xd7d1c5,0x8e8279,0x5c4337,0xc69762][i];
- g.hero.children[4].visible=false;
- // The walking shadow would otherwise spin in midair.
- g.shadow=g.hero.children[g.hero.children.length-1];
- g.hero.children[3].material=mats.get(hair)||new T.MeshStandardMaterial({color:hair});
- g.hero.visible=false;g.hero.scale.set(.88+i%3*.045,.79+i%2*.055,.9);
- obj(g.hero,hair,0,2.035,0,.8,.29,.72);
- obj(g.hero,hair,0,1.82,-.26,.84,.59,.34);
- obj(g.hero,hair,0,2.27,-.23,.22,.21,.23,new T.IcosahedronGeometry(1,1));
- obj(g.hero,c,0,.78,0,.77,.32,.55);
- obj(g.hero,white,0,.691,0,.78,.06,.56);
- for(let j of [-1,1]){
-  obj(g.hero,hair,j*.36,1.8,0,.104,.39,.45);
-  if(i%2===0)obj(g.hero,0x403448,j*.15,1.69,.314,1,1,1,new T.TorusGeometry(.117,.017,5,16));
-  obj(g.hero,0xd69578,j*.216,1.604,.302,.084,.013,.012)
- }
- if(i%2===0)obj(g.hero,dark,0,1.7,.316,.082,.021,.015);
- g.hero.traverse(o=>o.castShadow=false);
- return {...g,px:16+x,pz:z}
+ const g=person(16+x,c);g.hero.visible=false;
+ return Object.assign(g,{px:16+x,pz:z})
 });
 for(let j of [-1,1]){
  obj(gym,dark,j*3.13,.77,-5.06,.87,1.54,.59);

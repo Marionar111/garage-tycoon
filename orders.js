@@ -4,10 +4,13 @@ s.styles??={};
 s.extras??={};
 s.baskets??=0;
 s.shots??=0;
+const tvBonus=650,padBonus=1200;
 const products=[
  ['sofa',0,'Диван',4000,'Меньше жалоб'],
  ['neon',0,'Неон',6000,'+500 ₽ за авто'],
  ...furniture.map(([title,cost,room],i)=>['furn'+i,room,title,cost,['Мягкая обивка','Три полки','Дуб и сталь','Три секции'][i]]),
+ ['tv',0,'Телевизор',11500,'+'+rub(tvBonus)+' за каждое авто'],
+ ['loungePad',1,'Приставка с экраном',18900,'Кальянная · +'+rub(padBonus)+' за гостя'],
  ['tools',0,'Стойка инструментов',6800,'Мастер работает на 15% быстрее'],
  ['mirror',1,'Гримёрное зеркало',7500,'+400 ₽ за маникюр'],
  ['disco',2,'Диско-шар',9900,'+800 ₽ за занятие'],
@@ -30,6 +33,7 @@ for(const parcel of [...s.shipments]){
  s.shipments.splice(s.shipments.indexOf(parcel),1)
 }
 function orderGoods(p){
+ if(p.id==='loungePad'&&s.stage<7)return;
  if(s.failed||s.stage<[4,5,8][p.room]||installed(p)||orderFor(p.id))return;
  if(s.cash<p.cost)return toast('Не хватает '+rub(p.cost-s.cash));
  spend(p.title,p.cost);
@@ -56,6 +60,7 @@ function deliveryPanel(){
  btn('Заказать доставку <b>'+rub(batch.length*deliveryFee)+'</b>',bookCourier,'dispatchBtn')+'</section>'
 }
 function orderButton(p){
+ if(p.id==='loungePad'&&s.stage<7)return go('Сначала открой кальянную','store');
  if(installed(p))return '<p>✓ Установлено</p>';
  const item=orderFor(p.id);
  if(!item)return btn('Заказать<small>'+rub(p.cost)+'</small>',()=>orderGoods(p));
@@ -154,6 +159,8 @@ function artwork(bg,body){
  return '<svg class="cardpic" viewBox="0 0 160 108"><path fill="'+bg+'" d="M0 0h160v108H0z"/>'+body+'</svg>'
 }
 const extraArt={
+ tv:artwork('#bedfe2','<path stroke="#142537" stroke-width="5" d="m51 73-9 19m67-19 9 19"/><rect x="14" y="12" width="132" height="70" rx="4" fill="#141d31"/><path fill="#749de4" d="M19 17h122v60H19z"/><circle fill="#ffe998" cx="98" cy="39" r="15"/><path fill="#293d63" d="m19 66 40-28 25 19 31-10 26 15v15H19"/><path fill="#95debe" d="M19 61h122v16H19z"/><path fill="#34445a" d="M76 61h9l35 16H42"/><path stroke="#fff" stroke-dasharray="4" stroke-width="2" d="M80 61v16"/>'),
+ loungePad:artwork('#bdb9ec','<rect x="12" y="13" width="108" height="65" rx="4" fill="#161c33"/><path fill="#3c2a85" d="M17 18h98v55H17z"/><path stroke="#e097ff" stroke-width="2" stroke-dasharray="4" d="M66 18v55"/><path stroke-width="5" stroke="#88fff0" d="M25 35v19m82-27v16"/><circle cx="52" cy="48" r="4" fill="#fff"/><path fill="#18203f" d="M124 17h22v72h-22z"/><path fill="white" d="m117 12 13 4-2 74h-7zm25 5 10-6-3 78h-8z"/><path fill="#fbf8ee" stroke="#38354b" d="M38 85q4-30 20-20h22q17-10 19 22c1 19-16-3-18-4H56c-10 11-22 20-18 2"/><path stroke="#172031" stroke-width="3" d="M45 75h11m-6-6v11"/><circle fill="#e24f91" cx="87" cy="75" r="3"/>'),
  tools:artwork('#d6ede7','<rect x="26" y="12" width="108" height="84" rx="6" fill="#26465d"/>'+[0,1,2,3].map(i=>'<path stroke="#bedbe5" stroke-width="5" d="M'+(48+21*i)+' 34v39"/><circle cx="'+(48+21*i)+'" cy="30" r="7" fill="none" stroke="#bedbe5" stroke-width="4"/><rect x="'+(44+21*i)+'" y="58" width="8" height="23" rx="3" fill="#f3a847"/>').join('')),
  mirror:artwork('#fae3e7','<rect x="37" y="8" width="86" height="90" rx="25" fill="#b5d7e7" stroke="#ca9773" stroke-width="7"/><path stroke="#fff9" stroke-width="7" d="M54 56l35-35M56 77l48-48"/>'+[0,1,2,3].map(i=>'<circle cx="37" cy="'+(24+i*19)+'" r="5" fill="#fffee6"/><circle cx="123" cy="'+(24+i*19)+'" r="5" fill="#fffee6"/>').join('')),
  disco:artwork('#452b6f','<path stroke="white" d="M80 0v19"/><circle cx="80" cy="55" r="37" fill="#8b94f9"/>'+[0,1,2,3].map(i=>'<ellipse cx="80" cy="55" rx="37" ry="'+i*9+'" fill="none" stroke="#fff9"/><ellipse cx="80" cy="55" ry="37" rx="'+i*9+'" fill="none" stroke="#fff9"/>').join('')+'<path fill="white" d="M59 19l4 14 14 4-14 3-4 14-4-14-14-3 14-4z"/>')

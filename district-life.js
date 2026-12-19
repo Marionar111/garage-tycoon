@@ -5,12 +5,6 @@ courier.visible=false;
 courier.add(rider.hero);
 rider.hero.position.set(0,.146,0);
 rider.hero.rotation.x=.075;
-rider.limbs[1].rotation.x=rider.limbs[3].rotation.x=-1.24;
-obj(rider.hero,0xfa6b25,0,2.14,0,.83,.26,.76);
-obj(rider.hero,dark,0,1.93,.31,.8,.132,.093);
-obj(rider.hero,0x243852,0,1.19,-.49,.91,1,.54);
-obj(rider.hero,0xff8a30,0,1.18,-.78,.79,.74,.075);
-obj(rider.hero,white,0,1.18,-.83,.48,.112,.021);
 obj(courier,pcInk,0,.142,0,.266,.08,1.22);
 obj(courier,0xff7331,0,.73,.507,.064,1.13,.061).rotation.x=.075;
 obj(courier,pcInk,0,1.25,.553,.82,.078,.078);
@@ -51,14 +45,6 @@ function deliveryTick(dt){
  if(!courier.visible){delete s.foamRun;save()}
 }
 
-// Keep joints independent while combining the colours of each rigid body part.
-for(const g of [...neighbours,...clubGuests,clerk,host,rider]){
- mergeFixed(g.hero,g.limbs,true);
- for(const limb of g.limbs){
-  mergeFixed(limb,limb.knee?[limb.knee]:[],true);
-  if(limb.knee)mergeFixed(limb.knee,[],true)
- }
-}
 mergeFixed(courier,[rider.hero,...wheels14],true);
 
 // The ends of the street share the apartment textures and day/night cycle.

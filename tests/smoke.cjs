@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Начать поиск/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -295,3 +295,30 @@ s.firstLamps=true;
 if(serviceFor(0)[1]!=='lamps'||serviceFor(1)[1]!=='foam'||serviceFor(6)!==services[0])throw Error('Intro order');
 `);
 console.log("Yard bonus, saved signs, story completion and first service passed.");
+run(`
+{
+ s.stage=7;s.cash=90000;s.shipments=[];s.failed=false;s.raining=false;s.neon=false;s.workers=0;ticket=null;closePage();
+ const guest=guests[2];s.loungeQueue=[];let last=-1;
+ for(let block=0;block<3;block++){
+  const names=new Set();
+  for(let i=0;i<8;i++){
+   arrive(2);
+   if(last===s.lastLounge||persisted15.lastLounge!==s.lastLounge)throw Error('Repeated or unsaved lounge guest');
+   last=s.lastLounge;names.add(guest.persona.name)
+  }
+  if(names.size!==8)throw Error('Incomplete guest rotation')
+ }
+ if(guest.looks.size!==8)throw Error('Guest models not reused');
+ delete s.extras.tv;delete s.extras.loungePad;sync();
+ s.stage=6;orderGoods(goods('loungePad'));if(s.shipments.length)throw Error('Lounge is closed');
+ s.stage=7;orderGoods(goods('tv'));orderGoods(goods('loungePad'));closePage();
+ if(garageTV.unit.visible||gameTV.unit.visible||s.shipments.length!==2)throw Error('Early equipment');
+ s.clock+=101;orderTick();s.x=0;s.z=18;interact();s.x=0;s.z=3;interact();
+ if(!garageTV.unit.visible||gameTV.unit.visible)throw Error('Pickup installation');
+ bookCourier();closePage();s.clock+=41;orderTick();
+ if(!gameTV.unit.visible||s.shipments.length)throw Error('Courier installation');
+ const before=s.cash,day=s.daily,extra=s.stats.equipment||0;earn(3000,'test',0);earn(3250,'test',2);
+ if(s.cash-before!==8100||s.daily-day!==8100||s.stats.equipment-extra!==1850)throw Error('Equipment revenue')
+}
+`);
+console.log('Guest rotation, model reuse, TV pickup, console delivery and equipment revenue passed.');

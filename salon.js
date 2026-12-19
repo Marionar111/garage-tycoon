@@ -12,25 +12,12 @@ const roundDetail=new T.SphereGeometry(1,28,18);
 function oval(parent,color,x,y,z,w,h,d){
  const m=obj(parent,color,x,y,z,w,h,d,roundDetail);m.castShadow=false;return m
 }
-const bun=oval(guests[1].hero,0x522b21,0,2.17,-.193,.29,.26,.29);
-const specs=group(guests[1].hero,0,1.7,.32);
-for(const j of [-1,1])obj(specs,0x261f2d,j*.155,0,0,1,1,1,new T.TorusGeometry(.117,.014,5,24));
-obj(specs,0x261f2d,0,0,0,.088,.023,.02);
 function styleGuest(g){
  const index=s.nextClient??0;
  s.nextClient=(index+1+Math.floor(Math.random()*(clients.length-1)))%clients.length;
- const [name,skin,hair,shirt]=clients[index],c=g.hero.children;
- g.persona={name,skin,hair,shirt};
- g.hero.scale.set(.81+index*.024,.835+(index%3)*.035,.85);
- for(const m of [c[3],c[4],c[5],bun,c[c.length-4]])m.material=solid8(hair);
- c[2].material=solid8(skin);c[0].material=solid8(shirt);
- for(let k of [1,3]){
-  g.limbs[k].children[0].material=solid8(shirt);
-  g.limbs[k].children[1].material=solid8(skin)
- }
- bun.visible=index===1||index===3;specs.visible=index===0||index===4;
- c[c.length-4].scale.y=index%2?.54:1.04;
- c[c.length-3].visible=index%2===0
+ const [name,skin,hair,shirt]=clients[index];
+ dress(g,{name,skin,hair,shirt,style:['bob','bun','waves','ponytail','bob'][index],female:true,
+  glasses:index===0||index===4,height:.81+.014*index,fit:index%3});
 }
 // The hand is in world space on the salon desk. View from the technician's chair.
 const nailDesk=group(scene,6.13,1.13,-1.59);

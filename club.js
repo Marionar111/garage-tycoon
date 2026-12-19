@@ -16,9 +16,7 @@ const waitingGuest=()=>club.sessions.find(a=>a?.phase==='waiting');
 const clubReady=()=>club.open&&club.pcs===4&&club.vip&&club.console&&club.admin&&club.snacks;
 const clubGuests=seats.map((p,i)=>{
  const g=person(p.x,[0x21a99c,0xed704a,0x405eac,0xe3b643,0x843cc5,0x963c58,0x386077][i]);
- const h=g.hero;h.visible=false;
- for(const j of [-1,1])obj(h,0x1d1c30,.39*j,1.79,0,.13,.34,.32);
- obj(h,0x252842,0,2.18,0,.83,.08,.14);
+ g.hero.visible=false;
  return g
 });
 function clubRoute(i){
@@ -212,7 +210,7 @@ obj(clubHall,pcInk,29.3,1.33,.52,.78,.47,.12);
 obj(clubHall,pcInk,29.3,1.15,.51,.09,.27,.12);
 const host=person(28.34,0x7655f5);
 host.hero.position.set(28.34,.04,-.29);
-obj(host.hero,white,.14,1.25,.273,.17,.126,.024);
+
 // Ribbed walls, overhead cable trays and an illuminated VIP entrance.
 for(let j of [-1,1]){
  for(let n=0;n<11;n++){
@@ -325,7 +323,7 @@ function syncClub(){
   screen.material=pcScreens[club.faults[i]?2:club.sessions[i]?.phase==='playing'?1:0]
  })
 }
-restoreClub();
+
 
 // A small bus stop opposite the club and neighbours passing through the district.
 const stop13=group(scene,24,0,14.58);
@@ -342,10 +340,6 @@ mergeFixed(stop13,[],true);
 const neighbours=[0xbc4747,0x367aa0,0x2d7166,0xc3894c].map((c,i)=>{
  const g=person(0,c),z=[3.86,4.78,12.73,13.12][i];
  g.hero.position.set([-10,18,4,26][i],0,z);g.dir=i%2?-1:1;
- obj(g.hero,c,0,2.16,0,.824,.205,.74);
- obj(g.hero,white,0,2.37,0,.106,.106,.106,bauble);
- obj(g.hero,i%2?0xffbc47:0xe9eff5,0,1.431,0,.765,.15,.63);
- obj(g.hero,0x243450,0,1,-.324,.56,.61,.41);
  return g
 });
 function streetLife(dt,t){
@@ -353,7 +347,7 @@ function streetLife(dt,t){
   const h=g.hero;
   h.position.x+=g.dir*dt*(1.16+i*.121);
   if(h.position.x>31.37||h.position.x< -15.6)g.dir*=-1;
-  h.rotation.y=g.dir*Math.PI/2;walkPose(g,t+i*630,true)
+  h.rotation.y=g.dir*Math.PI/2;walkPose(g,t+i*630,true,dt*(1.16+i*.121))
  }
  host.hero.rotation.y=-.43+.32*Math.sin(t*.0016);
  if(club.open&&s.x>15&&s.z<8){

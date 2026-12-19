@@ -15,16 +15,48 @@ obj(scene,0x918a7f,12,-.06,17,6,.1,10);
 obj(scene,0xbc9986,12,2.1,20,8,4.2,1.2);
 obj(scene,0xb78060,13.4,1.9,16.4,3.8,3.8,.7);
 sign(scene,'ДВОР  12',13.4,2.38,16.01,2,.48).rotation.y=Math.PI;
-for(const x of [10.33,13.67]){
- cyl(scene,metal,x,1.3,11.94,.055,2.6);
- let board=sign(scene,'▲',x,2.47,11.94,.65,.64,'#1662a8');
- board.rotation.y=Math.PI
+// The pole ends below the panel. Each side has its own outward-facing decal.
+function crosswalkDecal(){
+ const paper=document.createElement('canvas');paper.width=paper.height=256;
+ const c=paper.getContext('2d');
+ c.fillStyle='#ddf349';c.fillRect(0,0,256,256);
+ c.fillStyle='#ffffff';c.fillRect(15,15,226,226);
+ c.fillStyle='#075cb2';c.fillRect(22,22,212,212);
+ c.fillStyle='#ffffff';c.beginPath();c.moveTo(128,33);c.lineTo(224,212);c.lineTo(32,212);c.fill();
+ c.fillStyle=c.strokeStyle='#111c29';
+ c.beginPath();c.arc(135,91,11,0,Math.PI*2);c.fill();
+ c.lineWidth=11;c.lineCap=c.lineJoin='round';
+ for(const path of [[[132,111],[119,144],[93,178]],[[119,144],[141,161],[147,183]],[[99,127],[113,110],[133,110],[142,127],[158,134]]]){
+  c.beginPath();path.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.stroke()
+ }
+ for(let j=0;j<5;j++)c.fillRect(56+30*j,189,22,12);
+ const map=new T.CanvasTexture(paper);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ return new T.MeshBasicMaterial({map})
 }
+const trafficSign=crosswalkDecal(),crossingSigns=group(scene);
+for(const j of [-1,1]){
+ const x=12+j*1.93,z=j<0?5.51:12.06;
+ cyl(crossingSigns,0x697a89,x,1.012,z,.041,2.024);
+ cyl(crossingSigns,0x344458,x,.137,z,.091,.274);
+ const panel=group(crossingSigns,x,2.46,z);
+ panel.rotation.y=Math.PI/2+.24;
+ obj(panel,0x526372,0,0,0,.881,.881,.062);
+ for(const face of [-1,1]){
+  const m=new T.Mesh(new T.PlaneGeometry(.869,.869),trafficSign);
+  m.position.z=face*.033;m.rotation.y=face<0?Math.PI:0;panel.add(m)
+ }
+}
+mergeFixed(crossingSigns,[],true);
 function sit(g,yes,height=.12){
  g.seat=yes;g.hero.position.y=yes?height:0;
+ g.rig.position.y=yes?-.233:0;g.shadow.visible=!yes;
+ for(const i of [1,3]){
+  const arm=g.limbs[i];arm.rotation.set(yes?-.44:0,0,(i===1?-1:1)*.095);
+  arm.elbow.rotation.x=yes?-.84:-.16
+ }
  for(let i of [0,2]){
   g.limbs[i].rotation.x=yes?-1.49:0;
-  g.limbs[i].knee.rotation.x=yes?1.49:0
+  g.limbs[i].knee.rotation.x=yes?1.49:0;g.limbs[i].knee.scale.y=yes?1.265:1
  }
 }
 function enterStreet(g,x,z,lane){
@@ -45,7 +77,7 @@ function walkPath(g,dt,t,speed=2.62){
   if(busy){walkPose(g,t,false);return false}
  }
  const turn=Math.atan2(dx,dz)-h.rotation.y;
- h.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*13);walkPose(g,t,true);
+ h.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*13);walkPose(g,t,true,speed*dt);
  if(d<=step){
   p.set(x,0,z);g.walk.shift();
   if(!g.walk.length){walkPose(g,t,false);return true}
@@ -157,8 +189,9 @@ function manicurePose(g,customer,working){
  sit(g,true,.14);
  const stroke=working?Math.sin(performance.now()*.009):0;
  for(let i of [1,3]){
-  g.limbs[i].rotation.x=-1.42+(customer?0:.1*stroke);
-  g.limbs[i].rotation.z=(i===1?1:-1)*.19
+  g.limbs[i].elbow.rotation.x=-.20;
+  g.limbs[i].rotation.x=-1.49+(customer?0:.045*stroke);
+  g.limbs[i].rotation.z=(i===1?1:-1)*.1
  }
  p.rotation.z=customer?0:.04*stroke
 }

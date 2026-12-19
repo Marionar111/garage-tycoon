@@ -1,0 +1,90 @@
+'use strict';
+// Wall-mounted screens stay clear of walkways, decor packs and the salon table.
+function makeScreen(parent,x,y,z,yaw,consoleRoom){
+ const unit=group(parent,x,y,z);unit.rotation.y=yaw;
+ const w=consoleRoom?1.86:2.24,h=w*9/16;
+ obj(unit,0x151d27,0,0,0,w+.089,h+.09,.097);
+ obj(unit,0x32353e,0,0,-.125,.36,.25,.19);
+ strip(unit,0x80e4aa,.05,-h*.5-.023,.052,.04,.01,.012);
+ const panel=document.createElement('canvas');panel.width=320;panel.height=180;
+ const map=new T.CanvasTexture(panel);map.colorSpace=T.SRGBColorSpace;
+ map.generateMipmaps=false;map.minFilter=T.LinearFilter;
+ const surface=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
+ surface.position.z=.051;unit.add(surface);
+ if(consoleRoom){
+  obj(unit,0x293449,0,-1.052,.143,1.77,.062,.36);
+  obj(unit,0x22283e,.541,-.774,.13,.154,.476,.19);
+  for(const j of [-1,1])obj(unit,0xe7eef6,.54+j*.094,-.775,.131,.058,.493,.259).rotation.z=-j*.059;
+  strip(unit,0x82cdff,.586,-.775,.232,.014,.453,.011);
+  obj(unit,0x151628,-.079,-.976,.125,.861,.082,.158);
+  for(let i=0;i<4;i++)obj(unit,[0x548fd6,0xffd072,0x87f5cf,0xda6391][i],-.725,-.996+.047*i,.131,.211,.041,.21)
+ }
+ unit.traverse(m=>m.castShadow=false);mergeFixed(unit,[surface],true);
+ return {unit,map,c:panel.getContext('2d'),stamp:-1}
+}
+const garageTV=makeScreen(rooms[0].inside,-3.47,2.1,-.28,1.48,false);
+const gameTV=makeScreen(lounge,1.54,2.13,.37,-1.62,true);
+function drawRally(c,t){
+ c.fillStyle='#618cdb';c.fillRect(0,0,320,180);
+ c.fillStyle='#ffcb73';c.beginPath();c.arc(238,56,34,0,Math.PI*2);c.fill();
+ for(let i=0;i<7;i++){
+  const x=i*63-30,y=39+15*Math.sin(i*3+.4*t);
+  c.fillStyle='#3e527b';c.beginPath();c.moveTo(x-72,97);c.lineTo(x,y);c.lineTo(x+77,97);c.fill()
+ }
+ const bend=Math.sin(t*.84)*32;
+ for(let r=0;r<45;r++){
+  const q=(r+1)/45,w=8+q*137,x=160+bend*(1-q)**2,y=90+2*r;
+  const stripe=Math.floor(2/q+t*5)%2;
+  c.fillStyle=stripe?'#37716d':'#44847a';c.fillRect(0,y,320,2);
+  c.fillStyle=stripe?'#fff1c8':'#da5347';c.fillRect(x-w,y,w*2,2);
+  c.fillStyle='#27394b';c.fillRect(x-w*.92,y,w*1.84,2);
+  if(stripe){c.fillStyle='#dfebde';c.fillRect(x-q*3,y,q*6,2)}
+ }
+ const x=160+25*Math.sin(t*.87);
+ c.fillStyle='#151929';c.fillRect(x-35,135,70,26);
+ c.fillStyle='#ff5641';c.fillRect(x-36,132,72,23);c.fillRect(x-26,118,52,16);
+ c.fillStyle='#302a48';c.fillRect(x-21,121,42,12);
+ c.fillStyle='#fff7bd';c.fillRect(x-31,137,19,6);c.fillRect(x+12,137,19,6);
+ c.fillStyle='#ff484d';c.fillRect(9,8,66,21);c.fillStyle='white';c.font='900 14px Arial';c.fillText('RALLY',18,24)
+}
+function drawArcade(c,t){
+ const wave=(t%2),x=24+272*(1-Math.abs(wave-1)),y=90+56*Math.sin(t*2.39);
+ c.fillStyle='#161336';c.fillRect(0,0,320,180);
+ c.fillStyle='#625596';for(let j=0;j<180;j+=14)c.fillRect(159,j,3,7);
+ c.font='900 26px monospace';
+ c.fillStyle='#7ef6ff';c.fillRect(14,68+56*Math.sin(Math.round(t/2)*4.78),9,45);c.fillText('04',102,33);
+ c.fillStyle='#ff81bd';c.fillRect(298,68+56*Math.sin((Math.floor(t/2)*2+1)*2.39),9,45);c.fillText('03',185,33);
+ c.fillStyle='#fff5bd';c.fillRect(x-5,y-5,10,10)
+}
+const pad=group(scene);
+soft(pad,0xe4e8f4,0,0,0,.177,.052,.085);
+for(const j of [-1,1]){
+ soft(pad,0x26324a,j*.132,-.016,-.046,.055,.053,.106);
+ soft(pad,0x384353,j*.057,.046,-.016,.025,.013,.024)
+}
+soft(pad,0xfe535b,-.115,.039,.025,.014,.012,.014);
+pad.traverse(m=>m.castShadow=false);mergeFixed(pad,[],true);pad.visible=false;
+function syncScreens(){
+ garageTV.unit.visible=!!s.extras.tv;gameTV.unit.visible=!!s.extras.loungePad
+}
+function updateEntertainment(t){
+ const stamp=Math.floor(t/(s.quality==='low'?300:132));
+ for(const display of [garageTV,gameTV]){
+  if(!display.unit.visible||stamp===display.stamp)continue;
+  const gaming=display===gameTV;
+  if(display.stamp!==-1&&(Math.abs(s.x-(gaming?10:0))>6||s.z>6))continue;
+  display.stamp=stamp;(gaming?drawArcade:drawRally)(display.c,t*.001);display.map.needsUpdate=true
+ }
+ const g=guests[2];
+ pad.visible=!!(s.extras.loungePad&&g.state==='seated'&&g.rest<=10);
+ if(!pad.visible)return;
+ hose.visible=vapor.visible=false;
+ const turn=Math.min(1,(10-g.rest)*2.1);
+ g.hero.rotation.y=.4*turn;g.body.rotation.y=.52*turn;
+ g.limbs[1].rotation.set(-.42,.45,0);g.limbs[3].rotation.set(-.42,-.45,0);
+ for(const i of [1,3])g.limbs[i].elbow.rotation.x=-1.24;
+ if(g.body.localToWorld){
+  g.body.localToWorld(pad.position.set(0,.222,.452));
+  pad.rotation.set(-.14,g.hero.rotation.y+g.body.rotation.y,.054*Math.sin(t*.007))
+ }
+}

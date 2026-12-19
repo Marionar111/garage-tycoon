@@ -1,6 +1,22 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+Телевизор|TV
+Приставка с экраном|Console with screen
+за каждое авто|per car
+за гостя|per guest
+Из них за ТВ и приставку|Including TV and console
+Приставка|Console
+ТВ|TV
+включено|included
+Руслан|Ruslan
+Ася|Asya
+Кирилл|Kirill
+Дина|Dina
+Антон|Anton
+Карина|Karina
+Марат|Marat
+Вика|Vika
 Двор|Yard
 Соседи|Neighbours
 ГСК|Co-op
@@ -225,7 +241,7 @@ const lexicon=`
 Снегопад|Heavy snow
 Лёгкий снег|Light snow
 ЗОНЗОН · заказы идут 25 секунд игрового времени. Дождись уведомления. Забери коробку в ПВЗ 05 или закажи доставку внизу ЗОНЗОН.|ZonZon takes 25 seconds of play. Wait for the notice, then collect at 05 or book delivery at the bottom of ZonZon.
-На Складе доступны три набора отделки. Для финала полностью оснасти ПК-клуб, установи все 12 улучшений и проведи три оплаченных занятия. После награды игра продолжается.|Three decor packs are available in Storage. Fully equip the PC club, install all 12 upgrades and run three paid classes to finish. Play continues after the reward.
+На Складе доступны три набора отделки. Для финала полностью оснасти ПК-клуб, установи все 14 улучшений и проведи три оплаченных занятия. После награды игра продолжается.|Three decor packs are available in Storage. Fully equip the PC club, install all 14 upgrades and run three paid classes to finish. Play continues after the reward.
 Баскетбол слева от мойки. Возьми мяч, зажми E или кнопку броска и отпусти в зелёной зоне.|Basketball is left of the car wash. Take the ball, hold E or the shot button and release in the green zone.
 ПВЗ|Pickup
 ЗОНЗОН · выдача через 25 с игры|ZonZon · ready in 25 game seconds

@@ -5,14 +5,6 @@ function streetTick(dt){
  moveTraffic(dt);
  tickClass(dt);
 }
-function walkPose(g,t,moving){
- const phase=t*.012+g.x,step=Math.sin(phase);
- g.limbs.forEach((l,k)=>{
-  l.rotation.x=moving?step*[.58,-.42,-.58,.42][k]:0;
-  if(l.knee&&!g.seat)l.knee.rotation.x=moving?.53*Math.max(0,Math.cos(phase)*(k?-1:1)):0
- });
- if(!g.seat){g.hero.rotation.z=moving?step*.028:0;if(g.state!=='boarding'&&g.state!=='exiting')g.hero.position.y=moving?.055*Math.abs(step):0}
-}
 function driveClient(g,dt,t){
  if(!ticket)return;
  const h=g.hero,carPos=auto.position;
@@ -44,18 +36,11 @@ const vapor=group(scene,9.78,1.61,-3.04);
 const mist=new T.MeshBasicMaterial({color:0xe9e6ff,transparent:true,opacity:.23,depthWrite:false});
 for(let i=0;i<6;i++)obj(vapor,white,0,0,0,1,1,1,new T.IcosahedronGeometry(.1,1)).material=mist;
 vapor.visible=false;
-const hose=obj(scene,dark,0,0,0,1,1,1,new T.TubeGeometry(new T.CatmullRomCurve3([
- new T.Vector3(10.81,1.06,-2.09),new T.Vector3(10.39,.72,-2.39),
- new T.Vector3(10.08,1.12,-2.75),new T.Vector3(9.78,1.54,-3.12)
-]),18,.028,5));
-hose.visible=false;
 function loungeVisit(g,dt,t){
  const h=g.hero;
  if(g.state==='seated'){
   g.rest=Math.max(0,g.rest-dt);
-  const phase=(20-g.rest)%4;
-  g.limbs[1].rotation.x=-.55-Math.min(1,phase*2,4-phase)*1.48;
-  h.rotation.y=.07*Math.sin(t*.0018);
+  const phase=loungePose(g,t);
   vapor.visible=phase>1.3;
   vapor.children.forEach((m,i)=>{
    let r=(phase-1.3)*.36+i*.035;
@@ -70,7 +55,7 @@ function loungeVisit(g,dt,t){
  }
  if(!['toSofa','fromSofa'].includes(g.state))return false;
  let [x,z]=g.route[0],dx=x-h.position.x,dz=z-h.position.z,d=Math.hypot(dx,dz),step=dt*2.7;
- h.rotation.y=Math.atan2(dx,dz);walkPose(g,t,true);
+ h.rotation.y=Math.atan2(dx,dz);walkPose(g,t,true,Math.min(d,step));
  if(d<=step){
   h.position.set(x,0,z);g.route.shift();
   if(!g.route.length){

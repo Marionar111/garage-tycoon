@@ -169,27 +169,12 @@ function room(i){
  for(let j=0;j<4;j++)obj(inside,dark,-2.93,.28+j*.27,-2.43,.8,.05,.06);
 }
 for(let i=0;i<3;i++)room(i);
+// Keep the route and world transform when changing clothes or switching customers.
 function person(x,shirt){
-const hero=group(scene,x,0,9),limbs=[],skin=0xefab7b,cloth=shirt;
-obj(hero,cloth,0,1,0,.63,.74,.46);
-obj(hero,0xb89c7a,0,1.31,-.17,.72,.26,.44);
-obj(hero,skin,0,1.67,0,.65,.63,.58);
-obj(hero,0x462e29,0,2,0,.72,.24,.68);
-obj(hero,0x462e29,0,1.79,-.23,.7,.34,.23);
-obj(hero,0x462e29,.11,2.1,.09,.55,.18,.55).rotation.z=.22;
-for(let j of [-1,1]){
- obj(hero,dark,j*.15,1.7,.3,.065,.09,.03);
- obj(hero,dark,j*.078,1.23,.24,.023,.24,.025);
- let leg=group(hero,j*.18,.7,0),arm=group(hero,j*.41,1.32,0);limbs.push(leg,arm);
- obj(leg,0x33587b,0,-.16,0,.275,.34,.35);
- const knee=group(leg,0,-.31,0);leg.knee=knee;
- obj(knee,0x33587b,0,-.124,0,.27,.27,.335);obj(knee,dark,0,-.28,.05,.31,.19,.46);obj(knee,white,0,-.36,.05,.32,.06,.47);
- obj(arm,cloth,0,-.26,0,.21,.56,.38);obj(arm,skin,0,-.6,0,.19,.19,.28)
-}
-obj(hero,0x864532,0,1.54,.3,.13,.025,.02);
-hero.traverse(o=>o.castShadow=false);
-let shadow=new T.Mesh(new T.CircleGeometry(.54,32),new T.MeshBasicMaterial({color:0x101828,transparent:true,opacity:.38}));shadow.rotation.x=-Math.PI/2;hero.add(shadow);shadow.position.y=.036;
-hero.scale.setScalar(.85);return {hero,limbs,x}
+ const hero=group(scene,x,0,9);
+ const shadow=new T.Mesh(new T.CircleGeometry(.37,20),new T.MeshBasicMaterial({color:0x101828,transparent:true,opacity:.27,depthWrite:false}));
+ shadow.rotation.x=-Math.PI/2;shadow.position.y=.036;shadow.scale.y=.74;hero.add(shadow);
+ return {hero,x,shirt,shadow,looks:new Map(),stride:0}
 }
 // ГСК
 for(let j=-4;j<8;j++){
@@ -243,10 +228,6 @@ for(let j of [-1,1]){
  cyl(salon,0xffdb96,x,3.38,-1.7,.2,.17).material.emissive.setHex(0xf5a83b)
  }
 }
-obj(guests[1].hero,0x522924,0,1.54,-.27,.83,1.14,.28);
-obj(guests[1].hero,0xff7c99,0,1.98,0,.79,.09,.75);
-obj(guests[2].hero,dark,0,1.7,.33,.62,.13,.06);
-obj(guests[2].hero,violet,0,2.13,.14,.82,.16,.95);
 guests.forEach(g=>g.hero.visible=false);auto.visible=false;
 let ticket=null,progress=0,wait=0,robot=0,toastId,walking=0,drag=false,action=null;
 let keys=new Set(),rub=n=>n.toLocaleString('ru-RU')+' ₽';
@@ -320,7 +301,7 @@ function sync(){
  clearPlayerSpace();
  rooms.forEach(({door,inside},i)=>{door.visible=s.stage<[2,5,8][i];inside.visible=s.stage>=[4,5,8][i]});
  nails.visible=s.stage>=6;lounge.visible=s.stage>=7;sofa.visible=s.sofa;neon.visible=s.neon;
- syncCourtyard();syncClub();syncExtras();trophy.visible=s.jobs>=60;syncFurniture();
+ syncCourtyard();syncClub();syncExtras();syncScreens();trophy.visible=s.jobs>=60;syncFurniture();
  applyDecor();
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
  hudStatus();
@@ -338,13 +319,16 @@ function earn(sum,review,source=0){
  const exclusive=source===0&&ticket?.special;
  if(exclusive)sum=10000;
  if(!exclusive&&source===0&&s.raining)sum=Math.round(sum*1.25);
- sum+=s.neon&&source===0&&!exclusive?500:0;s.cash+=sum;s.daily+=sum;s.jobs++;
+ // Equipment pays once with the completed service, including staff jobs.
+ const bonus=source===0&&s.extras.tv?tvBonus:source===2&&s.extras.loungePad?padBonus:0;
+ if(bonus)s.stats.equipment=(s.stats.equipment||0)+bonus;
+ sum+=bonus+(s.neon&&source===0&&!exclusive?500:0);s.cash+=sum;s.daily+=sum;s.jobs++;
  s.stats.count[source]++;s.stats.sales[source]+=sum;record(['Детейлинг','Маникюр','Кальянная','Джампинг'][source],sum);
  let stars=source===0&&s.sofa?5:3+s.jobs%3;
  s.rating=Math.round((s.rating*3+stars)*2.5)/10;
  s.reviews.unshift('★ '+stars+' · '+review+(!source&&stars<5&&!s.sofa?' А диван где?':''));s.reviews.length=Math.min(6,s.reviews.length);
  yardEvent(['car','nails','lounge','dance'][source]);
- note(source===0&&s.stats.count[0]===1?'Двор · +'+rub(sum)+' · Миша просит фото бокса. Открой Двор в телефоне.':'+'+rub(sum)+' · Новый отзыв в МКартах');
+ note(source===0&&s.stats.count[0]===1?'Двор · +'+rub(sum)+' · Миша просит фото бокса. Открой Двор в телефоне.':'+'+rub(sum)+(bonus?' · '+(source===0?'ТВ':'Приставка')+' +'+rub(bonus)+' включено':' · Новый отзыв в МКартах'));
  if(s.jobs===3)note('Найм · теперь доступен детейлер');
  if(s.jobs===7&&s.stage===4)note('Объявы · открыт доступ к боксу №2');
  if(s.jobs===30&&s.stage===7)note('Объявы · открыт доступ к боксу №3');
@@ -354,8 +338,10 @@ function earn(sum,review,source=0){
 function arrive(i,model){
  let g=guests[i];g.work=0;g.state='in';
  if(i===1)styleGuest(g);
+ if(i===2)nextLoungeGuest(g);
  if(i){enterStreet(g,i===1?6.1:9.9,i===1?-.77:-.34,i===1?-.47:.46);return}
  if(!i){
+  dress(g,drivers[s.orders%drivers.length]);
   g.hero.visible=false;g.state='approach';auto.position.set(39,0,7.23);auto.rotation.y=-Math.PI/2;auto.visible=false;g.speed=0;
   g.walk=[];g.seat=false;g.pause=0;
   s.booked=false;s.firstOffer=false;
@@ -373,9 +359,6 @@ const crew=[person(-1.85,0xf5b629),person(6.1,0xf0f0ea),person(9.9,0x353547)];
 crew.forEach(({hero},i)=>{
  hero.visible=false;hero.position.z=i?-2.55:-.7;
  hero.rotation.y=i?0:1.55;
- obj(hero,0x25445c,0,2.14,.12,.87,.13,.92);
- obj(hero,0x25445c,0,1.03,.25,.5,.63,.03);
- sign(hero,'ГСК',0,1.05,.275,.4,.18)
 });
 guests[2].cool=18;
 function staffTick(dt){
@@ -404,7 +387,7 @@ function tickGuests(dt,t){
   if(walkPath(g,dt,t)){
    if(g.state==='in'){
     g.state='ready';h.rotation.y=0;
-    if(i===2)note('Кальянная · пришёл гость')
+    if(i===2)note('Кальянная · '+g.persona.name)
    }else{g.state=null;g.cool=i===2?45+rand()*36:18-s.rating;h.visible=false}
   }
  }
@@ -443,13 +426,13 @@ function context(){
  let i=x<8?1:2;
  if(s.stage<5)return ['Бокс №2 · Пикми-зал','Объявы',()=>openPage('ads')];
  if(i===2&&s.stage>=7&&x>=10.08&&z<1.6)return loungePrompt();
- if(i===2&&guests[2].state==='seated')return ['Гость отдыхает · '+Math.ceil(guests[2].rest)+' с'];
+ if(i===2&&guests[2].state==='seated')return [guests[2].persona.name+' · '+Math.ceil(guests[2].rest)+' с'];
  if(i===2&&guests[2].state==='toSofa')return ['Гость идёт к дивану'];
  if(s.stage<i+5)return [i===1?'Маникюр':'Кальянная','Открыть Склад',()=>openPage('store')];
  if(z>2.4)return ['Зайди в зал · маникюр слева, кальянная справа'];
  if(i===2&&guests[i].state!=='ready'&&x>=9.3&&z<1.6)return ['Личный перерыв · подойди к правой стене'];
  if(guests[i].state!=='ready')return [i===2&&guests[i].cool>0?'Кальянная · бронь через '+Math.ceil(guests[i].cool)+' с':'Ждём гостя…'];
- return [i===1?'Маникюрный стол · '+(guests[1].persona?.name||''):'Кальянная · фруктовые миксы',i===1?'Сесть за стол':'Обслужить гостя',()=>{
+ return [i===1?'Маникюрный стол · '+(guests[1].persona?.name||''):guests[2].persona.name+' · '+hookahFlavors[guests[2].persona.want].name,i===1?'Сесть за стол':'Обслужить гостя',()=>{
  if(!s[i===1?'polish':'coals']){toast('Пополните запасы');return openPage('store')}
  startService(i)}]
  }
@@ -465,6 +448,7 @@ function valid(x,z){
  if(z>5.65&&z<12.02){
   if(Math.abs(x-12)>1.21||(crossingBlocked()&&(s.z<=5.65||s.z>=12.02)))return false
  }
+ if(Math.abs(Math.abs(x-12)-1.93)<.235&&(Math.abs(z-5.51)<.235||Math.abs(z-12.06)<.235))return false;
  if(z>13.36&&Math.abs(x-24)<3.05)return false;
  if(z>11.98&&(x< -15.5||x>31))return false;
  if(z<2.96&&[-14,-5,21,30].some(a=>Math.abs(x-a)<1.08))return false;
@@ -569,5 +553,5 @@ function frame(now){
  updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
- aimTool(dt,now);yardFrame(dt,now);renderer.render(scene,camera);finishExposure()
+ updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);renderer.render(scene,camera);finishExposure()
 }
