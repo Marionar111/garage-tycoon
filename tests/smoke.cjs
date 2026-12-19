@@ -170,14 +170,63 @@ assert(run(`profiles.every((spec,i)=>{
  return wheels.every(w=>w.spin.rotation.x<0&&(w.front?w.pivot.rotation.y<0:w.pivot.rotation.y===0))
 })`));
 console.log('Sofa purchase and save recovery, normal bank, wheel travel and steering passed.');
-run("s.stage=8;s.x=-10;s.z=.86;s.yaw=0;closePage();let beforeScore=s.baskets;interact();interact();shot.power=.5;interact();for(let n=0;n<100;n++)courtTick(.02)");
-assert(run("s.baskets===beforeScore+1&&s.shots===1"));
+run("s.stage=8;s.x=-10;s.z=.86;s.yaw=0;closePage();let beforeScore=s.baskets;interact();chargeShot('key');courtTick(shot.duration);releaseShot('key');for(let n=0;n<150;n++)courtTick(.02)");
+assert(run("s.baskets===beforeScore+1&&s.shots===1&&shot.mode==='held'"));
 run('s.x=2;s.z=3;s.orders=12;s.foam=20;s.raining=true;s.neon=true;s.workers=0;arrive(0);advance(520);let matizCash=s.cash;targets.forEach((v,i)=>workAt(i,1));targets.forEach((v,i)=>workAt(i,1))');
 assert(run("ticket.special&&s.cash-matizCash===10000"));
-run("s.stats.count[3]=3;s.cash=300000;const sample=products.find(p=>!installed(p));orderGoods(sample,true);closePage();if(s.cash!==300000-sample.cost-1500)throw Error('delivery fee');s.clock+=99;orderTick();if(installed(sample))throw Error('early');s.clock++;if(atCounter())throw Error('courier at pickup');orderTick();if(!installed(sample))throw Error('delivery');for(const p of products){if(installed(p))continue;orderGoods(p);orderGoods(p);closePage()}");
+run(`s.stats.count[3]=3;s.cash=300000;
+ const sample=products.filter(p=>!installed(p)&&!p.id.startsWith('style')).slice(0,2);
+ for(const p of sample)orderGoods(p);
+ closePage();let paid=s.cash;
+ bookCourier();s.clock+=99;orderTick();
+ if(sample.some(installed)||atCounter()||s.cash!==paid||deliveryPanel())throw Error('early delivery');
+ s.clock++;orderTick();
+ if(readyOrders().length!==2||!deliveryPanel()||!s.notes[0].includes('прибыли'))throw Error('arrival');
+ s.cash=0;bookCourier();if(!atCounter())throw Error('unpaid');
+ s.cash=paid;bookCourier();bookCourier();
+ if(s.cash!==paid-3000||atCounter()||deliveryPanel())throw Error('delivery fee');
+ closePage();s.clock+=40;orderTick();if(!sample.every(installed))throw Error('delivery');
+ const style=goods('style0');orderGoods(style);
+ if(!installed(style)||orderFor('style0')||s.decor[0]!==1||page!=='store')throw Error('style');
+ closePage();for(const p of products){if(installed(p))continue;orderGoods(p);orderGoods(p);closePage()}`);
 assert(run("s.shipments.length===missingGoods()&&!s.won"));
 run('s.clock+=101;orderTick();while(s.shipments.length){s.x=0;s.z=18;interact();if(!carrying())throw Error("Pickup failed");s.x=goods(carrying().id).room*8;s.z=3;interact()}orderTick()');
 assert(run('s.won&&page==="victory"&&!play()&&!missingGoods()'));
 run('let winBalance=s.cash;closePage();checkVictory();orderTick()');
 assert(run('s.cash===winBalance&&play()&&!s.showWin'));
-console.log("Basket, exclusive Matiz reward, pickup, installation and one-time victory passed.");
+console.log("Basket, exclusive Matiz reward, pickup, courier pricing, instant decor and one-time victory passed.");
+run(`
+s.x=-10;s.z=.86;s.pitch=0;shot.mode='held';
+chargeShot('key');courtTick(.4);releaseShot('key',true);
+if(shot.mode!=='held')throw Error('Cancelled shot');
+for(const [x,z] of [[-13,1],[-7,-1],[-10,-4],[-14,-4]]){
+ s.x=x;s.z=z;let prior=s.baskets;
+ chargeShot('key');courtTick(shot.duration);releaseShot('key');
+ for(let i=0;i<148;i++)courtTick(.02);
+ if(s.baskets!==prior+1||shot.mode!=='held')throw Error('Missed green release '+x+' '+z)
+}
+let prevBaskets=s.baskets;chargeShot(21);courtTick(.18);releaseShot(21);
+for(let i=0;i<148;i++)courtTick(.02);
+if(s.baskets!==prevBaskets||shot.mode!=='held')throw Error('Short throw');
+`);
+console.log("Shot cancellation, green releases at four distances and short throw passed.");
+run(`
+closePage();s.music=35;
+const soundLog=[],testCtx={state:'running',sampleRate:44100,
+ createBuffer:(n,size)=>{const a=new Float32Array(size);return {getChannelData:()=>a}},
+ createBufferSource:()=>({connect(){},playbackRate:{},start(){soundLog.push(this.buffer)}}),
+ createGain:()=>({gain:{},connect(){}})};
+audioCtx=testCtx;
+for(const [x,z] of [[0,4],[12,8],[0,0],[-10,1]]){
+ s.x=x;s.z=z;walkSound(0);walkSound(.15);walkSound(.2);walkSound(.4)
+}
+if(soundLog.length!==4||new Set(soundLog).size!==4)throw Error('Footstep cadence');
+for(const sound of soundLog){
+ const wave=sound.getChannelData(0);
+ if(!wave.every(Number.isFinite)||!wave.some(v=>Math.abs(v)>.04))throw Error('Silent step')
+}
+freeJump.v=1;walkSound(2);freeJump.v=0;
+s.music=0;walkSound(2);s.music=35;openPage('home');walkSound(2);
+if(soundLog.length!==4)throw Error('Unexpected step');
+`);
+console.log('Footstep surfaces, cadence, jump, mute and phone pause passed.');

@@ -20,6 +20,7 @@ function setVolume(n){s.music=n;syncDanceAudio();wakeRadio();save()}
 function toggleMusic(){setVolume(s.music?0:35);toast(s.music?'Музыка включена':'Музыка выключена')}
 function radioBeat(){
  const t=audioCtx.currentTime,volume=document.hidden||lesson.mode==='live'?0:s.music/100;
+ roadAudio(audioCtx,volume);
  if(s.station===2)rainSound(audioCtx);
  rainBus?.gain.setTargetAtTime(s.station===2?volume*.53:0,t,.17);
  master.gain.setTargetAtTime(s.station===2?0:volume,t,.18);
@@ -56,3 +57,80 @@ document.addEventListener('keydown',wakeRadio);
 document.addEventListener('visibilitychange',()=>{
  if(document.hidden){save();audioCtx?.suspend?.()}else{needsFrame=true;wakeRadio()}
 })
+
+// A soft, filtered tyre sound follows each passing car in stereo.
+const roadVoices=[];
+function roadAudio(ctx,volume){
+ if(!ctx.createStereoPanner)return;
+ if(!roadVoices.length){
+  const buffer=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate);
+  const channel=buffer.getChannelData(0);
+  for(let n=0;n<channel.length;n++)channel[n]=Math.random()*2-1;
+  for(const car of traffic){
+   const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),pan=ctx.createStereoPanner(),gain=ctx.createGain();
+   source.buffer=buffer;source.loop=true;filter.type='lowpass';gain.gain.value=0;
+   source.connect(filter);filter.connect(gain);gain.connect(pan);pan.connect(ctx.destination);
+   source.start(0,Math.random()*2);roadVoices.push({car,filter,gain,pan})
+  }
+ }
+ for(const {car,filter,gain,pan} of roadVoices){
+  const dx=car.position.x-s.x,dz=car.position.z-s.z,distance=Math.hypot(dx,dz);
+  const speed=Math.min(1,(car.speed||0)/7),proximity=1/(1+distance*distance*.09);
+  const stereo=(dx*Math.cos(s.yaw)-dz*Math.sin(s.yaw))/(distance+1);
+  pan.pan.setTargetAtTime(stereo,ctx.currentTime,.11);
+  filter.frequency.setTargetAtTime(240+930*proximity,ctx.currentTime,.09);
+  gain.gain.setTargetAtTime(play()?volume*speed*proximity*.18:0,ctx.currentTime,.12)
+ }
+}
+
+// Generate a heel impact and a softer toe scuff once per surface and foot.
+const footfalls=new Map();
+let strideLeft=.32,footSide=1;
+function groundAt(x,z){
+ if(onCourt(x,z))return 'court';
+ if(z<2.43||z>17)return 'floor';
+ if(z>5.65&&z<12.02)return 'road';
+ return 'snow'
+}
+function stepBuffer(ctx,surface,side){
+ const key=surface+side;
+ if(footfalls.has(key))return footfalls.get(key);
+ const [pitch,impact,grit,tail]={
+  snow:[86,.14,.53,.074],road:[111,.24,.31,.043],
+  floor:[148,.29,.16,.056],court:[94,.32,.13,.064]
+ }[surface];
+ const rate=ctx.sampleRate,buffer=ctx.createBuffer(1,Math.floor(rate*.24),rate);
+ const samples=buffer.getChannelData(0);
+ let low=0,phase=0,crunch=0;
+ for(let i=0;i<samples.length;i++){
+  const t=i/rate,toe=t-.078,noise=Math.random()*2-1;
+  low+=(noise-low)*.33;
+  crunch*=.97;
+  if(surface==='snow'&&Math.random()<.008)crunch=Math.random();
+  phase+=Math.PI*2*pitch*(1+.62*Math.exp(-t*55))/rate;
+  const scuff=Math.exp(-t/tail)+(toe>0?.54*(1-Math.exp(-toe*350))*Math.exp(-toe/.033):0);
+  const thump=impact*Math.sin(phase)*Math.exp(-t/.037);
+  const texture=grit*(low+noise*crunch)*scuff;
+  samples[i]=(thump+texture)*Math.min(1,t*500,(samples.length-i)/240)
+ }
+ footfalls.set(key,buffer);return buffer
+}
+function walkSound(distance){
+ if(!distance||freeJump.y||freeJump.v||bounce.y||bounce.v||lesson.mode==='live'||!play()){
+  strideLeft=.32;return
+ }
+ strideLeft-=distance;
+ if(strideLeft>0)return;
+ strideLeft+=1.32;
+ if(!s.music||document.hidden||audioCtx?.state!=='running')return;
+ const ctx=audioCtx,source=ctx.createBufferSource(),gain=ctx.createGain();
+ source.buffer=stepBuffer(ctx,groundAt(s.x,s.z),footSide);
+ source.playbackRate.value=.965+Math.random()*.07+footSide*.025;
+ gain.gain.value=s.music/100*.78;
+ source.connect(gain);
+ if(ctx.createStereoPanner){
+  const pan=ctx.createStereoPanner();pan.pan.value=footSide*.13;
+  gain.connect(pan);pan.connect(ctx.destination)
+ }else gain.connect(ctx.destination);
+ source.start();footSide*=-1
+}

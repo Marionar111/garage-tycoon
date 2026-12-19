@@ -91,6 +91,7 @@
    if(touchInput.tool){touchInput.u=e.clientX/innerWidth*2-1;touchInput.v=1-e.clientY/innerHeight*2}
    else aim(e,look)}
  });
+ bindThrowButton(use);
  use.addEventListener('click',()=>{if(play())interact()});
  $('freeHop').addEventListener('click',jump);
  phone.addEventListener('click',()=>{if(play())openPage('home')});

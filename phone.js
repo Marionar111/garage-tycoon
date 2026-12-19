@@ -97,13 +97,14 @@ const apps=[
 const duoIcon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 let showAllNotes=false;
 function home(){
- const appTile=a=>go(appIcon(a),a[0],'duo-app');
+ const appTile=a=>go(appIcon(a),a[0],a[0]==='shop'&&atCounter()?'duo-app parcelReady':'duo-app');
  const dock=['ads','store','bank','settings'];
  const notes=s.notes.slice(0,showAllNotes?6:1).map(m=>'<p>'+escapeHTML(m)+'</p>').join('');
  return '<div class="homescreen"><div class="widgets">'+
  btn('<small>BOLT • '+escapeHTML(s.name)+'</small><strong>'+rub(s.cash)+'</strong><span>★ '+s.rating.toFixed(1)+' · '+s.jobs+' заказов</span>',()=>openPage('bank'),'wallet')+
  btn('<small>'+(s.raining?'❄ Снегопад':'❄ Лёгкий снег')+' · День '+dayNumber()+'</small><span>'+goalText()+'</span>',()=>openPage('guide'),'weather')+'</div>'+
  '<div class="duo-launcher">'+apps.filter(a=>!dock.includes(a[0])).map(appTile).join('')+'</div>'+
+ (atCounter()?go('ПВЗ 05 · ваши заказы прибыли →','shop','parcelAlert'):'')+
  (notes?btn('<small>Уведомления '+(showAllNotes?'⌃':'⌄')+'</small>'+notes,()=>{showAllNotes=!showAllNotes;openPage('home')},'alerts'):'')+
  '<div class="dock">'+dock.map(k=>appTile(apps.find(a=>a[0]===k))).join('')+'</div></div>'
 }
@@ -162,7 +163,7 @@ function store(){
  if(s.stage>=7)stock+=cardPic('coal')+buy('Миксы и угли +10',2600,()=>s.coals+=10);
  const pickup=s.stage>=4?go(s.parcel?'5 л в коробке · отнеси к воротам 01 →':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Бесплатно · 5 л пены в киоске 04 →','maps','pickup'):'';
  return pickup+'<div class="duo-stock"><div><strong>'+s.foam+' л</strong><small>Пена</small></div><div><strong>'+s.polish+'</strong><small>Лаки</small></div><div><strong>'+s.coals+'</strong><small>Миксы</small></div></div><h3>Расширение</h3><div class="duo-table">'+out+'</div>'+
- (stock?'<h3>Расходники</h3><div class="stocklist">'+stock+'</div>':'')
+ (stock?'<h3>Расходники</h3><div class="stocklist">'+stock+'</div>':'')+decorShop()
 }
 function payTax(){if(!s.tax||s.cash<s.tax)return toast('Недостаточно денег');s.stats.taxes+=s.tax;record('Налог',-s.tax);s.cash-=s.tax;s.paid+=s.tax;s.tax=0;note('Налог оплачен');sync()}
 function recruitment(){

@@ -103,12 +103,15 @@ const designs=rooms.map(({inside},i)=>themes[i].map((c,k)=>{
  a.visible=false;return a
 }));
 function applyDecor(){designs.forEach((pair,i)=>pair.forEach((g,k)=>g.visible=s.decor[i]===k+1))}
-function decorShop(room){
- return names.map((name,i)=>{
-  if(i!==room)return '';let text='';
-  if(s.stage<[4,5,8][i])return text+'<p>Сначала арендуй бокс в «Объявах».</p>';
-  const apply=k=>{s.decor[i]=k;sync();openPage('shop')};
-  if(!s.styles?.[i])return '';
-  return text+'<div class="duo-table">'+['Без отделки',...decorNames[i]].map((label,k)=>btn((s.decor[i]===k?'✓ ':'')+label,()=>apply(k))).join('')+'</div>'
- }).join('')
+function decorShop(){
+ if(s.stage<4)return '';
+ return '<section class="designShop"><h3>Оформление гаражей</h3>'+names.map((name,i)=>{
+  if(s.stage<[4,5,8][i])return '';
+  const pack=goods('style'+i);
+  const apply=k=>{s.decor[i]=k;sync();openPage('store')};
+  const paint=themes[i].map(c=>'#'+c.toString(16).padStart(6,'0'));
+  return '<article style="--first:'+paint[0]+';--second:'+paint[1]+'"><strong>'+boxNum(i)+'　'+name+'</strong>'+
+   (installed(pack)?'<div class="pills">'+['Без отделки',...decorNames[i]].map((label,k)=>btn(label,()=>apply(k),s.decor[i]===k?'chosen':'')).join('')+'</div>':
+    '<p>'+pack.desc+'</p>'+btn('Оба стиля сразу · '+rub(pack.cost),()=>orderGoods(pack),'row'))+'</article>'
+ }).join('')+'</section>'
 }

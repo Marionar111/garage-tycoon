@@ -63,8 +63,8 @@ function clockTick(dt){
  let h=Math.floor(minute/60)%24,light=T.MathUtils.clamp((Math.cos((minute%1440-780)*Math.PI/720)+.18)*2,0,1);
  $('clock').textContent=tr('ДЕНЬ '+(1+Math.floor(minute/1440))+'   '+String(h).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')+'  '+(h<6||h>=20?'☾ Ночь':h<10?'Утро':h>=17?'Вечер':'День')+(s.raining?' ❄':'')+(s.loan?' · '+termText():''));
  scene.background.copy(night).lerp(day,light).lerp(dusk,3*light*(1-light));
- scene.background.lerp(new T.Color(0x8296ae),.42*snowfall);scene.fog.density=.009+.022*snowfall;scene.fog.color.copy(scene.background);sun.intensity=.12+(2.1-1.15*snowfall)*light;skyLight.intensity=.55+light;
- bulbs.forEach(l=>l.intensity=16-11*light)
+ scene.background.lerp(new T.Color(0x8296ae),.42*snowfall);scene.fog.density=.009+.022*snowfall;scene.fog.color.copy(scene.background);sun.intensity=.12+(2.1-1.15*snowfall)*light;skyLight.intensity=.41+.88*light;
+ bulbs.forEach(l=>l.intensity=19-10*light)
 }
 let needsFrame=true;
 function resize(){
@@ -89,10 +89,10 @@ function sign(p,str,x,y,z,w,h,bg='#152b39',fg='#fff4d8'){
 }
 function tire(p,x,y,z,r=.43){cyl(p,0x1b2532,x,y,z,r,.32);cyl(p,metal,x,y+.015,z,r*.56,.31);cyl(p,dark,x,y+.03,z,r*.36,.3)}
 let seed=53;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
-obj(scene,0x809376,5,-.35,0,150,.5,110);
-obj(scene,0x566270,6,-.15,8.75,100,.28,6);
-obj(scene,0xb7b4ab,5,-.085,2.85,100,.17,6);
-obj(scene,0xb7b4ab,5,-.085,13.5,100,.17,3.54);
+obj(scene,0xbac8d3,5,-.35,0,150,.5,110);
+const asphalt=obj(scene,0x566270,6,-.15,8.75,100,.28,6);
+obj(scene,0xa7acb3,5,-.085,2.85,100,.17,6);
+obj(scene,0xa7acb3,5,-.085,13.5,100,.17,3.54);
 for(let i=-17;i<38;i+=3)if(Math.abs(i-12)>2)obj(scene,white,i,.002,8.75,1.57,.015,.1);
 for(let i=-15;i<35;i+=2){
  if(Math.abs(i)>2&&Math.abs(i-12)>1)obj(scene,0xe3dfcd,i,.03,5.8,1.96,.105,.17);
@@ -274,6 +274,7 @@ function sync(){
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
  $('taxDue').textContent=tr('Налог  '+rub(s.tax));$('cash').textContent=rub(s.cash)+'  ·  ★ '+s.rating.toFixed(1);
  $('goal').textContent=tr(goalText());
+ $('hud').classList.toggle('hasParcel',!!atCounter());
  $('phoneBtn').innerHTML='<kbd>T</kbd><span>'+tr('Достать телефон')+(s.tax?' •':'')+'</span>';
  needsFrame=true;
  renderer.shadowMap.needsUpdate=true;save()
@@ -427,7 +428,7 @@ function valid(x,z){
  return s.stage>=5&&Math.abs(x-8)<2.77&&z>-.67
 }
 const play=()=>$('veil').hidden&&!s.failed;
-function interact(){if(play())context()[2]?.()}
+function interact(){if(play()){const fn=context()[2];if(fn!==chargeShot)fn?.()}}
 $('use').onclick=interact;$('phoneBtn').onclick=()=>openPage('home');
 onkeydown=e=>{
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
@@ -435,9 +436,9 @@ onkeydown=e=>{
  if(!play())return;
  if(e.code==='Space'){e.preventDefault();jump();return}
  if(e.code==='KeyM'){toggleMusic();return}
- keys.add(e.code);if(e.code==='KeyE')interact()
+ keys.add(e.code);if(e.code==='KeyE'){if(context()[2]===chargeShot)chargeShot('key');else interact()}
 };
-onkeyup=e=>keys.delete(e.code);onblur=()=>{keys.clear();releaseMouse();save()};onpagehide=save;
+onkeyup=e=>{keys.delete(e.code);if(e.code==='KeyE')releaseShot('key')};onblur=()=>{keys.clear();releaseMouse();save()};onpagehide=save;
 const ray=new T.Raycaster();
 const canvas=renderer.domElement;
 let softLook=false;
@@ -448,7 +449,7 @@ function softMode(){
  softLook=true;canvas.style.cursor='none';
  $('help').textContent=tr(mouseHelp)
 }
-function releaseMouse(){touchInput.reset?.();softLook=false;canvas.style.cursor='';$('help').textContent=tr(keyHelp);drag=false;if(document.pointerLockElement)document.exitPointerLock()}
+function releaseMouse(){if(shot.mode==='aim')releaseShot(shot.input,true);touchInput.reset?.();softLook=false;canvas.style.cursor='';$('help').textContent=tr(keyHelp);drag=false;if(document.pointerLockElement)document.exitPointerLock()}
 document.addEventListener('pointerlockchange',()=>{drag=false;keys.clear();$('help').textContent=tr(document.pointerLockElement?mouseHelp:keyHelp)});
 canvas.onmousedown=e=>{
  if(!play()||e.button!==0||e.sourceCapabilities?.firesTouchEvents)return;
@@ -457,9 +458,18 @@ canvas.onmousedown=e=>{
   else canvas.requestPointerLock()?.catch(softMode);
   return
  }
+ if(context()[2]===chargeShot){chargeShot('mouse');return}
  drag=true
 };
-document.onmouseup=()=>drag=false;
+document.onmouseup=()=>{drag=false;releaseShot('mouse')};
+function bindThrowButton(el){
+ el.addEventListener('pointerdown',e=>{
+  if(!play()||context()[2]!==chargeShot)return;
+  el.setPointerCapture?.(e.pointerId);chargeShot(e.pointerId)
+ });
+ for(const type of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(type,e=>releaseShot(e.pointerId,type!=='pointerup'))
+}
+bindThrowButton($('use'));
 document.onpointerlockerror=softMode;
 document.onmousemove=e=>{
  if((!softLook&&document.pointerLockElement!==canvas)||!play())return;
@@ -484,13 +494,16 @@ function frame(now){
  s.pitch+=(down('ArrowUp')-down('ArrowDown'))*dt*1.48;
  let a=down('KeyD')-down('KeyA')+touchInput.x,b=down('KeyS')-down('KeyW')+touchInput.z,v=4.2*dt/Math.max(1,Math.hypot(a,b)),c=Math.cos(s.yaw),d=Math.sin(s.yaw);
  let x=s.x+(a*c+b*d)*v,z=s.z+(b*c-a*d)*v;
- if(valid(x,s.z))s.x=x;if(valid(s.x,z))s.z=z;
- walking=a||b?walking+dt*10:0;
+ const oldX=s.x,oldZ=s.z;
+ if(shot.mode!=='aim'){if(valid(x,s.z))s.x=x;if(valid(s.x,z))s.z=z;}
+ const moved=Math.hypot(s.x-oldX,s.z-oldZ);
+ walkSound(moved);
+ walking=moved&&!freeJump.y&&!bounce.y?walking+moved*Math.PI/1.32:0;
  clockTick(dt);if(s.failed)return;
  streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);winterTick(dt,now);orderTick();if(!play())return;
  let [hint,label,fn]=context();action=fn;
  $('task').classList.toggle('washing',fn===useTool);if(fn===useTool)$('task').style.setProperty('--clean',progress+'%');
- if(hint+label!==lastHint){$('hint').textContent=tr(hint);$('use').hidden=!fn;$('use').textContent=tr(fn===useTool?label:'E   /   '+label);$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}
+ if(hint+label!==lastHint){$('hint').textContent=tr(hint);$('use').hidden=!fn;$('use').textContent=tr(fn===useTool||fn===chargeShot?label:'E   /   '+label);$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}
  }
  s.pitch=Math.max(-1.32,Math.min(1.32,s.pitch));
  const stepUp=action===useTool&&Math.abs(s.x)>1.34&&Math.abs(s.z-auto.position.z)<1.9;

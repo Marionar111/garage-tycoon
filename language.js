@@ -1,15 +1,34 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+Оформление применено|Decor applied
+Оба стиля сразу|Both styles instantly
+Оформление гаражей|Garage decor
+Улучшения|Upgrades
+ВЫДАЧА|PICKUP
+ПВЗ 05 · ваши заказы прибыли|Pickup 05 · your orders arrived
+ЗОНЗОН · ваши заказы прибыли в ПВЗ 05. Доставка доступна в приложении.|ZonZon · Orders ready at pickup 05. Delivery is available in the app.
+ПВЗ 05 · самовывоз или доставка в ЗОНЗОН|Pickup 05 · collect or book ZonZon delivery
+Курьер · установка через 10 с игры|Courier · installed in 10 s of play
+До гаража с установкой · 10 с|Garage delivery and setup · 10 s
+Заказать доставку|Book delivery
+Самовывоз · маршрут|Pickup directions
+Доставка доступна после прибытия в ПВЗ.|Book delivery once your items reach pickup.
+Отпусти в зелёной зоне|Release in the green zone
+Удерживай для броска|Hold to shoot
+Удерживай E|Hold E
+Отойди от кольца|Step back from the hoop
+Недолёт|Too short
+Перелёт|Too far
 Курьер · установка через 25 с игры|Courier · installation in 25 s of play
 Установка через 25 с игры. Доставка включена в цену.|Installed in 25 s of play. Price includes delivery.
 Курьер|Courier
 ПВЗ · бесплатно|Free pickup
 Снегопад|Heavy snow
 Лёгкий снег|Light snow
-ЗОНЗОН · заказы идут 25 секунд игрового времени. Выбери курьера с установкой или забери заказ в ПВЗ 05 и установи у ворот.|ZonZon takes 25 seconds of play. Choose courier installation or collect at 05 and install at your gate.
-Для финала установи все 12 улучшений и проведи три оплаченных занятия. После награды игра продолжается.|Install all 12 upgrades and run three paid classes to finish. Play continues after the reward.
-Баскетбол слева от мойки. Возьми мяч, наведи прицел на кольцо и бросай в зелёной зоне.|Basketball is left of the car wash. Take the ball, aim at the rim and shoot in the green zone.
+ЗОНЗОН · заказы идут 25 секунд игрового времени. Дождись уведомления. Забери коробку в ПВЗ 05 или закажи доставку внизу ЗОНЗОН.|ZonZon takes 25 seconds of play. Wait for the notice, then collect at 05 or book delivery at the bottom of ZonZon.
+На Складе доступны три набора отделки. Для финала установи все 12 улучшений и проведи три оплаченных занятия. После награды игра продолжается.|Three decor packs are available in Storage. Install all 12 upgrades and run three paid classes to finish. Play continues after the reward.
+Баскетбол слева от мойки. Возьми мяч, зажми E или кнопку броска и отпусти в зелёной зоне.|Basketball is left of the car wash. Take the ball, hold E or the shot button and release in the green zone.
 ПВЗ|Pickup
 ЗОНЗОН · выдача через 25 с игры|ZonZon · ready in 25 game seconds
 ЗОНЗОН · забери заказ в ПВЗ 05|ZonZon · collect at pickup 05

@@ -2,19 +2,59 @@
 // The passage opposite unit 01 opens onto a second courtyard.
 const yard=group(scene),pickup=group(yard,0,0,20.15);
 obj(yard,0xa0abb1,0,-.076,18,6,.16,7);
-obj(pickup,0x535271,0,1.94,.45,6,3.88,1.1);
-obj(pickup,0x512999,0,1.4,-.14,5.95,2.77,.16);
-obj(pickup,0x293152,0,1.79,-.26,4.36,1.57,.14);
-obj(pickup,white,0,1.012,-.39,4.7,.1,.54);
-sign(pickup,'05    /    ПВЗ   ЗОНЗОН',0,3.1,-.38,5.6,.79,'#6b46df','#fff').rotation.y=Math.PI;
-for(let i=0;i<6;i++){
- const x=(i-2.5)*.622;
- obj(pickup,0xd5a36d,x,1.33,-.43,.57,.53,.42);
- obj(pickup,0x8871e4,x,1.33,-.65,.094,.54,.016)
-}
+// Recessed pickup counter, timber fins and a heated waiting area.
+const zzviolet=0x613aec,zzplum=0x231e43,zzoak=0xd79c6b;
+const lightBox=new T.MeshBasicMaterial({color:0xffe9ba});
+obj(pickup,zzplum,0,1.9,1.92,6,3.8,.26);
+obj(pickup,zzplum,0,1.95,.91,6,3.9,1.96);
+obj(pickup,0xbfb8d0,0,.005,-1.34,6,.035,3.28);
+obj(pickup,zzviolet,0,3.37,-.34,6.1,1.06,5.48);
+obj(pickup,zzplum,0,2.83,-1.44,6.32,.19,3.2);
+obj(pickup,0xe8f5ff,0,2.95,-1.57,6.42,.09,3.06);
+obj(pickup,white,0,2.72,-2.87,5.86,.055,.082).material=lightBox;
+sign(pickup,'ZonZon',.94,3.44,-3.1,3.38,.83,'#6039ed','#ffffff').rotation.y=Math.PI;
+sign(pickup,'ПВЗ  05',-1.92,3.44,-3.1,1.47,.53,'#caff69','#282144').rotation.y=Math.PI;
 for(const j of [-1,1]){
- obj(pickup,0x746e8f,j*3,1.42,-.8,.24,2.84,2.7);
- obj(pickup,0xffcb70,j*2.52,1.65,-.27,.09,2.41,.054).material.emissive.setHex(0xf4af56)
+ obj(pickup,zzviolet,j*2.83,1.39,-1.22,.37,2.78,2.51);
+ for(let k=0;k<8;k++)obj(pickup,zzoak,j*2.62,1.39,-.18-k*.3,.09,2.76,.10);
+ obj(pickup,white,j*2.82,1.43,-2.49,.045,2.4,.03).material=lightBox;
+ obj(pickup,zzplum,j*2.14,1.32,-.64,.94,2.62,1.08);
+ for(let k=0;k<5;k++){
+  const y=k*.49+.11;
+  obj(pickup,zzoak,j*2.14,y,-1.19,.94,.045,.36);
+  for(const n of [-1,1]){
+   const x=j*2.14+.217*n,h=.24+.055*((k+n+2)%3);
+   obj(pickup,k%3?0xb87a4c:0xedbf8f,x,y+h/2+.03,-1.14,.4,h,.4);
+   obj(pickup,white,x,y+.17,-1.35,.17,.1,.015);
+   obj(pickup,zzviolet,x+.116,y+h/2+.03,-1.349,.043,h,.013)
+  }
+ }
+}
+obj(pickup,0xffd998,0,1.47,-.099,3.34,2.56,.04).material=lightBox;
+obj(pickup,zzplum,0,.48,-1.36,3.32,.96,.6);
+for(let i=-16;i<=16;i++)obj(pickup,zzoak,i*.098,.52,-1.673,.071,.86,.04);
+obj(pickup,white,0,1.03,-1.37,3.42,.12,.87);
+obj(pickup,zzviolet,.43,.57,-1.71,1.29,.49,.05);
+sign(pickup,'ВЫДАЧА',.43,.57,-1.74,1.26,.46,'#6039ed').rotation.y=Math.PI;
+obj(pickup,dark,-.89,1.22,-1.29,.14,.27,.12);
+obj(pickup,zzplum,-.89,1.42,-1.31,.66,.42,.07).rotation.x=.14;
+obj(pickup,zzoak,.92,1.28,-1.41,.59,.38,.53);
+obj(pickup,zzviolet,.92,1.28,-1.41,.11,.39,.54);
+const clerk=person(.05,zzviolet);
+clerk.hero.position.set(.05,.15,19.5);clerk.hero.rotation.y=Math.PI;
+obj(clerk.hero,white,.16,1.29,.27,.19,.115,.016);
+const counterLamp=new T.PointLight(0xffdfb1,4.2,4.6);
+counterLamp.position.set(0,2.38,17.92);scene.add(counterLamp);
+obj(pickup,zzplum,0,.031,-2.46,3.38,.014,1.17);
+for(let i=-7;i<=7;i++)obj(pickup,0x524e70,0,.043,-2.46+i*.069,3.28,.01,.024);
+for(const j of [-1,1]){
+ const x=j*3.48;
+ obj(yard,zzplum,x,.28,17.92,.82,.56,.82);
+ for(let k=0;k<3;k++){
+  const r=.62-k*.116;
+  obj(yard,0x1b5b54,x,1.02+k*.39,17.92,r,1.19,r,new T.ConeGeometry(1,1,12));
+  obj(yard,0xf5faff,x,1.14+k*.39,17.92,r*.9,1.1,r*.9,new T.ConeGeometry(1,1,12))
+ }
 }
 const extraPieces=[group(rooms[0].inside,-2.62,2.29,-5.43),group(nails,0,2.05,-3.76),group(gym,0,3.69,-1.11)];
 function syncExtras(){extraPieces.forEach((g,i)=>g.visible=!!s.extras[['tools','mirror','disco'][i]])}
@@ -95,7 +135,7 @@ for(let i=0;i<22;i++){
 for(const x of [-14,-11,-8,-4,4,20,23,26,29]){
  for(let i=-1;i<=1;i++)obj(yard,0xeaf5ff,x+i*.68,.03,5.51+.08*i,.82,.16+.14*(1-Math.abs(i)),.31,bauble)
 }
-obj(pickup,0xeaf5ff,0,3.94,.45,6.12,.15,1.22);
+obj(pickup,0xeaf5ff,0,3.94,-.34,6.16,.15,5.65);
 for(const o of [winterTree,yard,pickup,...extraPieces]){
  o.traverse(m=>m.castShadow=false)
 }
@@ -138,35 +178,90 @@ obj(ball,0xdd632b,0,0,0,.121,.121,.121,new T.SphereGeometry(1,24,16));
 for(let i of [0,1,2])obj(ball,0x271f23,0,0,0,1,1,1,new T.TorusGeometry(.121,.0038,4,36)).rotation.set(i===1?1.57:0,i===2?1.57:0,0);
 ball.traverse(o=>o.castShadow=false);ball.position.set(-10,.155,.86);
 function onCourt(x=s.x,z=s.z){return x< -4.55&&x> -15.6&&z<2.6}
+const aimMaterial=new T.MeshBasicMaterial({color:0x79ffd8});
+const arc=Array.from({length:13},()=>{
+ const dot=obj(scene,white,0,0,0,.049,.049,.049,bauble);
+ dot.material=aimMaterial;dot.visible=dot.castShadow=dot.receiveShadow=false;
+ return dot
+});
+function rangeToRim(){return Math.hypot(s.x-basket.x,s.z-basket.z)}
 function courtAction(x,z){
  if(!onCourt(x,z))return null;
  if(carrying()||s.parcel)return ['Сначала отнеси коробку в гараж'];
- if(shot.mode==='flying')return [shot.score?'Попадание!':'Бросок…'];
- if(shot.mode==='aim')return ['Наведи прицел на кольцо · бросай в зелёной зоне','Бросить',shootBall];
- if(shot.mode==='held')return ['Баскетбол · '+s.baskets+'/'+s.shots,'Прицелиться',()=>{shot.mode='aim';shot.time=0;updatePower()}];
- return ['Баскетбол · '+s.baskets+'/'+s.shots,'Взять мяч',()=>{shot.mode='held'}]
+ if(shot.mode==='flying'||shot.mode==='return')return [shot.score?'Попадание!':'Бросок…'];
+ if(shot.mode==='idle')return ['Баскетбол · '+s.baskets+'/'+s.shots,'Взять мяч',()=>{shot.mode='held';shot.streak=0}];
+ if(z<basket.z+.9||rangeToRim()<1.8)return ['Отойди от кольца'];
+ const line=rangeToRim().toFixed(1)+' м · '+s.baskets+'/'+s.shots+(shot.streak?' · ×'+shot.streak:'');
+ if(shot.mode==='aim')return [line,'Отпусти в зелёной зоне',chargeShot];
+ return [line,touchInput.active?'Удерживай для броска':'Удерживай E',chargeShot]
+}
+function chargeShot(input='button'){
+ if(shot.mode!=='held'||courtAction(s.x,s.z)?.[2]!==chargeShot)return;
+ shot.mode='aim';shot.time=0;shot.input=input;shot.power=0;
+ shot.duration=.55+rangeToRim()*.036;
+ shot.startYaw=s.yaw;shot.startPitch=s.pitch
+}
+function releaseShot(input,cancel=false){
+ if(shot.mode!=='aim'||shot.input!==input)return;
+ if(cancel||!play()||shot.time<.12){shot.mode='held';return}
+ shootBall()
+}
+function solveShot(){
+ // Release above the right hand, with the same origin for the guide and the ball.
+ const yaw=Math.atan2(s.x-basket.x,s.z-basket.z);
+ const x=s.x+.31*Math.cos(yaw)-.52*Math.sin(yaw);
+ const z=s.z-.31*Math.sin(yaw)-.52*Math.cos(yaw);
+ const dist=Math.hypot(x-basket.x,z-basket.z),time=.83+.076*dist;
+ const error=shot.power-.5,miss=Math.sign(error)*Math.max(0,Math.abs(error)-.09);
+ const height=1.86+freeJump.y,factor=(1+miss*.9)/time;
+ shot.v.set((basket.x-x)*factor,(basket.y-height)/time+4.905*time,(basket.z-z)*factor);
+ return {x,z,time,height}
 }
 function updatePower(){
- shot.power=.5-.5*Math.cos(shot.time*3.36);
- $('power').style.setProperty('--shot',shot.power*100+'%')
+ shot.power=Math.min(1,shot.time/(2*shot.duration));
+ $('power').style.setProperty('--shot',shot.power*100+'%');
+ const aim=Math.atan2(s.x-basket.x,s.z-basket.z),diff=aim-shot.startYaw;
+ const w=Math.min(1,shot.time/.32),smooth=w*w*(3-2*w);
+ s.yaw=shot.startYaw+Math.atan2(Math.sin(diff),Math.cos(diff))*smooth;
+ s.pitch=shot.startPitch+(Math.atan2(2.74,rangeToRim())-shot.startPitch)*smooth;
+ const {x,z,time,height}=solveShot(),v=shot.v;
+ arc.forEach((dot,i)=>{
+  const t=(i+1)*time/arc.length;
+  dot.position.set(x+v.x*t,height+v.y*t-4.905*t*t,z+v.z*t);
+  dot.visible=true
+ })
 }
 function shootBall(){
- const dist=Math.max(.65,Math.hypot(s.x-basket.x,s.z-basket.z)),time=.94+.066*dist;
- const speed=dist/time*(1+(shot.power-.5)*.17);
- ball.position.set(s.x,1.7,s.z);
- shot.v.set(-Math.sin(s.yaw)*speed,(basket.y-1.7)/time+4.905*time,-Math.cos(s.yaw)*speed);
+ const {x,z,height}=solveShot();
+ ball.position.set(x,height,z);
  shot.mode='flying';shot.time=0;shot.score=false;s.shots++;save()
+}
+function ballSound(hz){
+ if(!s.music||!audioCtx||audioCtx.state!=='running')return;
+ const o=audioCtx.createOscillator(),gain=audioCtx.createGain(),t=audioCtx.currentTime;
+ o.frequency.setValueAtTime(hz,t);o.frequency.exponentialRampToValueAtTime(hz*.36,t+.12);
+ gain.gain.setValueAtTime(s.music*.002,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.16);
+ o.connect(gain);gain.connect(audioCtx.destination);o.start();o.stop(t+.17)
 }
 function courtTick(dt){
  if(!onCourt()&&shot.mode!=='flying'){shot.mode='idle';ball.position.set(-10,.154,.86)}
+ if(shot.mode!=='aim'&&arc[0].visible)arc.forEach(dot=>dot.visible=false);
  $('power').hidden=shot.mode!=='aim';
  if(shot.mode==='aim'){shot.time+=dt;updatePower()}
  const p=ball.position,v=shot.v;
  if(shot.mode==='held'||shot.mode==='aim'){
   const c=Math.cos(s.yaw),d=Math.sin(s.yaw);
-  p.set(s.x+.244*c-.51*d,1.396,s.z-.51*c-.244*d)
+  const lift=shot.mode==='aim'?Math.min(1,shot.time/.3):0;
+  p.set(s.x+(.244+.066*lift)*c-.51*d,1.396+lift*.35+freeJump.y,s.z-.51*c-(.244+.066*lift)*d)
  }
  shot.flash=Math.max(0,shot.flash-dt);net.scale.y=1+.45*Math.sin(shot.flash*9);
+ if(shot.mode==='return'){
+  shot.time+=dt;
+  const u=Math.min(1,shot.time/.5),a=shot.from,c=Math.cos(s.yaw),d=Math.sin(s.yaw);
+  p.set(a.x*(1-u)+(s.x+.244*c-.51*d)*u,a.y*(1-u)+1.396*u+2*u*(1-u),a.z*(1-u)+(s.z-.51*c-.244*d)*u);
+  if(u>=1)shot.mode='held';
+  return
+ }
  if(shot.mode!=='flying')return;
  shot.time+=dt;ball.rotation.x-=dt*7;
  while(dt>0){
@@ -175,7 +270,7 @@ function courtTick(dt){
   p.x+=v.x*step;p.z+=v.z*step;p.y+=v.y*step-4.905*step*step;v.y-=9.81*step;
   const dx=p.x-basket.x,dz=p.z-basket.z,r=Math.hypot(dx,dz)||.001,dy=p.y-basket.y;
   if(before>=basket.y&&dy<0&&r<.139&&!shot.score){
-   shot.score=true;s.baskets++;shot.flash=.34;toast('Попадание!');save()
+   shot.score=true;s.baskets++;shot.streak++;ballSound(1120);shot.flash=.34;toast('Попадание!');save()
   }
   if(p.z< -6.507&&v.z<0&&Math.abs(dx)<1.02&&p.y>2.91&&p.y<4.2){p.z=-6.507;v.z*=-.61}
   const gap=r-basket.r,len=Math.hypot(gap,dy)||.001;
@@ -183,14 +278,20 @@ function courtTick(dt){
    const nx=dx/r*gap/len,ny=dy/len,nz=dz/r*gap/len,k=v.x*nx+v.y*ny+v.z*nz;
    if(k<0){v.x-=1.59*k*nx;v.y-=1.59*k*ny;v.z-=1.59*k*nz}
   }
-  if(p.y<.151){p.y=.151;v.y=Math.abs(v.y)*.64;v.x*=.8;v.z*=.8}
+  if(p.y<.151){if(v.y< -1.5)ballSound(155);p.y=.151;v.y=Math.abs(v.y)*.64;v.x*=.8;v.z*=.8}
   if((p.x< -15.36&&v.x<0)||(p.x> -4.6&&v.x>0))v.x*=-.58;
   if((p.z< -7.52&&v.z<0)||(p.z>2.46&&v.z>0))v.z*=-.58
  }
- if(shot.time>2.45)shot.mode=onCourt()?'held':'idle'
+ if(shot.time>2.25){
+  if(!shot.score){shot.streak=0;if(onCourt())toast(shot.power<.5?'Недолёт':'Перелёт')}
+  shot.from={x:p.x,y:p.y,z:p.z};shot.time=0;shot.mode=onCourt()?'return':'idle'
+ }
 }
 function winterTick(dt,now){
  cityLights();courtTick(dt);snowTick(dt,now);
+ clerk.hero.rotation.y=Math.PI+Math.max(-.55,Math.min(.55,-s.x*.3));
+ clerk.limbs[1].rotation.z=atCounter()&&s.z>14?-2.25+.23*Math.sin(now*.006):-.18;
+ moodTick()
  globe.rotation.y=now*.001;
 }
 // One point buffer for all flakes. Keep snow outside the roof lines.
@@ -211,4 +312,79 @@ function snowTick(dt,t){
   flakes.array[i+1]=(flakes.array[i+1]+12-dt*(.86+.5*snowfall+(i%7)*.105))%12
  }
  flakes.needsUpdate=true
+}
+
+// A single dome shades the horizon. Light pools share one small falloff texture.
+const skyUniforms={horizon:{value:scene.background},daylight:{value:1},haze:{value:0}};
+const dome=new T.Mesh(new T.SphereGeometry(76,32,18),new T.ShaderMaterial({
+ side:T.BackSide,depthWrite:false,uniforms:skyUniforms,
+ vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`
+ uniform vec3 horizon;uniform float daylight,haze;varying vec3 ray;
+ void main(){
+  vec3 d=normalize(ray);
+  float altitude=max(0.,d.y);
+  vec3 top=mix(vec3(.006,.009,.045),vec3(.076,.29,.62),daylight);
+  vec3 c=mix(horizon,top,smoothstep(.0,.68,altitude)*(1.-.6*haze));
+  vec3 sunDir=normalize(vec3(-.69,.13+.38*daylight,.72));
+  float glow=max(0.,dot(d,sunDir));
+  c+=vec3(1.,.72,.41)*daylight*(1.-haze)*(.38*pow(glow,12.)+1.6*pow(glow,480.));
+  vec2 cell=floor(d.xz/(altitude+.04)*230.);
+  float stars=step(.998,fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.54));
+  c+=vec3(stars*(1.-daylight)*.51*smoothstep(.11,.45,altitude)*(1.-haze));
+  gl_FragColor=vec4(c,1.);
+  #include <colorspace_fragment>
+ }`
+}));
+dome.renderOrder=-10;scene.add(dome);
+const nightPool=new T.MeshBasicMaterial({color:0xffb965,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+function streetSurfaces(){
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d');
+ if(!ctx.createRadialGradient)return;
+ cv.width=cv.height=128;
+ const grad=ctx.createRadialGradient(64,64,0,64,64,64);
+ grad.addColorStop(0,'#fff');grad.addColorStop(.4,'#ffffff90');grad.addColorStop(1,'#ffffff00');
+ ctx.fillStyle=grad;ctx.fillRect(0,0,128,128);
+ const falloff=new T.CanvasTexture(cv);
+ nightPool.map=falloff;
+ flurry.material.map=falloff;
+ flurry.material.size=.084;
+ flurry.material.opacity=.94;
+ const shade=new T.MeshBasicMaterial({map:falloff,color:0x10182c,transparent:true,opacity:.58,depthWrite:false});
+ function pool(x,z,w,d,mat,y=.017){
+  const spot=new T.Mesh(new T.PlaneGeometry(w,d),mat);
+  spot.rotation.x=-Math.PI/2;spot.position.set(x,y,z);scene.add(spot)
+ }
+ for(const x of [-14,-5,21,30])pool(x,6.81,5.4,6.1,nightPool);
+ for(const x of [0,8,16]){
+  pool(x,2.32,7.4,4.7,nightPool,.043);
+  for(const j of [-1,1])pool(x+j*3.54,2.17,2,1.82,shade,.032)
+ }
+ pool(0,17.7,6.8,5.4,nightPool,.064);
+ pool(4,14.4,5.6,2.22,shade);
+ const road=document.createElement('canvas');road.width=512;road.height=256;
+ const c=road.getContext('2d');
+ c.fillStyle='#414957';c.fillRect(0,0,512,256);
+ for(const y of [0,255]){
+  for(let n=0;n<27;n++){
+   c.fillStyle='rgba(195,212,222,'+(.065+Math.random()*.09)+')';
+   c.fillRect(0,y===0?n:y-n,512,1)
+  }
+ }
+ for(const y of [33,95,161,223]){
+  c.fillStyle='#17203326';c.fillRect(0,y-6,512,12)
+ }
+ for(let i=0;i<22000;i++){
+  c.fillStyle=i%3?'#d7eaff14':'#121b3033';
+  c.fillRect(Math.random()*512,Math.random()*256,1+Math.random()*2,1)
+ }
+ const map=new T.CanvasTexture(road);map.wrapS=T.RepeatWrapping;map.repeat.x=9;map.colorSpace=T.SRGBColorSpace;
+ asphalt.material=new T.MeshStandardMaterial({map,roughness:.72})
+}
+streetSurfaces();
+function moodTick(){
+ dome.position.copy(camera.position);
+ const light=T.MathUtils.clamp((skyLight.intensity-.41)/.88,0,1);
+ skyUniforms.daylight.value=light;skyUniforms.haze.value=snowfall;
+ nightPool.opacity=.08+.49*(1-light);
 }

@@ -143,3 +143,77 @@ body,#hud,button,input{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",A
 /* Leave the middle of the gym clear for aerial moves. */
 #hud:has(#track:not([hidden])) :is(#top,#goal){visibility:hidden}
 #hud #track{top:calc(10px + env(safe-area-inset-top))}
+
+/* Street HUD */
+#top{inset:16px auto auto 18px;width:max-content;max-width:95vw;gap:15px;height:42px;padding:0 15px;border-radius:12px;background:#0d192bed;font-variant-numeric:tabular-nums}
+#cash{font-size:16px}
+#clock{padding-left:14px;border-left:1px solid #ffffff36}
+#goal{top:66px;background:#101d31d9;color:#eff6ff;box-shadow:none;padding:8px 12px;border-radius:8px;border-left:3px solid #68ead5;font-weight:550}
+#toast{top:68px;max-width:min(360px,68vw);background:#103831f5}
+#miniMap{background:#101e30;border:2px solid #829db5;border-radius:19px;box-shadow:0 5px 25px #0a162b6b}
+#miniMap text{transform:none}
+#task{padding:4px 6px;background:#0b1528e8;box-shadow:0 3px 16px #0d19304a}
+#hint{font-size:13px;font-weight:620}
+#use{background:#7bf4cc;color:#102537;font-size:14px;padding:10px 14px}
+#power{width:min(230px,48vw);height:14px;bottom:32%;background:linear-gradient(90deg,#f3ae5a,#ffd889 41%,#44e9ae 41% 59%,#ffd889 59%,#ff755d)}
+#power i{width:5px;height:21px;border-radius:4px;background:#fff;box-shadow:0 0 0 2px #172439;top:-6px}
+#hud:has(#power:not([hidden])) #dot{display:none}
+#hud.hasParcel :is(#phoneBtn,#touchPhone):before,#sheet .parcelReady:after{content:'';position:absolute;top:-5px;right:0;width:11px;height:11px;border:2px solid white;background:#fc545f;border-radius:50%}
+#sheet.duo .parcelReady{position:relative;overflow:visible}
+#sheet.duo .parcelAlert{background:#e8e0ff;color:#3e2794;border:0;border-radius:15px;width:100%;font-size:13px;padding:10px;margin:6px 0}
+#sheet.duo-shop .duo-head{display:none}
+#sheet.duo-shop .zz-banner{display:flex;align-items:center;justify-content:space-between;padding:18px 13px;border-radius:18px;color:white;background:linear-gradient(125deg,#4220ae,#774cff 68%,#945cff);margin-bottom:10px}
+.zz-banner b{font:italic 950 25px/1 system-ui;letter-spacing:-1.6px}
+.zz-banner span{background:#ccff82;color:#281d54;font-size:11px;font-weight:750;padding:6px 9px;border-radius:20px}
+#sheet.duo-shop .dispatch{position:sticky;bottom:-2px;z-index:3;display:grid;gap:8px;padding:12px;background:#251850;border:1px solid #ffffff30;color:#fff;box-shadow:0 4px 22px #32285a42;border-radius:19px;margin-top:12px}
+#sheet.duo-shop .dispatch strong{font-size:14px}
+#sheet.duo-shop .dispatch small{display:block;color:#ccbee8;font-size:12px;letter-spacing:0;text-transform:none;margin-top:2px}
+#sheet.duo-shop .dispatchBtn{display:flex;align-items:center;justify-content:space-between;gap:5px;background:#caff80;color:#181e30;border-radius:12px;font-size:13px;font-weight:730;min-height:43px;padding:9px 12px}
+#sheet.duo-shop .dispatchBtn b{white-space:nowrap}
+#sheet.duo-store .designShop{display:block;grid-column:1/-1;min-width:0}
+#sheet.duo-store .designShop article{background:linear-gradient(120deg,#17263a 72%,var(--first) 72% 80%,var(--second) 80% 88%,#1d3344 88%);color:white;margin-bottom:9px;padding:14px;border-radius:16px}
+#sheet.duo-store .designShop article p{margin:8px 0;color:#e3eefa;font-size:12px;background:#12243bc9;border-radius:6px;padding:5px;width:fit-content}
+#sheet.duo-store .designShop button{background:#fcffff;color:#182a36;border-radius:10px;padding:10px;font-size:12px}
+#sheet.duo-store .designShop .chosen{background:#97f4d0}
+#sheet.duo-store .designShop .pills{margin-top:9px}
+.touch-mode #hud #top{inset:calc(7px + env(safe-area-inset-top)) auto auto max(9px,env(safe-area-inset-left));height:30px;font-size:10px;padding:0 9px;gap:7px;max-width:calc(100vw - 18px);border-radius:10px;line-height:1.05}
+.touch-mode #hud #cash{font-size:11px}
+.touch-mode #hud :is(#taxDue,#clock){font-size:10px;padding-left:7px}
+.touch-mode #hud #goal{font-size:11px;top:calc(42px + env(safe-area-inset-top));padding:6px 9px;border-radius:8px;max-width:min(69vw,340px)}
+.touch-mode #hud #goal{left:max(10px,env(safe-area-inset-left))}
+.touch-mode body #toast{top:calc(81px + env(safe-area-inset-top));right:10px;max-width:65vw;padding:7px 10px;font-size:11px;pointer-events:none}
+.touch-mode #hud #miniMap{left:max(12px,env(safe-area-inset-left));width:102px;bottom:calc(112px + env(safe-area-inset-bottom));border-radius:12px;border-width:1px}
+.touch-mode #hud #touchStick{width:86px;height:86px;left:max(14px,env(safe-area-inset-left));bottom:calc(13px + env(safe-area-inset-bottom));background:#0f20364d}
+.touch-mode #hud #touchKnob{width:34px;height:34px;background:#79efd68c;border:2px solid #e8fffe}
+.touch-mode #hud #freeHop{width:46px;height:46px;font-size:22px;right:max(15px,env(safe-area-inset-right));bottom:calc(26px + env(safe-area-inset-bottom));border:1px solid #ffffffa6}
+.touch-mode #hud #touchPhone{left:50%;transform:translateX(-50%);height:calc(49px + env(safe-area-inset-bottom));min-width:72px;width:72px;border-radius:1px 18px 0 0;padding:0 9px calc(17px + env(safe-area-inset-bottom)) 0}
+.touch-mode #touchPhone:after{top:7px;right:7px;width:6px;height:6px}
+.touch-mode #hud #touchAct{left:50%;bottom:calc(44px + env(safe-area-inset-bottom));font-size:12px;line-height:1.1;border-radius:12px;background:#8ef5ce;color:#0b2433;padding:6px 9px;min-height:44px;min-width:100px;max-width:min(38vw,204px);width:max-content;border:1px solid #173b3970;touch-action:none}
+.touch-mode #hud #task{bottom:calc(93px + env(safe-area-inset-bottom));padding:0 3px;width:max-content;max-width:44vw;border-radius:10px}
+.touch-mode #hud #hint{font-size:11px;line-height:1.15;padding:6px 7px;white-space:normal}
+.touch-mode #hud #touchGuide{bottom:calc(145px + env(safe-area-inset-bottom));font-size:10px;left:54%;max-width:40vw}
+.touch-mode #hud #power{top:auto;bottom:40%}
+.touch-mode #sheet.duo{--duo-space:11px}
+.touch-mode #sheet.duo .duo-head h2{font-size:21px}
+.touch-mode #sheet.duo .duo-main p{font-size:12px}
+.touch-mode #sheet.duo .duo-head{margin-bottom:9px}
+@media(orientation:landscape) and (max-height:540px){
+ .touch-mode #hud #touchPhone{left:calc(141px + env(safe-area-inset-left))}
+ .touch-mode #hud #touchAct{bottom:calc(10px + env(safe-area-inset-bottom))}
+ .touch-mode #hud #task{bottom:calc(59px + env(safe-area-inset-bottom));max-width:39vw}
+ .touch-mode #hud #touchGuide{bottom:calc(100px + env(safe-area-inset-bottom))}
+ .touch-mode #hud #miniMap{width:93px}
+ .touch-mode #hud #power{bottom:34%}
+ .touch-mode body #toast{top:calc(10px + env(safe-area-inset-top));max-width:34vw}
+ #sheet.duo-shop .dispatch{display:flex;align-items:center;justify-content:space-between;padding:7px;flex-wrap:wrap}
+ #sheet.duo-shop .dispatchBtn{flex-grow:1}
+}
+@media(max-width:425px) and (orientation:portrait){
+ .touch-mode #hud #task{max-width:50vw;bottom:calc(93px + env(safe-area-inset-bottom))}
+ .touch-mode #hud #miniMap{bottom:calc(148px + env(safe-area-inset-bottom));width:93px}
+}
+/* Keep the hoop and trajectory unobstructed while charging. */
+#hud #power,.touch-mode #hud #power{top:51%;bottom:auto;left:77%;width:min(27dvh,190px);transform:translate(-50%,-50%) rotate(-90deg)}
+@media(orientation:portrait){
+ #hud #power,.touch-mode #hud #power{left:91%;width:min(24dvh,155px)}
+}
