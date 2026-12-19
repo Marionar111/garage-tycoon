@@ -28,14 +28,14 @@ const get=id=>nodes.get(id)||nodes.set(id,el(id==='name'?'input':'div')).get(id)
 document=Object.assign(eventTarget(),{getElementById:get,createElement:el,body:el('body'),documentElement:el('html'),exitPointerLock(){document.pointerLockElement=null},hidden:false});
 class Vector {constructor(x=0,y=0,z=0){this.set(x,y,z)}set(x=0,y=0,z=0){Object.assign(this,{x,y,z});return this}setScalar(v){return this.set(v,v,v)}copy(v){return this.set(v.x,v.y,v.z)} lerp(){return this} clone(){return new Vector(this.x,this.y,this.z)} }
 class Object3 {constructor(g,m){this.geometry=g;this.material=m;this.children=[];this.position=new Vector;this.rotation=new Vector;this.scale=new Vector;this.color=new Vector;this.emissive={setHex(){}};this.userData={};this.shadow={camera:{},mapSize:new Vector};this.target={position:new Vector};this.shadowMap={};this.domElement=el('canvas');this.visible=true;}add(...a){this.children.push(...a);return this} clear(){this.children=[]}remove(){} traverse(f){f(this);this.children.forEach(c=>c.traverse?.(f))} clone(){return new Object3}setPixelRatio(){}setSize(){}render(){}setAttribute(){}setIndex(){}computeVertexNormals(){}lookAt(){}updateProjectionMatrix(){}setFromCamera(){}intersectObjects(){return []}intersectObject(){return []}copy(){return this}lerp(){return this}set(){return this}}
-const THREE=new Proxy({Vector2:Vector,Vector3:Vector,MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(v,b)),lerp:(x,y,t)=>x+(y-x)*t}}, {get:(t,p)=>t[p]??Object3});
+const THREE=new Proxy({Sprite:class extends Object3{constructor(m){super(null,m)}},Vector2:Vector,Vector3:Vector,MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(v,b)),lerp:(x,y,t)=>x+(y-x)*t}}, {get:(t,p)=>t[p]??Object3});
 const keys=['onresize','onkeydown','onkeyup','onblur','onpagehide'];
 const one={document,THREE,localStorage:{getItem:()=>null,setItem(){},removeItem(){}},devicePixelRatio:2,innerWidth:1000,innerHeight:760, performance:{now:()=>0},requestAnimationFrame:()=>1,setTimeout:()=>1,clearTimeout(){},confirm:()=>false,location:{reload(){}},console,matchMedia:q=>({matches:false,media:q,addEventListener(){},removeEventListener(){},addListener(){}}),navigator:{maxTouchPoints:0}};
 Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.window=one;one.globalThis=one;
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Начать поиск/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -317,8 +317,34 @@ run(`
  if(!garageTV.unit.visible||gameTV.unit.visible)throw Error('Pickup installation');
  bookCourier();closePage();s.clock+=41;orderTick();
  if(!gameTV.unit.visible||s.shipments.length)throw Error('Courier installation');
- const before=s.cash,day=s.daily,extra=s.stats.equipment||0;earn(3000,'test',0);earn(3250,'test',2);
+ guest.party=[];const before=s.cash,day=s.daily,extra=s.stats.equipment||0;earn(3000,'test',0);earn(3250,'test',2);
  if(s.cash-before!==8100||s.daily-day!==8100||s.stats.equipment-extra!==1850)throw Error('Equipment revenue')
 }
 `);
 console.log('Guest rotation, model reuse, TV pickup, console delivery and equipment revenue passed.');
+run(`
+{
+ const g=guests[2],admin=crew[2],initial=s.cash;
+ if([.02,.4,.9].map(r=>friends(0,r).length).join()!=='0,1,2')throw Error('Party size');
+ s.jobs=80;s.coals=3;s.barStaff=true;s.notes=[];s.stage=7;g.state=null;
+ staffTick(.05,0);
+ if(!admin.seat)throw Error('Bar desk');
+ arrive(2);gather(false,g.party=friends(s.lastLounge,.9));
+ g.walk=[];g.hero.position.set(9.9,0,-.34);g.state='ready';requestService(2);
+ if(!talking.has(g)||!talking.has(admin))throw Error('Missing dialogue');
+ for(let i=0;i<360;i++){
+  staffTick(.05,i*50);loungeVisit(g,.05,i*50);tickParty(false,g.state,.05,i*50);
+  if(i===90&&(admin.seat||admin.mode!=='serve'))throw Error('Bowl duty')
+ }
+ if(!admin.seat||g.state!=='seated'||s.coals!==2||s.cash-initial!==6850||s.notes.length)throw Error('Staffed party payment or alert');
+ s.barStaff=false;requestService(2);
+ if(!s.notes.length)throw Error('Missing manual alert');
+ club.open=club.admin=club.console=true;
+ const a=club.sessions[6]={phase:'playing',index:6,left:40,party:[2,4]};
+ restoreClub();
+ if(companions.slice(2).some(p=>!p.seat||!p.hero.visible)||partySize(a)!==3)throw Error('PS party restore');
+ const oldCash=s.cash;finishSession(6);finishSession(6);
+ if(s.cash-oldCash!==2100+(club.snacks?400:0))throw Error('PS party double charge')
+}
+`);
+console.log('Staff dialogue, reception, silent payment, manual alerts and shared PS5 session passed.');

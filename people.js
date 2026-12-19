@@ -213,7 +213,7 @@ neighbours.forEach((g,i)=>dress(g,{style:'hat',hat:g.shirt,pom:i%2,scarf:i%2?0xf
 dancers.forEach((g,i)=>dress(g,{female:true,style:['bun','bob','ponytail'][i%3],
  hair:[0xbab9af,0x863e2e,0xd7d1c5,0x8e8279,0x5c4337,0xc69762][i],
  glasses:i%2===0,fit:3,wide:1.08+i%3*.065,height:.793+i%2*.049}));
-restoreClub();
+
 const residents=[...guests,...crew,...dancers,...clubGuests,...neighbours,clerk,host,rider];
 function walkPose(g,t,moving,travel){
  const h=g.hero;

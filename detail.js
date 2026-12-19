@@ -252,7 +252,7 @@ function startDetail(){
  job=serviceFor(s.orders++);queue=job.slice(1);
  selectVehicle(regularCars.indexOf(ticket));
  driverDoor.rotation.y=0;
- nextPhase();storeJob();hudStatus();toast(ticket.name+' · '+(ticket.special?'★ 10 000 ₽':job[0]));save()
+ nextPhase();storeJob();hudStatus();if(!s.workers)toast(ticket.name+' · '+(ticket.special?'★ 10 000 ₽':job[0]));save()
 }
 function nextPhase(){
  phase=queue.shift();polishing=phase==='lamps';progress=0;aim=-1;
@@ -286,7 +286,7 @@ function workAt(i,amount,uv=null){
  }
  progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);
  if(progress>=100){
-  if(queue.length){nextPhase();hudStatus();toast(phaseNames[phase]);return}
+  if(queue.length){nextPhase();hudStatus();if(!s.workers)toast(phaseNames[phase]);return}
   s.pending=null;depart(0);earn(Math.round((ticket.baseReward+750*(job.length-2))*(.55+s.rating*.12)*(s.workers?.72:1)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!')
  }
 }

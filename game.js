@@ -320,7 +320,7 @@ function earn(sum,review,source=0){
  if(exclusive)sum=10000;
  if(!exclusive&&source===0&&s.raining)sum=Math.round(sum*1.25);
  // Equipment pays once with the completed service, including staff jobs.
- const bonus=source===0&&s.extras.tv?tvBonus:source===2&&s.extras.loungePad?padBonus:0;
+ const bonus=source===0&&s.extras.tv?tvBonus:source===2&&s.extras.loungePad?padBonus*partySize():0;
  if(bonus)s.stats.equipment=(s.stats.equipment||0)+bonus;
  sum+=bonus+(s.neon&&source===0&&!exclusive?500:0);s.cash+=sum;s.daily+=sum;s.jobs++;
  s.stats.count[source]++;s.stats.sales[source]+=sum;record(['Детейлинг','Маникюр','Кальянная','Джампинг'][source],sum);
@@ -328,7 +328,7 @@ function earn(sum,review,source=0){
  s.rating=Math.round((s.rating*3+stars)*2.5)/10;
  s.reviews.unshift('★ '+stars+' · '+review+(!source&&stars<5&&!s.sofa?' А диван где?':''));s.reviews.length=Math.min(6,s.reviews.length);
  yardEvent(['car','nails','lounge','dance'][source]);
- note(source===0&&s.stats.count[0]===1?'Двор · +'+rub(sum)+' · Миша просит фото бокса. Открой Двор в телефоне.':'+'+rub(sum)+(bonus?' · '+(source===0?'ТВ':'Приставка')+' +'+rub(bonus)+' включено':' · Новый отзыв в МКартах'));
+ if(![s.workers,s.nailStaff,s.barStaff][source])note(source===0&&s.stats.count[0]===1?'Двор · +'+rub(sum)+' · Миша просит фото бокса. Открой Двор в телефоне.':'+'+rub(sum)+(bonus?' · '+(source===0?'ТВ':'Приставка')+' +'+rub(bonus)+' включено':' · Новый отзыв в МКартах'));
  if(s.jobs===3)note('Найм · теперь доступен детейлер');
  if(s.jobs===7&&s.stage===4)note('Объявы · открыт доступ к боксу №2');
  if(s.jobs===30&&s.stage===7)note('Объявы · открыт доступ к боксу №3');
@@ -338,7 +338,7 @@ function earn(sum,review,source=0){
 function arrive(i,model){
  let g=guests[i];g.work=0;g.state='in';
  if(i===1)styleGuest(g);
- if(i===2)nextLoungeGuest(g);
+ if(i===2){nextLoungeGuest(g);g.party=friends(s.lastLounge);gather(false,g.party)}
  if(i){enterStreet(g,i===1?6.1:9.9,i===1?-.77:-.34,i===1?-.47:.46);return}
  if(!i){
   dress(g,drivers[s.orders%drivers.length]);
@@ -361,18 +361,18 @@ crew.forEach(({hero},i)=>{
  hero.rotation.y=i?0:1.55;
 });
 guests[2].cool=18;
-function staffTick(dt){
+function staffTick(dt,t){
+ let atBowl=false;
  crew.forEach(({hero,limbs},i)=>{
  hero.visible=!![s.workers,s.nailStaff,s.barStaff][i];
  if(i===0)return;
   if(i===1){manicurePose(crew[1],false,guests[i].state==='ready');return}
-  let working=guests[i].state==='ready';
- limbs[1].rotation.x=working?-1.25+.27*Math.sin(performance.now()*.009):0;
- limbs[3].rotation.x=working?-1.15:0
+  if(hero.visible)atBowl=loungeDuty(dt,t)
  });
  for(let i of [1,2]){
   let g=guests[i],stock=i===1?'polish':'coals';
   if(!s[i===1?'nailStaff':'barStaff']||g.state!=='ready'||!s[stock])continue;
+  if(i===2&&!atBowl)continue;
   g.work=(g.work||0)+dt;
   if(g.work>=13){g.work=0;s[stock]--;depart(i);earn(i===1?2400:3250,i===1?'Мастер сделал отличный маникюр.':'Микс приготовили вовремя!',i)}
  }
@@ -387,13 +387,14 @@ function tickGuests(dt,t){
   if(walkPath(g,dt,t)){
    if(g.state==='in'){
     g.state='ready';h.rotation.y=0;
-    if(i===2)note('Кальянная · '+g.persona.name)
+    requestService(i)
    }else{g.state=null;g.cool=i===2?45+rand()*36:18-s.rating;h.visible=false}
   }
  }
  if(i===1&&g.state==='ready')manicurePose(g,true,true);
  });
-  wait-=dt;staffTick(dt);detailWorker(dt,t);
+  tickParty(false,guests[2].state,dt,t);speechTick(dt);
+  wait-=dt;staffTick(dt,t);detailWorker(dt,t);
  if(s.stage>=4&&!ticket&&(s.booked||(s.workers&&wait<=0))&&(!needsFoam()||s.foam>=2.4))arrive(0);
 }
 function context(){
@@ -426,13 +427,13 @@ function context(){
  let i=x<8?1:2;
  if(s.stage<5)return ['Бокс №2 · Пикми-зал','Объявы',()=>openPage('ads')];
  if(i===2&&s.stage>=7&&x>=10.08&&z<1.6)return loungePrompt();
- if(i===2&&guests[2].state==='seated')return [guests[2].persona.name+' · '+Math.ceil(guests[2].rest)+' с'];
+ if(i===2&&guests[2].state==='seated')return [guests[2].persona.name+partyLabel()+' · '+Math.ceil(guests[2].rest)+' с'];
  if(i===2&&guests[2].state==='toSofa')return ['Гость идёт к дивану'];
  if(s.stage<i+5)return [i===1?'Маникюр':'Кальянная','Открыть Склад',()=>openPage('store')];
  if(z>2.4)return ['Зайди в зал · маникюр слева, кальянная справа'];
  if(i===2&&guests[i].state!=='ready'&&x>=9.3&&z<1.6)return ['Личный перерыв · подойди к правой стене'];
  if(guests[i].state!=='ready')return [i===2&&guests[i].cool>0?'Кальянная · бронь через '+Math.ceil(guests[i].cool)+' с':'Ждём гостя…'];
- return [i===1?'Маникюрный стол · '+(guests[1].persona?.name||''):guests[2].persona.name+' · '+hookahFlavors[guests[2].persona.want].name,i===1?'Сесть за стол':'Обслужить гостя',()=>{
+ return [i===1?'Маникюрный стол · '+(guests[1].persona?.name||''):guests[2].persona.name+partyLabel()+' · '+hookahFlavors[guests[2].persona.want].name,i===1?'Сесть за стол':'Обслужить гостя',()=>{
  if(!s[i===1?'polish':'coals']){toast('Пополните запасы');return openPage('store')}
  startService(i)}]
  }
@@ -460,6 +461,7 @@ function valid(x,z){
   const forward=dz*Math.cos(yaw)+dx*Math.sin(yaw);
   if(Math.abs(side)<1.32&&forward<front+.22&&forward> -rear-.22)return false
  }
+ if(s.stage>=7&&x>10.29&&x<11.98&&z>-.58&&z<1.32)return false;
  if(s.sofa&&x>2.36&&x<3.65&&z<1.17&&z> -1.5)return false;
  if(s.stage>=6&&Math.hypot(x-6.1,z+.77)<.69)return false;
  if(z>2.43)return true;

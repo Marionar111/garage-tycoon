@@ -37,6 +37,7 @@ function startSession(a){
 function restoreClub(){
  club.sessions.forEach((a,i)=>{
   if(!a)return;
+  if(i===6&&a.phase!=='leaving')gather(true,a.party??=[],a.phase);
   const g=clubGuests[i];
   enterStreet(g,26.25,1.37,.14*(i-3));
   if(a.phase==='playing')setPlaying(i);
@@ -51,6 +52,7 @@ function admitGuest(){
  if(!available.length||club.sessions.some(a=>a&&(a.phase==='waiting'||(!club.admin&&a.phase==='arriving'))))return;
  const i=available[Math.floor(Math.random()*available.length)];
  club.sessions[i]={phase:'arriving',index:i,left:35+Math.floor(Math.random()*51),patience:55};
+ if(i===6)gather(true,club.sessions[i].party=friends(0));
  enterStreet(clubGuests[i],26.25,1.37,.14*(i-3))
 }
 function leaveClub(i){
@@ -72,7 +74,7 @@ function finishSession(i,roll=Math.random()){
  sync()
 }
 function clubTick(dt,t){
- streetLife(dt,t);
+ streetLife(dt,t);tickParty(true,club.sessions[6]?.phase,dt,t);
  if(!club.open||(!club.pcs&&!club.console))return;
  club.next-=dt;
  if(club.next<=0){admitGuest();club.next=5+Math.random()*12}
@@ -92,7 +94,7 @@ function clubTick(dt,t){
   }
   if(!walkPath(g,dt,t,2.45))return;
   if(a.phase==='arriving'){
-   a.phase='waiting';g.hero.rotation.y=Math.PI/2;
+   clubChat(i,a);a.phase='waiting';g.hero.rotation.y=Math.PI/2;
    if(club.admin)startSession(a);
    else note('ПК-клуб · гость ждёт запуска');
    sync()
@@ -118,7 +120,7 @@ function clubAction(x,z){
  if(x<20.25||z>5.6||s.stage<2||carrying())return null;
  if(!club.open)return ['Бокс №4 · ПК-клуб','Объявы',()=>openPage('ads')];
  const a=waitingGuest();
- if(a&&x>24&&x<28.4&&z>-.85&&z<2.8)return [seats[a.index].label+' · '+rub(seats[a.index].rate),'Начать сеанс',()=>{startSession(a);sync()}];
+ if(a&&x>24&&x<28.4&&z>-.85&&z<2.8)return [seats[a.index].label+(a.index===6?partyLabel(a):'')+' · '+rub(seats[a.index].rate),'Начать сеанс',()=>{startSession(a);sync()}];
  if(z< -5&&!club.vip)return ['VIP · пустой зал','ПК-клуб',()=>openPage('club')];
  return ['ПК-клуб · '+club.sessions.filter(a=>a?.phase==='playing').length+'/'+seats.filter((_,i)=>hasSeat(i)).length,'Управление клубом',()=>openPage('club')]
 }

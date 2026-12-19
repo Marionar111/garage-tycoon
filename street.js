@@ -27,7 +27,7 @@ function driveClient(g,dt,t){
  if(f===0){g.state='driving';h.visible=false}
  if(f===1){
   g.state='ready';h.rotation.y=0;walkPose(g,t,false);
-  if(!s.workers)toast(phaseNames[phase])
+  requestService(0)
  }
 }
 // Гость проходит по проходу между столами и возвращается тем же путём.
