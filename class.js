@@ -151,7 +151,7 @@ const markers=Array.from({length:12},(_,i)=>{
 });
 function updateTrack(){
  const active=lesson.mode==='live'&&onMat();
- $('track').hidden=!active;$('freeHop').hidden=active;
+ $('track').hidden=!active;if($('freeHop'))$('freeHop').hidden=active;
  if(!active)return;
  const t=lesson.elapsed;
  markers.forEach((m,i)=>{

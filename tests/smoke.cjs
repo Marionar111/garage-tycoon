@@ -34,7 +34,7 @@ const one={document,THREE,localStorage:{getItem:()=>null,setItem(){},removeItem(
 Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.window=one;one.globalThis=one;
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
-const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
+const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
 assert.deepEqual(scripts,['three.min.js','game.js','street.js','detail.js','class.js','motion.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Начать поиск/);

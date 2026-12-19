@@ -112,3 +112,6 @@
   }
  },true);
 })();
+
+// Start after both desktop and touch controls exist.
+requestAnimationFrame(frame);

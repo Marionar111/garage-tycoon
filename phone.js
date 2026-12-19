@@ -290,4 +290,4 @@ function serviceUI(id){
  return out+btn('Отойти',closePage)
 }
 sync();if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
-requestAnimationFrame(frame);
+
