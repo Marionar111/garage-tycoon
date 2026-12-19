@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Начать поиск/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -145,3 +145,24 @@ assert(run("s.jobs=30;hasRep(2)"));
 run("s.failed=false;s.loan=null;s.stage=4;s.workers=0;s.orders=0;s.foam=10;closePage();arrive(0);advance(440);workAt(0,1);workAt(1,.53);save();restoreJob()");
 assert(run("phase==='foam'&&targets[0].left===0&&targets[1].left===.47&&s.foam===9.76"));
 console.log("Language catalog, unlock thresholds and unfinished job restoration passed.");
+run("s.lang='ru';s.stage=4;s.cash=30000;s.sofa=false;s.x=2.61;s.z=0;shopRoom=0;openPage('shop');handlers.find((h,i)=>sheet.innerHTML.includes('data-n=\"'+i+'\">Купить диван'))();closePage()");
+assert(run('s.sofa&&s.cash===26000&&valid(s.x-.1,s.z)&&valid(s.x+.1,s.z)&&valid(s.x,s.z-.1)&&valid(s.x,s.z+.1)'));
+run('s.x=2.65;s.z=.2;sync()');
+assert(run('valid(s.x,s.z)&&s.x<2.36'));
+run("s.x=6.1;s.z=-.37;s.stage=6;sync()");
+assert(run('valid(s.x,s.z)'));
+run("openPage('bank');let oldBalance=s.cash;testCredit()");
+assert(run('s.cash===oldBalance&&!sheet.innerHTML.includes("testMoney")'));
+assert(run(`profiles.every((spec,i)=>{
+ selectVehicle(i);
+ if(auto.userData.wheels.length!==4||lights.length!==2)return false;
+ const wheels=auto.userData.wheels;
+ wheels.forEach(w=>w.spin.rotation.x=0);
+ roll(auto,spec[4]);
+ if(!wheels.every(w=>Math.abs(w.spin.rotation.x-1)<1e-8&&w.spin.rotation.y===0&&w.pivot.rotation.y===0))return false;
+ roll(auto,-spec[4]);
+ if(!wheels.every(w=>Math.abs(w.spin.rotation.x)<1e-8))return false;
+ roll(auto,-.1,-.23);
+ return wheels.every(w=>w.spin.rotation.x<0&&(w.front?w.pivot.rotation.y<0:w.pivot.rotation.y===0))
+})`));
+console.log('Sofa purchase and save recovery, normal bank, wheel travel and steering passed.');

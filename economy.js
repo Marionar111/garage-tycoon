@@ -31,9 +31,17 @@ function bankTick(){
  const warning=m<=60?3:m<=360?2:m<=1440?1:0;
  if(warning>s.loan.warning){s.loan.warning=warning;note('Банк · осталось '+termText()+' · '+rub(s.loan.left));save()}
 }
+// A local testing switch only. There is no shared bank or server account.
+const testBank=/(?:^|[?&])test=1(?:&|$)/.test(location.search||'');
+function testCredit(){
+ if(!testBank||s.failed||page!=='bank')return;
+ s.cash+=100000;record('Тестовое пополнение',100000);
+ note('Тестовое пополнение · +100 000 ₽');sync();openPage('bank')
+}
 function loanPanel(n=0){
  const l=s.loan;
  let html='<div class="duo-bank"><small>BOLT • BUSINESS</small><strong>'+rub(s.cash)+'</strong><p>Доступный баланс</p></div>';
+ if(testBank&&!n)html+=btn('Начислить +100 000 ₽<small>Тестовое пополнение</small>',testCredit,'row testMoney');
  if(s.stage<4)return html+'<p>Сначала открой детейлинг.</p>';
  if(l)return html+'<article class="duo-grant"><small>К погашению</small><h2>'+rub(l.left)+'</h2><progress max="'+amountDue(l.principal)+'" value="'+(amountDue(l.principal)-l.left)+'"></progress><p>До списания · '+termText()+'</p><p>В срок банк спишет остаток. Если денег не хватит, бизнес обанкротится и игра закончится.</p>'+
  (s.cash>=l.left?btn('Погасить полностью',()=>payLoan(l.left),'primary'):'')+
@@ -43,7 +51,7 @@ function loanPanel(n=0){
 }
 let loanOffer=0;
 function goalText(){
- if(s.parcel)return 'Доставка · отнеси коробку к воротам бокса №1';
+ if(s.parcel)return '5 л в коробке · отнеси к воротам 01';
  const goal=['','','Уборка '+s.clean.length+'/5 · подойди к жёлтым меткам','Склад → оборудование · 22 000 ₽',
  s.jobs?'Объявы → бокс №2 · '+Math.min(s.jobs,7)+'/7 · '+rub(prices.rent[1]):'Бокс №1 · прими первую машину у ворот',
  'Склад → маникюрный стол · 21 000 ₽','Склад → кальянная · 32 000 ₽',
@@ -59,7 +67,7 @@ function guide(){
  'Держи ЛКМ на пятнах или веди пальцем по машине. Обойди кузов. Крыша видна сбоку. На полную мойку нужно 2,4 л пены.',
  'После трёх заказов можно нанять мойщика. После семи арендуй второй бокс в Объявах. Сначала открой маникюр, затем кальянную.',
  'После 30 заказов арендуй зал и открой запись. На жёлтом батуте прыгай в такт. Нужно 4 попадания из 12.',
- 'Перейди дорогу по зебре. У киоска слева забери посылку и принеси к первому боксу. Одна доставка в день.',
+ 'Раз в день в киоске 04 дают 5 л пены. Перейди по зебре, поверни налево и забери коробку. Вернись к воротам 01.',
  'В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.'
  ];
  return '<article class="duo-person"><small>Текущая цель</small><h3>'+goalText()+'</h3><p>WASD · ходить · E · действие · T · телефон · Esc · курсор · Пробел · прыжок</p><p>На телефоне веди пальцем слева для движения, справа для обзора.</p></article><ol class="guide">'+pages.map(x=>'<li>'+x+'</li>').join('')+'</ol>'

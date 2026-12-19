@@ -59,10 +59,13 @@ function approachSpeed(v,target,dt){
  v.speed=speed+T.MathUtils.clamp(target-speed,-12*dt,4.2*dt);
  return v.speed*dt
 }
-function roll(v,dist,steer=0){
+// Signed rear-axle travel and curvature. Inner and outer wheels trace different arcs.
+function roll(v,dist,curvature=0){
  for(const wheel of v.userData.wheels||[]){
-  wheel.spin.rotation.y+=wheel.side*dist/.417;
-  if(wheel.front)wheel.pivot.rotation.y=steer
+  const forward=1-wheel.side*wheel.track*curvature;
+  const lateral=wheel.front?wheel.base*curvature:0;
+  wheel.spin.rotation.x=(wheel.spin.rotation.x+dist*Math.hypot(forward,lateral)/wheel.radius)%(2*Math.PI);
+  wheel.pivot.rotation.y=Math.atan2(lateral,forward)
  }
 }
 function moveTraffic(dt){
@@ -85,41 +88,43 @@ function moveTraffic(dt){
  })
 }
 function moveClientCar(g,dt){
- const p=auto.position,h=traffic[0].position,r=3.55;
+ const p=auto.position,h=traffic[0].position,r=4.34,ax=currentCar.spec[3];
  const state=g.state;
  if(state==='approach'||state==='away'){
   if(!auto.visible){if(h.x>33)return;auto.visible=true}
-  let gap=state==='approach'?p.x+r:Infinity;
+  let gap=state==='approach'?p.x+r+ax:Infinity;
   if(h.x<p.x)gap=Math.min(gap,p.x-h.x-5.55);
   if(crossingBusy()&&p.x>=15.55)gap=Math.min(gap,p.x-15.55);
   gap=Math.max(0,gap);
   let step=Math.min(gap,approachSpeed(g,Math.min(8.2,Math.sqrt(13*gap)),dt));
   if(!step)g.speed=0;
   p.x-=step;roll(auto,step);
-  if(state==='approach'&&p.x<=-r+.001){g.state='turn';p.x=-r;g.angle=0;g.speed=0;g.stop=.37}
+  if(state==='approach'&&p.x<=-r-ax+.001){g.state='turn';p.x=-r-ax;g.angle=0;g.speed=0;g.stop=.37}
   if(p.x<=-23){ticket=null;auto.visible=false;g.state=null;wait=11-s.rating}
  }else if(state==='turn'||state==='merge'){
   if((g.stop-=dt)>0)return;
   const back=state==='turn';
   const prev=g.angle;
   g.angle=T.MathUtils.clamp(g.angle+(back?1:-1)*approachSpeed(g,back?3.15:4.2,dt)/r,0,Math.PI/2);
-  p.x=-r+r*Math.sin(g.angle);p.z=7.23-r+r*Math.cos(g.angle);
+  p.x=-r+r*Math.sin(g.angle)-ax*Math.cos(g.angle);p.z=7.23-r+r*Math.cos(g.angle)+ax*Math.sin(g.angle);
   auto.rotation.y=-Math.PI/2+g.angle;
-  roll(auto,(prev-g.angle)*r,-.49);
+  roll(auto,(prev-g.angle)*r,-1/r);
   if(g.angle===Math.PI/2)g.state='parking';
   if(!g.angle)g.state='away'
  }else if(state==='parking'||state==='driving'){
   const entering=state==='parking';
   if(!entering&&p.z>=2.4&&h.x<=5&&h.x> -8.7){g.speed=0;return}
-  const gap=entering?p.z+.67:7.23-r-p.z;
+  const gap=entering?p.z+.67:7.23-r+ax-p.z;
   const step=Math.min(gap,approachSpeed(g,entering?Math.min(3.1,Math.sqrt(9*gap)):3.4,dt))*(entering?-1:1);
   p.z+=step;roll(auto,step);
   if(entering&&p.z<=-.669){p.z=-.67;g.state='exiting';g.exit=0;g.speed=0}
-  if(!entering&&p.z>=7.23-r-.001){p.z=7.23-r;g.state='merge';g.angle=Math.PI/2}
+  if(!entering&&p.z>=7.23-r+ax-.001){p.z=7.23-r+ax;g.state='merge';g.angle=Math.PI/2}
  }
- if(Math.abs(s.x-p.x)<1.51&&Math.abs(s.z-p.z)<2.4&&s.z<5.7&&p.z<6){
+ if(s.z<5.7&&p.z<8&&Math.abs(s.x-p.x)<3&&Math.abs(s.z-p.z)<3&&!valid(s.x,s.z)){
+  // Move out of the driveway once, so a reversing car cannot push the player into the wall.
   const side=s.x<p.x?-1:1;
-  for(const x of [p.x+side*1.57,p.x-side*1.57])if(valid(x,s.z)){s.x=x;break}
+  if(Math.abs(s.x)<1.5&&valid(side*1.68,s.z))s.x=side*1.68;
+  else clearPlayerSpace()
  }
 }
 function waitForCar(g,dt,t){
@@ -177,7 +182,8 @@ function detailWorker(dt,t){
   const near=m=>Math.hypot(pos(m).x-p.x,pos(m).z+auto.position.z-p.z);
   g.target=remaining.sort((a,b)=>near(a)-near(b))[0];
   const q=pos(g.target),z=q.z+auto.position.z;
-  const side=Math.abs(q.x)>.91||g.target.mesh.userData.area==='крыша';
+  const normal=g.target.mesh.userData.normal;
+  const side=normal&&(Math.abs(normal.x)>.6||g.target.mesh.userData.area==='крыша');
   const dest=side?[Math.sign(q.x)*1.88,z]:[q.x,z>auto.position.z?2.03:-3.47];
   const pointOnRing=(x,z)=>Math.abs(x)>1.45?(x<0?3:1):(z>0?0:2);
   const a=pointOnRing(p.x,p.z),b=pointOnRing(...dest);

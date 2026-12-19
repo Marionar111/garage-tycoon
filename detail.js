@@ -1,122 +1,32 @@
 'use strict';
-// Кузов из поперечных сечений. Координаты в системе машины.
-const paintBody=new T.MeshStandardMaterial({roughness:.27,metalness:.18});
-const lights=[],dirt=[];
-function bodyStrip(rows,material){
- const vertices=[],faces=[];
- rows.forEach(([z,r,y,h],i)=>{
-  let n=i*8;
-  vertices.push(-r,y,z,r,y,z,r,h-.06,z,r-.07,h,z,-r+.07,h,z,-r,h-.06,z,-r,y,z,r,y,z);
-  if(i)for(let k=0;k<6;k++){let a=n+k;faces.push(a-8,a-7,a,a,a-7,a+1)}
-  if(!i||i===rows.length-1)for(let k=1;k<5;k++)faces.push(n,n+k,n+k+1)
- });
- let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));geo.setIndex(faces);geo.computeVertexNormals();
- material.side=T.DoubleSide;auto.add(new T.Mesh(geo,material))
-}
-function buildAuto(){
- auto.clear();
- bodyStrip([[-2.15,.88,.4,.92],[-1.85,1.02,.35,1.1],[.9,1.04,.35,1.07],[1.92,1,.36,.95],[2.12,.91,.39,.87]],paintBody);
- bodyStrip([[-1.77,.89,1.05,1.12],[-1.08,.82,1.04,1.63],[.18,.82,1.04,1.63],[.96,.94,1.03,1.11]],new T.MeshStandardMaterial({color:0x264252,roughness:.2}));
- const panel=(...args)=>{let o=obj(auto,white,...args);o.material=paintBody;return o};
- panel(0,1.63,-.45,1.58,.075,1.35);
+const dirt=[],fleet=new Map();
+let driverDoor,lights=[],currentCar;
+function selectVehicle(index){
+ if(currentCar)auto.remove(currentCar.root);
+ if(!fleet.has(index))fleet.set(index,makeVehicle(index,regularCars[index].color));
+ currentCar=fleet.get(index);
+ const {root,door,lamps,spec,wind,nose}=currentCar;
+ auto.add(root);auto.userData.wheels=root.userData.wheels;
+ driverDoor=door;lights=lamps;
+ const [w,F,R,ax,r,b,h,fore,aft]=spec;
+ const tilt=Math.atan2(h-b-.045,wind-fore);
  for(let j of [-1,1]){
-  panel(j*.87,1.34,.57,.086,.093,.99).rotation.x=.59;
-  obj(auto,dark,j*.87,1.34,-.6,.1,.59,.1);
-  panel(j*1.1,1.17,.77,.34,.14,.21);
-  obj(auto,metal,j*1.05,.38,0,.05,.12,1.91);
-  for(let k of [-1,1]){
-   obj(auto,dark,j*1.04,.94,k*.64-.31,.045,.045,.23);
-   addWheel(auto,j,k);
-   const arch=obj(auto,dark,j*1.048,.418,k*1.34,1,1,1,new T.TorusGeometry(.447,.032,5,20,Math.PI));
-   arch.rotation.y=Math.PI/2
+  const offset=j<0?0:10;
+  function fit(n,x,y,z,ry=0,rx=0){
+   const m=dirt[offset+n];
+   m.position.set(j*x,y,z);m.rotation.set(rx,ry,0,'YXZ');
+   m.userData.normal.set(Math.sin(ry)*Math.cos(rx),-Math.sin(rx),Math.cos(ry)*Math.cos(rx))
   }
-  obj(auto,red,j*.66,.79,-2.16,.41,.13,.06);
-  obj(auto,dark,j*.68,.778,2.117,.51,.217,.074);
-  let lamp=obj(auto,white,j*.68,.785,2.163,.445,.151,.025);
-  lamp.material=lamp.material.clone();lights.push(lamp);
-  obj(auto,0xffac20,j*.893,.78,2.175,.04,.13,.026);
-  obj(auto,dark,j*.69,.49,2.134,.31,.096,.06)
+  for(let k of [-1,1])fit(k<0?0:1,w+.063,r+.014,k*ax,j*Math.PI/2);
+  for(let k of [2,3])fit(k,w+.029,b-.285,k===2?-.488:.354,j*Math.PI/2);
+  fit(4,w*.884+.035,(h+b)/2,-.351,j*Math.PI/2,-.196);
+  fit(5,w*.449,(b+nose)*.5+.109,(wind+F)/2,0,-Math.PI/2+Math.atan2(b-nose,F-wind));
+  fit(6,w*.405,(b+h)/2+.049,(wind+fore)/2+.067,0,tilt-Math.PI/2);
+  fit(7,w*.417,h+.062,(fore+aft)*.5,0,-Math.PI/2);
+  fit(8,index===1&&j>0?.267:w*.47,.656,-R-(index===1&&j>0?.24:.111),Math.PI);
+  fit(9,w*.462,.634,F+.125)
  }
- obj(auto,dark,0,.69,2.135,.85,.39,.05);
- for(let m=0;m<5;m++)obj(auto,metal,0,.55+m*.067,2.167,.83,.019,.014);
- obj(auto,dark,0,.37,2.12,1.82,.08,.08);
- sign(auto,'М 404 ИШ  77',0,.52,2.19,.62,.135,'#faf9ed','#15202a');
- auto.traverse(o=>o.castShadow=false)
 }
-buildAuto();
-// Поворот относительно передней стойки. Окно сужается к крыше.
-const driverDoor=group(auto,1.036,0,.65);
-function doorPart(points,mat){
- const g=new T.BufferGeometry();
- g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));
- g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
- mat.side=T.DoubleSide;driverDoor.add(new T.Mesh(g,mat))
-}
-doorPart([[0,.44,0],[0,.44,-.94],[.009,1.04,-.94],[.009,1.04,0]],paintBody);
-doorPart([[.009,1.04,0],[.009,1.04,-.94],[-.2,1.60,-.94],[-.2,1.60,-.49]],new T.MeshStandardMaterial({color:0x344c58,roughness:.22}));
-obj(driverDoor,dark,.018,1.031,-.47,.026,.046,.94);
-obj(driverDoor,white,.032,.91,-.79,.035,.038,.16);
-obj(driverDoor,dark,.014,.735,-.94,.014,.58,.014);
-obj(driverDoor,dark,-.089,1.32,-.94,.033,.596,.039).rotation.z=.356;
-const chrome=0xc6cbce;
-for(let j of [-1,1]){
- obj(auto,dark,j*.41,1.145,.92,.72,.026,.038).rotation.z=j*.075;
- obj(auto,chrome,j*.77,.96,1.91,.039,.025,.4).rotation.x=.12;
- obj(auto,chrome,j*1.042,.7,-.94,.035,.044,1.95);
- obj(auto,dark,j*.7,.49,2.184,.29,.12,.02);
- obj(auto,white,j*.7,.49,2.198,.194,.065,.016);
- for(let k of [-1,1])obj(auto,metal,j*1.042,.99,k*1.32,.08,.05,.8)
-}
-const modelOrder=[0,8,2,9,1,3,10,5,11,7,4,6];
-const trims=regularCars.map((model,i)=>{
- const a=group(auto);
- sign(a,['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52','К 171 АМ  16','Т 412 АВ  77','Е 009 РТ  63','О 004 КУ  52','Е 070 ВК  77','В 330 ХТ  16','Т 007 СМ  78','О 444 ВР  54'][i],0,.52,2.209,.64,.142,'#fffef3','#142028');
- sign(a,['В А З','НИВА','LADA','Г А З','LARGUS','АЗЛК','ВАЗ','ЖИГУЛИ','TOYOTA','BMW','GTI','SUBARU'][i],0,.762,2.194,.34,.087,'#212b35','#faf5db');
- if([1,4,7,11].includes(i)){
-  obj(a,model.color,0,1.35,-1.45,1.8,.66,1.05);
-  obj(a,glass,0,1.36,-1.986,1.56,.45,.04);
-  for(let j of [-1,1])obj(a,dark,j*.72,1.77,-.85,.07,.15,2.2);
-  for(let k=0;k<5;k++)obj(a,metal,0,1.842,-1.82+k*.48,1.78,.05,.085);
-  if(i===1)obj(a,dark,0,.85,-2.22,1,1,1,new T.TorusGeometry(.35,.115,7,24))
- }
- if(i===2||i===6||i===10){
-  obj(a,model.color,0,1.39,-1.36,1.72,.59,.79);
-  obj(a,dark,0,1.74,-1.62,1.91,.08,.44)
- }
- if([0,3,5,7].includes(i)){
-  obj(a,chrome,0,.37,2.173,1.94,.12,.057);
-  obj(a,chrome,0,.9,2.145,1.77,.029,.035);
-  for(let j of [-1,1]){
-   obj(a,chrome,j*.93,1.07,-.15,.048,.045,2.41);
-   for(let k of (i===0?[-1,1]:[0])){
-    obj(a,chrome,j*.68+k*.114,.785,2.187,1,1,1,new T.TorusGeometry(i?.102:.092,.014,5,20))
-   }
-  }
-  if(i===3)for(let k=-6;k<=6;k++)obj(a,chrome,k*.062,.692,2.18,.018,.34,.018)
- }
- if(i>=8){
-  for(const side of [-1,1]){
-   obj(a,white,side*.682,.854,2.188,.455,.027,.02).rotation.z=side*.09;
-   obj(a,chrome,side*.92,1.083,-.35,.04,.027,2.17);
-   obj(a,red,side*.53,.85,-2.16,.68,.054,.05);
-   obj(a,metal,side*.7,.366,-2.12,1,1,1,new T.TorusGeometry(.064,.021,6,16));
-   if(i===9){
-    for(let n=0;n<5;n++)obj(a,chrome,side*(.06+n*.067),.747,2.182,.022,.23,.015);
-    obj(a,chrome,side*.185,.9,2.18,.337,.036,.03)
-   }
-  }
-  if(i===8)for(let k=0;k<4;k++)obj(a,chrome,0,.448+k*.045,2.19,1.23-k*.14,.019,.018);
-  if(i===10)obj(a,red,0,.88,2.18,1.6,.02,.025);
-  if(i===11)obj(a,model.color,0,1.09,1.38,.73,.11,.34)
- }
- if(i===5)for(let j of [-1,1])obj(a,model.color,j*.79,1.07,-1.8,.12,.19,.63);
- if(i===4)for(let j of [-1,1])obj(a,dark,j*.9,1.37,-1.58,.04,.45,.6);
- if(i===6)for(let j of [-1,1])obj(a,dark,j*1.065,.628,-.26,.04,.091,2.1);
- if(i===7)obj(a,chrome,0,1.97,-1.31,1.48,.21,.76);
- a.traverse(o=>o.castShadow=false);
- return a
-});
-driverDoor.traverse(o=>o.castShadow=false);
 function touchHitsCar(){
  camera.updateMatrixWorld();auto.updateMatrixWorld();
  ray.setFromCamera({x:touchInput.u,y:touchInput.v},camera);
@@ -191,8 +101,7 @@ function restoreJob(){
 }
 function startDetail(){
  job=services[s.orders++%services.length];queue=job.slice(1);
- paintBody.color.set(ticket.color);
- trims.forEach((a,i)=>a.visible=regularCars[i]===ticket);
+ selectVehicle(regularCars.indexOf(ticket));
  driverDoor.rotation.y=0;
  nextPhase();storeJob();toast(ticket.name+' · '+job[0]);save()
 }

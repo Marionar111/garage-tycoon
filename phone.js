@@ -171,7 +171,8 @@ function store(){
  if(s.stage>=4)stock+=cardPic('foam')+buy('Пена +10 л',1500,()=>s.foam=+(s.foam+10).toFixed(2));
  if(s.stage>=6)stock+=cardPic('lacquer')+buy('Лаки +12',2400,()=>s.polish+=12);
  if(s.stage>=7)stock+=cardPic('coal')+buy('Миксы и угли +10',2600,()=>s.coals+=10);
- return '<div class="duo-stock"><div><strong>'+s.foam+' л</strong><small>Пена</small></div><div><strong>'+s.polish+'</strong><small>Лаки</small></div><div><strong>'+s.coals+'</strong><small>Миксы</small></div></div><h3>Расширение</h3><div class="duo-table">'+out+'</div>'+
+ const pickup=s.stage>=4?go(s.parcel?'5 л в коробке · отнеси к воротам 01 →':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Бесплатно · 5 л пены в киоске 04 →','maps','pickup'):'';
+ return pickup+'<div class="duo-stock"><div><strong>'+s.foam+' л</strong><small>Пена</small></div><div><strong>'+s.polish+'</strong><small>Лаки</small></div><div><strong>'+s.coals+'</strong><small>Миксы</small></div></div><h3>Расширение</h3><div class="duo-table">'+out+'</div>'+
  (stock?'<h3>Расходники</h3><div class="stocklist">'+stock+'</div>':'')
 }
 function payTax(){if(!s.tax||s.cash<s.tax)return toast('Недостаточно денег');s.stats.taxes+=s.tax;record('Налог',-s.tax);s.cash-=s.tax;s.paid+=s.tax;s.tax=0;note('Налог оплачен');sync()}
@@ -192,8 +193,9 @@ function garageMap(){
  '<path stroke="white" stroke-width="19" stroke-dasharray="4 4" d="M225 116V162"/>'+
  names.map((name,i)=>'<rect x="'+(101+i*63)+'" y="21" width="58" height="63" rx="4" fill="'+(s.stage>=[2,5,8][i]?['#127679','#ad335c','#c56420'][i]:'#77848b')+'"/><text fill="white" font-size="16" x="'+(121+i*63)+'" y="58">0'+(i+1)+'</text>').join('')+
  '<rect x="136" y="186" width="51" height="28" rx="4" fill="#df6c35"/><text x="152" y="206" fill="white">04</text>'+
+ (s.stage>=4&&(s.parcel||s.deliveryDay!==dayNumber())?'<path d="M130 90 H225 V178 H162 V189" fill="none" stroke="#cf5826" stroke-width="3" stroke-dasharray="6 4"/><circle cx="'+(s.parcel?130:162)+'" cy="'+(s.parcel?90:182)+'" r="6" fill="#ff9931" stroke="white" stroke-width="2"/>':'')+
  '<circle cx="'+px+'" cy="'+py+'" r="13" fill="#1559ef44"/><circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg>';
- return '<div class="duo-map-grid"><div><div class="duo-map">'+map+'</div><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 Посылки</p><p>Синяя точка · ты здесь</p></div><article class="duo-rating"><small>РЕЙТИНГ</small><strong>'+s.rating.toFixed(1)+' <span>/ 5</span></strong><p>Чем выше рейтинг, тем быстрее приходят гости.</p><hr><h3>Отзывы</h3>'+
+ return '<div class="duo-map-grid"><div><div class="duo-map">'+map+'</div><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 Посылки</p><p>Синяя точка · ты здесь</p>'+(s.stage<4?'':'<p class="route">'+(s.parcel?'Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Раз в день в киоске 04 дают 5 л пены. Перейди по зебре, поверни налево и забери коробку. Вернись к воротам 01.')+'</p>')+'</div><article class="duo-rating"><small>РЕЙТИНГ</small><strong>'+s.rating.toFixed(1)+' <span>/ 5</span></strong><p>Чем выше рейтинг, тем быстрее приходят гости.</p><hr><h3>Отзывы</h3>'+
  (s.reviews.map(m=>'<p>'+escapeHTML(m)+'</p>').join('')||'<p>Пока отзывов нет.</p>')+'</article></div>'
 }
 function report(){
@@ -301,19 +303,20 @@ function renderPhone(id){
  const flip=!wide?duoControl(back?'К экрану':'Повернуть','M20 7v5h-5M20 12a8 8 0 1 0-2 5',flipPhone,'duo-flip'):'';
  if(back){sheet.innerHTML='<div class="duo-rear"><div class="duo-lenses"><i></i><i></i><i></i></div><b>DUO</b><div class="duo-rear-tools">'+flip+fold+'</div></div>';return}
  let t=Math.floor(s.clock)%1440;
- const time=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+ const time=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
  const controls='<div class="duo-controls">'+
  (id!=='ads'&&s.stage===1?duoControl('К объявлениям','M14 6 8 12l6 6',()=>openPage('ads')):'')+
  (s.stage>=2&&id!=='home'?duoControl('Домой','M4 11l8-6 8 6v9h-5v-6H9v6H4z',()=>openPage('home')):'')+fold+flip+
  (s.stage>=2?duoControl('Убрать телефон','M6 6l12 12M18 6 6 18',closePage):'')+'</div>';
- const rail='<aside class="duo-rail" aria-label="Статус и управление справа">'+(!wide?'<span class="duo-camera" aria-hidden="true"></span>':'')+
- '<div class="duo-status"><b>'+time+'</b><span>5G</span>'+duoIcon('M4 10a12 12 0 0 1 16 0M7 13a7 7 0 0 1 10 0M10 16a3 3 0 0 1 4 0M12 19h.01')+
- duoIcon('M4 7h15v10H4zM21 10v4M7 10h8v4H7z')+'</div>'+controls+'<span class="duo-gesture" aria-hidden="true"></span></aside>';
  const head=id==='home'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
  const adPanel=split?'<aside class="duo-listings" aria-label="Объявления">'+listings(typeof id==='number'?id:null)+'</aside>':'';
  const mainContent=split&&id==='ads'?'<p class="duo-ad-prompt">Любой вариант доступен сразу. Выбери гараж и напиши владельцу.</p>':appBody(id);
- sheet.innerHTML='<div class="duo-screen">'+rail+'<div class="duo-content'+(split?' duo-ad-content':'')+(split&&id==='ads'?' duo-ad-index':'')+'">'+head+
- '<div class="duo-view">'+adPanel+'<main class="duo-main">'+mainContent+'</main></div></div>'+btn('<span class="duo-sr">Домой</span>',()=>s.stage===1?openPage('ads'):id==='home'?closePage():openPage('home'),'swipe')+'</div>';
+ const swipe=btn('<span class="duo-sr">Домой</span>',()=>s.stage===1?openPage('ads'):id==='home'?closePage():openPage('home'),'swipe');
+ const rail='<aside class="duo-rail" aria-label="Статус и управление справа">'+(!wide?'<span class="duo-camera" aria-hidden="true"></span>':'')+
+ '<div class="duo-status"><b>'+time+'</b><span>5G</span>'+duoIcon('M4 10a12 12 0 0 1 16 0M7 13a7 7 0 0 1 10 0M10 16a3 3 0 0 1 4 0M12 19h.01')+
+ duoIcon('M4 7h15v10H4zM21 10v4M7 10h8v4H7z')+'</div>'+controls+swipe+'</aside>';
+ sheet.innerHTML='<div class="duo-screen">'+'<div class="duo-content'+(split?' duo-ad-content':'')+(split&&id==='ads'?' duo-ad-index':'')+'">'+head+
+ '<div class="duo-view">'+adPanel+'<main class="duo-main">'+mainContent+'</main></div></div>'+rail+'</div>';
 }
 function startService(i){
  service={paint:'#de367c',done:[],want:Math.floor(Math.random()*4),heat:0,smoke:0};

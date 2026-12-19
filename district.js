@@ -6,7 +6,7 @@ obj(depot,0xe37236,0,1.58,.18,4,3.16,.52);
 obj(depot,dark,0,1.59,-.13,3.48,1.54,.12);
 obj(depot,gold,0,1.01,-.32,3.72,.13,.48);
 obj(depot,white,0,2.52,-.32,4.2,.12,1.04);
-sign(depot,'ПОСЫЛКИ   /   04',0,2.96,-.13,3.24,.47,'#fcda72','#23273c').rotation.y=Math.PI;
+sign(depot,'04   /   ПЕНА   +5 л',0,2.96,-.13,3.24,.47,'#fcda72','#23273c').rotation.y=Math.PI;
 for(let i=0;i<5;i++){
  obj(depot,0xca955d,1.2-.596*i,1.34,-.24,.52,.52,.33);
  obj(depot,white,1.2-.596*i,1.37,-.414,.22,.1,.01)
@@ -47,11 +47,11 @@ function loungePrompt(){
  }]
 }
 function districtAction(x,z){
- if(s.parcel&&Math.abs(x)<3&&z>=2&&z<5.7)return ['Посылка · бокс №1','Принять доставку',()=>{
+ if(s.parcel&&Math.abs(x)<3&&z>=2&&z<5.7)return ['В коробке 5 л пены для мойки','Принять доставку',()=>{
   s.parcel=false;s.deliveryDay=dayNumber();s.foam=+(s.foam+5).toFixed(2);
   note('Доставка · +5 л пены');sync()
  }];
- if(z>12.1&&Math.abs(x-4)<2)return s.stage<4?['Посылки · сначала открой детейлинг']:s.parcel?['Посылка · вернись к боксу №1']:s.deliveryDay===dayNumber()?['Посылки · приходи завтра']:['Доставка в бокс №1 · +5 л пены','Забрать посылку',()=>{s.parcel=true;sync()}];
+ if(z>12.1&&Math.abs(x-4)<2)return s.stage<4?['Посылки · сначала открой детейлинг']:s.parcel?['Вернись к воротам 01 и прими доставку']:s.deliveryDay===dayNumber()?['Посылки · приходи завтра']:['Доставка в бокс №1 · +5 л пены','Взять 5 л бесплатно',()=>{s.parcel=true;note('Вернись к воротам 01 и прими доставку');sync()}];
  if(z>11.98)return [x>4?'Киоск посылок ← 04 · переход 12':'Киоск посылок → 04 · переход 12'];
  if(z>5.65)return ['Переход · иди прямо'];
  if(z>4.5&&Math.abs(x-12)<1.36)return [crossingBlocked()?'Подожди, пока проедут машины':'Переход → киоск посылок напротив'];

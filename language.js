@@ -1,6 +1,17 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+Начислить|Add
+Тестовое пополнение|Test credit
+В коробке 5 л пены для мойки|5 L of detailing foam in the box
+Взять 5 л бесплатно|Collect 5 L free
+Вернись к воротам 01 и прими доставку|Go to gate 01 and complete delivery
+5 л в коробке · отнеси к воротам 01|5 L boxed · take to gate 01
+Пена из киоска получена · ещё завтра|Foam collected · more tomorrow
+Бесплатно · 5 л пены в киоске 04|Free · 5 L of foam at kiosk 04
+Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».|Take the foam to gate 01 and press Complete delivery.
+Раз в день в киоске 04 дают 5 л пены. Перейди по зебре, поверни налево и забери коробку. Вернись к воротам 01.|Get 5 L of foam free each day. Cross at the zebra crossing, turn left to kiosk 04 and carry the box back to gate 01.
+
 Найм · теперь доступен детейлер|Hiring · detailer unlocked
 открыт доступ к боксу №|unlocked unit #
 Цель района выполнена · золотая вывеска!|District goal complete · gold sign unlocked!

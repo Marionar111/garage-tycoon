@@ -4,22 +4,43 @@
  width:min(94vw,max(360px,calc(var(--duo-h)*.535)));padding:6px;border-radius:39px;
  background:linear-gradient(125deg,#dce1e4,#353d49 30%,#acb0af 80%,#343941);box-shadow:0 24px 70px #080f2080
 }
-#sheet.duo .duo-screen{grid-template-columns:100%;grid-template-rows:auto minmax(0,1fr) 22px;border-radius:33px;border:3px solid #060911}
-#sheet.duo .duo-rail{width:100%;display:grid;grid-template-rows:26px 37px;gap:0;position:relative;padding:4px 15px 0;background:none;border:0}
-#sheet.duo .duo-camera{position:absolute;top:7px;left:50%;width:79px;height:20px;transform:translateX(-50%)}
-#sheet.duo .duo-camera:after{top:6px;left:63px}
-#sheet.duo .duo-status{display:flex;align-items:center;font-size:12px;padding:0 10px;gap:2px}
-#sheet.duo .duo-status b{margin-right:auto;font-size:14px}
-#sheet.duo .duo-controls{display:flex;width:100%;gap:3px;justify-content:end}
-#sheet.duo .duo-controls button{width:38px;height:36px;min-height:36px}
-#sheet.duo .duo-controls button:first-child{margin-right:auto}
-#sheet.duo .duo-gesture{display:none}
-#sheet.duo .duo-content{padding-top:2px;scrollbar-width:none}
+#sheet.duo:not(.wide){
+ width:min(95vw,max(372px,calc(var(--duo-h)*.606)));
+ border-radius:1px 41px 41px 1px;padding:5px 5px 5px 7px;
+ box-shadow:inset 4px 0 2px #20252e,inset 6px 0 #939da4,0 24px 70px #080f2080
+}
+#sheet.duo .duo-screen{
+ display:grid;grid-template-columns:minmax(0,1fr) 53px;grid-template-rows:minmax(0,1fr);
+ border-radius:33px;border:3px solid #060911
+}
+#sheet.duo:not(.wide) .duo-screen{border-radius:0 34px 34px 0}
+#sheet.duo .duo-rail{
+ position:relative;display:flex;flex-direction:column;align-items:center;width:100%;
+ padding:23px 0 11px;background:var(--duo-rail);gap:10px;border-left:1px solid #0e223513;
+ overflow:hidden
+}
+#sheet.duo-home .duo-rail{background:#121f395c;backdrop-filter:blur(16px);border-left-color:#ffffff26}
+#sheet.duo-bank .duo-rail{background:#1c2b42}
+#sheet.duo .duo-camera{
+ position:absolute;right:-1px;top:24%;height:28px;width:19px;border-radius:26px 0 0 26px;background:#060911;
+ clip-path:polygon(100% 0,100% 100%,74% 84%,39% 80%,13% 70%,0 50%,13% 30%,39% 20%,74% 16%)
+}
+#sheet.duo .duo-camera:after{top:9px;left:5px;width:10px;height:10px;box-shadow:0 0 0 1px #232938;background:radial-gradient(circle at 34% 30%,#7080a2,#182440 32%,#090f1a 70%)}
+#sheet.duo .duo-status{display:grid;align-content:start;justify-items:center;gap:6px;min-height:0;padding:0;font:700 11px/1.1 -apple-system,system-ui,sans-serif}
+#sheet.duo .duo-status b{font-size:13px;font-variant-numeric:tabular-nums}
+#sheet.duo .duo-status svg{height:16px;width:22px}
+#sheet.duo .duo-controls{display:flex;flex-direction:column;gap:6px;margin:auto 0}
+#sheet.duo .duo-controls button{width:42px;height:42px;min-height:42px}
+#sheet.duo .duo-controls button:hover{background:#8c9da838}
+#sheet.duo .duo-content{padding-block:22px 18px;scrollbar-width:none}
 #sheet.duo .duo-content::-webkit-scrollbar{display:none}
-#sheet.duo .swipe{width:100%;min-height:22px;border-radius:0;padding:0;background:none}
-#sheet.duo .swipe:before{content:"";display:block;width:113px;height:5px;border-radius:6px;background:currentColor;margin:auto}
+#sheet.duo .swipe{display:grid;place-items:center;min-height:57px;width:42px;padding:0;background:none}
+#sheet.duo .swipe:before{content:"";width:4px;height:48px;border-radius:6px;background:currentColor;opacity:.76}
+#sheet.duo.wide .duo-screen{position:relative}
+#sheet.duo.wide .duo-screen:after{content:"";position:absolute;inset:0 auto 0 50%;width:14px;transform:translateX(-50%);pointer-events:none;background:linear-gradient(90deg,transparent,#1820340e,#fff2,transparent)}
+#sheet.duo .pickup,#sheet.duo .route{grid-column:1/-1;width:100%;margin:0 0 12px;padding:10px;background:#fff0d6;color:#783c11;border-radius:12px;font-size:13px;font-weight:650}
 #sheet.duo-home .duo-screen{background:linear-gradient(164deg,#103c64e6,#25459c54 42%,#08152baf 75%),url(duo-wallpaper.svg) center/cover;color:#fff}
-#sheet.duo-home .duo-content{background:none;padding:9px 14px 0}
+#sheet.duo-home .duo-content{background:none;padding:22px 13px 15px}
 #sheet.duo-home :is(.duo-view,main){height:100%}
 .homescreen{display:flex;flex-direction:column;gap:19px;min-height:100%}
 .widgets{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -78,16 +99,20 @@
  #sheet.duo-home .dock{grid-column:1/-1;width:380px;justify-self:center}
  #sheet.duo-store .duo-main{display:grid;grid-template-columns:1fr 1fr;gap:12px}
  #sheet.duo-store .duo-stock{grid-column:1/-1}
- #sheet.duo-store .duo-table{grid-column:1;grid-row:3}
- #sheet.duo-store .stocklist{align-content:start;grid-row:3;grid-column:2}
+ #sheet.duo-store .duo-table{grid-column:1;grid-row:4}
+ #sheet.duo-store .stocklist{align-content:start;grid-row:4;grid-column:2}
 }
 @media(max-height:500px){
  #sheet.duo{--duo-h:calc(100dvh - 8px);border-radius:25px;padding:3px}
- #sheet.duo .duo-screen{border-radius:22px;grid-template-rows:40px minmax(0,1fr) 16px}
- #sheet.duo .duo-rail{display:flex;flex-direction:row;justify-content:space-between;padding:0 10px}
- #sheet.duo .duo-controls{width:auto}
- #sheet.duo .duo-camera{display:none}
- #sheet.duo .duo-status{display:flex;gap:6px}
+ #sheet.duo .duo-rail{padding:10px 0 5px;gap:3px}
+ #sheet.duo .duo-camera{top:19%}
+ #sheet.duo .duo-status{gap:3px}
+ #sheet.duo .duo-status span,#sheet.duo .duo-status svg{display:none}
+ #sheet.duo .duo-controls{gap:1px;margin:12vh 0 auto}
+ #sheet.duo .duo-controls button{height:min(11vh,43px);min-height:30px}
+ #sheet.duo .swipe{min-height:28px}
+ #sheet.duo .swipe:before{height:26px}
+ #sheet.duo .duo-content{padding-block:12px}
  #sheet.duo .duo-head{margin-bottom:8px}
  #sheet.duo .duo-head h2{font-size:22px}
  #sheet.duo .duo-head p{display:none}
@@ -108,3 +133,25 @@
 #sheet.duo-maps .duo-rating{margin:0}
 #sheet.duo-store .duo-table{align-self:start}
 #sheet.duo-store .duo-table>p{padding:10px}
+
+@media(max-width:410px){
+ #sheet.duo .duo-screen{grid-template-columns:minmax(0,1fr) 43px}
+ #sheet.duo .duo-app{overflow-wrap:normal}
+ #sheet.duo-home .duo-app{font-size:9px}
+ #sheet.duo-home .widgets button{padding:11px}
+ #sheet.duo .duo-content{padding-inline:10px}
+ #sheet.duo .duo-rail{padding-top:18px}
+ #sheet.duo .product button{padding-inline:3px}
+}
+@media(min-height:501px) and (max-height:650px){
+ #sheet.duo .duo-camera{top:26%}
+ #sheet.duo .duo-controls{margin-top:13vh}
+}
+#sheet.duo-bank .testMoney{border:1px dashed #73d5b9;background:#123e43;color:#9cf2cf;text-align:center;margin:10px 0 16px}
+#sheet.duo-bank .testMoney small{color:#d8e9df}
+#sheet.duo-maps.wide .duo-map{min-height:0;width:100%}
+#sheet.duo-maps .duo-map-grid>div{min-width:0}
+#sheet.duo-home .widgets small{font-size:11px;letter-spacing:0}
+#sheet.duo-home .widgets button{font-size:12px}
+#sheet.duo-home .widgets .weather small{white-space:nowrap}
+@media(max-width:355px){#sheet.duo-home .widgets small{white-space:normal!important}}

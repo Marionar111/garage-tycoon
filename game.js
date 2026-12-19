@@ -88,31 +88,6 @@ function sign(p,str,x,y,z,w,h,bg='#152b39',fg='#fff4d8'){
  let a=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));a.position.set(x,y,z);p.add(a);return a
 }
 function tire(p,x,y,z,r=.43){cyl(p,0x1b2532,x,y,z,r,.32);cyl(p,metal,x,y+.015,z,r*.56,.31);cyl(p,dark,x,y+.03,z,r*.36,.3)}
-function addWheel(a,j,k){
- const pivot=group(a,j*1.01,.415,k*1.34),w=group(pivot);
- w.rotation.z=-j*Math.PI/2;
- (a.userData.wheels??=[]).push({pivot,spin:w,side:j,front:k>0});
- tire(w,0,0,0,.417);
- for(let m=0;m<5;m++)obj(w,0xc0c8cc,0,.197,0,.039,.025,.41).rotation.y=m*Math.PI/5;
- cyl(w,dark,0,.22,0,.067,.04);
- return w
-}
-function car(p,x,z,c){
- let a=group(p,x,0,z);
- obj(a,c,0,.7,0,2.06,.71,4.2);
- obj(a,glass,0,1.31,-.24,1.75,.54,1.87);
- for(let i of [-1,1]){
-  obj(a,glass,0,1.295,-.24+i*1.08,1.76,.17,.81).rotation.x=i*.8;
-  obj(a,dark,0,.47,i*2.08,1.98,.17,.12);
-  obj(a,white,0,.48,i*2.16,.54,.11,.02);
-  obj(a,red,i*.67,.85,-2.116,.55,.16,.06);
-  obj(a,0xfff1a2,i*.73,.9,2.12,.47,.16,.05);obj(a,c,i*1.04,1.18,.72,.28,.13,.24);
-  obj(a,dark,i*.88,1.33,-.24,.06,.54,.09);
-  for(let j of [-1,1])addWheel(a,i,j)
- }
- obj(a,c,0,1.59,-.25,1.83,.08,1.81);obj(a,dark,0,.83,2.104,.92,.28,.05);
-  return a
-}
 let seed=53;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 obj(scene,0x809376,5,-.35,0,150,.5,110);
 obj(scene,0x566270,6,-.15,8.75,100,.28,6);
@@ -137,8 +112,6 @@ for(let x of [-7,24]){
  obj(scene,glass,x,1.9,2,4,1.7,.1);
  for(let i=-2;i<=2;i++)obj(scene,white,x+i,1.9,2.1,.06,1.7,.1)
 }
-const traffic=[car(scene,6,7.23,0xf5ae36),car(scene,24,10.22,teal)];
-traffic.forEach((v,i)=>{v.rotation.y=i?Math.PI/2:-Math.PI/2;v.traverse(o=>o.castShadow=false)});
 const regularCars=[
  {name:'ВАЗ-2106 «Шестёрка»',color:0x992d21,baseReward:2800},
  {name:'Лада Нива 4×4',color:0x65724a,baseReward:3400},
@@ -280,7 +253,21 @@ let ticket=null,progress=0,wait=0,robot=0,toastId,walking=0,drag=false,action=nu
 let keys=new Set(),rub=n=>n.toLocaleString('ru-RU')+' ₽';
 function toast(msg){$('toast').textContent=tr(msg);$('toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>$('toast').hidden=true,2400)}
 function note(msg){s.notes.unshift(msg);s.notes.length=Math.min(6,s.notes.length);toast(msg)}
+// A new obstacle can overlap a stationary player, including in an older save.
+function clearPlayerSpace(){
+ if(valid(s.x,s.z))return;
+ for(let ring=1;ring<=20;ring++){
+  for(let n=0;n<16;n++){
+   const angle=n*Math.PI/8, x=s.x-ring*.15*Math.cos(angle),z=s.z+ring*.15*Math.sin(angle);
+   if(valid(x,z)&&valid(x-.055,z)&&valid(x+.055,z)&&valid(x,z-.055)&&valid(x,z+.055)){
+    s.x=x;s.z=z;return
+   }
+  }
+ }
+ if(!onMat()){s.x=2;s.z=3.9}
+}
 function sync(){
+ clearPlayerSpace();
  rooms.forEach(({door,inside},i)=>{door.visible=s.stage<[2,5,8][i];inside.visible=s.stage>=[4,5,8][i]});
  nails.visible=s.stage>=6;lounge.visible=s.stage>=7;sofa.visible=s.sofa;neon.visible=s.neon;
  trophy.visible=s.jobs>=60;syncFurniture();
@@ -418,7 +405,13 @@ function valid(x,z){
  if(z>11.98&&(x< -15.5||x>31||Math.abs(x-4)<2.05&&z>13.88))return false;
  if(z<2.96&&[-14,-5,21,30].some(a=>Math.abs(x-a)<1.08))return false;
  if(z<2.43&&(x< -3.8||x>19.8))return false;
- if(ticket&&auto.visible&&Math.abs(x-auto.position.x)<1.48&&Math.abs(z-auto.position.z)<2.47)return false;
+ if(ticket&&auto.visible){
+  const [,front,rear]=currentCar.spec;
+  const dx=x-auto.position.x,dz=z-auto.position.z,yaw=auto.rotation.y;
+  const side=dx*Math.cos(yaw)-dz*Math.sin(yaw);
+  const forward=dz*Math.cos(yaw)+dx*Math.sin(yaw);
+  if(Math.abs(side)<1.32&&forward<front+.22&&forward> -rear-.22)return false
+ }
  if(s.sofa&&x>2.36&&x<3.65&&z<1.17&&z> -1.5)return false;
  if(s.stage>=6&&Math.hypot(x-6.1,z+.77)<.69)return false;
  if(z>2.43)return true;
