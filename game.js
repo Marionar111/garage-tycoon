@@ -10,7 +10,9 @@ s.lang??='ru';
 s.quality??=coarsePointer?'low':'medium';
 s.music??=35;
 s.loan??=null;
-s.deliveryDay??=0;
+// A box already collected at the retired kiosk is still worth five litres.
+if(s.parcel)s.foam=+(s.foam+5).toFixed(2);
+delete s.parcel;delete s.deliveryDay;
 if(s.up)Object.assign(s,{x:16,z:1,yaw:0,pitch:-.3});
 delete s.up;
 s.daily??=0;
@@ -61,7 +63,7 @@ function clockTick(dt){
  if(minute===Math.floor(s.clock))return;
  minute=Math.floor(s.clock);
  let h=Math.floor(minute/60)%24,light=T.MathUtils.clamp((Math.cos((minute%1440-780)*Math.PI/720)+.18)*2,0,1);
- $('clock').textContent=tr('ДЕНЬ '+(1+Math.floor(minute/1440))+'   '+String(h).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')+'  '+(h<6||h>=20?'☾ Ночь':h<10?'Утро':h>=17?'Вечер':'День')+(s.raining?' ❄':'')+(s.loan?' · '+termText():''));
+ hudTime();
  scene.background.copy(night).lerp(day,light).lerp(dusk,3*light*(1-light));
  scene.background.lerp(new T.Color(0x8296ae),.42*snowfall);scene.fog.density=.009+.022*snowfall;scene.fog.color.copy(scene.background);sun.intensity=.12+(2.1-1.15*snowfall)*light;skyLight.intensity=.41+.88*light;
  bulbs.forEach(l=>l.intensity=19-10*light)
@@ -69,7 +71,8 @@ function clockTick(dt){
 let needsFrame=true;
 function resize(){
  needsFrame=true;camera.aspect=innerWidth/innerHeight;camera.fov=Math.max(72,Math.min(110,2*Math.atan(.60/camera.aspect)*180/Math.PI));camera.updateProjectionMatrix();
- renderer.setPixelRatio(Math.min(devicePixelRatio,{low:.84,medium:1.2,high:1.8}[s.quality]||1));renderer.setSize(innerWidth,innerHeight,false)
+ const pixels={low:1100000,medium:2300000,high:4700000}[s.quality]||2300000;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt(pixels/Math.max(1,innerWidth*innerHeight)),{low:.84,medium:1.2,high:1.8}[s.quality]||1));renderer.setSize(innerWidth,innerHeight,false)
 }
 resize();onresize=resize;
 const cube=new T.BoxGeometry(),round=new T.CylinderGeometry(1,1,1,16),mats=new Map();
@@ -99,12 +102,13 @@ for(let i=-15;i<35;i+=2){
  obj(scene,0x89857e,i+1,.005,3.98,.02,.008,3.6)
 }
 for(let j=0;j<9;j++)obj(scene,white,12,.006,6.11+j*.645,2.75,.012,.34);
+const pineCone=new T.ConeGeometry(1,1,8);
 for(let i=-36;i<46;i+=3){
  for(let j=0;j<2;j++){
  let x=i+rand()*2,z=-9-rand()*7,y=2+rand()*4;
  if(x>19&&x<34)z=Math.min(-10.8,z);
  cyl(scene,0x654942,x,.8,z,.18,2);
- for(let k=0;k<3;k++)obj(scene,[0x275958,0x387360,0x608755][k],x,y*(.45+.23*k),z,1.65-k*.29,y*.63,1.65-k*.29,new T.ConeGeometry(1,1,8))
+ for(let k=0;k<3;k++)obj(scene,[0x275958,0x387360,0x608755][k],x,y*(.45+.23*k),z,1.65-k*.29,y*.63,1.65-k*.29,pineCone)
  }}
 const regularCars=[
  {name:'ВАЗ-2106 «Шестёрка»',color:0x992d21,baseReward:2800},
@@ -246,7 +250,56 @@ obj(guests[2].hero,violet,0,2.13,.14,.82,.16,.95);
 guests.forEach(g=>g.hero.visible=false);auto.visible=false;
 let ticket=null,progress=0,wait=0,robot=0,toastId,walking=0,drag=false,action=null;
 let keys=new Set(),rub=n=>n.toLocaleString('ru-RU')+' ₽';
-function toast(msg){$('toast').textContent=tr(msg);$('toast').hidden=false;clearTimeout(toastId);toastId=setTimeout(()=>$('toast').hidden=true,2400)}
+function hudTime(){
+ const m=Math.floor(s.clock),hour=Math.floor(m/60)%24;
+ $('watchValue').textContent=String(hour).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+ $('dayValue').textContent=tr('День')+' '+(1+Math.floor(m/1440));
+ $('loanValue').textContent=s.loan?tr('Кредит · '+termText()):'';
+ $('weatherIcon').setAttribute('d',s.raining?'M12 2v20M3 7l18 10M3 17 21 7M9 4l3 3 3-3M9 20l3-3 3 3':hour>=18||hour<6?
+ 'M21 14a9.5 9.5 0 0 1-11-11 9.6 9.6 0 1 0 11 11ZM17 2v6m-3-3h6':
+ 'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.6 1.6m12.8 12.8L20 20M4 20l1.6-1.6M18.4 5.6 20 4')
+}
+function hudStatus(){
+ $('dueValue').textContent=tr('Налог')+' '+rub(s.tax);
+ $('balanceValue').textContent=s.cash.toLocaleString('ru-RU');
+ $('starsValue').textContent=s.rating.toFixed(1).replace('.',s.lang==='ru'?',':'.');
+ const goal=tr(goalText()),parts=goal.split(' · '),meter=$('missionMeter');
+ const last=parts.findLast?.(v=>/\d+\/\d+/.test(v))||goal;
+ const count=last.match(/(\d+)\/(\d+)/);
+ const text=$('missionText');
+ text.textContent='';
+ for(const part of goal.split(/(\d+\/\d+)/)){
+  if(!part)continue;
+  if(/^\d+\/\d+$/.test(part)){
+   const value=document.createElement('b');value.textContent=part;text.append(value)
+  }else text.append(part)
+ }
+ meter.hidden=!count;
+ if(count){
+  const n=Math.min(12,+count[2]);
+  meter.innerHTML=Array.from({length:n},(_,i)=>'<i'+(i<Math.round(n*count[1]/count[2])?' class="done"':'')+'></i>').join('')
+ }
+ hudTime()
+}
+function toast(msg){
+ const el=$('notice');
+ const [id,title]=/ЗОНЗОН|ПВЗ|Установлено|Курьер · установка/.test(msg)?['shop','ZonZon']:
+ /ПК-клуб|VIP|^PC |PS5/.test(msg)?['club','Night Shift']:
+ /пен[уаы]|доставк|Склад/i.test(msg)?['store','Склад']:
+ /налог/i.test(msg)?['tax','Налог']:/₽|банк|кредит/i.test(msg)?['bank','Банк']:
+ /Объявы|аренд/i.test(msg)?['ads','Объявы']:['guide','Гаражный магнат'];
+ const [bg,svg]=icons9[id];
+ $('noticeIcon').style.backgroundColor=bg;
+ $('noticeIcon').innerHTML='<svg viewBox="0 0 56 56">'+svg+'</svg>';
+ $('noticeTitle').textContent=tr(title);
+ $('noticeWhen').textContent=s.lang==='en'?'now':'сейчас';
+ const body=tr(msg).replace(/^(ЗОНЗОН|ПК-клуб|Объявы|Склад|ZonZon|PC club|Listings|Supplies) · /i,'');
+ $('noticeBody').textContent=body.charAt(0).toUpperCase()+body.slice(1);
+ el.hidden=false;
+ if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
+  el.animate([{opacity:0,transform:'translateY(-13px) scale(.98)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
+ clearTimeout(toastId);toastId=setTimeout(()=>el.hidden=true,msg.length>50?4150:2950)
+}
 function note(msg){s.notes.unshift(msg);s.notes.length=Math.min(6,s.notes.length);toast(msg)}
 // A new obstacle can overlap a stationary player, including in an older save.
 function clearPlayerSpace(){
@@ -261,6 +314,7 @@ function clearPlayerSpace(){
  }
  if(!onMat()){s.x=2;s.z=3.9}
 }
+let shadowState;
 function sync(){
  clearPlayerSpace();
  rooms.forEach(({door,inside},i)=>{door.visible=s.stage<[2,5,8][i];inside.visible=s.stage>=[4,5,8][i]});
@@ -268,12 +322,14 @@ function sync(){
  syncClub();syncExtras();trophy.visible=s.jobs>=60;syncFurniture();
  applyDecor();
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
- $('taxDue').textContent=tr('Налог  '+rub(s.tax));$('cash').textContent=rub(s.cash)+'  ·  ★ '+s.rating.toFixed(1);
- $('goal').textContent=tr(goalText());
+ hudStatus();
  $('hud').classList.toggle('hasParcel',!!atCounter());
  $('phoneBtn').innerHTML='<kbd>T</kbd><span>'+tr('Достать телефон')+(s.tax?' •':'')+'</span>';
  needsFrame=true;
- renderer.shadowMap.needsUpdate=true;save()
+ const layout=JSON.stringify([s.stage,s.clean,s.sofa,s.neon,s.decor,s.furn,s.extras,s.jobs>=60,
+  club.open,club.pcs,club.vip,club.console,club.snacks,club.admin]);
+ if(layout!==shadowState){renderer.shadowMap.needsUpdate=true;shadowState=layout}
+ save()
 }
 function earn(sum,review,source=0){
  if(source===1&&s.extras.mirror)sum+=400;
@@ -399,7 +455,7 @@ function context(){
 }
 function valid(x,z){
  if(lesson.mode==='live'&&onMat()&&!onMat(x,z))return false;
- if(z>14.45)return Math.abs(x)<(z<16?1.67:2.57)&&z<18.98;
+ if(z>14.45)return Math.abs(x)<2.57&&z<18.98;
  if(x< -15.75||x>31.5)return false;
  if(x< -4.55&&x> -15.6&&z<=2.43)return z> -7.43&&Math.hypot(x+10,z+7)>.42&&Math.hypot(x+14,z-2.31)>1&&Math.hypot(x+5,z-2.31)>1;
  if(x>20&&z<=2.43)return clubWalkable(x,z);
@@ -408,7 +464,7 @@ function valid(x,z){
   if(Math.abs(x-12)>1.21||(crossingBlocked()&&(s.z<=5.65||s.z>=12.02)))return false
  }
  if(z>13.36&&Math.abs(x-24)<3.05)return false;
- if(z>11.98&&(x< -15.5||x>31||Math.abs(x-4)<2.05&&z>13.88))return false;
+ if(z>11.98&&(x< -15.5||x>31))return false;
  if(z<2.96&&[-14,-5,21,30].some(a=>Math.abs(x-a)<1.08))return false;
  if(z<2.43&&(x< -3.8||x>19.8))return false;
  if(ticket&&auto.visible){

@@ -117,7 +117,7 @@ function clubWalkable(x,z){
  return true
 }
 function clubAction(x,z){
- if(x<20.25||z>5.6||s.stage<2||carrying()||s.parcel)return null;
+ if(x<20.25||z>5.6||s.stage<2||carrying())return null;
  if(!club.open)return ['Бокс №4 · ПК-клуб','Объявы',()=>openPage('ads')];
  const a=waitingGuest();
  if(a&&x>24&&x<28.4&&z>-.85&&z<2.8)return [seats[a.index].label+' · '+rub(seats[a.index].rate),'Начать сеанс',()=>{startSession(a);sync()}];
@@ -312,9 +312,9 @@ const rigs=seats.map(({x,z,yaw},i)=>{
   strip(rig,accent,0,1.044,-.452,.33,.026,.026)
  }
  for(const j of [-1,1])obj(rig,i<4?0x179498:0x815bda,j*(ps?1.09:.33),1,-.28,.09,.84,.12);
- mergeFixed(rig,[screen]);return {rig,screen}
+ mergeFixed(rig,[screen],true);return {rig,screen}
 });
-for(const node of [clubHall,clubGate,clubShell,vending])mergeFixed(node);
+for(const node of [clubHall,clubGate,clubShell,vending])mergeFixed(node,[],true);
 const clubGlow=new T.PointLight(0xc5caff,39,12);
 clubGlow.position.set(26,3.4,-2.62);scene.add(clubGlow);
 function syncClub(){
@@ -336,9 +336,9 @@ for(let j of [-1,1]){
  obj(stop13,metal,j*2.7,1.42,-.8,.12,2.84,.12);
  obj(stop13,metal,j*1.25,.25,-.17,.109,.5,.5)
 }
-for(let i=0;i<4;i++)obj(stop13,foamWood,0,.53,-.42+i*.151,3.32,.081,.132);
+for(let i=0;i<4;i++)obj(stop13,0xb06f45,0,.53,-.42+i*.151,3.32,.081,.132);
 sign(stop13,'12    /    РЖАВЫЙ БОЛТ',0,2.21,.32,4.8,.56,'#12273e','#ffd589').rotation.y=Math.PI;
-mergeFixed(stop13);
+mergeFixed(stop13,[],true);
 const neighbours=[0xbc4747,0x367aa0,0x2d7166,0xc3894c].map((c,i)=>{
  const g=person(0,c),z=[3.86,4.78,12.73,13.12][i];
  g.hero.position.set([-10,18,4,26][i],0,z);g.dir=i%2?-1:1;
@@ -355,8 +355,6 @@ function streetLife(dt,t){
   if(h.position.x>31.37||h.position.x< -15.6)g.dir*=-1;
   h.rotation.y=g.dir*Math.PI/2;walkPose(g,t+i*630,true)
  }
- foamSeller.limbs[1].rotation.z=.15+.11*Math.cos(t*.003);
- foamSeller.hero.rotation.y=Math.PI+.28*Math.sin(t*.001);
  host.hero.rotation.y=-.43+.32*Math.sin(t*.0016);
  if(club.open&&s.x>15&&s.z<8){
   if(club.sessions.some(a=>a?.phase==='playing'))animateDisplay(t)

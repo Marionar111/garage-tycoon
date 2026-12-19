@@ -93,14 +93,17 @@ function roadWheel(root,side,front,profile,sport,lite){
 }
 const wheelCylinder=new T.CylinderGeometry(1,1,1,36);
 // Bake immobile trim into one indexed buffer per material. Movable assemblies stay separate.
-function mergeFixed(root,skip=[]){
+// Combine flat, opaque paints with matching lighting into a single draw.
+const paintedBatch=new T.MeshStandardMaterial({vertexColors:true,roughness:.78});
+function mergeFixed(root,skip=[],painted=false){
  if(!root.updateMatrix)return;
  const batches=new Map(),fixed=[];
  function collect(o){
   if(skip.includes(o))return;
   o.updateMatrix();
   if(o.isMesh){
-   let a=batches.get(o.material)||[];a.push(o);batches.set(o.material,a)
+   const key=painted&&mats.get(o.material.color?.getHex())===o.material?paintedBatch:o.material;
+   let a=batches.get(key)||[];a.push(o);batches.set(key,a)
   }
   for(const c of o.children)collect(c)
  }
@@ -109,11 +112,12 @@ function mergeFixed(root,skip=[]){
  const inv=root.matrixWorld.clone().invert();
  for(const [mat,meshes] of batches){
   if(meshes.length<2||mat.map)continue;
-  const vertices=[],normals=[],indices=[];
+  const vertices=[],normals=[],indices=[],colors=[];
   for(const m of meshes){
    const matrix=inv.clone().multiply(m.matrixWorld),normalMatrix=new T.Matrix3().getNormalMatrix(matrix);
    const {position,normal}=m.geometry.attributes,base=vertices.length/3,vec=new T.Vector3();
    for(let i=0;i<position.count;i++){
+    if(mat===paintedBatch){const c=m.material.color;colors.push(c.r,c.g,c.b)}
     vec.fromBufferAttribute(position,i).applyMatrix4(matrix);vertices.push(vec.x,vec.y,vec.z);
     vec.fromBufferAttribute(normal,i).applyNormalMatrix(normalMatrix);normals.push(vec.x,vec.y,vec.z)
    }
@@ -124,7 +128,10 @@ function mergeFixed(root,skip=[]){
   const geo=new T.BufferGeometry();
   geo.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
   geo.setAttribute('normal',new T.Float32BufferAttribute(normals,3));geo.setIndex(indices);
-  root.add(new T.Mesh(geo,mat))
+  if(colors.length)geo.setAttribute('color',new T.Float32BufferAttribute(colors,3));
+  const result=new T.Mesh(geo,mat);
+  if(painted){result.receiveShadow=meshes[0].receiveShadow;result.castShadow=false}
+  root.add(result)
  }
  fixed.forEach(m=>m.removeFromParent())
 }

@@ -72,14 +72,14 @@ cyl(globe,white,0,.359,0,.014,.61);
 obj(globe,0xabbffe,0,0,0,.34,.34,.34,new T.IcosahedronGeometry(1,2)).material=new T.MeshStandardMaterial({color:0xafbaff,metalness:.48,roughness:.18,flatShading:true});
 for(let i=0;i<7;i++)obj(globe,i%2?pink:0x84f5ed,0,0,0,1,1,1,new T.TorusGeometry(.344,.009,4,36)).rotation.y=i*Math.PI/7;
 // One texture per apartment facade instead of a mesh for every window.
-const blocks=[];
+const blocks=[],facadeMaterials=[];
 for(let side of [-1,1])for(let n=0;n<5;n++){
  const h=22+((n+side+6)%3)*4,x=-38+23*n,z=side*(side>0?32:22)-Math.cos(n)*1.5;
  const cv=document.createElement('canvas');const factor=coarsePointer?.5:.8;cv.width=720*factor;cv.height=920*factor;
  cv.getContext('2d').scale(factor,factor);
  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
  const face=new T.Mesh(new T.PlaneGeometry(22.5,h),new T.MeshBasicMaterial({map}));
- face.position.set(x,h/2,z);face.rotation.y=side>0?Math.PI:0;scene.add(face);
+ face.position.set(x,h/2,z);face.rotation.y=side>0?Math.PI:0;scene.add(face);facadeMaterials.push(face.material);
  obj(yard,0x898c95,x,h/2,z+side*3.1,22.48,h,6);
  obj(yard,0xe3eef4,x,h,z+side*3,22.64,.25,6.12);
  const windows=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()]);
@@ -99,13 +99,13 @@ for(let side of [-1,1])for(let n=0;n<5;n++){
   map.needsUpdate=true
  })
 }
-let blockTime=-2;
+let blockTime=-2,nextBlock=0;
 function cityLights(){
  const hour=s.clock%1440/60,slot=hour<6||hour>=18?Math.floor(hour*2):-1;
- if(blockTime===slot)return;
- blockTime=slot;blocks.forEach(draw=>draw(slot))
+ if(blockTime!==slot){blockTime=slot;nextBlock=0}
+ if(nextBlock<blocks.length)blocks[nextBlock++](slot)
 }
-cityLights();
+for(let i=0;i<blocks.length;i++)cityLights();
 const winterTree=group(yard,20.57,0,3.01);
 const bauble=new T.SphereGeometry(1,10,7);
 const bulbs9=[0xffbd36,0xfc526d,0x7bdeee,0xebdcff].map(color=>new T.MeshBasicMaterial({color}));
@@ -187,7 +187,7 @@ const arc=Array.from({length:13},()=>{
 function rangeToRim(){return Math.hypot(s.x-basket.x,s.z-basket.z)}
 function courtAction(x,z){
  if(!onCourt(x,z))return null;
- if(carrying()||s.parcel)return ['Сначала отнеси коробку в гараж'];
+ if(carrying())return ['Сначала отнеси коробку в гараж'];
  if(shot.mode==='flying'||shot.mode==='return')return [shot.score?'Попадание!':'Бросок…'];
  if(shot.mode==='idle')return ['Баскетбол · '+s.baskets+'/'+s.shots,'Взять мяч',()=>{shot.mode='held';shot.streak=0}];
  if(z<basket.z+.9||rangeToRim()<1.8)return ['Отойди от кольца'];
@@ -361,7 +361,7 @@ function streetSurfaces(){
   for(const j of [-1,1])pool(x+j*3.54,2.17,2,1.82,shade,.032)
  }
  pool(0,17.7,6.8,5.4,nightPool,.064);
- pool(4,14.4,5.6,2.22,shade);
+
  const road=document.createElement('canvas');road.width=512;road.height=256;
  const c=road.getContext('2d');
  c.fillStyle='#414957';c.fillRect(0,0,512,256);

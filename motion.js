@@ -1,7 +1,12 @@
 'use strict';
 // Переход ведёт в проход между домами. Концы дороги скрыты внутри тоннелей.
 for(const x of [-23,39]){
- for(const z of [4.8,12.7])obj(scene,metal,x,2,z,12,4,1.9);
+ obj(scene,metal,x,2,12.7,12,4,1.9);
+ // A separate passage for the courier and pedestrians alongside the road.
+ obj(scene,metal,x,3.21,4.8,12,1.58,1.9);
+ for(const z of [3.93,5.67])obj(scene,metal,x,1.21,z,12,2.42,.16);
+ obj(scene,0x101921,x,1.21,4.8,.24,2.42,1.7);
+ for(const offset of [2,4])obj(scene,0xffdb9c,x-Math.sign(x)*offset,2.39,4.8,.17,.06,1.32);
  obj(scene,metal,x,4.2,8.75,12,.8,10);
  obj(scene,0x101921,x+(x<0?-4:4),2,8.75,.4,4,7);
  obj(scene,0x101921,x+(x<0?-1:1),2,8.75,.4,4,7)

@@ -161,7 +161,7 @@ function store(){
  if(s.stage>=4)stock+=cardPic('foam')+buy('Пена +10 л',1500,()=>s.foam=+(s.foam+10).toFixed(2));
  if(s.stage>=6)stock+=cardPic('lacquer')+buy('Лаки +12',2400,()=>s.polish+=12);
  if(s.stage>=7)stock+=cardPic('coal')+buy('Миксы и угли +10',2600,()=>s.coals+=10);
- const pickup=s.stage>=4?go(s.parcel?'5 л в коробке · отнеси к воротам 01 →':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Бесплатно · 5 л пены в киоске «5 л» →','maps','pickup'):'';
+ const pickup=s.stage>=4?'<p class="supplyNote">Иногда курьер бесплатно привозит 5 л пены прямо в бокс 01.</p>':'';
  return pickup+'<div class="duo-stock"><div><strong>'+s.foam+' л</strong><small>Пена</small></div><div><strong>'+s.polish+'</strong><small>Лаки</small></div><div><strong>'+s.coals+'</strong><small>Миксы</small></div></div><h3>Расширение</h3><div class="duo-table">'+out+'</div>'+
  (stock?'<h3>Расходники</h3><div class="stocklist">'+stock+'</div>':'')+decorShop()
 }

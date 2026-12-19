@@ -1,6 +1,15 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+Иногда курьер бесплатно привозит 5 л пены прямо в бокс 01.|A courier occasionally delivers 5 L of free foam directly to unit 01.
+Курьер привёз 5 л пены · запас пополнен|Courier delivered 5 L of foam · restocked
+От перехода иди направо во двор 05. Забери коробку и установи у ворот своего бокса.|Turn right after the crossing into yard 05. Pick up your parcel and install it at your door.
+во двор|into the yard
+пункт выдачи ЗОНЗОН|ZonZon pickup
+Переход → ПВЗ 05|Crossing → Pickup 05
+ТЭЦ|CHP
+ПВЗ 05 · переход 12|Pickup 05 · crossing 12
+ДЕПО|DEPOT
 После джампинга арендуй бокс №4 в Объявах. Купи ПК и запускай сеансы в приложении клуба или найми администратора.|After opening the gym, rent unit 4 in Listings. Buy a PC and start sessions in the club app or hire a manager.
 ПК-клуб|PC club
 ПК-КЛУБ|PC CLUB
@@ -12,7 +21,6 @@ const lexicon=`
 Объявы → бокс №4 · ПК-клуб|Listings → unit 4 · PC club
 ПК-клуб открыт · купи первый компьютер|PC club open · buy your first PC
 купи первый компьютер|buy your first PC
-Киоск пены|Foam kiosk
 ПЕНА  /  5 Л|FOAM  /  5 L
 БЕСПЛАТНО|FREE
 Снять бокс №4|Rent unit 4
@@ -93,13 +101,11 @@ const lexicon=`
 Забрать заказ|Collect order
 пройди во двор|enter the courtyard
 К переходу|To the crossing
-за киоском пены|past the foam kiosk
 Премия за прохождение|Completion bonus
 Поздравляем, магнат!|Congratulations, tycoon!
 Все четыре бокса открыты, клуб оснащён, занятия проведены. Теперь можно играть в свободном режиме.|All four units are open, the club is equipped and classes are complete. Enjoy free play!
 Баскетбол|Basketball
 Продолжить игру|Continue playing
-От перехода иди направо мимо киоска пены, затем во двор 05. Забери коробку и установи у ворот своего бокса.|Turn right after the crossing. Walk past foam kiosk into courtyard 05, collect your box and install it at your unit’s gate.
 Мои заказы|My orders
 доставка за 25 с игры|ready in 25 game seconds
 Забери в ПВЗ и установи у ворот.|Collect at pickup 05 and install at your gate.
@@ -127,13 +133,7 @@ const lexicon=`
 Начислить|Add
 Тестовое пополнение|Test credit
 В коробке 5 л пены для мойки|5 L of detailing foam in the box
-Взять 5 л бесплатно|Collect 5 L free
 Вернись к воротам 01 и прими доставку|Go to gate 01 and complete delivery
-5 л в коробке · отнеси к воротам 01|5 L boxed · take to gate 01
-Пена из киоска получена · ещё завтра|Foam collected · more tomorrow
-Бесплатно · 5 л пены в киоске «5 л»|Free · 5 L of foam at foam kiosk
-Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».|Take the foam to gate 01 and press Complete delivery.
-Раз в день в киоске «5 л» дают 5 л пены. Перейди по зебре, поверни направо и забери коробку. Вернись к воротам 01.|Get 5 L of foam free each day. Cross at the zebra crossing, turn right to foam kiosk and carry the box back to gate 01.
 
 Найм · теперь доступен детейлер|Hiring · detailer unlocked
 открыт доступ к боксу №|unlocked unit #
@@ -520,17 +520,14 @@ const lexicon=`
 Лаунж · личный перерыв · 1 микс|Lounge · take a break · 1 blend
 Покурить кальян|Smoke hookah
 Посылка|Parcel
-Принять доставку|Complete delivery
 Доставка в бокс №1 · +5 л пены|Deliver to unit #1 · +5 L foam
 Доставка · +5 л пены|Delivery · +5 L foam
 вернись к боксу №1|return to unit #1
 приходи завтра|come back tomorrow
 Забрать посылку|Pick up parcel
-Киоск посылок|Parcel kiosk
 Переход|Crossing
 иди прямо|go straight
 Подожди, пока проедут машины|Wait for traffic
-киоск пены напротив|foam kiosk across road
 Боксы и переход|Garages and crossing
 Снегопад · +25% за детейлинг|Heavy snow · +25% for detailing
 Лёгкий снег · обычные тарифы|Light snow · normal rates
@@ -567,7 +564,6 @@ const lexicon=`
 Держи ЛКМ на пятнах или веди пальцем по машине. Обойди кузов. Крыша видна сбоку. На полную мойку нужно 2,4 л пены.|Hold LMB over stains or swipe the car. Walk around it and reach the roof from the side. A full wash uses 2.4 L of foam.
 После трёх заказов можно нанять мойщика. После семи арендуй второй бокс в Объявах. Сначала открой маникюр, затем кальянную.|Hire a detailer after three jobs. After seven, rent unit 2 in Listings. Open nails first, then the lounge.
 После 30 заказов арендуй зал и открой запись. На жёлтом батуте прыгай в такт. Нужно 4 попадания из 16.|After 30 jobs rent the gym and open signups. Jump on beat on the yellow trampoline. Hit 4 of 16 beats.
-Перейди дорогу по зебре. У киоска слева забери посылку и принеси к первому боксу. Одна доставка в день.|Use the crossing. Pick up a parcel at the kiosk to the left and bring it to unit 1. One delivery a day.
 В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.|Tax is 8% at midnight. Loans are collected automatically after three game days. If you’re short then, the game ends.
 На телефоне веди пальцем слева для движения, справа для обзора.|On mobile move on the left and look around on the right.
 Слева движение · жест по экрану для обзора|Move on the left · swipe to look

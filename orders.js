@@ -67,7 +67,6 @@ function courierLabel(item){
 }
 function shippingGoal(){
  const item=carrying();
- if(s.parcel)return '';
  if(item)return 'ЗОНЗОН · установи у ворот '+boxNum(goods(item.id).room);
  if(atCounter())return 'ПВЗ 05 · самовывоз или доставка в ЗОНЗОН';
  if(club.open){
@@ -88,7 +87,7 @@ function shippingAction(x,z){
   if(z<5.65)return ['Нести в бокс '+boxNum(p.room),'МКарты',()=>openPage('maps')]
  }
  if(z>16.5&&Math.abs(x)<2.78){
-  if(held||s.parcel)return ['Сначала отнеси коробку в гараж'];
+  if(held)return ['Сначала отнеси коробку в гараж'];
   let next=atCounter();
   const pickup=s.shipments.find(i=>!i.courier);
   if(!next)return [pickup?'В пути · '+Math.ceil((pickup.due-s.clock)/4)+' с':'ПВЗ · пока нет заказов','ЗОНЗОН',()=>openPage('shop')];
@@ -98,7 +97,7 @@ function shippingAction(x,z){
   }]
  }
  if(z>12&&Math.abs(x)<2.8)return ['ПВЗ 05 · пройди во двор'];
- if(z>12&&(atCounter()||held)&&!s.parcel)return [held?'К переходу 12':x>0?'ПВЗ 05 · за киоском пены →':'ПВЗ 05 →','МКарты',()=>openPage('maps')];
+ if(z>12&&(atCounter()||held))return [held?'К переходу 12':x>0?'ПВЗ 05 · во двор →':'ПВЗ 05 →','МКарты',()=>openPage('maps')];
  return null
 }
 function install(item){
@@ -136,12 +135,12 @@ function consignmentList(){
 }
 function orderMap(){
  const held=carrying(),r=held?goods(held.id).room:0;
- const px=(s.x+17)*7.9,py=57+s.z*8,route=s.shipments.some(i=>!i.courier)&&!s.parcel;
- const tx=held?134+r*63:route?134:166,ty=held?84:route?211:171;
- const path=route?'M'+(134+r*63)+' 84H229 V162H134V211':'M134 84H229V162H166V171';
- const text=held?'Нести в бокс '+boxNum(r):route?'От перехода иди направо мимо киоска пены, затем во двор 05. Забери коробку и установи у ворот своего бокса.':s.parcel?'Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Раз в день в киоске «5 л» дают 5 л пены. Перейди по зебре, поверни направо и забери коробку. Вернись к воротам 01.';
+ const px=(s.x+17)*7.9,py=57+s.z*8,route=s.shipments.some(i=>!i.courier);
+ const tx=held?134+r*63:134,ty=held?84:211;
+ const path='M'+(134+r*63)+' 84H229 V162H134V211';
+ const text=held?'Нести в бокс '+boxNum(r):route?'От перехода иди направо во двор 05. Забери коробку и установи у ворот своего бокса.':'ПВЗ 05 · пункт выдачи ЗОНЗОН';
  return '<div>'+mapBase()+
- '<path d="'+path+'" stroke="#ffd690" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="'+tx+'" cy="'+ty+'" r="6" fill="#ff9139" stroke="white" stroke-width="2"/><circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg><p>Синяя точка · ты здесь</p><p class="route">'+text+'</p><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 ПК-клуб · 5L Пена · 05 ПВЗ</p>'+consignmentList()+'</div>'
+ (route?'<path d="'+path+'" stroke="#ffd690" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="'+tx+'" cy="'+ty+'" r="6" fill="#ff9139" stroke="white" stroke-width="2"/>':'')+'<circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg><p>Синяя точка · ты здесь</p><p class="route">'+text+'</p><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 ПК-клуб · 05 ПВЗ</p>'+consignmentList()+'</div>'
 }
 function catalog(){
  if(s.stage<4)return '<p>Сначала открой детейлинг.</p>';
@@ -161,7 +160,7 @@ const extraArt={
 };
 
 function mapBase(){
- const tiles=[[134,47,'01','#5ee6cf'],[197,47,'02','#ff91bb'],[260,47,'03','#ffc364'],[335,47,'04','#99a6ff'],[169,188,'5L','#ffb573'],[134,221,'05','#bbabff']];
+ const tiles=[[134,47,'01','#5ee6cf'],[197,47,'02','#ff91bb'],[260,47,'03','#ffc364'],[335,47,'04','#99a6ff'],[134,221,'05','#bbabff']];
  const path='<path fill="none" stroke="#293e54" stroke-width="9" d="M0 68H380M0 170H390M17 0V250M320 0V250M134 165V222"/>';
  return '<svg class="localMap" viewBox="0 0 390 244"><rect width="390" height="244" fill="#101e30"/>'+path+
  '<path fill="#21374b" d="M0 78h390v84H0zM292 12h80v45h-80zM207 182h101v50H207zM27 180h62v50H27z"/>'+
@@ -171,9 +170,14 @@ function mapBase(){
  tiles.map(([x,y,t,c])=>'<g transform="translate('+x+' '+y+')"><rect x="-27" y="-22" width="54" height="44" rx="10" fill="'+c+'"/><text text-anchor="middle" y="9" font-family="system-ui" font-size="27" font-weight="850" fill="#101d2e">'+t+'</text></g>').join('')
 }
 $('miniMap').innerHTML=mapBase()+'<g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#95eeff44"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#1e9eff"/></g></svg>';
+let mapX,mapZ,mapYaw,mapTarget;
 function updateMap(){
- const x=Math.max(15,Math.min(375,(s.x+17)*7.9)),y=Math.max(21,57+s.z*8);
- $('heading').setAttribute('transform','translate('+x+' '+y+') rotate('+(-s.yaw*180/Math.PI)+')');
+ if(mapX!==s.x||mapZ!==s.z||mapYaw!==s.yaw){
+  mapX=s.x;mapZ=s.z;mapYaw=s.yaw;
+  const x=Math.max(15,Math.min(375,(s.x+17)*7.9)),y=Math.max(21,57+s.z*8);
+  $('heading').setAttribute('transform','translate('+x+' '+y+') rotate('+(-s.yaw*180/Math.PI)+')');
+ }
  const held=carrying();
- $('destination').setAttribute('transform',held?'translate('+(134+63*goods(held.id).room)+' 85)':s.parcel?'translate(134 85)':atCounter()?'translate(104 203)':'translate(-40 0)')
+ const target=held?'translate('+(134+63*goods(held.id).room)+' 85)':atCounter()?'translate(104 203)':'translate(-40 0)';
+ if(mapTarget!==target){mapTarget=target;$('destination').setAttribute('transform',target)}
 }

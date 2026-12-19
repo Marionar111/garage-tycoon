@@ -1,0 +1,49 @@
+/* Neon: keep the play field unobstructed. */
+#neonHud{position:absolute;inset:0 0 auto;height:144px;pointer-events:none;color:#fff;text-shadow:0 2px 6px #03071ec9;background:linear-gradient(180deg,#071029e8,#08102f63 56%,transparent);font:650 13px/1.2 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums;--edge:max(23px,env(safe-area-inset-left));--right:max(23px,env(safe-area-inset-right));--high:calc(16px + env(safe-area-inset-top));--mint:#8df9df}
+#hud:has(#track:not([hidden])) #neonHud,#veil:has(.manicure)~#notice{display:none}
+#neonHud svg{width:21px;height:21px;fill:none;stroke:#c5abff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 3px #16234288)}
+.balance,.watch,.taxLine,.mission,#loanValue{position:absolute;top:var(--high)}
+.balance,.watch,.taxLine,.reputation{display:flex;align-items:center}
+.balance{left:var(--edge);gap:6px;letter-spacing:-1.3px;font:850 31px/1.1 system-ui}
+.balance b{color:var(--mint)}
+.reputation{font:750 16px system-ui;gap:6px;letter-spacing:0;margin-left:12px;color:#ffca51}
+.reputation span{color:white}
+.taxLine{left:var(--edge);top:calc(var(--high) + 40px);gap:7px;color:#e0e6ff;font-size:12px}
+#neonHud .taxLine svg{width:15px;height:15px}
+.watch{right:var(--right);top:calc(var(--high) + 3px);gap:9px}
+.watch b{font:750 24px/1 ui-monospace,Menlo,monospace;letter-spacing:-1px;margin-left:5px}
+#loanValue{right:var(--right);top:calc(var(--high) + 33px);color:#ffe1b4;font-size:12px}
+.mission{left:50%;transform:translateX(-50%);top:calc(var(--high) + 6px);max-width:40%;width:max-content;text-align:center;letter-spacing:.18px}
+#missionText b{color:var(--mint)}
+#missionMeter{display:flex;gap:4px;justify-content:center;margin:9px auto 0}
+#missionMeter i{width:13px;height:5px;background:#ccd4ff73;transform:skewX(-18deg)}
+#missionMeter .done{background:var(--mint);box-shadow:0 0 8px #61ffd557}
+#notice{position:absolute;z-index:6;top:calc(77px + env(safe-area-inset-top));right:max(19px,env(safe-area-inset-right));display:flex;align-items:center;width:min(317px,42vw);padding:11px 14px 11px 11px;gap:12px;pointer-events:none;border:1px solid #ffffff8a;border-radius:22px;background:#f4f4f7;box-shadow:0 5px 19px #0e162a26;color:#15161a;font:450 13px/1.28 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.13px}
+#noticeIcon{flex:none;width:41px;height:41px;border-radius:11px;overflow:hidden}
+#noticeIcon svg{display:block;width:100%;height:100%}
+.noticeText{flex:1}
+.noticeText>div:first-child{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.noticeText strong{font-weight:690;font-size:14px}
+.noticeText small{letter-spacing:0;color:#696973;font-size:11px}
+@media(max-width:900px),(max-height:520px),(pointer:coarse){
+ #neonHud{--edge:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));--high:calc(8px + env(safe-area-inset-top));height:106px;font-size:11px}
+ .balance{font-size:23px;gap:4px;letter-spacing:-.9px}
+ .reputation{font-size:12px;gap:3px;margin-left:6px}
+ .taxLine{font-size:10px;gap:4px;top:calc(var(--high) + 28px)}
+ .watch{gap:5px}.watch b{font-size:18px}
+ #neonHud svg{width:16px;height:16px}
+ .mission{max-width:37%;top:calc(var(--high) + 3px);letter-spacing:0}
+ #missionMeter{margin-top:5px;gap:3px}
+ #missionMeter i{width:10px;height:4px}
+ #loanValue{top:calc(var(--high) + 26px);font-size:10px}
+ #notice{top:calc(54px + env(safe-area-inset-top));right:max(11px,env(safe-area-inset-right));width:min(252px,46vw);padding:8px 11px 8px 8px;font-size:11px;gap:9px;border-radius:17px}
+ .noticeText strong{font-size:12px}.noticeText small{font-size:10px}#noticeIcon{width:33px;height:33px;border-radius:9px}
+}
+@media(max-width:650px){
+ #neonHud{height:calc(118px + env(safe-area-inset-top))}
+ .balance{font-size:20px}.watch b{margin-left:0;font-size:16px}
+ .mission{top:calc(var(--high) + 49px);max-width:94%;font-size:12px}
+ #notice{top:calc(105px + env(safe-area-inset-top));width:min(285px,84vw)}
+ #veil:not([hidden])~#notice{top:auto;bottom:calc(14px + env(safe-area-inset-bottom))}
+}
+@media(max-width:365px){.balance{font-size:17px}.watch{font-size:10px}.watch b{font-size:14px}#neonHud .watch svg{display:none}}
