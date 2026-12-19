@@ -59,32 +59,16 @@ function districtAction(x,z){
  if(x< -4||x>20)return [x<0?'Боксы и переход →':'← Боксы и переход'];
  return null
 }
-// One dynamic line buffer, rain falls only on the street.
-const drops=new Float32Array(1050*6),rainGeo=new T.BufferGeometry();
-const rainAttr=new T.BufferAttribute(drops,3);
-rainGeo.setAttribute('position',rainAttr);
-const shower=new T.LineSegments(rainGeo,new T.LineBasicMaterial({color:0xd6e8ff,transparent:true,opacity:.46,depthWrite:false}));
-scene.add(shower);shower.frustumCulled=false;shower.visible=false;
-for(let i=0;i<drops.length;i+=6){
- drops[i]=-17+Math.random()*50;drops[i+1]=Math.random()*12;drops[i+2]=2.4+Math.random()*10.4
-}
+// Old saves use raining for the high-demand weather front.
+let snowfall=s.raining?1:0;
 s.front??=s.clock+260;
 let saveIn=8;
 function districtTick(dt,t){
  if(s.clock>=s.front){
   s.raining=!s.raining;s.front=s.clock+(s.raining?145+rand()*90:340+rand()*480);
-  note(s.raining?'Дождь · +25% за детейлинг до конца ливня':'Снова ясно · обычные тарифы');minute=-1;save()
+  note(s.raining?'Снегопад · +25% за детейлинг':'Лёгкий снег · обычные тарифы');minute=-1;save()
  }
- shower.visible=!!s.raining;
- if(shower.visible){
-  const count={low:290,medium:690,high:1050}[s.quality]||690;
-  rainGeo.setDrawRange?.(0,2*count);
-  for(let i=0;i<count*6;i+=6){
-   drops[i+1]=(drops[i+1]+12-dt*(11+i%5))%12;
-   drops[i+3]=drops[i]+.064;drops[i+4]=drops[i+1]+.34;drops[i+5]=drops[i+2]
-  }
-  rainAttr.needsUpdate=true
- }
+ snowfall+=((s.raining?1:0)-snowfall)*(1-Math.exp(-dt/4));
  puffTime=Math.max(0,puffTime-dt);
  puff.visible=puffTime>0&&puffTime<3.5;pipe.visible=puffTime>2.65;
  if(pipe.visible){

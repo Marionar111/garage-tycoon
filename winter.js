@@ -91,6 +91,11 @@ for(let i=0;i<22;i++){
  const x=i*2.2-15;
  if(Math.abs(x-12)>2.5&&Math.abs(x-3)>5)obj(yard,0xf2f6ff,x,.033,11.86,1.34,.145+rand()*.16,.226,bauble)
 }
+// Leave the pedestrian crossing and garage driveways clear.
+for(const x of [-14,-11,-8,-4,4,20,23,26,29]){
+ for(let i=-1;i<=1;i++)obj(yard,0xeaf5ff,x+i*.68,.03,5.51+.08*i,.82,.16+.14*(1-Math.abs(i)),.31,bauble)
+}
+obj(pickup,0xeaf5ff,0,3.94,.45,6.12,.15,1.22);
 for(const o of [winterTree,yard,pickup,...extraPieces]){
  o.traverse(m=>m.castShadow=false)
 }
@@ -189,21 +194,21 @@ function winterTick(dt,now){
  globe.rotation.y=now*.001;
 }
 // One point buffer for all flakes. Keep snow outside the roof lines.
-const snowGeo=new T.BufferGeometry(),flakes=new T.BufferAttribute(new Float32Array(680*3),3);
-const flurry=new T.Points(snowGeo,new T.PointsMaterial({color:0xffffff,size:.046,transparent:true,opacity:.73,depthWrite:false}));
+const snowGeo=new T.BufferGeometry(),flakes=new T.BufferAttribute(new Float32Array(2300*3),3);
+const flurry=new T.Points(snowGeo,new T.PointsMaterial({color:0xffffff,size:.059,transparent:true,opacity:.73,depthWrite:false}));
 snowGeo.setAttribute('position',flakes);flurry.frustumCulled=false;scene.add(flurry);
 for(let i=0;i<flakes.array?.length;i+=3){
- flakes.array[i]=Math.random()*42-16;flakes.array[i+1]=Math.random()*12;
- flakes.array[i+2]=2.4+Math.random()*11.6
+ flakes.array[i]=i%15===0?-14+Math.random()*8:Math.random()*46-16;flakes.array[i+1]=Math.random()*12;
+ flakes.array[i+2]=i%15===0?-5+Math.random()*7.4:2.4+Math.random()*14
 }
 function snowTick(dt,t){
- flurry.visible=!s.raining;
- if(!flurry.visible||!flakes.array)return;
- const count=s.quality==='low'?165:s.quality==='high'?680:420;
+ updateMap();
+ if(!flakes.array)return;
+ const count=Math.round((s.quality==='low'?340:s.quality==='high'?1150:720)*(1+snowfall));
  snowGeo.setDrawRange(0,count);
  for(let i=0;i<count*3;i+=3){
-  flakes.array[i]+=.45*dt*Math.cos(i+t*.0015);
-  flakes.array[i+1]=(flakes.array[i+1]+12-dt*(.86+(i%7)*.105))%12
+  flakes.array[i]+=(.55+snowfall)*dt*Math.cos(i+t*.0015);
+  flakes.array[i+1]=(flakes.array[i+1]+12-dt*(.86+.5*snowfall+(i%7)*.105))%12
  }
  flakes.needsUpdate=true
 }

@@ -17,21 +17,28 @@ const goods=id=>products.find(p=>p.id===id);
 const installed=({id,room})=>id.startsWith('style')?s.styles[room]:id.startsWith('furn')?s.furn[id.slice(4)]:['sofa','neon'].includes(id)?s[id]:s.extras[id];
 const orderFor=id=>s.shipments.find(item=>item.id===id);
 const carrying=()=>s.shipments.find(item=>item.carried);
-const atCounter=()=>s.shipments.find(item=>item.due<=s.clock&&!item.carried);
+const atCounter=()=>s.shipments.find(item=>!item.courier&&item.due<=s.clock&&!item.carried);
 const missingGoods=()=>products.filter(p=>!installed(p)).length;
 const boxNum=r=>'0'+(r+1);
-function orderGoods(p){
+const deliveryFee=1500;
+let courier=false;
+function orderGoods(p,deliver=courier){
  if(s.failed||s.stage<[4,5,8][p.room]||installed(p)||orderFor(p.id))return;
- if(s.cash<p.cost)return toast('Не хватает '+rub(p.cost-s.cash));
- spend(p.title,p.cost);
- s.shipments.push({id:p.id,due:s.clock+100});
- note('ЗОНЗОН · выдача через 25 с игры');sync();openPage('shop')
+ const total=p.cost+(deliver?deliveryFee:0);
+ if(s.cash<total)return toast('Не хватает '+rub(total-s.cash));
+ spend(p.title,total);
+ s.shipments.push({id:p.id,courier:deliver,due:s.clock+100});
+ note(deliver?'Курьер · установка через 25 с игры':'ЗОНЗОН · выдача через 25 с игры');sync();openPage('shop')
 }
 function orderButton(p){
  if(installed(p))return '<p>✓ Установлено</p>';
  const item=orderFor(p.id);
- if(!item)return btn('Заказать<small>'+rub(p.cost)+'</small>',()=>orderGoods(p));
+ if(!item)return btn('Заказать<small>'+rub(p.cost+(courier?deliveryFee:0))+'</small>',()=>orderGoods(p));
+ if(item.courier)return '<p>'+courierLabel(item)+'</p>';
  return go(item.carried?'Нести в бокс '+boxNum(p.room):item.due>s.clock?'В пути · '+Math.ceil((item.due-s.clock)/4)+' с':'В ПВЗ →','maps')
+}
+function courierLabel(item){
+ return 'Курьер · '+Math.max(0,Math.ceil((item.due-s.clock)/4))+' с'
 }
 function shippingGoal(){
  const item=carrying();
@@ -51,7 +58,8 @@ function shippingAction(x,z){
  if(z>16.5&&Math.abs(x)<2.78){
   if(held||s.parcel)return ['Сначала отнеси коробку в гараж'];
   let next=atCounter();
-  if(!next)return [s.shipments.length?'В пути · '+Math.ceil((s.shipments[0].due-s.clock)/4)+' с':'ПВЗ · пока нет заказов','ЗОНЗОН',()=>openPage('shop')];
+  const pickup=s.shipments.find(i=>!i.courier);
+  if(!next)return [pickup?'В пути · '+Math.ceil((pickup.due-s.clock)/4)+' с':'ПВЗ · пока нет заказов','ЗОНЗОН',()=>openPage('shop')];
   let p=goods(next.id);
   return [p.title+' · '+names[p.room],'Забрать заказ',()=>{
    next.carried=true;note('Нести в бокс '+boxNum(p.room));sync()
@@ -62,7 +70,7 @@ function shippingAction(x,z){
  return null
 }
 function install(item){
- if(!item?.carried||!s.shipments.includes(item))return;
+ if(!s.shipments.includes(item)||item.due>s.clock||(!item.carried&&!item.courier))return;
  const {id,room,title}=goods(item.id);
  if(id.startsWith('style')){s.styles[room]=true;s.decor[room]=1}
  else if(id.startsWith('furn'))s.furn[id.slice(4)]=true;
@@ -76,7 +84,8 @@ function checkVictory(){
 }
 function orderTick(){
  let notices=0;
- for(const item of s.shipments)if(!item.notified&&item.due<=s.clock){
+ for(const item of [...s.shipments])if(!item.notified&&item.due<=s.clock){
+  if(item.courier){install(item);continue}
   item.notified=true;if(!item.carried)notices++
  }
  if(notices){note('ЗОНЗОН · забери заказ в ПВЗ 05');sync()}
@@ -90,27 +99,27 @@ function consignmentList(){
  if(!s.shipments.length)return '';
  return '<h3>Мои заказы</h3>'+s.shipments.map(item=>{
   const p=goods(item.id);
-  const label=item.carried?'Нести в бокс '+boxNum(p.room):item.due<=s.clock?'В ПВЗ':'В пути · '+Math.ceil((item.due-s.clock)/4)+' с';
+  const label=item.courier?courierLabel(item):item.carried?'Нести в бокс '+boxNum(p.room):item.due<=s.clock?'В ПВЗ':'В пути · '+Math.ceil((item.due-s.clock)/4)+' с';
   return '<p class="shipment"><span>'+p.title+'</span><b>'+label+'</b></p>'
  }).join('')
 }
 function orderMap(){
  const held=carrying(),r=held?goods(held.id).room:0;
- const px=(s.x+17)*7.9,py=57+s.z*8,route=s.shipments.length&&!s.parcel;
+ const px=(s.x+17)*7.9,py=57+s.z*8,route=s.shipments.some(i=>!i.courier)&&!s.parcel;
  const tx=held?134+r*63:route?134:166,ty=held?84:route?211:171;
  const path=route?'M'+(134+r*63)+' 84H229 V162H134V211':'M134 84H229V162H166V171';
  const text=held?'Нести в бокс '+boxNum(r):route?'От перехода иди направо мимо киоска 04, затем во двор 05. Забери коробку и установи у ворот своего бокса.':s.parcel?'Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Раз в день в киоске 04 дают 5 л пены. Перейди по зебре, поверни направо и забери коробку. Вернись к воротам 01.';
- return '<div><svg class="localMap" viewBox="0 0 390 244"><rect width="390" height="244" fill="#dfe8de"/><rect y="76" width="390" height="96" fill="#fff6e9"/><rect y="103" width="390" height="46" fill="#8597a6"/><path stroke="white" stroke-width="16" stroke-dasharray="4 4" d="M229 103v46"/>'+
- [[28,18,68,58,'🏀','#457480'],[105,18,58,58,'01','#057b7a'],[168,18,58,58,'02','#c64b74'],[231,18,58,58,'03','#b35419'],[152,177,38,27,'04','#d47929'],[107,213,54,30,'05','#6950cb']].map(([x,y,w,h,t,c])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="'+c+'"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" text-anchor="middle" fill="white">'+t+'</text>').join('')+
+ return '<div>'+mapBase()+
  '<path d="'+path+'" stroke="#b65527" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="'+tx+'" cy="'+ty+'" r="6" fill="#ff9139" stroke="white" stroke-width="2"/><circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg><p>Синяя точка · ты здесь</p><p class="route">'+text+'</p><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 Пена · 05 ПВЗ</p>'+consignmentList()+'</div>'
 }
 function catalog(){
  if(s.stage<4)return '<p>Сначала открой детейлинг.</p>';
  const tabs='<div class="pills">'+names.map((n,i)=>btn(boxNum(i)+' '+n,()=>{shopRoom=i;openPage('shop')},shopRoom===i?'chosen':'')).join('')+'</div>';
- const ship=go(s.shipments.length?'Мои заказы · '+s.shipments.length+'　→':'ПВЗ 05 · доставка за 25 с игры →','maps','pickup');
+ const ship=go(s.shipments.length?'Мои заказы · '+s.shipments.length+'　→':'МКарты · доставка за 25 с игры →','maps','pickup');
  if(s.stage<[4,5,8][shopRoom])return ship+tabs+'<p>Сначала арендуй этот бокс в «Объявах».</p>';
  const card=p=>'<article class="product">'+(p.id.startsWith('style')?'<img class="cardpic" src="box'+shopRoom+'.jpg" alt="">':p.id in extraArt?extraArt[p.id]:cardPic(p.id))+'<div><h3>'+p.title+'</h3><p>'+p.desc+'</p>'+orderButton(p)+'</div></article>';
- return ship+tabs+'<p>Забери в ПВЗ и установи у ворот.</p><div class="duo-shop-grid">'+products.filter(p=>p.room===shopRoom).map(card).join('')+'</div>'+(s.styles[shopRoom]?decorShop(shopRoom):'')
+ const methods='<div class="pills">'+[false,true].map(v=>btn(v?'Курьер +'+rub(deliveryFee):'ПВЗ · бесплатно',()=>{courier=v;openPage('shop')},courier===v?'chosen':'')).join('')+'</div>';
+ return ship+tabs+methods+'<p>'+(courier?'Установка через 25 с игры. Доставка включена в цену.':'Забери в ПВЗ и установи у ворот.')+'</p><div class="duo-shop-grid">'+products.filter(p=>p.room===shopRoom).map(card).join('')+'</div>'+(s.styles[shopRoom]?decorShop(shopRoom):'')
 }
 function artwork(bg,body){
  return '<svg class="cardpic" viewBox="0 0 160 108"><path fill="'+bg+'" d="M0 0h160v108H0z"/>'+body+'</svg>'
@@ -120,3 +129,15 @@ const extraArt={
  mirror:artwork('#fae3e7','<rect x="37" y="8" width="86" height="90" rx="25" fill="#b5d7e7" stroke="#ca9773" stroke-width="7"/><path stroke="#fff9" stroke-width="7" d="M54 56l35-35M56 77l48-48"/>'+[0,1,2,3].map(i=>'<circle cx="37" cy="'+(24+i*19)+'" r="5" fill="#fffee6"/><circle cx="123" cy="'+(24+i*19)+'" r="5" fill="#fffee6"/>').join('')),
  disco:artwork('#452b6f','<path stroke="white" d="M80 0v19"/><circle cx="80" cy="55" r="37" fill="#8b94f9"/>'+[0,1,2,3].map(i=>'<ellipse cx="80" cy="55" rx="37" ry="'+i*9+'" fill="none" stroke="#fff9"/><ellipse cx="80" cy="55" ry="37" rx="'+i*9+'" fill="none" stroke="#fff9"/>').join('')+'<path fill="white" d="M59 19l4 14 14 4-14 3-4 14-4-14-14-3 14-4z"/>')
 };
+
+function mapBase(){
+ return '<svg class="localMap" viewBox="0 0 390 244"><rect width="390" height="244" fill="#dfe8de"/><rect y="76" width="390" height="96" fill="#fff6e9"/><rect y="103" width="390" height="46" fill="#8597a6"/><path stroke="white" stroke-width="16" stroke-dasharray="4 4" d="M229 103v46"/>'+
+ [[28,18,68,58,'🏀','#457480'],[105,18,58,58,'01','#057b7a'],[168,18,58,58,'02','#c64b74'],[231,18,58,58,'03','#b35419'],[152,177,38,27,'04','#d47929'],[107,213,54,30,'05','#6950cb']].map(([x,y,w,h,t,c])=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="6" fill="'+c+'"/><text x="'+(x+w/2)+'" y="'+(y+h/2+5)+'" text-anchor="middle" fill="white">'+t+'</text>').join('')
+}
+$('miniMap').innerHTML=mapBase()+'<circle id="destination" r="13" fill="#ff852b" stroke="white" stroke-width="5"/><path id="heading" d="M0 -23L16 15L0 8L-16 15Z" stroke="white" stroke-width="5" stroke-linejoin="round" fill="#1452dc"/></svg>';
+function updateMap(){
+ const x=Math.max(15,Math.min(375,(s.x+17)*7.9)),y=Math.max(21,57+s.z*8);
+ $('heading').setAttribute('transform','translate('+x+' '+y+') rotate('+(-s.yaw*180/Math.PI)+')');
+ const held=carrying();
+ $('destination').setAttribute('transform',held?'translate('+(134+63*goods(held.id).room)+' 85)':s.parcel?'translate(134 85)':atCounter()?'translate(134 207)':'translate(-40 0)')
+}

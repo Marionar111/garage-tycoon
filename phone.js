@@ -102,7 +102,7 @@ function home(){
  const notes=s.notes.slice(0,showAllNotes?6:1).map(m=>'<p>'+escapeHTML(m)+'</p>').join('');
  return '<div class="homescreen"><div class="widgets">'+
  btn('<small>BOLT • '+escapeHTML(s.name)+'</small><strong>'+rub(s.cash)+'</strong><span>★ '+s.rating.toFixed(1)+' · '+s.jobs+' заказов</span>',()=>openPage('bank'),'wallet')+
- btn('<small>'+(s.raining?'☂ Дождь':'☀ Ясно')+' · День '+dayNumber()+'</small><span>'+goalText()+'</span>',()=>openPage('guide'),'weather')+'</div>'+
+ btn('<small>'+(s.raining?'❄ Снегопад':'❄ Лёгкий снег')+' · День '+dayNumber()+'</small><span>'+goalText()+'</span>',()=>openPage('guide'),'weather')+'</div>'+
  '<div class="duo-launcher">'+apps.filter(a=>!dock.includes(a[0])).map(appTile).join('')+'</div>'+
  (notes?btn('<small>Уведомления '+(showAllNotes?'⌃':'⌄')+'</small>'+notes,()=>{showAllNotes=!showAllNotes;openPage('home')},'alerts'):'')+
  '<div class="dock">'+dock.map(k=>appTile(apps.find(a=>a[0]===k))).join('')+'</div></div>'
@@ -209,7 +209,12 @@ function appBody(id){
 }
 function openPage(id){
  if(s.failed)id='failed';
+ const pocket=play()&&id==='home'?$(document.body.classList.contains('touch-mode')?'touchPhone':'phoneBtn').getBoundingClientRect?.():null;
  drawPage(id);
+ if(pocket&&sheet.className.includes('duo')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const rect=sheet.getBoundingClientRect();
+  sheet.animate([{transform:'translate('+(pocket.left-rect.left)+'px,'+(pocket.top-rect.top)+'px) scale(.38)',transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:420,easing:'cubic-bezier(.18,.8,.25,1)'})
+ }
  if(s.lang==='en')localizeSheet();
  sheet.scrollTop=0
 }

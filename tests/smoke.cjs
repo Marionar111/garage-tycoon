@@ -85,7 +85,7 @@ run("openPage('ads')");assert.match(get('sheet').innerHTML,/Снять бокс 
 run("s.stage=7;openPage('ads')");assert.match(get('sheet').innerHTML,/Снять бокс №3/);
 run("s.stage=8;closePage();s.x=16;s.z=.61;let moneyBefore=s.cash;recruit();function advance(n){for(let i=0;i<n;i++){streetTick(.05);tickGuests(.05,50*i)}};advance(850)");
 assert(run("lesson.mode==='ready'"));
-run("startDance();advance(40);if(!dancers.every(d=>d.hero.visible))throw Error('Missing dance group');for(let n=0;n<12;n++){launch();advance(20)};advance(2)");
+run("startDance();advance(40);if(!dancers.every(d=>d.hero.visible))throw Error('Missing dance group');for(let n=0;n<12;n++){launch();advance(10);if(!dancers.every(d=>d.hero.position.y>.95))throw Error('Jump pose lost');advance(10)};advance(2)");
 assert(run("s.cash-moneyBefore>=3200 && bounce.y===0 && lesson.hits>=10"));
 run("advance(420)");assert(run("lesson.mode==='break'&&dancers.every(g=>!g.hero.visible)"));
 run("arrive(0);advance(2)");assert(run("!guests[0].hero.visible && auto.position.x>0"));
@@ -133,10 +133,10 @@ assert(run('!s.parcel&&s.foam===+(oldFoam+5).toFixed(2)&&s.deliveryDay===dayNumb
 run('s.x=10.4;s.z=.7;let oldCoals=s.coals;interact()');
 assert(run('puffTime===5&&s.coals===oldCoals-1'));
 run("s.front=s.clock;s.raining=false;districtTick(.05,25);s.lang='en'");
-assert(run("s.raining&&shower.visible&&tr('Подтвердить кредит')==='Confirm loan'"));
+assert(run("s.raining&&snowfall>0&&snowfall<.1&&tr('Подтвердить кредит')==='Confirm loan'"));
 run("s.lang='ru';issueLoan(35000);closePage();s.cash=39199;s.clock=s.loan.due-.05;clockTick(.05);closePage()");
 assert(run('s.failed&&!play()&&sheet.innerHTML.includes("Банкротство")'));
-console.log("Payments, bankruptcy, crossing priority, depot, lounge and rain passed.");
+console.log("Payments, bankruptcy, crossing priority, depot, lounge and snow passed.");
 assert(run("lexicon.every(([key,value])=>key&&value)"));
 assert(run("s.lang='en';tr('ГАРАЖНЫЙ МАГНАТ')==='GARAGE TYCOON'&&tr('День 3 · налог')==='Day 3 · Tax'"));
 assert(run("s.jobs=6;!hasRep(1)&&!hasRep(2)"));
@@ -174,7 +174,7 @@ run("s.stage=8;s.x=-10;s.z=.86;s.yaw=0;closePage();let beforeScore=s.baskets;int
 assert(run("s.baskets===beforeScore+1&&s.shots===1"));
 run('s.x=2;s.z=3;s.orders=12;s.foam=20;s.raining=true;s.neon=true;s.workers=0;arrive(0);advance(520);let matizCash=s.cash;targets.forEach((v,i)=>workAt(i,1));targets.forEach((v,i)=>workAt(i,1))');
 assert(run("ticket.special&&s.cash-matizCash===10000"));
-run("s.stats.count[3]=3;s.cash=300000;for(const p of products){if(installed(p))continue;orderGoods(p);orderGoods(p);closePage()}");
+run("s.stats.count[3]=3;s.cash=300000;const sample=products.find(p=>!installed(p));orderGoods(sample,true);closePage();if(s.cash!==300000-sample.cost-1500)throw Error('delivery fee');s.clock+=99;orderTick();if(installed(sample))throw Error('early');s.clock++;if(atCounter())throw Error('courier at pickup');orderTick();if(!installed(sample))throw Error('delivery');for(const p of products){if(installed(p))continue;orderGoods(p);orderGoods(p);closePage()}");
 assert(run("s.shipments.length===missingGoods()&&!s.won"));
 run('s.clock+=101;orderTick();while(s.shipments.length){s.x=0;s.z=18;interact();if(!carrying())throw Error("Pickup failed");s.x=goods(carrying().id).room*8;s.z=3;interact()}orderTick()');
 assert(run('s.won&&page==="victory"&&!play()&&!missingGoods()'));

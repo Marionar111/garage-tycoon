@@ -1,7 +1,13 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
-ЗОНЗОН · заказы идут 25 секунд игрового времени. Забери их в ПВЗ 05 по одной коробке и установи у нужных ворот.|ZonZon takes 25 seconds of play. Collect one parcel at a time from pickup 05 and install it at the matching gate.
+Курьер · установка через 25 с игры|Courier · installation in 25 s of play
+Установка через 25 с игры. Доставка включена в цену.|Installed in 25 s of play. Price includes delivery.
+Курьер|Courier
+ПВЗ · бесплатно|Free pickup
+Снегопад|Heavy snow
+Лёгкий снег|Light snow
+ЗОНЗОН · заказы идут 25 секунд игрового времени. Выбери курьера с установкой или забери заказ в ПВЗ 05 и установи у ворот.|ZonZon takes 25 seconds of play. Choose courier installation or collect at 05 and install at your gate.
 Для финала установи все 12 улучшений и проведи три оплаченных занятия. После награды игра продолжается.|Install all 12 upgrades and run three paid classes to finish. Play continues after the reward.
 Баскетбол слева от мойки. Возьми мяч, наведи прицел на кольцо и бросай в зелёной зоне.|Basketball is left of the car wash. Take the ball, aim at the rim and shoot in the green zone.
 ПВЗ|Pickup
@@ -463,8 +469,8 @@ const lexicon=`
 Подожди, пока проедут машины|Wait for traffic
 киоск посылок напротив|parcel kiosk across road
 Боксы и переход|Garages and crossing
-Дождь · +25% за детейлинг до конца ливня|Rain · +25% on detailing until it clears
-Снова ясно · обычные тарифы|Clear skies · normal rates
+Снегопад · +25% за детейлинг|Heavy snow · +25% for detailing
+Лёгкий снег · обычные тарифы|Light snow · normal rates
 Музыка включена|Music on
 Музыка выключена|Music off
 Кредит|Loan

@@ -114,10 +114,10 @@ function tickClass(dt){
    if(!walkPath(g,dt,t*1000))return;
    g.arrived=true
   }
+  walkPose(g,t*1000,false);
   let wave=Math.sin(t*Math.PI),pulse=Math.abs(wave);
   h.rotation.y=0;h.position.set(g.px,.33+(live?.7*pulse:0),g.pz);
   h.rotation.z=live?.14*wave:0;
-  walkPose(g,t*1000,false);
   for(let k of [1,3]){
    g.limbs[k].rotation.z=live?(k===1?-1:1)*(.33+pulse*1.98):0;
    if(live)g.limbs[k].rotation.x=-.64*wave

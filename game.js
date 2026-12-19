@@ -61,9 +61,9 @@ function clockTick(dt){
  if(minute===Math.floor(s.clock))return;
  minute=Math.floor(s.clock);
  let h=Math.floor(minute/60)%24,light=T.MathUtils.clamp((Math.cos((minute%1440-780)*Math.PI/720)+.18)*2,0,1);
- $('clock').textContent=tr('ДЕНЬ '+(1+Math.floor(minute/1440))+'   '+String(h).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')+'  '+(h<6||h>=20?'☾ Ночь':h<10?'Утро':h>=17?'Вечер':'День')+(s.raining?' ☂':'')+(s.loan?' · '+termText():''));
+ $('clock').textContent=tr('ДЕНЬ '+(1+Math.floor(minute/1440))+'   '+String(h).padStart(2,'0')+':'+String(minute%60).padStart(2,'0')+'  '+(h<6||h>=20?'☾ Ночь':h<10?'Утро':h>=17?'Вечер':'День')+(s.raining?' ❄':'')+(s.loan?' · '+termText():''));
  scene.background.copy(night).lerp(day,light).lerp(dusk,3*light*(1-light));
- if(s.raining)scene.background.lerp(new T.Color(0x536579),.53);scene.fog.density=s.raining?.031:.009;scene.fog.color.copy(scene.background);sun.intensity=.12+(s.raining?.95:2.1)*light;skyLight.intensity=.55+light;
+ scene.background.lerp(new T.Color(0x8296ae),.42*snowfall);scene.fog.density=.009+.022*snowfall;scene.fog.color.copy(scene.background);sun.intensity=.12+(2.1-1.15*snowfall)*light;skyLight.intensity=.55+light;
  bulbs.forEach(l=>l.intensity=16-11*light)
 }
 let needsFrame=true;
@@ -274,7 +274,7 @@ function sync(){
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
  $('taxDue').textContent=tr('Налог  '+rub(s.tax));$('cash').textContent=rub(s.cash)+'  ·  ★ '+s.rating.toFixed(1);
  $('goal').textContent=tr(goalText());
- $('phoneBtn').textContent=tr('▣ Телефон · T'+(s.tax?'  🔴':''));
+ $('phoneBtn').textContent=tr('T  Телефон'+(s.tax?' •':''));
  needsFrame=true;
  renderer.shadowMap.needsUpdate=true;save()
 }
