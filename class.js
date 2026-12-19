@@ -1,6 +1,6 @@
 'use strict';
 const bounce={y:0,v:0};
-const lesson={mode:'idle',elapsed:0,beat:-1,hits:0,lastHit:-1,muted:false};
+const lesson={mode:'idle',elapsed:0,hits:0,lastHit:-1};
 const gym=rooms[2].inside,uniforms=[0xca5975,0x469881,0x6979cb,0xe68b3b,0x8e51a6,0xc85739];
 function trampoline(x,z,c,r){
  cyl(gym,c,x,.16,z,r,.28);cyl(gym,dark,x,.306,z,r-.094,.02);
@@ -15,6 +15,8 @@ const dancers=uniforms.map((c,i)=>{
  trampoline(x,z,c,.87);
  let g=person(16+x,c),hair=[0xbab9af,0x863e2e,0xd7d1c5,0x8e8279,0x5c4337,0xc69762][i];
  g.hero.children[4].visible=false;
+ // The walking shadow would otherwise spin in midair.
+ g.shadow=g.hero.children[g.hero.children.length-1];
  g.hero.children[3].material=mats.get(hair)||new T.MeshStandardMaterial({color:hair});
  g.hero.visible=false;g.hero.scale.set(.88+i%3*.045,.79+i%2*.055,.9);
  obj(g.hero,hair,0,2.035,0,.8,.29,.72);
@@ -37,24 +39,45 @@ for(let j of [-1,1]){
 }
 function onMat(x=s.x,z=s.z){return s.stage>=8&&Math.hypot(x-16,z-1.05)<.9}
 let audioCtx;
-function drum(beat){
- if(!s.music||!audioCtx||lesson.muted||audioCtx.state!=='running')return;
- let ctx=audioCtx,t=ctx.currentTime;
- function synth(freq,type,gain,len,fall){
-  let o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.value=freq;
-  if(fall)o.frequency.exponentialRampToValueAtTime(45,t+.12);
-  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gain*s.music/50,t+.009);
-  v.gain.exponentialRampToValueAtTime(.0001,t+len);
-  o.connect(v);v.connect(ctx.destination);o.start(t);o.stop(t+len)
+// AERO has a 600 ms beat. One jump spans two beats after the lead-in.
+const jumpTime=1.2,leadIn=1.4,jumpCount=16;
+const aero=typeof Audio==='function'?new Audio('aero.mp3'):null;
+function syncDanceAudio(){
+ if(!aero)return;
+ aero.volume=s.music/100;
+ if(lesson.mode!=='live'||document.hidden||!play()){aero.pause();return}
+ if(!aero.ended&&aero.paused)aero.play().catch(e=>{
+  if(e.name!=='AbortError')toast('Звук недоступен · следи за ритмом на экране')
+ })
+}
+document.addEventListener('visibilitychange',syncDanceAudio);
+function dancePose(g,i,t){
+ const h=g.hero,side=i%2?1:-1;
+ const step=Math.floor(t),u=t-step,air=4*u*(1-u),turn=u*u*(3-2*u);
+ const move=step<0?-1:step%8;
+ const spin=move===2||move===6,flip=move===4||move===7;
+ const twist=side*2*Math.PI*turn;
+ const tilt=flip?(move===7?-1:1)*twist:0;
+ const sway=side*Math.sin(t*Math.PI);
+ // Offset the feet so a somersault rotates about the waist.
+ const waist=h.scale.y*1.1;
+ h.rotation.x=tilt;
+ h.rotation.y=spin?twist:flip?0:.32*sway;
+ h.rotation.z=flip?0:.14*sway;
+ h.position.set(g.px,.33+air*(flip?1.18:.74)+waist*(1-Math.cos(tilt)),g.pz-waist*Math.sin(tilt));
+ for(let k=0;k<4;k+=2){
+  const leg=g.limbs[k],arm=g.limbs[k+1],dir=k?1:-1;
+  const kick=(move===1||move===5)&&dir===(move===1?side:-side);
+  leg.rotation.x=-(flip?1.28:kick?1.05:.24)*air;
+  leg.knee.rotation.x=(flip?1.85:kick?.38:.5)*air;
+  leg.rotation.z=dir*(move===3?.64:.07)*air;
+  arm.rotation.z=dir*(.22+air*(flip?.24:spin?1.27:move===3?2.45:1.55+.61*dir*side));
+  arm.rotation.x=flip?-1.14*air:-.75*sway*dir
  }
- synth(148,'sine',.22,.31,true);
- synth([110,165,220,165,98,147,196,147][beat%8],'triangle',.13,.36);
- if(beat%2)synth(990,'square',.014,.08);
- synth([440,523,659,784,587,494,392,494][beat%8],'sine',.06,.23)
 }
 function recruit(){
  if(lesson.mode!=='idle')return;
- Object.assign(lesson,{mode:'joining',elapsed:0,beat:-1,hits:0});
+ Object.assign(lesson,{mode:'joining',elapsed:0,hits:0});
  let delay=0;
  dancers.forEach((g,i)=>{
   delay+=i?1.4+Math.random()*3.2:.3;g.delay=delay;g.arrived=g.started=false
@@ -62,8 +85,9 @@ function recruit(){
  toast('Открыта запись · ждём шесть участниц')
 }
 function startDance(){
- try{audioCtx??=new AudioContext();audioCtx.resume()}catch{toast('Звук недоступен · следи за ритмом на экране')}
- Object.assign(lesson,{mode:'live',elapsed:-2,beat:-6,hits:0,lastHit:-1,muted:false});
+ Object.assign(lesson,{mode:'live',elapsed:-leadIn/jumpTime,hits:0,lastHit:-1});
+ if(aero)aero.currentTime=0;
+ syncDanceAudio();
  lesson.until=-3;freeJump.y=freeJump.v=0;
  s.x=16;s.z=1.28;s.yaw=0;s.pitch=-.12
 }
@@ -71,7 +95,7 @@ function launch(){
  if(!onMat()||lesson.mode!=='live'||bounce.y||bounce.v)return;
  bounce.v=4.08;
  let beat=Math.round(lesson.elapsed);
- if(beat>=0&&Math.abs(lesson.elapsed-beat)<.23&&beat!==lesson.lastHit&&beat<12){lesson.hits++;lesson.lastHit=beat;lesson.flash='В такт!'}else lesson.flash='Мимо';lesson.until=lesson.elapsed+.42
+ if(beat>=0&&Math.abs(lesson.elapsed-beat)<.23&&beat!==lesson.lastHit&&beat<jumpCount){lesson.hits++;lesson.lastHit=beat;lesson.flash='В такт!'}else lesson.flash='Мимо';lesson.until=lesson.elapsed+.42
 }
 function classPrompt(){
  if(lesson.mode==='break')return ['Следующая запись через '+Math.ceil(lesson.cool)+' с'];
@@ -79,8 +103,8 @@ function classPrompt(){
  if(lesson.mode==='joining')return ['Сбор группы · '+dancers.filter(d=>d.arrived).length+' из 6'];
  if(lesson.mode==='exit')return ['Группа расходится'];
  if(!onMat())return ['Встань на жёлтый батут тренера у входа'];
- if(lesson.mode==='ready')return ['Все в сборе · 120 ударов/мин','Включить музыку',startDance];
- return ['В такт '+lesson.hits+'/12 · '+(touchInput.active?'Нажми при совпадении':'Пробел на метке'),'Прыгнуть',launch]
+ if(lesson.mode==='ready')return ['Все в сборе · AERO · 100 ударов/мин','Включить музыку',startDance];
+ return ['В такт '+lesson.hits+'/16 · '+(touchInput.active?'Нажми при совпадении':'Пробел на метке'),'Прыгнуть',launch]
 }
 function tickClass(dt){
  if(lesson.mode==='idle')return;
@@ -90,10 +114,11 @@ function tickClass(dt){
   return
  }
  if(lesson.mode==='live'&&!onMat())return;
- lesson.elapsed+=dt;
+ if(lesson.mode!=='live')lesson.elapsed+=dt;
+ else if(aero&&!aero.paused&&!aero.error)lesson.elapsed=(aero.currentTime-leadIn)/jumpTime;
+ else lesson.elapsed+=dt/jumpTime;
  let t=lesson.elapsed,live=lesson.mode==='live',exit=lesson.mode==='exit';
  if(live){
-  if(Math.floor(t*2)!==lesson.beat){lesson.beat=Math.floor(t*2);drum(lesson.beat+8)}
   bounce.y+=bounce.v*dt-6*dt*dt;bounce.v-=12*dt;
   if(bounce.y<=0)bounce.y=bounce.v=0
  }
@@ -102,7 +127,7 @@ function tickClass(dt){
   if(exit){
    if(g.gone||t<g.delay)return;
    if(!g.leaving){
-    g.leaving=true;h.rotation.z=0;g.limbs.forEach(l=>l.rotation.z=0);
+    g.leaving=true;g.shadow.visible=true;h.rotation.z=0;g.limbs.forEach(l=>l.rotation.z=0);
     h.position.y=0;leaveStreet(g)
    }
    if(walkPath(g,dt,t*1000)){h.visible=false;g.gone=true}
@@ -112,25 +137,24 @@ function tickClass(dt){
    if(t<g.delay)return;
    if(!g.started){enterStreet(g,g.px,g.pz,.13*(i-2));g.started=true}
    if(!walkPath(g,dt,t*1000))return;
-   g.arrived=true
+   g.arrived=true;g.shadow.visible=false
   }
   walkPose(g,t*1000,false);
-  let wave=Math.sin(t*Math.PI),pulse=Math.abs(wave);
-  h.rotation.y=0;h.position.set(g.px,.33+(live?.7*pulse:0),g.pz);
-  h.rotation.z=live?.14*wave:0;
-  for(let k of [1,3]){
-   g.limbs[k].rotation.z=live?(k===1?-1:1)*(.33+pulse*1.98):0;
-   if(live)g.limbs[k].rotation.x=-.64*wave
+  h.position.set(g.px,.33,g.pz);h.rotation.y=0;
+  if(live&&t<jumpCount)dancePose(g,i,t);
+  else{
+   h.rotation.x=h.rotation.z=0;
+   g.limbs.forEach(l=>l.rotation.z=0)
   }
  });
  if(lesson.mode==='joining'&&dancers.every(g=>g.arrived)){lesson.mode='ready';note('Все шесть участниц в зале. Пора включать музыку!')}
- if(live&&t>=12){
-  let hits=Math.min(12,lesson.hits);
-  lesson.mode='exit';lesson.elapsed=0;bounce.y=bounce.v=0;
+ if(live&&t>=jumpCount){
+  let hits=Math.min(jumpCount,lesson.hits);
+  lesson.mode='exit';syncDanceAudio();lesson.elapsed=0;bounce.y=bounce.v=0;
   dancers.forEach((g,i)=>{g.gone=g.leaving=false;g.delay=(5-i)*.94});
   s.nextGroup=55+Math.floor(Math.random()*51);
-  if(hits>=4)earn(3200+hits*250,'Группа 40+ · '+hits+' попаданий в ритм. Ещё один трек!',3);
-  else toast('В такт '+hits+'/12 · нужно хотя бы 4.')
+  if(hits>=4)earn(3200+Math.min(12,hits)*250,'Группа 40+ · '+hits+' попаданий в ритм. Ещё один трек!',3);
+  else toast('В такт '+hits+'/16 · нужно хотя бы 4.')
  }
  if(exit&&dancers.every(g=>g.gone)){lesson.mode='break';lesson.cool=s.nextGroup;save()}
 }
@@ -146,7 +170,7 @@ function tickJump(dt){
  freeJump.y+=freeJump.v*dt-6*dt*dt;freeJump.v-=12*dt;
  if(freeJump.y<=0)freeJump.y=freeJump.v=0
 }
-const markers=Array.from({length:12},(_,i)=>{
+const markers=Array.from({length:jumpCount},(_,i)=>{
  const a=document.createElement('span');a.textContent='↑';$('beatLane').append(a);return a
 });
 function updateTrack(){

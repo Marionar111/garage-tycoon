@@ -329,6 +329,7 @@ const lexicon=`
 Ночь|Night
 Утро|Morning
 Вечер|Evening
+Достать телефон|Open phone
 Телефон|Phone
 А диван где?|Where’s the sofa?
 Новый отзыв в МКартах|New Maps review
@@ -423,7 +424,7 @@ const lexicon=`
 из 6|of 6
 Группа расходится|Class leaving
 Встань на жёлтый батут тренера у входа|Stand on the yellow coach trampoline by the door
-Все в сборе · 120 ударов/мин|Class ready · 120 BPM
+Все в сборе · AERO · 100 ударов/мин|Class ready · AERO · 100 BPM
 Включить музыку|Start music
 В такт|On beat
 Нажми при совпадении|Tap on the beat
@@ -503,7 +504,7 @@ const lexicon=`
 Купи оборудование на Складе. Принимай машины у ворот первого бокса.|Buy equipment in Supplies. Take jobs at the first gate.
 Держи ЛКМ на пятнах или веди пальцем по машине. Обойди кузов. Крыша видна сбоку. На полную мойку нужно 2,4 л пены.|Hold LMB over stains or swipe the car. Walk around it and reach the roof from the side. A full wash uses 2.4 L of foam.
 После трёх заказов можно нанять мойщика. После семи арендуй второй бокс в Объявах. Сначала открой маникюр, затем кальянную.|Hire a detailer after three jobs. After seven, rent unit 2 in Listings. Open nails first, then the lounge.
-После 30 заказов арендуй зал и открой запись. На жёлтом батуте прыгай в такт. Нужно 4 попадания из 12.|After 30 jobs rent the gym and open signups. Jump on beat on the yellow trampoline. Hit 4 of 12 beats.
+После 30 заказов арендуй зал и открой запись. На жёлтом батуте прыгай в такт. Нужно 4 попадания из 16.|After 30 jobs rent the gym and open signups. Jump on beat on the yellow trampoline. Hit 4 of 16 beats.
 Перейди дорогу по зебре. У киоска слева забери посылку и принеси к первому боксу. Одна доставка в день.|Use the crossing. Pick up a parcel at the kiosk to the left and bring it to unit 1. One delivery a day.
 В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.|Tax is 8% at midnight. Loans are collected automatically after three game days. If you’re short then, the game ends.
 На телефоне веди пальцем слева для движения, справа для обзора.|On mobile move on the left and look around on the right.

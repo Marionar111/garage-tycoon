@@ -85,8 +85,8 @@ run("openPage('ads')");assert.match(get('sheet').innerHTML,/Снять бокс 
 run("s.stage=7;openPage('ads')");assert.match(get('sheet').innerHTML,/Снять бокс №3/);
 run("s.stage=8;closePage();s.x=16;s.z=.61;let moneyBefore=s.cash;recruit();function advance(n){for(let i=0;i<n;i++){streetTick(.05);tickGuests(.05,50*i)}};advance(850)");
 assert(run("lesson.mode==='ready'"));
-run("startDance();advance(40);if(!dancers.every(d=>d.hero.visible))throw Error('Missing dance group');for(let n=0;n<12;n++){launch();advance(10);if(!dancers.every(d=>d.hero.position.y>.95))throw Error('Jump pose lost');advance(10)};advance(2)");
-assert(run("s.cash-moneyBefore>=3200 && bounce.y===0 && lesson.hits>=10"));
+run("startDance();advance(28);if(!dancers.every(d=>d.hero.visible))throw Error('Missing dance group');for(let n=0;n<16;n++){launch();advance(12);if(n===4&&Math.abs(dancers[0].hero.rotation.x)<3)throw Error('Flip lost');if(n===2&&Math.abs(dancers[0].hero.rotation.y)<3)throw Error('Spin lost');if(!dancers.every(d=>d.hero.position.y>.95))throw Error('Jump pose lost');advance(12)};advance(2)");
+assert(run("s.cash-moneyBefore>=3200 && bounce.y===0 && lesson.hits===16"));
 run("advance(420)");assert(run("lesson.mode==='break'&&dancers.every(g=>!g.hero.visible)"));
 run("arrive(0);advance(2)");assert(run("!guests[0].hero.visible && auto.position.x>0"));
 run("advance(420)");

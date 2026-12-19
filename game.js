@@ -274,7 +274,7 @@ function sync(){
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
  $('taxDue').textContent=tr('Налог  '+rub(s.tax));$('cash').textContent=rub(s.cash)+'  ·  ★ '+s.rating.toFixed(1);
  $('goal').textContent=tr(goalText());
- $('phoneBtn').textContent=tr('T  Телефон'+(s.tax?' •':''));
+ $('phoneBtn').innerHTML='<kbd>T</kbd><span>'+tr('Достать телефон')+(s.tax?' •':'')+'</span>';
  needsFrame=true;
  renderer.shadowMap.needsUpdate=true;save()
 }
@@ -467,6 +467,7 @@ document.onmousemove=e=>{
 };
 const down=k=>Number(keys.has(k));
 let cameraHeight=1.62,prev=performance.now(),lastHint='';
+let helpSeconds=9;
 function frame(now){
  let dt=Math.min(.09,(now-prev)/1000);prev=now;
  requestAnimationFrame(frame);
@@ -475,6 +476,10 @@ function frame(now){
  if(!play()&&!needsFrame)return;
  needsFrame=false;
  if(play()){
+ if(helpSeconds>0){
+  helpSeconds-=dt;
+  if(helpSeconds<=0)$('help').classList.add('faded')
+ }
  s.yaw+=(down('ArrowLeft')-down('ArrowRight'))*dt*2.15;
  s.pitch+=(down('ArrowUp')-down('ArrowDown'))*dt*1.48;
  let a=down('KeyD')-down('KeyA')+touchInput.x,b=down('KeyS')-down('KeyW')+touchInput.z,v=4.2*dt/Math.max(1,Math.hypot(a,b)),c=Math.cos(s.yaw),d=Math.sin(s.yaw);

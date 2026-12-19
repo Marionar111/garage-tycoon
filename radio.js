@@ -16,7 +16,7 @@ function wakeRadio(){
   if(audioCtx.state==='suspended')audioCtx.resume()
  }catch{}
 }
-function setVolume(n){s.music=n;lesson.muted=!n;wakeRadio();save()}
+function setVolume(n){s.music=n;syncDanceAudio();wakeRadio();save()}
 function toggleMusic(){setVolume(s.music?0:35);toast(s.music?'Музыка включена':'Музыка выключена')}
 function radioBeat(){
  const t=audioCtx.currentTime,volume=document.hidden||lesson.mode==='live'?0:s.music/100;

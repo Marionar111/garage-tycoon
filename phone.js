@@ -59,7 +59,7 @@ sheet.onclick=e=>{let b=e.target.closest('button[data-n]');if(b)handlers[b.datas
 const go=(title,id,cls)=>btn(title,()=>openPage(id),cls);
 function closePage(){
  if(s.stage<2||s.failed)return;if(manicure.active)leaveDesk();if(page==="victory")s.showWin=false;lastHint="";
- $('veil').hidden=true;$('hud').hidden=false;sheet.innerHTML='';sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');keys.clear();sync()
+ $('veil').hidden=true;$('hud').hidden=false;sheet.innerHTML='';sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');keys.clear();syncDanceAudio();sync()
 }
 function buy(label,cost,apply,app='store'){
  return btn(label+'<small><b>'+rub(cost)+'</b></small>',()=>{
@@ -210,7 +210,7 @@ function appBody(id){
 function openPage(id){
  if(s.failed)id='failed';
  const pocket=play()&&id==='home'?$(document.body.classList.contains('touch-mode')?'touchPhone':'phoneBtn').getBoundingClientRect?.():null;
- drawPage(id);
+ drawPage(id);syncDanceAudio();
  if(pocket&&sheet.className.includes('duo')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const rect=sheet.getBoundingClientRect();
   sheet.animate([{transform:'translate('+(pocket.left-rect.left)+'px,'+(pocket.top-rect.top)+'px) scale(.38)',transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:420,easing:'cubic-bezier(.18,.8,.25,1)'})
