@@ -131,7 +131,21 @@ const services=[
  ['Круговая мойка','foam','rinse'],['Полировка фар','lamps'],['Чистка дисков','rims'],
  ['Мойка и фары','foam','rinse','lamps'],['Чистка стёкол','windows'],['Комплекс','foam','rinse','rims','lamps']
 ];
-function needsFoam(){return services[s.orders%services.length][1]==='foam'}
+// The introductory headlight job swaps the first two services only.
+function serviceFor(index){return services[s.firstLamps&&index<2?1-index:index%services.length]}
+function needsFoam(){return serviceFor(s.orders)[1]==='foam'}
+function nextOrderLabel(){
+ const next=regularCars[modelOrder[s.orders%modelOrder.length]];
+ return next.name+' · '+serviceFor(s.orders)[0]+(next.special?' · ★ 10 000 ₽':'')
+}
+function bookingPrompt(){
+ if(s.booked)return ['Записан · '+nextOrderLabel()];
+ if(needsFoam()&&s.foam<2.4)return ['Следом нужна пена · 2,4 л','Открыть Склад',()=>openPage('store')];
+ return [nextOrderLabel(),'Записать следующего',()=>{
+  if(s.pending||s.booked||s.workers)return;
+  s.booked=true;note('Запись принята · машина приедет, как только освободится бокс');sync()
+ }]
+}
 // Each panel has an independent canvas mask. The same progress drives a saved job and staff work.
 function grimeTexture(foam,n){
  const cv=document.createElement('canvas');cv.width=cv.height=192;
@@ -235,13 +249,13 @@ function restoreJob(){
  progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);storeJob();save()
 }
 function startDetail(){
- job=services[s.orders++%services.length];queue=job.slice(1);
+ job=serviceFor(s.orders++);queue=job.slice(1);
  selectVehicle(regularCars.indexOf(ticket));
  driverDoor.rotation.y=0;
- nextPhase();storeJob();toast(ticket.name+' · '+(ticket.special?'★ 10 000 ₽':job[0]));save()
+ nextPhase();storeJob();hudStatus();toast(ticket.name+' · '+(ticket.special?'★ 10 000 ₽':job[0]));save()
 }
 function nextPhase(){
- phase=queue.shift();polishing=phase==='lamps';progress=0;
+ phase=queue.shift();polishing=phase==='lamps';progress=0;aim=-1;
  dirt.forEach(m=>{
   m.visible=phase==='rinse'||phase==='foam'||m.userData.kind===phase;
   if(m.visible)refreshPanel(m)
@@ -253,8 +267,8 @@ function nextPhase(){
 const phaseNames={foam:'Нанеси пену',rinse:'Смой водой',lamps:'Полируй фары',rims:'Очисти диски',windows:'Вымой стёкла'};
 function detailPrompt(){
  let left=targets.filter(t=>t.left>0);
- let hint=left.find(t=>t.mesh===targets[aim]?.mesh)||left[0];
- return [ticket.name+' · '+phaseNames[phase]+' '+(targets.length-left.length)+'/'+targets.length+(s.workers?' · мастер работает':''),(touchInput.active?'Пальцем':'ЛКМ')+' · '+(hint?.mesh.userData.area||'')+' · обойди авто',useTool]
+ let hint=left.find(t=>t.mesh===targets[aim]?.mesh)||left.find(t=>t.mesh===coachMesh)||left[0];
+ return [ticket.name+' · '+phaseNames[phase]+' '+(targets.length-left.length)+'/'+targets.length+(s.workers?' · мастер работает':''),(touchInput.active?'Пальцем':'Зажми ЛКМ')+' · '+(hint?.mesh.userData.area||'')+(polishing?'':' · обойди авто'),useTool]
 }
 function workAt(i,amount,uv=null){
  const target=targets[i];if(!target?.left||guests[0].state!=='ready')return;
@@ -272,7 +286,7 @@ function workAt(i,amount,uv=null){
  }
  progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);
  if(progress>=100){
-  if(queue.length){nextPhase();toast(phaseNames[phase]);return}
+  if(queue.length){nextPhase();hudStatus();toast(phaseNames[phase]);return}
   s.pending=null;depart(0);earn(Math.round((ticket.baseReward+750*(job.length-2))*(.55+s.rating*.12)*(s.workers?.72:1)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!')
  }
 }

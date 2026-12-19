@@ -189,6 +189,7 @@ function courtAction(x,z){
  if(!onCourt(x,z))return null;
  if(carrying())return ['Сначала отнеси коробку в гараж'];
  if(shot.mode==='flying'||shot.mode==='return')return [shot.score?'Попадание!':'Бросок…'];
+ const playing=roundPrompt();if(playing)return playing;
  if(shot.mode==='idle')return ['Баскетбол · '+s.baskets+'/'+s.shots,'Взять мяч',()=>{shot.mode='held';shot.streak=0}];
  if(z<basket.z+.9||rangeToRim()<1.8)return ['Отойди от кольца'];
  const line=rangeToRim().toFixed(1)+' м · '+s.baskets+'/'+s.shots+(shot.streak?' · ×'+shot.streak:'');
@@ -233,7 +234,7 @@ function updatePower(){
 }
 function shootBall(){
  const {x,z,height}=solveShot();
- ball.position.set(x,height,z);
+ markShot();ball.position.set(x,height,z);
  shot.mode='flying';shot.time=0;shot.score=false;s.shots++;save()
 }
 function ballSound(hz){
@@ -270,7 +271,7 @@ function courtTick(dt){
   p.x+=v.x*step;p.z+=v.z*step;p.y+=v.y*step-4.905*step*step;v.y-=9.81*step;
   const dx=p.x-basket.x,dz=p.z-basket.z,r=Math.hypot(dx,dz)||.001,dy=p.y-basket.y;
   if(before>=basket.y&&dy<0&&r<.139&&!shot.score){
-   shot.score=true;s.baskets++;shot.streak++;ballSound(1120);shot.flash=.34;toast('Попадание!');save()
+   shot.score=true;s.baskets++;shot.streak++;ballSound(1120);shot.flash=.34;toast('Попадание!');basketLanded();save()
   }
   if(p.z< -6.507&&v.z<0&&Math.abs(dx)<1.02&&p.y>2.91&&p.y<4.2){p.z=-6.507;v.z*=-.61}
   const gap=r-basket.r,len=Math.hypot(gap,dy)||.001;

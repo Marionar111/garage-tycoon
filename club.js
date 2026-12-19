@@ -66,7 +66,7 @@ function finishSession(i,roll=Math.random()){
  const sum=seats[i].rate+(club.snacks?400:0);
  leaveClub(i);
  s.cash+=sum;s.daily+=sum;s.jobs++;s.stats.sales[4]+=sum;s.stats.count[4]++;
- record('ПК-клуб · '+seats[i].label,sum);
+ record('ПК-клуб · '+seats[i].label,sum);yardEvent('pc');
  if(i!==6&&roll<.012){
   club.faults[i]=clubParts[Math.floor(Math.random()*3)][0];
   note('ПК-клуб · '+seats[i].label+' · нужна замена · '+club.faults[i])

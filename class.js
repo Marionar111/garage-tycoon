@@ -153,6 +153,7 @@ function tickClass(dt){
   lesson.mode='exit';syncDanceAudio();lesson.elapsed=0;bounce.y=bounce.v=0;
   dancers.forEach((g,i)=>{g.gone=g.leaving=false;g.delay=(5-i)*.94});
   s.nextGroup=55+Math.floor(Math.random()*51);
+  district.bestDance=Math.max(district.bestDance,hits);
   if(hits>=4)earn(3200+Math.min(12,hits)*250,'Группа 40+ · '+hits+' попаданий в ритм. Ещё один трек!',3);
   else toast('В такт '+hits+'/16 · нужно хотя бы 4.')
  }

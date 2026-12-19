@@ -152,7 +152,7 @@ function room(i){
  for(let j=-3.8;j<4;j+=.55)obj(roof,0x607786,j,4.49,-2,.07,.08,8);
  obj(roof,dark,0,4.42,2,8,.38,.28);
  obj(roof,c,0,4.28,2.15,7.94,.12,.05);
- sign(roof,'0'+(i+1)+'   /   '+names[i].toUpperCase(),0,4.61,2.19,5.45,.87);
+ rooms[i].nameplate=sign(roof,'0'+(i+1)+'   /   '+names[i].toUpperCase(),0,4.61,2.19,5.45,.87);
  obj(door,0x657785,0,2,1.81,6.4,4,.21);
  for(let j=0;j<14;j++)obj(door,metal,0,.1+j*.29,1.94,6.32,.055,.06);
  sign(door,i?'АРЕНДА  •  ОБЪЯВЫ':'СДАЮ  •  ДЯДЯ МИША',0,2.18,1.99,3.8,.66,'#ffb337','#17293c');
@@ -283,7 +283,8 @@ function hudStatus(){
 }
 function toast(msg){
  const el=$('notice');
- const [id,title]=/ЗОНЗОН|ПВЗ|Установлено|Курьер · установка/.test(msg)?['shop','ZonZon']:
+ const [id,title]=/^Двор · /.test(msg)?['district','Двор']:
+ /ЗОНЗОН|ПВЗ|Установлено|Курьер · установка/.test(msg)?['shop','ZonZon']:
  /ПК-клуб|VIP|^PC |PS5/.test(msg)?['club','Night Shift']:
  /пен[уаы]|доставк|Склад/i.test(msg)?['store','Склад']:
  /налог/i.test(msg)?['tax','Налог']:/₽|банк|кредит/i.test(msg)?['bank','Банк']:
@@ -293,7 +294,7 @@ function toast(msg){
  $('noticeIcon').innerHTML='<svg viewBox="0 0 56 56">'+svg+'</svg>';
  $('noticeTitle').textContent=tr(title);
  $('noticeWhen').textContent=s.lang==='en'?'now':'сейчас';
- const body=tr(msg).replace(/^(ЗОНЗОН|ПК-клуб|Объявы|Склад|ZonZon|PC club|Listings|Supplies) · /i,'');
+ const body=tr(msg).replace(/^(Двор|ЗОНЗОН|ПК-клуб|Объявы|Склад|Yard|ZonZon|PC club|Listings|Supplies) · /i,'');
  $('noticeBody').textContent=body.charAt(0).toUpperCase()+body.slice(1);
  el.hidden=false;
  if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
@@ -319,7 +320,7 @@ function sync(){
  clearPlayerSpace();
  rooms.forEach(({door,inside},i)=>{door.visible=s.stage<[2,5,8][i];inside.visible=s.stage>=[4,5,8][i]});
  nails.visible=s.stage>=6;lounge.visible=s.stage>=7;sofa.visible=s.sofa;neon.visible=s.neon;
- syncClub();syncExtras();trophy.visible=s.jobs>=60;syncFurniture();
+ syncCourtyard();syncClub();syncExtras();trophy.visible=s.jobs>=60;syncFurniture();
  applyDecor();
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
  hudStatus();
@@ -342,7 +343,8 @@ function earn(sum,review,source=0){
  let stars=source===0&&s.sofa?5:3+s.jobs%3;
  s.rating=Math.round((s.rating*3+stars)*2.5)/10;
  s.reviews.unshift('★ '+stars+' · '+review+(!source&&stars<5&&!s.sofa?' А диван где?':''));s.reviews.length=Math.min(6,s.reviews.length);
- note('+'+rub(sum)+' · Новый отзыв в МКартах');
+ yardEvent(['car','nails','lounge','dance'][source]);
+ note(source===0&&s.stats.count[0]===1?'Двор · +'+rub(sum)+' · Миша просит фото бокса. Открой Двор в телефоне.':'+'+rub(sum)+' · Новый отзыв в МКартах');
  if(s.jobs===3)note('Найм · теперь доступен детейлер');
  if(s.jobs===7&&s.stage===4)note('Объявы · открыт доступ к боксу №2');
  if(s.jobs===30&&s.stage===7)note('Объявы · открыт доступ к боксу №3');
@@ -356,6 +358,7 @@ function arrive(i,model){
  if(!i){
   g.hero.visible=false;g.state='approach';auto.position.set(39,0,7.23);auto.rotation.y=-Math.PI/2;auto.visible=false;g.speed=0;
   g.walk=[];g.seat=false;g.pause=0;
+  s.booked=false;s.firstOffer=false;
   ticket=regularCars[model??modelOrder[s.orders%modelOrder.length]];progress=0;
   startDetail()
  }
@@ -408,14 +411,11 @@ function tickGuests(dt,t){
  if(i===1&&g.state==='ready')manicurePose(g,true,true);
  });
   wait-=dt;staffTick(dt);detailWorker(dt,t);
- if(s.workers){
- if(!ticket&&wait<=0&&(!needsFoam()||s.foam>=2.4))arrive(0);
-
- }
+ if(s.stage>=4&&!ticket&&(s.booked||(s.workers&&wait<=0))&&(!needsFoam()||s.foam>=2.4))arrive(0);
 }
 function context(){
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
- const extra=clubAction(x,z)||districtAction(x,z);if(extra)return extra;
+ const extra=photoPrompt()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
  if(s.stage>=4&&x>12.3&&x<20&&z<6){
   if(s.stage<8)return ['Бокс №3 · Джампинг 40+','Объявы',()=>openPage('ads')];
   return classPrompt();
@@ -430,8 +430,10 @@ function context(){
  if(Math.abs(x)<3.65&&z<6.9){
  if(!ticket&&needsFoam()&&s.foam<2.4&&s.cash>=1500)return ['Для мойки нужно 2,4 л пены','Заказать на Складе',()=>openPage('store')];
  if(!ticket&&needsFoam()&&s.foam<2.4&&s.cash<1500)return ['Дядя Миша делится остатками','Забрать 3 л пены',()=>{s.foam=+(s.foam+3).toFixed(2);sync()}];
- if(!ticket)return wait>0?['Следующий клиент через '+Math.ceil(wait)+' с']:['Детейлинг · пена '+s.foam+' л','Принять клиента',()=>{
- arrive(0)}];
+ if(!ticket&&s.firstOffer)return ['Дядя Миша · первый заказ','Выбрать работу',()=>openPage('ready')];
+ if(!ticket&&wait>0&&!s.workers)return bookingPrompt();
+ if(!ticket)return wait>0?['Следующий клиент через '+Math.ceil(wait)+' с']:[nextOrderLabel(),'Принять клиента',()=>arrive(0)];
+ if(!s.workers&&!s.pending&&['returning','boarding','driving','merge','away'].includes(guests[0].state))return bookingPrompt();
  if(guests[0].state!=='ready')return [({approach:'Клиент едет по улице…',turn:'Клиент паркуется…',returning:'Водитель идёт к машине…',merge:'Выезд на дорогу…',away:'Клиент уезжает…',parking:'Машина заезжает…',exiting:'Водитель выходит…',boarding:'Водитель садится…',driving:'Клиент уезжает…'})[guests[0].state]];
  if(phase==='foam'&&s.foam<.12&&targets.some(t=>t.left===1)&&s.cash<1500)return ['Дядя Миша делится остатками','Забрать 2 л пены',()=>{s.foam=+(s.foam+2).toFixed(2);sync()}];
  if(phase==='foam'&&s.foam<.12&&targets.some(t=>t.left===1))return ['Нет пены','Заказать на Складе',()=>openPage('store')];
@@ -486,6 +488,7 @@ function interact(){if(play()){const fn=context()[2];if(fn!==chargeShot)fn?.()}}
 $('use').onclick=interact;$('phoneBtn').onclick=()=>openPage('home');
 onkeydown=e=>{
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
+ if(play()&&photoMode&&['KeyT','Escape'].includes(e.code)){endPhotoMode(e.code==='KeyT');return}
  if(['KeyT','Escape'].includes(e.code)){if(play()){if(e.code==='Escape')releaseMouse();if(e.code==='KeyT')openPage('home')}else if(s.stage>=2)closePage();return}
  if(!play())return;
  if(e.code==='Space'){e.preventDefault();jump();return}
@@ -566,5 +569,5 @@ function frame(now){
  updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
- aimTool(dt,now);renderer.render(scene,camera)
+ aimTool(dt,now);yardFrame(dt,now);renderer.render(scene,camera);finishExposure()
 }

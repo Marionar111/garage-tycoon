@@ -71,6 +71,12 @@ function rent(){
  if(s.stage!==1||!s.chats.includes(3))return;
  spend('Аренда · Ржавый Болт',15000);s.stage=2;closePage();note('Дядя Миша · Метлу верни сторожу.')
 }
+function chooseFirstJob(quick){
+ if(s.failed||s.stage!==4||s.orders||ticket||!s.firstOffer)return;
+ s.firstLamps=quick;s.firstOffer=false;
+ s.x=0;s.z=4.7;s.yaw=0;s.pitch=quick?-.26:-.12;
+ closePage();arrive(0)
+}
 let sortMode=0,shopRoom=0;
 function garagePic(i){
  let c=['#366692','#476953','#5b6270','#9e4f2a'][i];
@@ -104,13 +110,14 @@ function home(){
  btn('<small>BOLT • '+escapeHTML(s.name)+'</small><strong>'+rub(s.cash)+'</strong><span>★ '+s.rating.toFixed(1)+' · '+s.jobs+' заказов</span>',()=>openPage('bank'),'wallet')+
  btn('<small>'+(s.raining?'❄ Снегопад':'❄ Лёгкий снег')+' · День '+dayNumber()+'</small><span>'+goalText()+'</span>',()=>openPage('guide'),'weather')+'</div>'+
  '<div class="duo-launcher">'+apps.filter(a=>!dock.includes(a[0])).map(appTile).join('')+'</div>'+
+ districtWidget()+
  (atCounter()?go('ПВЗ 05 · ваши заказы прибыли →','shop','parcelAlert'):'')+
  (notes?btn('<small>Уведомления '+(showAllNotes?'⌃':'⌄')+'</small>'+notes,()=>{showAllNotes=!showAllNotes;openPage('home')},'alerts'):'')+
  '<div class="dock">'+dock.map(k=>appTile(apps.find(a=>a[0]===k))).join('')+'</div></div>'
 }
 function reset(){
  if(confirm(tr('Удалить прогресс и начать заново?'))){
-  onpagehide=null;onblur=null;resetting=true;localStorage.removeItem(key);location.reload()
+  onpagehide=null;onblur=null;resetting=true;clearYardPhotos();localStorage.removeItem(key);location.reload()
  }
 }
 function language(next){
@@ -155,7 +162,7 @@ function rentals(){
 function store(){
  if(s.stage===2)return '<p>Сначала убери весь хлам в гараже.</p>';
  let v=steps[s.stage],out='';
- if(v)out+=cardPic(({3:'wash',5:'nail',6:'bowl'})[s.stage])+buy(v[0],v[1],()=>{s.stage++;if(s.stage===4)Object.assign(s,{x:0,z:4.7,yaw:0,pitch:-.08});note(v[2])},s.stage===3?'ready':'store');
+ if(v)out+=cardPic(({3:'wash',5:'nail',6:'bowl'})[s.stage])+buy(v[0],v[1],()=>{s.stage++;if(s.stage===4)Object.assign(s,{x:0,z:4.7,yaw:0,pitch:-.08,firstOffer:s.orders===0});if(s.stage!==4)note(v[2])},s.stage===3?'ready':'store');
  else out+=!club.open?go('Аренда гаражей → Объявы','ads'):'<p>Всё открыто!</p>';
  let stock='';
  if(s.stage>=4)stock+=cardPic('foam')+buy('Пена +10 л',1500,()=>s.foam=+(s.foam+10).toFixed(2));
@@ -184,7 +191,8 @@ function report(){
  const a=s.stats,total=a.sales.reduce((x,y)=>x+y,0),n=a.count.reduce((x,y)=>x+y,0);
  return '<div class="revenue"><small>ВЫРУЧКА</small><strong>'+rub(total)+'</strong><p>Средний чек '+rub(n?Math.round(total/n):0)+'</p></div>'+
  '<div class="chart">'+['Детейлинг','Маникюр','Кальянная','Джампинг','ПК-клуб'].map((name,i)=>'<div>'+name+' × '+a.count[i]+'<b>'+rub(a.sales[i])+'</b><i style="width:'+100*a.sales[i]/Math.max(...a.sales,1)+'%"></i></div>').join('')+'</div>'+
- '<p>Покупки и аренда <b>'+rub(a.spent)+'</b></p><p>Налоги <b>'+rub(a.taxes)+'</b></p><p>Итого <b>'+rub(total-a.spent-a.taxes-(a.interest||0))+'</b></p>'+
+ (district.bonus?'<p>Премии двора <b>'+rub(district.bonus)+'</b></p>':'')+
+ '<p>Покупки и аренда <b>'+rub(a.spent)+'</b></p><p>Налоги <b>'+rub(a.taxes)+'</b></p><p>Итого <b>'+rub(total+district.bonus-a.spent-a.taxes-(a.interest||0))+'</b></p>'+
  '<p>Проценты по закрытым кредитам <b>'+rub(a.interest||0)+'</b></p><p>Рекорд дня <b>'+rub(Math.max(s.daily,s.recordDay||0))+'</b></p><small>Без тела кредита'+(a.prior?' · до обновления выполнено заказов: '+a.prior:'')+'</small><h3>Операции</h3>'+
  a.log.map(r=>'<p><b>'+(r.value>0?'+':'')+rub(r.value)+'</b>Д'+r.day+' · '+escapeHTML(r.label)+'</p>').join('')
 }
@@ -192,6 +200,7 @@ function cardPic(id){return '<img class="cardpic" src="goods/'+id+'.webp" alt=""
 function appBody(id){
  switch(id){
  case 'home':return home();
+ case 'district':return districtApp();
  case 'club':return clubPanel();
  case 'stats':return report();
  case 'bank':return loanPanel();
@@ -211,6 +220,8 @@ function appBody(id){
  }
 }
 function openPage(id){
+ if(photoMode)endPhotoMode(false);
+ if(id==='district'&&s.stage<4)id='home';
  if(id==='club'&&!club.open)id='ads';
  if(s.failed)id='failed';
  const pocket=play()&&id==='home'?$(document.body.classList.contains('touch-mode')?'touchPhone':'phoneBtn').getBoundingClientRect?.():null;
@@ -232,6 +243,7 @@ function drawPage(id){
  sheet.innerHTML=langPills()+'<small>ГСК «РЖАВЫЙ БОЛТ»</small><h1>ГАРАЖНЫЙ<br><b>МАГНАТ</b></h1><p>Полгода на складе. В кармане 50 000 ₽. Оставь 22 000 ₽ на оборудование. Ищи гараж до 20 тысяч, напиши владельцу и убери хлам.</p><form>Как тебя зовут?<input id="name" maxlength="18" autocomplete="off" placeholder="Введите имя"><button class="primary">Начать поиск помещения →</button></form>';
  $('name').focus();sheet.querySelector('form').onsubmit=e=>{e.preventDefault();s.name=$('name').value.trim()||'Игрок';s.stage=1;save();openPage('ads')};return
  }
+ if(id==='ready'&&s.firstOffer){$('notice').hidden=true;sheet.className='firstJob';sheet.innerHTML=firstJobPanel();return}
  if(id==='clean'||id==='ready'){
  sheet.innerHTML=id==='clean'?'<small>УБОРКА · 5 ИЗ 5</small><h2>Открыть детейлинг?</h2><p>Осталось купить оборудование через приложение «Склад».</p>'+go('Открыть Склад · 22 000 ₽','store','primary'):'<h2>Детейлинг открыт!</h2><p>Прими клиента у ворот. На телефоне проводи пальцем по машине. Обойди кузов, нанеси пену и смой её водой. Крыша видна сбоку. На компьютере используй E и левую кнопку мыши. Esc вернёт курсор.</p>'+btn('В гараж',closePage,'primary');return
  }
@@ -272,7 +284,7 @@ function duoControl(label,d,handler,cls=''){
 }
 function renderPhone(id){
  const app=typeof id==='number'?'ads':id==='offer'?'bank':id;
- const title=typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
+ const title=id==='district'?'Двор':typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
  const [kicker,sub]=duoMeta[app]||duoMeta.home;
  const split=app==='ads'&&s.stage===1;
  sheet.className='phone duo duo-'+app+(wide?' wide':'')+(back?' duo-back':'');
@@ -289,7 +301,7 @@ function renderPhone(id){
  (id!=='ads'&&s.stage===1?duoControl('К объявлениям','M14 6 8 12l6 6',()=>openPage('ads')):'')+
  (s.stage>=2&&id!=='home'?duoControl('Домой','M4 11l8-6 8 6v9h-5v-6H9v6H4z',()=>openPage('home')):'')+fold+flip+
  (s.stage>=2?duoControl('Убрать телефон','M6 6l12 12M18 6 6 18',closePage):'')+'</div>';
- const head=id==='home'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
+ const head=id==='home'||id==='district'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
  const adPanel=split?'<aside class="duo-listings" aria-label="Объявления">'+listings(typeof id==='number'?id:null)+'</aside>':'';
  const mainContent=split&&id==='ads'?'<p class="duo-ad-prompt">Любой вариант доступен сразу. Выбери гараж и напиши владельцу.</p>':appBody(id);
  const swipe=btn('<span class="duo-sr">Домой</span>',()=>s.stage===1?openPage('ads'):id==='home'?closePage():openPage('home'),'swipe');
@@ -315,5 +327,5 @@ function serviceUI(){
  },'primary'):'')
  return out+btn('Отойти',closePage)
 }
-document.documentElement.lang=s.lang;document.title=tr("Гаражный магнат • Ржавый Болт");restoreJob();sync();checkVictory();if(s.failed)openPage("failed");else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
+document.documentElement.lang=s.lang;document.title=tr("Гаражный магнат • Ржавый Болт");restoreJob();sync();checkVictory();if(s.failed)openPage("failed");else if(s.firstOffer&&s.stage===4&&!ticket&&!s.orders)openPage('ready');else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
 

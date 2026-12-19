@@ -139,7 +139,7 @@ function orderMap(){
  const tx=held?134+r*63:134,ty=held?84:211;
  const path='M'+(134+r*63)+' 84H229 V162H134V211';
  const text=held?'Нести в бокс '+boxNum(r):route?'От перехода иди направо во двор 05. Забери коробку и установи у ворот своего бокса.':'ПВЗ 05 · пункт выдачи ЗОНЗОН';
- return '<div>'+mapBase()+
+ return '<div>'+mapBase()+pinDrawing(yardPin())+
  (route?'<path d="'+path+'" stroke="#ffd690" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="'+tx+'" cy="'+ty+'" r="6" fill="#ff9139" stroke="white" stroke-width="2"/>':'')+'<circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg><p>Синяя точка · ты здесь</p><p class="route">'+text+'</p><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 ПК-клуб · 05 ПВЗ</p>'+consignmentList()+'</div>'
 }
 function catalog(){
@@ -169,9 +169,14 @@ function mapBase(){
  '<path d="M339 220l10-25 10 25-10-6z" fill="#d0dfef"/>'+
  tiles.map(([x,y,t,c])=>'<g transform="translate('+x+' '+y+')"><rect x="-27" y="-22" width="54" height="44" rx="10" fill="'+c+'"/><text text-anchor="middle" y="9" font-family="system-ui" font-size="27" font-weight="850" fill="#101d2e">'+t+'</text></g>').join('')
 }
-$('miniMap').innerHTML=mapBase()+'<g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#95eeff44"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#1e9eff"/></g></svg>';
-let mapX,mapZ,mapYaw,mapTarget;
+const pinShape='<path fill="#79ffdc" stroke="#092a39" stroke-width="4" d="M0-19 18 0 0 19-18 0Z"/><circle fill="#06253b" r="6"/>';
+function pinDrawing(pin){return pin?'<g transform="'+pinTransform(pin)+'">'+pinShape+'</g>':''}
+function pinTransform(pin){return pin?'translate('+((pin[0]+17)*7.9)+' '+Math.max(19,57+pin[1]*8)+')':'translate(-40 0)'}
+$('miniMap').innerHTML=mapBase()+'<g id="yardPin" transform="translate(-40 0)">'+pinShape+'</g>'+'<g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#95eeff44"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#1e9eff"/></g></svg>';
+let mapX,mapZ,mapYaw,mapTarget,currentPin;
 function updateMap(){
+ const pin=yardPin();
+ if(currentPin!==pin){currentPin=pin;$('yardPin').setAttribute('transform',pinTransform(pin))}
  if(mapX!==s.x||mapZ!==s.z||mapYaw!==s.yaw){
   mapX=s.x;mapZ=s.z;mapYaw=s.yaw;
   const x=Math.max(15,Math.min(375,(s.x+17)*7.9)),y=Math.max(21,57+s.z*8);

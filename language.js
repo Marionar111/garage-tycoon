@@ -1,6 +1,153 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+Двор|Yard
+Соседи|Neighbours
+ГСК|Co-op
+ДЕТЕЙЛИНГ ОТКРЫТ|DETAILING OPEN
+Первый клиент|First customer
+Фары тряпкой протёр. Теперь у меня два матовых солнца. Спасай!|Wiped my headlights. Now I have two foggy suns. Help!
+Проведи по каждой фаре пальцем.|Swipe over each headlight.
+Кликни в игру для обзора. Наведи прицел на фару и удерживай левую кнопку мыши или E.|Click to look around. Aim at a headlight and hold LMB or E.
+Подсветка покажет, где ещё поработать.|The guide marks unfinished areas.
+Отполировать фары|Polish headlights
+Вместо этого помыть всю машину|Wash the entire car instead
+Записан|Booked
+Следом нужна пена|Next wash needs foam
+Записать следующего|Book next car
+Запись принята · машина приедет, как только освободится бокс|Booked · the car will come as soon as the garage clears
+Зажми ЛКМ|Hold LMB
+Миша просит фото бокса. Открой Двор в телефоне.|Misha wants a garage photo. Open Yard on your phone.
+Дядя Миша · первый заказ|Uncle Misha · first job
+Выбрать работу|Choose service
+После первого заказа открой Двор в телефоне. Фотографируй район, помогай соседям и выбирай вывеску.|Open Yard on the phone after your first job. Take photos and help neighbours to earn signs.
+Пока клиент выезжает, запиши следующую машину у ворот. Она приедет без лишнего ожидания.|Book the next car while the current one is leaving to skip the wait.
+Первая реклама|First ad
+Турбо|Turbo
+Метлу нашёл, спасибо. Скинь фотку бокса, покажу мужикам, куда теперь ездить за чистыми фарами.|Found the broom, thanks. Send a photo so I can tell the guys where to get their lights polished.
+Сосед уже спрашивал, почём аренда. Сказал, что место занято.|My neighbour asked about rent. Told him the place is taken.
+Обслужи первую машину|Finish a car
+Санёк|Alex
+Три точки|Three spots
+Овертайм|Overtime
+Кольцо я подкрутил. Теперь, если промажешь, на него уже не свалишь. Забьёшь со всех трёх меток?|I fixed the rim. No more excuses! Can you score from all three spots?
+Ладно, мяч твой. А время я запомнил. Реванш завтра?|Fine, keep the ball. I know your time. Rematch tomorrow?
+Забей с трёх меток|Score from three spots
+Машины района|Local rides
+Реснички|Lashes
+Ищу свою первую машину для выставки у ТЭЦ. Розовую. С ресничками. Смотри номера, таких у нас тринадцать. Машин, не ресничек.|Looking for my first car for the show. Pink. Eyelashes. Check the plates. Thirteen cars, not eyelashes.
+Вот она! На выставку поедем последними, а то все сразу разойдутся.|There it is! Save the best for last at the show.
+Собери разные модели|Collect distinct models
+Цвет заката|Sunset shades
+Сакура|Blossom
+Видел горы на стене у ПВЗ? Хочу такие же цвета на ногтях. Образец оставила на столе в салоне.|See the mountains by the pickup point? I want those colours on my nails. The pattern is on the salon table.
+Мой первый маникюр с видом на горы. И всё это в гаражах!|My first manicure with a mountain view. In a garage!
+Повтори рисунок на пяти ногтях|Match all five nails
+Зоя Петровна|Ms Zoya
+Ритм сорок плюс|Rhythm 40+
+Диско|Disco
+Тренер, без поблажек. Сначала фото у ёлки, потом покажешь, как попасть в бит хотя бы восемь раз за занятие.|No excuses, coach. Take a photo of the tree and hit eight beats in a class.
+На бис! Я уже позвала половину подъезда. Вторая половина тоже идёт.|Encore! Half my building is coming. The other half is on their way too.
+Попади в ритм за одно занятие|Hit beats in one class
+Тимур|Tim
+Последний автобус|Last bus
+Пиксель|Pixel
+Парни приехали на двенадцатом и опять пропустили остановку. Сфоткай им вывеску и проведи три сеанса в клубе.|The guys missed the number 12 stop again. Send them a picture of the sign and run three sessions.
+На обратный автобус тоже опоздали. Бронируй ещё три места.|Missed the bus home too. Book us three more seats.
+Заверши сеансы в ПК-клубе|Finish PC club sessions
+Машины|Cars
+Гости лаунжа|Lounge guests
+Сеансы в клубе|Club sessions
+Занятие в зале|Jumping class
+Любые заказы|Any jobs
+Попадания в кольцо|Baskets
+Бросок с 6 м|Score from 6 m
+Разные снимки|Distinct photos
+Раунд|Round
+Задание дня выполнено. Забери премию в телефоне.|Daily task complete. Collect your bonus on the phone.
+Премии двора|Yard bonuses
+Открыта вывеска|Sign unlocked
+Следуй за мятной меткой на карте|Follow the mint marker on the map
+Возьми мяч слева от мойки. Бросай с подсвеченной метки.|Take the ball left of the wash. Shoot from the lit spot.
+со всех меток по порядку|score from each spot in order
+Метка|Spot
+Старт с первого броска|First shot starts timer
+Новый рекорд|New best
+Образец|Pattern
+В точку! Как на образце.|Just like the sample!
+Родные ворота|Home base
+На тротуаре перед боксом 01|Pavement in front of unit 01
+Кольцо со двора|Hoop dreams
+На площадке слева от мойки|Court left of the wash
+Тёплый север|Warm north
+Слева на площадке, у ТЭЦ|Left side of the court by the plant
+Закат у ПВЗ|Sunset mural
+Через переход, между ПВЗ и знаком «Двор 12»|Across the road between pickup and the Yard 12 sign
+Ёлка на районе|Holiday tree
+Рядом с залом 03, лицом к ёлке|By gym 03 facing the tree
+Двенадцатый|Number twelve
+У входа в ПК-клуб, лицом к остановке|Outside the PC club facing the bus stop
+Сначала закончи текущее действие|Finish your current action first
+Выйти|Exit
+К выходу|To the exit
+К метке|To the marker
+Повернуться к метке|Face marker
+Ты на месте · поймай объект в кадр|In position · frame the subject
+Навести камеру|Aim camera
+В кадре|Framed
+Снять|Shoot
+Не удалось сохранить снимок|Could not save photo
+Фото доступно до закрытия страницы. Скачай его из альбома.|Temporary storage only. Download from the album.
+Фото со двора|Neighbourhood photos
+Фотоальбом|Album
+Наш|Our
+Вывеска обновлена|Sign updated
+Истории и фотоальбом|Stories and photos
+Альбом|Album
+Вывеска|Sign
+Задание дня|Daily task
+Выполнено|Complete
+Новые задания в полночь по игровым часам.|New tasks at midnight in game.
+или|or
+Забрать|Collect
+Просьбы соседей|Local requests
+Прогресс сохраняется сам. За каждую историю ты получишь новую вывеску.|Progress is automatic. Each story unlocks a sign.
+Номера машин|Plates
+По очереди забей с трёх светящихся кругов. Отсчёт начинается с первого броска.|Score from all three glowing circles in order. The first shot starts the clock.
+Личный рекорд|Best time
+Продолжить|Continue
+Завершить попытку|End run
+Сыграть снова|Play again
+Начать|Start
+Сначала открой маникюр в боксе №2.|Open the nail salon in unit 2 first.
+Сначала арендуй зал для джампинга.|Rent the trampoline gym first.
+Сначала открой ПК-клуб.|Open the PC club first.
+Повтори цвета образца слева направо. Номера на лаках подскажут порядок.|Match the sample from left to right using the numbers on the polish.
+Лучший результат|Best score
+Сними|Photograph
+Посмотреть фото|View photo
+Включить камеру|Open camera
+Снять метку|Unpin
+Отметить цель на карте|Pin on map
+Твоя вывеска|Your sign
+Награда за историю|Story reward
+К вывескам|See signs
+Открытки района|Local postcards
+Выбери место и дойди до мятной метки. Лучший кадр можно повесить на стену напротив площадки.|Pick a view and walk to the mint marker. Put your favourite photo on the wall across from the court.
+На стенде напротив площадки|On display across from the court
+На стенд во дворе|Feature on wall
+Скачать фото|Download photo
+Переснять|Retake
+Снимки хранятся только в этом браузере. Повторный кадр заменит предыдущий.|Photos are stored in this browser only. Retaking replaces the previous shot.
+Установить|Install
+Твоё название|Your garage name
+По умолчанию|Default
+Нажми на открытый стиль, чтобы применить название. Пустое поле оставит название стиля.|Tap an unlocked style to apply. Leave the field blank for the original name.
+Помоги соседям и получи первый стиль. Тогда же сможешь дать боксу своё имя.|Help a neighbour to unlock a style and name your garage.
+Вернуть заводскую|Restore original
+Все истории пройдены! Радужная подсветка включится с любой твоей вывеской.|All stories complete! Every custom sign now has rainbow lights.
+Пройди все шесть историй, чтобы включить радужную подсветку гаража.|Finish all six stories for rainbow garage lights.
+Вывеска бокса|Garage sign
 Иногда курьер бесплатно привозит 5 л пены прямо в бокс 01.|A courier occasionally delivers 5 L of free foam directly to unit 01.
 Курьер привёз 5 л пены · запас пополнен|Courier delivered 5 L of foam · restocked
 От перехода иди направо во двор 05. Забери коробку и установи у ворот своего бокса.|Turn right after the crossing into yard 05. Pick up your parcel and install it at your door.

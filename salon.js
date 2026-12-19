@@ -72,6 +72,9 @@ function enterDesk(){
  const q=manicure,guest=guests[1];
  if(!guest.persona)styleGuest(guest);
  Object.assign(q,{active:true,elapsed:0,pointer:null,ink:0,last:null,strokes:[0,0,0,0,0]});
+ q.colors=Array(5).fill(-1);
+ const shade=(s.stats.count[1]+1)%polishes.length;
+ q.wish=[shade,shade,(shade+2)%polishes.length,shade,shade];
  q.origin=camera.position.clone();
  q.hired=crew[1].hero.visible;crew[1].hero.visible=false;
  q.hidden=[];
@@ -84,7 +87,8 @@ function enterDesk(){
  for(const t of tips)t.gel.visible=t.shine.visible=false;
  sheet.className='manicure';
  sheet.innerHTML='<div class="nailBar"><b>'+guest.persona.name+' · 4 800 ₽</b><span id="nailCount">0 / 5</span>'+btn('Отойти',closePage,'quit')+'</div>'+
- '<div class="kit"><p>Веди кистью по ногтю от основания к кончику</p><div>'+polishes.map((color,i)=>btn('<i style="background:'+color+'"></i>',()=>pickPolish(i),'swatch')).join('')+'</div>'+btn('Высушить под УФ-лампой',dryNails,'cure')+'</div><div id="paintArea"></div>';
+ '<div class="nailWish"><span>'+tr('Образец')+' <b>+600 ₽</b></span>'+q.wish.map((color,i)=>'<i style="background:'+polishes[color]+'" id="wish'+i+'">'+(color+1)+'</i>').join('')+'</div>'+
+ '<div class="kit"><p>Веди кистью по ногтю от основания к кончику</p><div>'+polishes.map((color,i)=>btn('<i style="background:'+color+'">'+(i+1)+'</i>',()=>pickPolish(i),'swatch')).join('')+'</div>'+btn('Высушить под УФ-лампой',dryNails,'cure')+'</div><div id="paintArea"></div>';
  sheet.querySelector('.cure').hidden=true;pickPolish(0);
  const area=$('paintArea');
  area.onpointerdown=e=>{
@@ -130,7 +134,11 @@ function paintAt(x,z){
   const u=dx*cos-dz*sin,l=dx*sin+dz*cos;
   if(Math.abs(u)>v.r+.004||Math.abs(l)>.036)return;
   const row=T.MathUtils.clamp(Math.floor((.027-l)/.009),0,5);
+  if(q.colors[i]!==q.ink){q.strokes[i]=0;q.colors[i]=q.ink}
   q.strokes[i]|=1<<row;
+  const matched=q.strokes[i]===63&&q.ink===q.wish[i];
+  $('wish'+i).classList.toggle('matched',matched);
+  $('wish'+i).textContent=matched?'✓':q.wish[i]+1;
   const fraction=q.strokes[i].toString(2).split('1').length-1;
   const f=fraction/6;
   v.gel.visible=true;v.gel.material.color.set(polishes[q.ink]);v.gel.scale.z=.027*f;
@@ -140,7 +148,9 @@ function paintAt(x,z){
 }
 function dryNails(){
  if(!manicure.active||!s.polish||manicure.strokes.some(x=>x!==63))return;
- s.polish--;finish(1,4800,'Ногти огонь. Пока сушила, мне ещё и фары протёрли.')
+ const matched=manicure.colors.every((v,i)=>v===manicure.wish[i]);
+ if(matched)district.nailMatches++;
+ s.polish--;finish(1,matched?5400:4800,matched?'В точку! Как на образце.':'Ногти огонь. Пока сушила, мне ещё и фары протёрли.')
 }
 function leaveDesk(){
  manicure.active=nailDesk.visible=false;crew[1].hero.visible=manicure.hired;
