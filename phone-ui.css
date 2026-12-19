@@ -125,3 +125,45 @@
  #sheet.duo .duo-status{gap:4px}
 }
 @media (prefers-reduced-motion:reduce){#sheet.duo{transition:none}}
+/* Объявы */
+#sheet.duo-ads{--duo-bg:#fff;--duo-action:#0177dd}
+#sheet.duo-ads .duo-listing{display:grid;grid-template-columns:30% 1fr;gap:11px;align-items:center;border:0;border-bottom:1px solid #dfe5eb;padding:10px 0;border-radius:0;margin:0;font-size:14px;color:#0a6bc3}
+#sheet.duo-ads .duo-listing b{display:block;color:#18232c;font-size:16px;margin:3px 0}
+#sheet.duo-ads .duo-listing small{font-weight:500;letter-spacing:0}
+#sheet.duo-ads .duo-listing svg{border-radius:8px;width:100%}
+#sheet.duo-ads .listing-cover svg{width:100%;height:100px;background:#d7e5ef;border-radius:12px}
+#sheet.duo-ads .bubble{background:#e8eef3;margin-top:16px;border-radius:16px 16px 16px 3px}
+#sheet.duo-ads .mine{background:#d6f1ff;color:#113e54;border-radius:16px 16px 3px}
+#sheet.duo .pills{display:flex;gap:5px;flex-wrap:wrap}
+#sheet.duo .pills button{border-radius:20px;min-height:35px;font-size:13px;font-weight:650;padding:7px 10px;background:#e8edf2}
+#sheet.duo .pills button.chosen{color:white;background:var(--duo-action)}
+#sheet.duo-home .duo-launcher{order:-1}
+#sheet.duo-home .duo-notes{max-height:160px;overflow:auto}
+#sheet.duo-home .duo-app{font-size:clamp(10px,2.7cqw,13px)}
+#sheet.duo-hh{--duo-bg:#fff;--duo-action:#ce2b41}
+#sheet.duo-hh .duo-person{display:grid;grid-template-columns:46px 1fr;border-bottom:1px solid #dadfe6;border-radius:0;padding:12px 0}
+#sheet.duo-hh .duo-avatar{grid-row:1/3;background:#cc253d;color:white}
+#sheet.duo-hh .duo-person h3{margin:0}
+#sheet.duo-hh .duo-person button{grid-column:1/-1;color:#873143;font-weight:700}
+#sheet.duo-store .duo-stock{border-radius:6px;gap:7px}
+#sheet.duo-store .duo-stock>div{border-right:1px solid #ffffff44}
+#sheet.duo-store .duo-table button{display:flex;align-items:center;justify-content:space-between;gap:10px}
+#sheet.duo-store .duo-table small{white-space:nowrap;background:#daf2dd;padding:7px;border-radius:4px}
+#sheet.duo-store .duo-head{border-bottom:2px solid #27533c;padding-bottom:9px}
+#sheet.duo-shop .duo-art{background:linear-gradient(140deg,#d9ccff,#a689d6)}
+#sheet.duo-shop .duo-product button{background:#5642c8;color:white;font-size:13px;margin:0;padding:10px}
+#sheet.duo-shop .duo-product button small{color:white}
+#sheet.duo-shop .duo-head h2{font-style:italic;letter-spacing:-.08em;color:#5736d1}
+#sheet.duo-tax .duo-receipt{font-family:monospace;border-radius:0;background:#fffdfa;box-shadow:0 6px 12px #50391a11}
+#sheet.duo-stats{--duo-bg:#101d2a;--duo-ink:#effafa;--duo-muted:#bed1df;--duo-rail:#203547}
+#sheet.duo-stats .revenue strong{font-size:32px;color:#74f1c5}
+#sheet.duo-stats .chart{display:grid;gap:16px;margin:15px 0;background:#1a3043;padding:17px;border-radius:14px}
+#sheet.duo-stats .chart i{height:6px;display:block;background:#74f1c5;margin-top:6px;border-radius:5px}
+#sheet.duo-stats .chart div:nth-child(2) i{background:#fa89bb}
+#sheet.duo-stats .chart div:nth-child(3) i{background:#bd94ff}
+#sheet.duo-stats .chart div:nth-child(4) i{background:#fac369}
+#sheet.duo-stats main b{float:right;color:white;margin-left:10px}
+#sheet.duo-stats main p{border-bottom:1px solid #ffffff19;padding:6px 0;overflow:auto}
+#sheet.duo-maps .duo-map{border-radius:8px;min-height:200px}
+#sheet.duo-maps .duo-rating{margin-top:-22px;position:relative}
+#sheet.duo-beta .duo-bank:after{content:"••••   2040                DUO";white-space:pre;font:600 14px monospace}

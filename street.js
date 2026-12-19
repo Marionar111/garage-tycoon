@@ -1,15 +1,6 @@
 'use strict';
 // Старые сохранения могли оставлять игрока посреди проезжей части.
 s.z=Math.min(s.z,4.8);
-const bounce={y:0,v:0,count:0,combo:0,idle:0};
-function onMat(x=s.x,z=s.z){
- return s.stage>=8&&Math.hypot(x-17.7,z+2)<1.25
-}
-function launch(){
- if(!onMat()||bounce.y>0||bounce.v>0)return;
- bounce.combo=bounce.count&&bounce.idle<.48?bounce.combo+1:0;
- bounce.v=4.5+.25*bounce.combo;bounce.idle=0
-}
 function streetTick(dt){
  traffic.forEach((v,i)=>{
   let x=v.position.x,dir=i?-1:1;
@@ -18,24 +9,7 @@ function streetTick(dt){
   v.position.x+=dir*dt*(i?7:5.7);
   if(dir*(v.position.x-8)>40)v.position.x=8-dir*40
  });
- if(!onMat()){Object.assign(bounce,{count:0,combo:0,idle:0,v:0,y:0});return}
- if(bounce.v||bounce.y){
-  bounce.y+=bounce.v*dt-6*dt*dt;bounce.v-=12*dt;
-  if(bounce.y<=0){
-   bounce.v=bounce.y=0;
-   if(++bounce.count===5){
-    let bonus=bounce.combo*250;
-    bounce.count=bounce.combo=0;
-    earn(3200+bonus,bonus?'Попали в ритм! Сторож тоже прыгал.':'После батута чувствую себя на 39!')
-   }
-  }
- }else bounce.idle+=dt
-}
-sign(rooms[2].inside,'СТАРТ ↓',1.7,1.33,-5.58,2,.52,'#d85821');
-const pathLights=group(rooms[2].inside);
-for(let k=0;k<5;k++){
- obj(pathLights,0x263346,1.7,.035,1.5-k*.4,.65,.02,.18);
- obj(pathLights,gold,1.7,.052,1.5-k*.4,.45,.02,.08)
+ tickClass(dt);
 }
 function walkPose(g,t,moving){
  g.limbs.forEach((l,k)=>l.rotation.x=moving?Math.sin(t*.013)*[.56,-.52,-.56,.52][k]:0)
@@ -48,8 +22,8 @@ function driveClient(g,dt,t){
   h.visible=false;
   carPos.z+=dt*(entering?-3.4:3.6);
   if(Math.abs(s.x)<1.48&&Math.abs(s.z-carPos.z)<2.47)s.x=s.x<0?-1.57:1.57;
-  if(entering&&carPos.z<=-1.5){
-   carPos.z=-1.5;g.state='exiting';g.exit=0
+  if(entering&&carPos.z<=-.67){
+   carPos.z=-.67;g.state='exiting';g.exit=0
   }else if(!entering&&carPos.z>10){
    ticket=null;auto.visible=false;g.state=null;wait=7-s.rating
   }
@@ -59,13 +33,16 @@ function driveClient(g,dt,t){
  const leaving=g.state==='boarding';
  g.exit=Math.min(1,Math.max(0,g.exit+dt*(leaving?-.72:.72)));
  let f=g.exit;
- driverDoor.rotation.y=-1.13*Math.min(1,f*5,(1-f)*5);
- h.visible=f>.19;h.position.set(.66+Math.min(1,f*1.35)*1.48,0,-1.62+f*.23);
+ driverDoor.rotation.y=-.81*Math.min(1,f*5,(1-f)*5);
+ // За открытой дверью водитель огибает её заднюю кромку.
+ h.visible=f>.19;
+ const step=Math.min(1,Math.max(0,(f-.19)/.55)),turn=Math.max(0,(f-.74)/.26);
+ h.position.set(1.02+step*1.16,-.21*(1-step),-1.39+turn*.58);
  h.rotation.y=leaving?-1.57:1.57;walkPose(g,t,true);
  if(f===0){g.state='driving';h.visible=false}
  if(f===1){
   g.state='ready';h.rotation.y=0;walkPose(g,t,false);
-  if(!s.workers&&Math.abs(s.x)<3&&s.z>0&&s.z<5)Object.assign(s,{x:0,z:2.55,yaw:0,pitch:-.39})
+  if(!s.workers&&Math.abs(s.x)<3&&s.z>0&&s.z<5)Object.assign(s,{x:0,z:3.58,yaw:0,pitch:-.39})
  }
 }
 // Гость проходит по проходу между столами и возвращается тем же путём.
@@ -133,9 +110,9 @@ const designs=rooms.map(({inside},i)=>themes[i].map((c,k)=>{
  a.visible=false;return a
 }));
 function applyDecor(){designs.forEach((pair,i)=>pair.forEach((g,k)=>g.visible=s.decor[i]===k+1))}
-function decorShop(){
+function decorShop(room){
  return names.map((name,i)=>{
-  let text='<h3>0'+(i+1)+' · '+name+'</h3>';
+  if(i!==room)return '';let text='';
   if(s.stage<[4,5,8][i])return text+'<p>Сначала арендуй бокс в «Объявах».</p>';
   const apply=k=>{s.decor[i]=k;sync();openPage('shop')};
   if(!s.styles?.[i])return text+'<p>'+decorNames[i].join(' или ')+'</p>'+buy('Оба стиля',3200,()=>{s.styles??={};s.styles[i]=true;s.decor[i]=1},'shop');

@@ -42,23 +42,23 @@ function buildAuto(){
  for(let m=0;m<5;m++)obj(auto,metal,0,.55+m*.067,2.167,.83,.019,.014);
  obj(auto,dark,0,.37,2.12,1.82,.08,.08);
  sign(auto,'М 404 ИШ  77',0,.52,2.19,.62,.135,'#faf9ed','#15202a');
- for(let i=0;i<10;i++){
-  let a=group(auto,(i%5-2)*.365,i<5?.742:1.009,i<5?2.191:1.62);
-  if(i>=5)a.rotation.x=-1.44;
-  for(let k=0;k<10;k++){
-   let r=k?.035+rand()*.058:.133;
-   obj(a,[0x634936,0x755941,0x866448][k%3],k?rand()*.37-.185:0,k?rand()*.29-.145:0,.001*k,r,r*.76,.003,new T.IcosahedronGeometry(1,1))
-  }
-  dirt.push(a)
- }
  auto.traverse(o=>o.castShadow=false)
 }
 buildAuto();
-const driverDoor=group(auto,1.04,0,.79);
-const doorSkin=obj(driverDoor,white,.014,.705,-.62,.038,.62,1.19);doorSkin.material=paintBody;
-obj(driverDoor,metal,.03,1.31,-.62,.045,.58,1.19);
-obj(driverDoor,glass,.064,1.31,-.62,.041,.5,1.08);
-obj(driverDoor,white,.08,.91,-1,.026,.047,.21);
+// Поворот относительно передней стойки. Окно сужается к крыше.
+const driverDoor=group(auto,1.036,0,.65);
+function doorPart(points,mat){
+ const g=new T.BufferGeometry();
+ g.setAttribute('position',new T.Float32BufferAttribute(points.flat(),3));
+ g.setIndex([0,1,2,0,2,3]);g.computeVertexNormals();
+ mat.side=T.DoubleSide;driverDoor.add(new T.Mesh(g,mat))
+}
+doorPart([[0,.44,0],[0,.44,-.94],[.009,1.04,-.94],[.009,1.04,0]],paintBody);
+doorPart([[.009,1.04,0],[.009,1.04,-.94],[-.2,1.60,-.94],[-.2,1.60,-.49]],new T.MeshStandardMaterial({color:0x344c58,roughness:.22}));
+obj(driverDoor,dark,.018,1.031,-.47,.026,.046,.94);
+obj(driverDoor,white,.032,.91,-.79,.035,.038,.16);
+obj(driverDoor,dark,.014,.735,-.94,.014,.58,.014);
+obj(driverDoor,dark,-.089,1.32,-.94,.033,.596,.039).rotation.z=.356;
 const chrome=0xc6cbce;
 for(let j of [-1,1]){
  obj(auto,dark,j*.41,1.145,.92,.72,.026,.038).rotation.z=j*.075;
@@ -70,20 +70,20 @@ for(let j of [-1,1]){
 }
 const trims=regularCars.map((model,i)=>{
  const a=group(auto);
- sign(a,['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52'][i],0,.52,2.209,.64,.142,'#fffef3','#142028');
- sign(a,['В А З','НИВА','LADA','Г А З'][i],0,.762,2.194,.34,.087,'#212b35','#faf5db');
- if(i===1){
-  obj(a,0x65724a,0,1.35,-1.45,1.8,.66,1.05);
+ sign(a,['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52','К 171 АМ  16','Т 412 АВ  77','Е 009 РТ  63','О 004 КУ  52'][i],0,.52,2.209,.64,.142,'#fffef3','#142028');
+ sign(a,['В А З','НИВА','LADA','Г А З','LARGUS','АЗЛК','ВАЗ','ЖИГУЛИ'][i],0,.762,2.194,.34,.087,'#212b35','#faf5db');
+ if([1,4,7].includes(i)){
+  obj(a,model.color,0,1.35,-1.45,1.8,.66,1.05);
   obj(a,glass,0,1.36,-1.986,1.56,.45,.04);
   for(let j of [-1,1])obj(a,dark,j*.72,1.77,-.85,.07,.15,2.2);
   for(let k=0;k<5;k++)obj(a,metal,0,1.842,-1.82+k*.48,1.78,.05,.085);
-  obj(a,dark,0,.85,-2.22,1,1,1,new T.TorusGeometry(.35,.115,7,24))
+  if(i===1)obj(a,dark,0,.85,-2.22,1,1,1,new T.TorusGeometry(.35,.115,7,24))
  }
- if(i===2){
-  obj(a,0x2868b8,0,1.39,-1.36,1.72,.59,.79);
+ if(i===2||i===6){
+  obj(a,model.color,0,1.39,-1.36,1.72,.59,.79);
   obj(a,dark,0,1.74,-1.62,1.91,.08,.44)
  }
- if(i===0||i===3){
+ if([0,3,5,7].includes(i)){
   obj(a,chrome,0,.37,2.173,1.94,.12,.057);
   obj(a,chrome,0,.9,2.145,1.77,.029,.035);
   for(let j of [-1,1]){
@@ -94,6 +94,10 @@ const trims=regularCars.map((model,i)=>{
   }
   if(i===3)for(let k=-6;k<=6;k++)obj(a,chrome,k*.062,.692,2.18,.018,.34,.018)
  }
+ if(i===5)for(let j of [-1,1])obj(a,model.color,j*.79,1.07,-1.8,.12,.19,.63);
+ if(i===4)for(let j of [-1,1])obj(a,dark,j*.9,1.37,-1.58,.04,.45,.6);
+ if(i===6)for(let j of [-1,1])obj(a,dark,j*1.065,.628,-.26,.04,.091,2.1);
+ if(i===7)obj(a,chrome,0,1.97,-1.31,1.48,.21,.76);
  a.traverse(o=>o.castShadow=false);
  return a
 });
@@ -117,20 +121,68 @@ for(let i=0;i<8;i++){
  drop.material=new T.MeshBasicMaterial({color:0xbfeeff,transparent:true,opacity:.6})
 }
 for(let a of [tool,jet])a.traverse(o=>o.castShadow=false);
-let polishing=false,targets=[],aim=-1;
+let polishing=false,targets=[],aim=-1,phase='',job;
+const services=[
+ ['Круговая мойка','foam','rinse'],['Полировка фар','lamps'],['Чистка дисков','rims'],
+ ['Мойка и фары','foam','rinse','lamps'],['Чистка стёкол','windows'],['Комплекс','foam','rinse','rims','lamps']
+];
+function needsFoam(){return services[s.orders%services.length][1]==='foam'}
+function stainTexture(foam){
+ const cv=document.createElement('canvas');cv.width=cv.height=128;
+ let c=cv.getContext('2d');
+ for(let k=0;k<160;k++){
+  let a=rand()*6.28,r=rand()*58;
+  c.fillStyle=(foam?['#ecfbff','#addef0','#ffffff']:['#79543a','#553926','#997454'])[k%3];
+  c.beginPath();c.arc(64+r*Math.cos(a),64+r*Math.sin(a),1+rand()*(58-r)*.36,0,7);c.fill()
+ }
+ const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
+ return new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,alphaTest:.25})
+}
+const muddy=stainTexture(false),soapy=stainTexture(true);
+function spot(area,x,y,z,width,height,ry=0,rx=0,kind='body'){
+ const a=obj(auto,white,x,y,z,width,height,1,new T.PlaneGeometry(1,1));
+ a.rotation.set(rx,ry,0,'YXZ');a.material=muddy;a.castShadow=false;
+ a.userData={area,kind,radius:Math.min(.4,width*.51),normal:new T.Vector3(Math.sin(ry)*Math.cos(rx),-Math.sin(rx),Math.cos(ry)*Math.cos(rx))};
+ dirt.push(a)
+}
+for(let j of [-1,1]){
+ const side=j<0?'левый борт':'правый борт';
+ for(let z of [-1.35,1.35])spot(side+' · колесо',1.24*j,.44,z,.62,.62,j*Math.PI/2,0,'rims');
+ for(let z of [-.61,.37])spot(side,1.09*j,.75,z,1.01,.59,j*Math.PI/2);
+ spot(side+' · окно',.962*j,1.323,-.3,1.1,.48,j*Math.PI/2,-.26,'windows');
+ spot('капот',j*.445,1.039,1.56,1.08,.88,0,-1.45);
+ spot('лобовое стекло',j*.39,1.409,.59,.9,.72,0,-.968,'windows');
+ spot('крыша',j*.42,1.72,-.44,.95,1.17,0,-Math.PI/2);
+ spot('багажник',j*.46,.705,-2.195,.94,.52,Math.PI);
+ spot('бампер',j*.472,.714,2.22,1,.48)
+}
+let queue=[];
 function startDetail(){
- polishing=!!(s.orders++%2);progress=0;
+ job=services[s.orders++%services.length];queue=job.slice(1);
  paintBody.color.set(ticket.color);
  trims.forEach((a,i)=>a.visible=regularCars[i]===ticket);
  driverDoor.rotation.y=0;
- targets=(polishing?lights:dirt).map(mesh=>({mesh,left:1}));
- dirt.forEach(m=>{m.visible=!polishing;m.scale.setScalar(1)});
- lights.forEach(m=>{m.material.color.set(polishing?0x837652:0xfff9dc);m.material.emissive.setHex(polishing?0:0x514b34)});
- save()
+ nextPhase();toast(ticket.name+' · '+job[0]);save()
+}
+function nextPhase(){
+ phase=queue.shift();polishing=phase==='lamps';progress=0;
+ dirt.forEach(m=>{
+  m.visible=phase==='rinse'||phase==='foam'||m.userData.kind===phase;
+  m.material=phase==='rinse'?soapy:muddy
+ });
+ jet.children.forEach(o=>o.material.color.set(phase==='foam'?0xffffff:0x76ceff));
+ lights.forEach((m,i)=>{m.userData.area=i?'правая фара':'левая фара';m.material.color.set(polishing?0x837652:0xfff9dc);m.material.emissive.setHex(polishing?0:0x514b34)});
+ targets=(polishing?lights:dirt.filter(m=>m.visible)).map(mesh=>({mesh,left:1}))
+}
+const phaseNames={foam:'Нанеси пену',rinse:'Смой водой',lamps:'Полируй фары',rims:'Очисти диски',windows:'Вымой стёкла'};
+function detailPrompt(){
+ let left=targets.filter(t=>t.left>0);
+ let hint=left.find(t=>t.mesh===targets[aim]?.mesh)||left[0];
+ return [ticket.name+' · '+phaseNames[phase]+' '+(targets.length-left.length)+'/'+targets.length+(s.workers?' · мастер работает':''),(touchInput.active?'Пальцем':'ЛКМ')+' · '+(hint?.mesh.userData.area||'')+' · обойди авто',useTool]
 }
 function workAt(i,amount){
  const target=targets[i];if(!target?.left||guests[0].state!=='ready')return;
- if(!polishing&&target.left===1){
+ if(phase==='foam'&&target.left===1){
   if(s.foam<.12)return;
   s.foam=+(s.foam-.12).toFixed(2)
  }
@@ -138,10 +190,14 @@ function workAt(i,amount){
  if(polishing){
   target.mesh.material.color.set(0x837652).lerp(new T.Color(0xfff9dc),1-target.left);
   if(!target.left)target.mesh.material.emissive.setHex(0x807e6b)
- }else{target.mesh.visible=!!target.left;target.mesh.scale.setScalar(.52+.48*target.left)}
+ }else if(!target.left){
+  if(phase==='foam')target.mesh.material=soapy;
+  else target.mesh.visible=false
+ }
  progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);
  if(progress>=100){
-  depart(0);earn(Math.round((ticket.baseReward+(polishing?800:0))*(.5+s.rating*.2)),ticket.name+(polishing?' — фары светят до соседнего ГСК!':' теперь чище моей квартиры.'))
+  if(queue.length){nextPhase();toast(phaseNames[phase]);return}
+  depart(0);earn(Math.round((ticket.baseReward+750*(job.length-2))*(.5+s.rating*.2)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!')
  }
 }
 function useTool(){if(aim>=0)workAt(aim,.04)}
@@ -160,8 +216,10 @@ function aimTool(dt,now){
  targets.forEach(({mesh,left},i)=>{
   if(!left)return;
   mesh.getWorldPosition(point);
+  let normal=mesh.userData.normal;
+  if(normal&&ray.ray.direction.dot(normal)>-.035)return;
   let d=ray.ray.distanceToPoint(point);
-  if(d<distance&&d<(polishing?.27:.22)&&camera.position.z>point.z-.08){aim=i;distance=d}
+  if(d<distance&&d<(mesh.userData.radius||.29)&&(!polishing||camera.position.z>point.z-.08)){aim=i;distance=d}
  });
  if(aim>=0)$('dot').classList.add('target');
  if(!(drag||down('KeyE')||touchInput.tool))return;
@@ -177,5 +235,5 @@ function aimTool(dt,now){
    m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),along.sub(tip).normalize())
   })
  }
- if(aim>=0)workAt(aim,dt*(polishing?.85:4.7))
+ if(aim>=0)workAt(aim,dt*(polishing?.85:5.7))
 }

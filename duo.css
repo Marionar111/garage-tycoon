@@ -27,7 +27,6 @@ canvas{cursor:crosshair}
 .phone aside{width:46%;flex:none}
 .phone aside>button:not(.row){display:flex;align-items:center;gap:12px;width:100%;margin-top:5px;padding:6px;background:transparent}
 .phone aside>button.active{background:#fff}
-.phone aside span{display:grid;place-items:center;width:34px;height:34px;border-radius:9px;color:white;font-size:18px}
 .phone .bar{position:relative;height:28px;padding:0 6px 8px}
 .phone .bar i{position:absolute;left:50%;transform:translateX(-50%);height:20px}
 .phone h2{font-size:25px;letter-spacing:-.7px;margin:6px 0 12px}

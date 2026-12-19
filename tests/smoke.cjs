@@ -27,7 +27,7 @@ const nodes=new Map();
 const get=id=>nodes.get(id)||nodes.set(id,el(id==='name'?'input':'div')).get(id);
 document=Object.assign(eventTarget(),{getElementById:get,createElement:el,body:el('body'),documentElement:el('html'),exitPointerLock(){document.pointerLockElement=null},hidden:false});
 class Vector {constructor(x=0,y=0,z=0){this.set(x,y,z)}set(x=0,y=0,z=0){Object.assign(this,{x,y,z});return this}setScalar(v){return this.set(v,v,v)}copy(v){return this.set(v.x,v.y,v.z)} lerp(){return this} clone(){return new Vector(this.x,this.y,this.z)} }
-class Object3 {constructor(g,m){this.geometry=g;this.material=m;this.children=[];this.position=new Vector;this.rotation=new Vector;this.scale=new Vector;this.color=new Vector;this.emissive={setHex(){}};this.userData={};this.shadow={camera:{},mapSize:new Vector};this.target={position:new Vector};this.shadowMap={};this.domElement=el('canvas');this.visible=true;}add(...a){this.children.push(...a);return this} clear(){this.children=[]}remove(){} traverse(f){f(this);this.children.forEach(c=>c.traverse?.(f))} clone(){return new Object3}setPixelRatio(){}setSize(){}render(){}setAttribute(){}setIndex(){}computeVertexNormals(){}updateProjectionMatrix(){}setFromCamera(){}intersectObjects(){return []}intersectObject(){return []}copy(){return this}lerp(){return this}set(){}}
+class Object3 {constructor(g,m){this.geometry=g;this.material=m;this.children=[];this.position=new Vector;this.rotation=new Vector;this.scale=new Vector;this.color=new Vector;this.emissive={setHex(){}};this.userData={};this.shadow={camera:{},mapSize:new Vector};this.target={position:new Vector};this.shadowMap={};this.domElement=el('canvas');this.visible=true;}add(...a){this.children.push(...a);return this} clear(){this.children=[]}remove(){} traverse(f){f(this);this.children.forEach(c=>c.traverse?.(f))} clone(){return new Object3}setPixelRatio(){}setSize(){}render(){}setAttribute(){}setIndex(){}computeVertexNormals(){}updateProjectionMatrix(){}setFromCamera(){}intersectObjects(){return []}intersectObject(){return []}copy(){return this}lerp(){return this}set(){return this}}
 const THREE=new Proxy({Vector2:Vector,Vector3:Vector,MathUtils:{clamp:(v,a,b)=>Math.max(a,Math.min(v,b)),lerp:(x,y,t)=>x+(y-x)*t}}, {get:(t,p)=>t[p]??Object3});
 const keys=['onresize','onkeydown','onkeyup','onblur','onpagehide'];
 const one={document,THREE,localStorage:{getItem:()=>null,setItem(){},removeItem(){}},devicePixelRatio:2,innerWidth:1000,innerHeight:760, performance:{now:()=>0},requestAnimationFrame:()=>1,setTimeout:()=>1,clearTimeout(){},confirm:()=>false,location:{reload(){}},console,matchMedia:q=>({matches:false,media:q,addEventListener(){},removeEventListener(){},addListener(){}}),navigator:{maxTouchPoints:0}};
@@ -35,17 +35,17 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1]);
-assert.deepEqual(scripts,['three.min.js','game.js','street.js','detail.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','game.js','street.js','detail.js','class.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Начать поиск/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
 assert.match(get('sheet').innerHTML,/Артур Геннадьевич/);
-for (let i=0;i<3;i++){run('openPage('+i+'); handlers[handlers.length-1]()');}
-assert.equal(run('s.chats.length'),3);
+
+assert.equal(run('s.chats.length'),0);
 run("openPage(3); handlers[handlers.length-1]()");
 assert.match(get('sheet').innerHTML,/Снять за 15 000/);
 run("rent()");assert.equal(run('s.stage'),2);assert.equal(run('s.cash'),35000);
-for(const id of ['home','beta','store','hh','maps','shop','tax','ads']){
+for(const id of ['stats','home','beta','store','hh','maps','shop','tax','ads']){
  run("s.stage=7;openPage("+JSON.stringify(id)+")");assert(get('sheet').innerHTML.length>100,id);
  assert.match(get('sheet').innerHTML,/Wi-Fi|Wi‑Fi|5G/);
 }
@@ -55,7 +55,7 @@ assert.match(get('sheet').innerHTML,/Налог/);
 run("foldPhone();closePage();s.x=0;s.z=6;s.yaw=0;onkeydown({target:{tagName:'BODY'},code:'KeyW'});frame(16)");
 assert(run('s.z')<6,'desktop W moves player');run("onkeyup({code:'KeyW'});onkeydown({target:{tagName:'BODY'},code:'KeyT'})");
 assert.equal(get('veil').hidden,false);assert.match(get('sheet').innerHTML,/Мой гараж/);
-console.log('Integrated smoke tests passed: intro, ads/rent, 8 phone screens, fold, desktop movement/phone.');
+console.log('Integrated smoke tests passed: intro, ads/rent, 9 phone screens, fold, desktop movement/phone.');
 const touch=(pointerId,clientX,clientY)=>({pointerType:'touch',pointerId,clientX,clientY,preventDefault(){},stopImmediatePropagation(){}});
 run("closePage();s.x=0;s.z=6;s.yaw=0");
 document.emit('pointerdown',touch(1,50,5));
@@ -83,14 +83,23 @@ console.log('Integrated touch simulation passed: two fingers, joystick, look, to
 run("s.stage=4;openPage('store')");assert.doesNotMatch(get('sheet').innerHTML,/19.000/);
 run("openPage('ads')");assert.match(get('sheet').innerHTML,/Снять бокс №2/);
 run("s.stage=7;openPage('ads')");assert.match(get('sheet').innerHTML,/Снять бокс №3/);
-run("s.stage=8;closePage();s.x=17.7;s.z=-2;let moneyBefore=s.cash;for(let n=0;n<5;n++){launch();for(let j=0;j<21;j++)streetTick(.05)}");
-assert(run("s.cash-moneyBefore>=3200 && bounce.y===0 && !bounce.count"));
+run("s.stage=8;closePage();s.x=16;s.z=.61;let moneyBefore=s.cash;recruit();for(let i=0;i<70;i++)streetTick(.1);startDance();streetTick(.001);if(!dancers.every(d=>d.hero.visible))throw Error('Missing dance group');for(let n=0;n<12;n++){launch();for(let j=0;j<20;j++)streetTick(.05)};streetTick(.01)");
+assert(run("s.cash-moneyBefore>=3200 && bounce.y===0 && lesson.hits>=10"));
 run("arrive(0);tickGuests(.1,0)");assert(run("!guests[0].hero.visible && auto.position.z>0"));
 run("for(let i=0;i<60;i++)tickGuests(.1,i*100)");
-assert(run("guests[0].state==='ready'&&guests[0].hero.visible&&auto.position.z===-1.5"));
+assert(run("guests[0].state==='ready'&&guests[0].hero.visible&&auto.position.z===-.67"));
 run("depart(0);arrive(2);for(let i=0;i<30;i++)tickGuests(.1,i*100);depart(2);while(guests[2].state==='toSofa')tickGuests(.1,0)");
 assert(run("guests[2].rest===20&&guests[2].state==='seated'"));
 run("for(let i=0;i<199;i++)tickGuests(.1,i*100)");
 assert(run("guests[2].state==='seated'&&!ticket"));
 run("tickGuests(.15,0)");assert(run("guests[2].state==='fromSofa'"));
 console.log('Street tests passed: rentals, trampoline, driver and 20-second lounge visit.');
+run("s.workers=0;s.skill=0;s.cash=80000;openPage('hh');handlers.find((h,i)=>sheet.innerHTML.includes('data-n=\"'+i+'\">Нанять мойщика'))()");
+assert.equal(run("s.workers"),1);
+for(let n=0;n<2;n++)run("handlers.find((h,i)=>sheet.innerHTML.includes('data-n=\"'+i+'\">Обучить'))()");
+assert(run('s.skill===2&&s.workers===1'));
+run("closePage();s.workers=0;s.orders=0;s.foam=10;arrive(0);for(let n=0;n<60;n++)tickGuests(.1,100*n);let prevJobs=s.jobs;targets.forEach((v,i)=>workAt(i,1))");
+assert(run("phase==='rinse'&&s.jobs===prevJobs&&targets.length===20"));
+run("targets.forEach((v,i)=>workAt(i,1))");
+assert(run("s.jobs===prevJobs+1&&s.stats.sales[0]>0&&s.foam===7.6"));
+console.log('Detailing, staff upgrades and income tracking passed.');

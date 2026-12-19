@@ -46,7 +46,7 @@
   use.hidden=!fn||tool;
   use.textContent=label||'Действие';
   use.setAttribute('aria-label',use.textContent);
-  guide.textContent=tool?'Веди пальцем по пятнам или фарам':'Слева движение · жест по экрану для обзора';
+  guide.textContent=tool?label.replace('Пальцем · ','Проведи пальцем · '):'Слева движение · жест по экрану для обзора';
   if(tool)showGuide();else guide.hidden=true
  };
  guide.hidden=true;
