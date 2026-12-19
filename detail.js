@@ -26,10 +26,9 @@ function buildAuto(){
   obj(auto,metal,j*1.05,.38,0,.05,.12,1.91);
   for(let k of [-1,1]){
    obj(auto,dark,j*1.04,.94,k*.64-.31,.045,.045,.23);
-   let w=group(auto,j*1.01,.415,k*1.34);w.rotation.z=-j*Math.PI/2;
-   tire(w,0,0,0,.417);
-   for(let m=0;m<5;m++)obj(w,0xc0c8cc,0,.197,0,.039,.025,.41).rotation.y=m*Math.PI/5;
-   cyl(w,dark,0,.22,0,.067,.04)
+   addWheel(auto,j,k);
+   const arch=obj(auto,dark,j*1.048,.418,k*1.34,1,1,1,new T.TorusGeometry(.447,.032,5,20,Math.PI));
+   arch.rotation.y=Math.PI/2
   }
   obj(auto,red,j*.66,.79,-2.16,.41,.13,.06);
   obj(auto,dark,j*.68,.778,2.117,.51,.217,.074);
@@ -68,18 +67,19 @@ for(let j of [-1,1]){
  obj(auto,white,j*.7,.49,2.198,.194,.065,.016);
  for(let k of [-1,1])obj(auto,metal,j*1.042,.99,k*1.32,.08,.05,.8)
 }
+const modelOrder=[0,8,2,9,1,3,10,5,11,7,4,6];
 const trims=regularCars.map((model,i)=>{
  const a=group(auto);
- sign(a,['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52','К 171 АМ  16','Т 412 АВ  77','Е 009 РТ  63','О 004 КУ  52'][i],0,.52,2.209,.64,.142,'#fffef3','#142028');
- sign(a,['В А З','НИВА','LADA','Г А З','LARGUS','АЗЛК','ВАЗ','ЖИГУЛИ'][i],0,.762,2.194,.34,.087,'#212b35','#faf5db');
- if([1,4,7].includes(i)){
+ sign(a,['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52','К 171 АМ  16','Т 412 АВ  77','Е 009 РТ  63','О 004 КУ  52','Е 070 ВК  77','В 330 ХТ  16','Т 007 СМ  78','О 444 ВР  54'][i],0,.52,2.209,.64,.142,'#fffef3','#142028');
+ sign(a,['В А З','НИВА','LADA','Г А З','LARGUS','АЗЛК','ВАЗ','ЖИГУЛИ','TOYOTA','BMW','GTI','SUBARU'][i],0,.762,2.194,.34,.087,'#212b35','#faf5db');
+ if([1,4,7,11].includes(i)){
   obj(a,model.color,0,1.35,-1.45,1.8,.66,1.05);
   obj(a,glass,0,1.36,-1.986,1.56,.45,.04);
   for(let j of [-1,1])obj(a,dark,j*.72,1.77,-.85,.07,.15,2.2);
   for(let k=0;k<5;k++)obj(a,metal,0,1.842,-1.82+k*.48,1.78,.05,.085);
   if(i===1)obj(a,dark,0,.85,-2.22,1,1,1,new T.TorusGeometry(.35,.115,7,24))
  }
- if(i===2||i===6){
+ if(i===2||i===6||i===10){
   obj(a,model.color,0,1.39,-1.36,1.72,.59,.79);
   obj(a,dark,0,1.74,-1.62,1.91,.08,.44)
  }
@@ -93,6 +93,21 @@ const trims=regularCars.map((model,i)=>{
    }
   }
   if(i===3)for(let k=-6;k<=6;k++)obj(a,chrome,k*.062,.692,2.18,.018,.34,.018)
+ }
+ if(i>=8){
+  for(const side of [-1,1]){
+   obj(a,white,side*.682,.854,2.188,.455,.027,.02).rotation.z=side*.09;
+   obj(a,chrome,side*.92,1.083,-.35,.04,.027,2.17);
+   obj(a,red,side*.53,.85,-2.16,.68,.054,.05);
+   obj(a,metal,side*.7,.366,-2.12,1,1,1,new T.TorusGeometry(.064,.021,6,16));
+   if(i===9){
+    for(let n=0;n<5;n++)obj(a,chrome,side*(.06+n*.067),.747,2.182,.022,.23,.015);
+    obj(a,chrome,side*.185,.9,2.18,.337,.036,.03)
+   }
+  }
+  if(i===8)for(let k=0;k<4;k++)obj(a,chrome,0,.448+k*.045,2.19,1.23-k*.14,.019,.018);
+  if(i===10)obj(a,red,0,.88,2.18,1.6,.02,.025);
+  if(i===11)obj(a,model.color,0,1.09,1.38,.73,.11,.34)
  }
  if(i===5)for(let j of [-1,1])obj(a,model.color,j*.79,1.07,-1.8,.12,.19,.63);
  if(i===4)for(let j of [-1,1])obj(a,dark,j*.9,1.37,-1.58,.04,.45,.6);
@@ -157,12 +172,29 @@ for(let j of [-1,1]){
  spot('бампер',j*.472,.714,2.22,1,.48)
 }
 let queue=[];
+function storeJob(){
+ s.pending={index:s.orders-1,phase,left:targets.map(m=>m.left)}
+}
+function restoreJob(){
+ if(!s.pending||s.stage<4||s.failed)return;
+ const {index,phase:step,left}=s.pending;
+ s.orders=index;arrive(0);
+ while(phase!==step&&queue.length)nextPhase();
+ auto.visible=true;auto.position.set(0,0,-.67);auto.rotation.y=0;
+ const g=guests[0];g.state='ready';g.exit=1;g.hero.visible=true;g.hero.position.set(2.18,0,-.81);
+ targets.forEach(({mesh},i)=>{
+  const v=left[i]??1;targets[i].left=v;
+  if(!v){if(phase==='foam')mesh.material=soapy;else if(!polishing)mesh.visible=false}
+  if(polishing)mesh.material.color.set(0x837652).lerp(new T.Color(0xfff9dc),1-v)
+ });
+ storeJob();save()
+}
 function startDetail(){
  job=services[s.orders++%services.length];queue=job.slice(1);
  paintBody.color.set(ticket.color);
  trims.forEach((a,i)=>a.visible=regularCars[i]===ticket);
  driverDoor.rotation.y=0;
- nextPhase();toast(ticket.name+' · '+job[0]);save()
+ nextPhase();storeJob();toast(ticket.name+' · '+job[0]);save()
 }
 function nextPhase(){
  phase=queue.shift();polishing=phase==='lamps';progress=0;
@@ -197,7 +229,7 @@ function workAt(i,amount){
  progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);
  if(progress>=100){
   if(queue.length){nextPhase();toast(phaseNames[phase]);return}
-  depart(0);earn(Math.round((ticket.baseReward+750*(job.length-2))*(.5+s.rating*.2)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!')
+  s.pending=null;depart(0);earn(Math.round((ticket.baseReward+750*(job.length-2))*(.55+s.rating*.12)*(s.workers?.72:1)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!')
  }
 }
 function useTool(){if(aim>=0)workAt(aim,.04)}

@@ -9,6 +9,7 @@
   '<button type="button" id="touchAct" hidden></button></div>'+
   '<div id="touchGuide" aria-hidden="true">Слева движение · жест по экрану: обзор</div>';
  hud.append(controls);
+ translateControls();
  const stick=$('touchStick'), knob=$('touchKnob'), use=$('touchAct'), phone=$('touchPhone'), guide=$('touchGuide');
  let moveId=null,look=null,lastTouch=-Infinity;
  let guideTimer;
@@ -44,9 +45,9 @@
   const tool=fn===useTool;
   if(!tool)touchInput.tool=false;
   use.hidden=!fn||tool;
-  use.textContent=label||'Действие';
+  use.textContent=tr(label||'Действие');
   use.setAttribute('aria-label',use.textContent);
-  guide.textContent=tool?label.replace('Пальцем · ','Проведи пальцем · '):'Слева движение · жест по экрану для обзора';
+  guide.textContent=tr(tool?label.replace('Пальцем · ','Проведи пальцем · '):'Слева движение · жест по экрану для обзора');
   if(tool)showGuide();else guide.hidden=true
  };
  guide.hidden=true;

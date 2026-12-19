@@ -1,12 +1,17 @@
 'use strict';
 // Старые сохранения могли оставлять игрока посреди проезжей части.
-s.z=Math.min(s.z,5.58);
+if(s.z>5.65&&s.z<12.02)s.z=5.56;
 function streetTick(dt){
  moveTraffic(dt);
  tickClass(dt);
 }
 function walkPose(g,t,moving){
- g.limbs.forEach((l,k)=>l.rotation.x=moving?Math.sin(t*.013)*[.56,-.52,-.56,.52][k]:0)
+ const phase=t*.012+g.x,step=Math.sin(phase);
+ g.limbs.forEach((l,k)=>{
+  l.rotation.x=moving?step*[.58,-.42,-.58,.42][k]:0;
+  if(l.knee&&!g.seat)l.knee.rotation.x=moving?.53*Math.max(0,Math.cos(phase)*(k?-1:1)):0
+ });
+ if(!g.seat){g.hero.rotation.z=moving?step*.028:0;if(g.state!=='boarding'&&g.state!=='exiting')g.hero.position.y=moving?.055*Math.abs(step):0}
 }
 function driveClient(g,dt,t){
  if(!ticket)return;
@@ -30,7 +35,7 @@ function driveClient(g,dt,t){
  if(f===0){g.state='driving';h.visible=false}
  if(f===1){
   g.state='ready';h.rotation.y=0;walkPose(g,t,false);
-  if(!s.workers&&Math.abs(s.x)<3&&s.z>0&&s.z<5)Object.assign(s,{x:0,z:3.58,yaw:0,pitch:-.39})
+  if(!s.workers)toast(phaseNames[phase])
  }
 }
 // Гость проходит по проходу между столами и возвращается тем же путём.

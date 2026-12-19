@@ -1,0 +1,66 @@
+'use strict';
+// Amounts and deadlines are in game currency and absolute game minutes.
+const dayNumber=()=>1+Math.floor(s.clock/1440);
+const amountDue=n=>Math.round(n*1.12);
+const prices={rent:[15000,47500,115000],staff:[26500,42000,51000]};
+const repGate=[0,7,30];
+const hasRep=i=>s.jobs>=repGate[i];
+const untilDue=()=>Math.max(0,Math.ceil(s.loan.due-s.clock));
+function termText(){
+ const m=untilDue();
+ return Math.floor(m/1440)+' д '+String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
+}
+function issueLoan(n){
+ if(s.loan||s.failed||s.stage<4||![15000,35000,60000].includes(n))return;
+ s.loan={principal:n,due:s.clock+3*1440,left:amountDue(n),warning:0};
+ s.cash+=n;record('Кредит',n);note('Банк · получено '+rub(n));sync();openPage('bank')
+}
+function payLoan(n){
+ if(!s.loan||s.failed||n>s.cash||n<=0||n>s.loan.left)return;
+ s.cash-=n;s.loan.left-=n;record('Платёж по кредиту',-n);
+ if(!s.loan.left){s.stats.interest=(s.stats.interest||0)+amountDue(s.loan.principal)-s.loan.principal;s.loan=null;note('Кредит погашен')}
+ sync();if(!play())openPage('bank')
+}
+function bankTick(){
+ if(!s.loan||s.failed)return;
+ const m=untilDue();
+ if(!m){
+  if(s.cash>=s.loan.left){payLoan(s.loan.left);return}
+  s.failed=true;save();openPage('failed');return
+ }
+ const warning=m<=60?3:m<=360?2:m<=1440?1:0;
+ if(warning>s.loan.warning){s.loan.warning=warning;note('Банк · осталось '+termText()+' · '+rub(s.loan.left));save()}
+}
+function loanPanel(n=0){
+ const l=s.loan;
+ let html='<div class="duo-bank"><small>BOLT • BUSINESS</small><strong>'+rub(s.cash)+'</strong><p>Доступный баланс</p></div>';
+ if(s.stage<4)return html+'<p>Сначала открой детейлинг.</p>';
+ if(l)return html+'<article class="duo-grant"><small>К погашению</small><h2>'+rub(l.left)+'</h2><progress max="'+amountDue(l.principal)+'" value="'+(amountDue(l.principal)-l.left)+'"></progress><p>До списания · '+termText()+'</p><p>В срок банк спишет остаток. Если денег не хватит, бизнес обанкротится и игра закончится.</p>'+
+ (s.cash>=l.left?btn('Погасить полностью',()=>payLoan(l.left),'primary'):'')+
+ (l.left>5000&&s.cash>=5000?btn('Внести 5 000 ₽',()=>payLoan(5000)):'')+'</article>';
+ if(!n)return html+'<h3>Кредит на развитие</h3><p>3 игровых дня · переплата 12% за весь срок</p>'+[15000,35000,60000].map(v=>btn(rub(v)+'<small>Вернуть '+rub(amountDue(v))+'</small>',()=>{loanOffer=v;openPage('offer')})).join('');
+ return '<article class="duo-grant"><small>Условия кредита</small><h2>'+rub(n)+'</h2><p>Вернуть '+rub(amountDue(n))+' · 3 игровых дня · переплата 12% за весь срок</p><p>В срок банк спишет остаток. Если денег не хватит, бизнес обанкротится и игра закончится.</p>'+btn('Подтвердить кредит',()=>issueLoan(n),'primary')+go('Отмена','bank')+'</article>'
+}
+let loanOffer=0;
+function goalText(){
+ if(s.parcel)return 'Доставка · отнеси коробку к воротам бокса №1';
+ const goal=['','','Уборка '+s.clean.length+'/5 · подойди к жёлтым меткам','Склад → оборудование · 22 000 ₽',
+ s.jobs?'Объявы → бокс №2 · '+Math.min(s.jobs,7)+'/7 · '+rub(prices.rent[1]):'Бокс №1 · прими первую машину у ворот',
+ 'Склад → маникюрный стол · 21 000 ₽','Склад → кальянная · 32 000 ₽',
+ 'Объявы → бокс №3 · '+Math.min(s.jobs,30)+'/30 · '+rub(prices.rent[2]),
+ s.jobs<60?'Цель района · '+s.jobs+'/60 заказов':'Все боксы открыты · побей рекорд дня'][s.stage];
+ return goal
+}
+function guide(){
+ const pages=[
+ 'Напиши владельцу в Объявах. На первый взнос и оборудование понадобится 37 000 ₽. Ищи бокс до 20 тысяч.',
+ 'Войди в первый бокс. Подойди к каждой жёлтой метке и нажми E или кнопку действия.',
+ 'Купи оборудование на Складе. Принимай машины у ворот первого бокса.',
+ 'Держи ЛКМ на пятнах или веди пальцем по машине. Обойди кузов. Крыша видна сбоку. На полную мойку нужно 2,4 л пены.',
+ 'После трёх заказов можно нанять мойщика. После семи арендуй второй бокс в Объявах. Сначала открой маникюр, затем кальянную.',
+ 'После 30 заказов арендуй зал и открой запись. На жёлтом батуте прыгай в такт. Нужно 4 попадания из 12.',
+ 'Перейди дорогу по зебре. У киоска слева забери посылку и принеси к первому боксу. Одна доставка в день.',
+ 'В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.'
+ ];
+ return '<article class="duo-person"><small>Текущая цель</small><h3>'+goalText()+'</h3><p>WASD · ходить · E · действие · T · телефон · Esc · курсор · Пробел · прыжок</p><p>На телефоне веди пальцем слева для движения, справа для обзора.</p></article><ol class="guide">'+pages.map(x=>'<li>'+x+'</li>').join('')+'</ol>'
+}

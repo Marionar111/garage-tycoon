@@ -7,9 +7,9 @@ for(const x of [-23,39]){
  obj(scene,0x101921,x+(x<0?-1:1),2,8.75,.4,4,7)
 }
 obj(scene,0x918a7f,12,-.06,17,6,.1,10);
-obj(scene,0xbc9986,12,2.1,18,8,4.2,1.2);
-obj(scene,0xb78060,13.4,1.9,14.4,3.8,3.8,.7);
-sign(scene,'ДВОР  12',13.4,2.38,14.01,2,.48).rotation.y=Math.PI;
+obj(scene,0xbc9986,12,2.1,20,8,4.2,1.2);
+obj(scene,0xb78060,13.4,1.9,16.4,3.8,3.8,.7);
+sign(scene,'ДВОР  12',13.4,2.38,16.01,2,.48).rotation.y=Math.PI;
 for(const x of [10.33,13.67]){
  cyl(scene,metal,x,1.3,11.94,.055,2.6);
  let board=sign(scene,'▲',x,2.47,11.94,.65,.64,'#1662a8');
@@ -24,9 +24,9 @@ function sit(g,yes,height=.12){
 }
 function enterStreet(g,x,z,lane){
  const cross=12+lane;
- g.hero.position.set(14.55,0,16.05);g.hero.visible=true;
- g.walk=[[10.65,16.05],[10.65,13.1],[cross,12.25],[cross,5.04],[x,4.14],[x,z]];
- g.outPath=[[x,4.14],[cross,5.04],[cross,12.25],[10.65,13.1],[10.65,16.05],[14.55,16.05]]
+ g.hero.position.set(14.55,0,18.05);g.hero.visible=true;
+ g.walk=[[10.65,18.05],[10.65,15.1],[cross,12.25],[cross,5.04],[x,4.14],[x,z]];
+ g.outPath=[[x,4.14],[cross,5.04],[cross,12.25],[10.65,15.1],[10.65,18.05],[14.55,18.05]]
 }
 function leaveStreet(g){
  sit(g,false);g.state='out';g.walk=g.outPath.map(p=>p.slice())
@@ -39,54 +39,88 @@ function walkPath(g,dt,t,speed=2.62){
   const busy=[...traffic,auto].some(v=>v.visible&&Math.abs(v.position.x-12)<3.54&&v.position.z>5.85);
   if(busy){walkPose(g,t,false);return false}
  }
- h.rotation.y=Math.atan2(dx,dz);walkPose(g,t,true);
+ const turn=Math.atan2(dx,dz)-h.rotation.y;
+ h.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*13);walkPose(g,t,true);
  if(d<=step){
   p.set(x,0,z);g.walk.shift();
   if(!g.walk.length){walkPose(g,t,false);return true}
  }else{p.x+=step*dx/d;p.z+=step*dz/d}
  return false
 }
+function crossingBlocked(){
+ return [...traffic,auto].some(v=>v.visible&&Math.abs(v.position.x-12)<3.54&&v.position.z>5.85)
+}
 function crossingBusy(){
- return [...guests,...dancers].some(({hero:h})=>h.visible&&Math.abs(h.position.x-12)<1.55&&h.position.z>5.09&&h.position.z<12.15)
+ return (s.z>5.65&&s.z<12.02)||[...guests,...dancers].some(({hero:h})=>h.visible&&Math.abs(h.position.x-12)<1.55&&h.position.z>5.09&&h.position.z<12.15)
+}
+// Positive Z is south. Both westbound vehicles share the north lane.
+function approachSpeed(v,target,dt){
+ const speed=v.speed||0;
+ v.speed=speed+T.MathUtils.clamp(target-speed,-12*dt,4.2*dt);
+ return v.speed*dt
+}
+function roll(v,dist,steer=0){
+ for(const wheel of v.userData.wheels||[]){
+  wheel.spin.rotation.y+=wheel.side*dist/.417;
+  if(wheel.front)wheel.pivot.rotation.y=steer
+ }
 }
 function moveTraffic(dt){
  const busy=crossingBusy();
  traffic.forEach((v,i)=>{
-  let p=v.position,dir=i?-1:1,d=(12-p.x)*dir;
-  if(busy&&d>=3.55&&d<4.4)return;
-  if(!i&&ticket){
-   const dx=auto.position.x-p.x;
-   if(auto.position.z>4&&dx>0&&dx<5.4)return;
-   if(['turn','parking','driving','merge'].includes(guests[0].state)&&p.x< -5&&p.x>-6.3)return
+  const p=v.position,dir=i?1:-1,d=(12-p.x)*dir;
+  let gap=busy&&d>=3.55?d-3.55:Infinity;
+  if(!i&&ticket&&auto.visible){
+   const dx=p.x-auto.position.x;
+   if(auto.position.z>4&&dx>0)gap=Math.min(gap,dx-5.45);
+   if((guests[0].state==='approach'&&dx>0||['turn','parking','driving','merge'].includes(guests[0].state))&&p.x>5)gap=Math.min(gap,p.x-5.1)
   }
-  p.x+=dir*dt*(i?7:6.7);
+  gap=Math.max(0,gap);
+  const step=Math.min(gap,approachSpeed(v,Math.min(i?7:6.7,Math.sqrt(16*gap)),dt));
+  if(!step)v.speed=0;
+  p.x+=dir*step;roll(v,step);
   if(p.x>39)p.x=-23;
-  if(p.x< -23)p.x=39
+  if(p.x< -23&&(!ticket||!auto.visible||auto.position.x<33))p.x=39;
+  else if(p.x< -23)p.x=-23
  })
 }
 function moveClientCar(g,dt){
  const p=auto.position,h=traffic[0].position,r=3.55;
- if(g.state==='approach'||g.state==='away'){
-  if(h.x>p.x&&h.x-p.x<5.2)return;
-  if(g.state==='away'&&crossingBusy()&&12-p.x>=3.55&&12-p.x<4.55)return;
-  p.x+=dt*8.2;
-  if(g.state==='approach'&&p.x>=r){g.state='turn';p.x=r;g.angle=0}
-  if(p.x>=39){ticket=null;auto.visible=false;g.state=null;wait=7-s.rating}
- }else if(g.state==='turn'||g.state==='merge'){
-  const back=g.state==='turn';
-  g.angle=Math.max(0,Math.min(Math.PI/2,g.angle+(back?1:-1)*dt*.99));
-  p.x=r-r*Math.sin(g.angle);p.z=7.23-r+r*Math.cos(g.angle);
-  auto.rotation.y=Math.PI/2-g.angle;
+ const state=g.state;
+ if(state==='approach'||state==='away'){
+  if(!auto.visible){if(h.x>33)return;auto.visible=true}
+  let gap=state==='approach'?p.x+r:Infinity;
+  if(h.x<p.x)gap=Math.min(gap,p.x-h.x-5.55);
+  if(crossingBusy()&&p.x>=15.55)gap=Math.min(gap,p.x-15.55);
+  gap=Math.max(0,gap);
+  let step=Math.min(gap,approachSpeed(g,Math.min(8.2,Math.sqrt(13*gap)),dt));
+  if(!step)g.speed=0;
+  p.x-=step;roll(auto,step);
+  if(state==='approach'&&p.x<=-r+.001){g.state='turn';p.x=-r;g.angle=0;g.speed=0;g.stop=.37}
+  if(p.x<=-23){ticket=null;auto.visible=false;g.state=null;wait=11-s.rating}
+ }else if(state==='turn'||state==='merge'){
+  if((g.stop-=dt)>0)return;
+  const back=state==='turn';
+  const prev=g.angle;
+  g.angle=T.MathUtils.clamp(g.angle+(back?1:-1)*approachSpeed(g,back?3.15:4.2,dt)/r,0,Math.PI/2);
+  p.x=-r+r*Math.sin(g.angle);p.z=7.23-r+r*Math.cos(g.angle);
+  auto.rotation.y=-Math.PI/2+g.angle;
+  roll(auto,(prev-g.angle)*r,-.49);
   if(g.angle===Math.PI/2)g.state='parking';
   if(!g.angle)g.state='away'
- }else if(g.state==='parking'||g.state==='driving'){
-  const entering=g.state==='parking';
-  if(!entering&&p.z>=2.55&&h.x>=-4.9&&h.x<6.2)return;
-  p.z+=dt*(entering?-3.2:3.4);
-  if(entering&&p.z<=-.67){p.z=-.67;g.state='exiting';g.exit=0}
-  if(!entering&&p.z>=7.23-r){p.z=7.23-r;g.state='merge';g.angle=Math.PI/2}
+ }else if(state==='parking'||state==='driving'){
+  const entering=state==='parking';
+  if(!entering&&p.z>=2.4&&h.x<=5&&h.x> -8.7){g.speed=0;return}
+  const gap=entering?p.z+.67:7.23-r-p.z;
+  const step=Math.min(gap,approachSpeed(g,entering?Math.min(3.1,Math.sqrt(9*gap)):3.4,dt))*(entering?-1:1);
+  p.z+=step;roll(auto,step);
+  if(entering&&p.z<=-.669){p.z=-.67;g.state='exiting';g.exit=0;g.speed=0}
+  if(!entering&&p.z>=7.23-r-.001){p.z=7.23-r;g.state='merge';g.angle=Math.PI/2}
  }
- if(Math.abs(s.x-p.x)<1.51&&Math.abs(s.z-p.z)<2.4)s.x=p.x+(s.x<p.x?-1.57:1.57)
+ if(Math.abs(s.x-p.x)<1.51&&Math.abs(s.z-p.z)<2.4&&s.z<5.7&&p.z<6){
+  const side=s.x<p.x?-1:1;
+  for(const x of [p.x+side*1.57,p.x-side*1.57])if(valid(x,s.z)){s.x=x;break}
+ }
 }
 function waitForCar(g,dt,t){
  if(g.seat)return;

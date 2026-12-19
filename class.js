@@ -38,12 +38,12 @@ for(let j of [-1,1]){
 function onMat(x=s.x,z=s.z){return s.stage>=8&&Math.hypot(x-16,z-1.05)<.9}
 let audioCtx;
 function drum(beat){
- if(!audioCtx||lesson.muted||audioCtx.state!=='running')return;
+ if(!s.music||!audioCtx||lesson.muted||audioCtx.state!=='running')return;
  let ctx=audioCtx,t=ctx.currentTime;
  function synth(freq,type,gain,len,fall){
   let o=ctx.createOscillator(),v=ctx.createGain();o.type=type;o.frequency.value=freq;
   if(fall)o.frequency.exponentialRampToValueAtTime(45,t+.12);
-  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gain,t+.009);
+  v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(gain*s.music/50,t+.009);
   v.gain.exponentialRampToValueAtTime(.0001,t+len);
   o.connect(v);v.connect(ctx.destination);o.start(t);o.stop(t+len)
  }
@@ -159,7 +159,7 @@ function updateTrack(){
   m.hidden=delta<-.54||delta>2.42;
   if(!m.hidden){m.style.left=(20+delta*33)+'%';m.className=i===lesson.lastHit?'hit':Math.abs(delta)<.23?'now':''}
  });
- $('grade').textContent=lesson.until>t?lesson.flash:t<-.3?'Готовься':touchInput.active?'Прыгай в зоне':'ПРОБЕЛ'
+ $('grade').textContent=tr(lesson.until>t?lesson.flash:t<-.3?'Готовься':touchInput.active?'Прыгай в зоне':'ПРОБЕЛ')
 }
 const furniture=[
  ['Кресло для педикюра',4600,1],['Стеллаж лаков',2800,1],
