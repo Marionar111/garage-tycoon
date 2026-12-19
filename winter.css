@@ -1,0 +1,110 @@
+:root{--accent:#93efd9;--ink:#121e30;--acid:#94f3d7}
+body,#hud,button,input{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+#hud{font-size:14px;font-weight:650}
+#top{inset:14px 18px auto;height:49px;max-width:none;padding:0 6px 0 19px;gap:18px;border:1px solid #ffffff38;background:#101e31eb;border-radius:17px;box-shadow:0 4px 16px #0e162845;backdrop-filter:blur(12px);font-size:13px;font-weight:560}
+#cash{font-size:17px;font-weight:730;color:#9cf4cb;letter-spacing:-.3px}
+#clock{margin-left:auto;color:#f1f5ff}
+#taxDue{padding-left:17px;color:#ffdaa4;border-left:1px solid #ffffff3d}
+#phoneBtn{margin-left:0;border:0;border-radius:11px;padding:10px 15px;background:#344963;color:white}
+#goal,#toast,#task{border:1px solid #ffffff33;border-radius:14px;background:#142236e8;color:#fff;box-shadow:0 6px 18px #0e162833}
+#goal{top:73px;left:18px;font-size:13px;background:#f7fbffeb;border:0;color:#12263a;max-width:70%}
+#toast{top:74px;right:18px;background:#115f58}
+#task{padding:5px;max-width:min(470px,94vw)}
+#use{border-radius:10px;font-weight:680}
+#hint{font-weight:550;padding:8px 13px}
+#help{font-size:12px;font-weight:550}
+#power{position:absolute;bottom:30%;left:50%;transform:translateX(-50%);width:min(310px,66vw);height:18px;border:3px solid #112036;border-radius:12px;background:linear-gradient(to right,#a7b3bd 0 44%,#2ee39d 44% 56%,#a7b3bd 56%);box-shadow:0 0 0 1px #fff}
+#power i{position:absolute;left:var(--shot);top:-5px;height:22px;border-radius:4px;width:5px;background:white;box-shadow:0 0 4px #000}
+#sheet:not(.phone){background:linear-gradient(147deg,#26394f,#0e1929);border:1px solid #ffffff2b;border-radius:26px;box-shadow:0 28px 90px #07152cb3}
+#sheet:not(.phone) :is(button,input){border-radius:13px}
+#sheet:not(.phone) .primary{font-weight:720}
+#sheet:not(.phone) h1{font-size:clamp(28px,8vw,48px);letter-spacing:-.045em}
+#sheet:not(.phone) small{letter-spacing:.08em}
+#sheet.duo .duo-camera{top:14px;right:16px;width:12px;height:12px;border-radius:50%;clip-path:none;box-shadow:0 0 0 1px #78829077}
+#sheet.duo .duo-camera:after{top:3px;left:3px;width:6px;height:6px}
+#sheet.duo:not(.wide) .duo-rail{padding-top:37px}
+#sheet.duo-home .duo-icon{overflow:hidden}
+#sheet.duo-home .duo-icon svg{width:100%;height:100%}
+#sheet.duo .duo-main .localMap{border-radius:14px;width:100%}
+#sheet.duo-music{--duo-bg:#161326;--duo-rail:#27213d;--duo-panel:#302641;--duo-ink:#fff;--duo-muted:#ddd6ed;--duo-action:#b84165}
+#sheet.duo .song,#sheet.duo .player{display:flex;align-items:center;gap:12px}
+#sheet.duo .player{justify-content:center;margin:10px 0}
+#sheet.duo .player button{padding:6px;min-width:44px;background:transparent}
+#sheet.duo .player .pause{background:#ffdfec;color:#361833;border-radius:50%}
+#sheet.duo .song{width:100%;font-size:14px;font-weight:600;text-align:left;background:none}
+#sheet.duo .song small{letter-spacing:0;font-size:11px;font-weight:400}
+#sheet.duo .song.playing{background:#ffedff15}
+#sheet.duo-music .pills button:not(.chosen){background:#423856}
+.recordCover{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:13px;padding:16px 0;border-radius:18px;background:linear-gradient(135deg,#e4744e,#7c2250)}
+.album1{background:linear-gradient(135deg,#729bef,#4744ae)}
+.album2{background:linear-gradient(135deg,#439993,#175067)}
+.vinyl{width:105px;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#111 3%,#fac8ab 4% 29%,transparent 30%),conic-gradient(#101219,#565164,#12111b,#353044,#101219);box-shadow:0 8px 26px #0004}
+.spinning{animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(1turn)}}
+.won{text-align:center}.won strong{color:#8cfbd7;font-size:32px}.won dl div{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid #ffffff28}
+#veil:has(.manicure){background:none;backdrop-filter:none}
+#sheet.manicure:not(.phone){width:100%;height:100%;max-height:none;overflow:hidden;padding:0;background:transparent;border:none;box-shadow:none;border-radius:0}
+#paintArea{position:absolute;inset:0;touch-action:none;cursor:crosshair}
+.kit,.nailBar{z-index:1;position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:95vw;background:#38223bf2;border-radius:18px;box-shadow:0 4px 18px #35142845;text-align:center;padding:9px 16px}
+.nailBar{top:max(12px,env(safe-area-inset-top));display:flex;align-items:center;gap:16px}
+.kit{bottom:max(15px,env(safe-area-inset-bottom))}
+.kit p{margin:0 0 8px;font-size:14px;color:#fff}
+.kit button,.nailBar button{padding:7px 10px;background:#ffffff1a;border:0;font-size:13px}
+.kit .swatch{padding:5px;margin:2px;background:none}
+.swatch i{display:block;width:28px;height:28px;border-radius:50%;box-shadow:inset -4px -3px 6px #0003,inset 2px 2px 3px #fff6}
+.swatch.picked i{outline:2px solid white;outline-offset:2px}
+.kit .cure{background:#ffd8e4;color:#552745;width:100%}
+.touch-mode #top{inset:calc(6px + env(safe-area-inset-top)) 9px auto;padding:0 12px;gap:10px;height:39px;font-size:11px;border-radius:13px}
+.touch-mode #cash{font-size:12px}.touch-mode #taxDue{padding-left:10px}
+.touch-mode #goal{top:calc(52px + env(safe-area-inset-top));left:10px}
+.touch-mode #power{bottom:auto;top:31%}
+@media(max-height:500px){
+ #sheet.duo:not(.wide) .duo-controls{margin-top:auto}
+ .kit,.nailBar{padding:5px 9px;border-radius:12px}
+ .kit{bottom:4px;display:flex;align-items:center;gap:10px}
+ .kit p{max-width:169px;font-size:11px;margin:0}
+ .kit .swatch{padding:2px}
+ .nailBar{top:5px}
+ .kit .cure{width:auto}
+}
+@media(max-width:540px){
+ #top{gap:6px;font-size:10px;inset:7px 7px auto;padding:0 8px}
+ #cash{font-size:12px}#taxDue{padding-left:6px}
+ .kit .swatch{padding:3px}.kit p{font-size:12px}
+}
+#task.washing:after{content:"";display:block;width:var(--clean);height:4px;background:#55e0c3;border-radius:4px;margin-top:5px;transition:width .12s}
+#sheet.duo .duo-camera{right:12px}
+#sheet.duo .swipe{touch-action:manipulation}
+#sheet.duo .duo-content{overscroll-behavior:contain}
+#sheet.duo .duo-table button,#sheet.duo .product button{transition:filter .15s,transform .15s}
+#sheet.duo button:active{transform:scale(.97)}
+#sheet.duo .duo-map-grid>div{min-width:0}
+#veil:has(.manicure)~#toast{display:none}
+#sheet.duo .duo-main p{line-height:1.42}
+#sheet.duo .duo-head{margin-bottom:13px}
+#top #cash{white-space:nowrap}
+#top #phoneBtn{white-space:nowrap}
+#top{font-variant-numeric:tabular-nums}
+@media(max-width:760px){
+ #top{gap:9px}
+ #toast,.touch-mode #toast{top:calc(112px + env(safe-area-inset-top));max-width:85vw;padding:9px 13px;font-size:12px}
+ #goal,.touch-mode #goal{font-size:12px;max-width:calc(100vw - 83px);max-height:58px;overflow:auto}
+ #top #phoneBtn{font-size:0;padding:8px;display:grid;place-items:center}
+ #top #phoneBtn:before{content:"▣ T";font-size:12px}
+ .touch-mode #top #phoneBtn{display:none}
+ #top #cash{font-size:12px}
+ #top #taxDue{padding-left:7px;line-height:1.2}
+ #top #clock{font-size:11px}
+}
+@media(max-width:390px){
+ #top,.touch-mode #top{gap:6px;padding:0 7px}
+ #top #cash,#top #taxDue,#top #clock{font-size:10px}
+ #sheet.duo .product h3{overflow-wrap:anywhere}
+}
+@media(max-height:500px){
+ .touch-mode #power{top:68%;width:34vw}
+ #sheet.duo:not(.wide) .duo-rail{padding-top:32px}
+ .kit button{max-width:150px}
+}
+#sheet.duo .shipment{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #15231322;font-size:13px}
+#sheet.duo .shipment b{white-space:nowrap;color:#106256}

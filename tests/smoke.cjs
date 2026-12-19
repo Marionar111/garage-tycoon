@@ -18,7 +18,7 @@ function el(tag='DIV'){
   classList:{add(...xs){xs.forEach(x=>cs.add(x))},remove(...xs){xs.forEach(x=>cs.delete(x))},contains:x=>cs.has(x),toggle(x,v){if(v??!cs.has(x))cs.add(x);else cs.delete(x)}},
   dataset:{}, innerHTML:'',textContent:'',hidden:false, children:[], append(...ch){this.children.push(...ch)},appendChild(e){this.children.push(e);return e},
   remove(){}, focus(){}, blur(){}, scrollTo(){}, setAttribute(){},removeAttribute(){},querySelector(){return null},getAttribute(){}, setPointerCapture(){},releasePointerCapture(){},hasPointerCapture(){return false},
-  prepend(){},animate(){return {onfinish:null,cancel(){}}},getContext(){return new Proxy({}, {get:()=>()=>{}})},
+  prepend(){},animate(){return {onfinish:null,cancel(){}}},getContext(){return new Proxy({}, {get:(o,k)=>['createImageData','createRadialGradient'].includes(k)?undefined:()=>{}})},
   querySelector(sel){return sel==='form'?el('form'):null}, querySelectorAll(){return []},
   getBoundingClientRect(){return {left:0,top:0,right:100,bottom:100,width:100,height:100}}
  });
@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Начать поиск/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -145,7 +145,11 @@ assert(run("s.jobs=30;hasRep(2)"));
 run("s.failed=false;s.loan=null;s.stage=4;s.workers=0;s.orders=0;s.foam=10;closePage();arrive(0);advance(440);workAt(0,1);workAt(1,.53);save();restoreJob()");
 assert(run("phase==='foam'&&targets[0].left===0&&targets[1].left===.47&&s.foam===9.76"));
 console.log("Language catalog, unlock thresholds and unfinished job restoration passed.");
-run("s.lang='ru';s.stage=4;s.cash=30000;s.sofa=false;s.x=2.61;s.z=0;shopRoom=0;openPage('shop');handlers.find((h,i)=>sheet.innerHTML.includes('data-n=\"'+i+'\">Купить диван'))();closePage()");
+run("s.lang='ru';s.stage=4;s.cash=30000;s.sofa=false;s.x=2.61;s.z=0;shopRoom=0;openPage('shop');handlers.find((h,i)=>sheet.innerHTML.includes('data-n=\"'+i+'\">Заказать'))();closePage()");
+assert(run('!s.sofa&&s.cash===26000&&orderFor("sofa")&&!atCounter()'));
+run('s.x=0;s.z=18;s.clock+=101;orderTick();interact()');
+assert(run('carrying()?.id==="sofa"&&!s.sofa'));
+run("s.x=0;s.z=3;interact();s.x=2.61;s.z=0;sync()");
 assert(run('s.sofa&&s.cash===26000&&valid(s.x-.1,s.z)&&valid(s.x+.1,s.z)&&valid(s.x,s.z-.1)&&valid(s.x,s.z+.1)'));
 run('s.x=2.65;s.z=.2;sync()');
 assert(run('valid(s.x,s.z)&&s.x<2.36'));
@@ -166,3 +170,14 @@ assert(run(`profiles.every((spec,i)=>{
  return wheels.every(w=>w.spin.rotation.x<0&&(w.front?w.pivot.rotation.y<0:w.pivot.rotation.y===0))
 })`));
 console.log('Sofa purchase and save recovery, normal bank, wheel travel and steering passed.');
+run("s.stage=8;s.x=-10;s.z=.86;s.yaw=0;closePage();let beforeScore=s.baskets;interact();interact();shot.power=.5;interact();for(let n=0;n<100;n++)courtTick(.02)");
+assert(run("s.baskets===beforeScore+1&&s.shots===1"));
+run('s.x=2;s.z=3;s.orders=12;s.foam=20;s.raining=true;s.neon=true;s.workers=0;arrive(0);advance(520);let matizCash=s.cash;targets.forEach((v,i)=>workAt(i,1));targets.forEach((v,i)=>workAt(i,1))');
+assert(run("ticket.special&&s.cash-matizCash===10000"));
+run("s.stats.count[3]=3;s.cash=300000;for(const p of products){if(installed(p))continue;orderGoods(p);orderGoods(p);closePage()}");
+assert(run("s.shipments.length===missingGoods()&&!s.won"));
+run('s.clock+=101;orderTick();while(s.shipments.length){s.x=0;s.z=18;interact();if(!carrying())throw Error("Pickup failed");s.x=goods(carrying().id).room*8;s.z=3;interact()}orderTick()');
+assert(run('s.won&&page==="victory"&&!play()&&!missingGoods()'));
+run('let winBalance=s.cash;closePage();checkVictory();orderTick()');
+assert(run('s.cash===winBalance&&play()&&!s.showWin'));
+console.log("Basket, exclusive Matiz reward, pickup, installation and one-time victory passed.");

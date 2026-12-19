@@ -1,6 +1,61 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+ЗОНЗОН · заказы идут 25 секунд игрового времени. Забери их в ПВЗ 05 по одной коробке и установи у нужных ворот.|ZonZon takes 25 seconds of play. Collect one parcel at a time from pickup 05 and install it at the matching gate.
+Для финала установи все 12 улучшений и проведи три оплаченных занятия. После награды игра продолжается.|Install all 12 upgrades and run three paid classes to finish. Play continues after the reward.
+Баскетбол слева от мойки. Возьми мяч, наведи прицел на кольцо и бросай в зелёной зоне.|Basketball is left of the car wash. Take the ball, aim at the rim and shoot in the green zone.
+ПВЗ|Pickup
+ЗОНЗОН · выдача через 25 с игры|ZonZon · ready in 25 game seconds
+ЗОНЗОН · забери заказ в ПВЗ 05|ZonZon · collect at pickup 05
+ЗОНЗОН · ПВЗ во дворе 05 за переходом|ZonZon · pickup 05 across the road
+ЗОНЗОН · установи у ворот|ZonZon · install at gate
+Диско-шар|Disco ball
+Стойка инструментов|Tool rack
+Мастер работает на 15% быстрее|15% faster detailing staff
+Гримёрное зеркало|Vanity mirror
+за маникюр|per manicure
+за занятие|per class
+Заказать|Order
+Нести в бокс|Take to unit
+В пути|In transit
+В ПВЗ|At pickup
+Установить|Install
+Сначала отнеси коробку в гараж|Deliver your box first
+пока нет заказов|no orders yet
+Забрать заказ|Collect order
+пройди во двор|enter the courtyard
+К переходу|To the crossing
+за киоском пены|past the foam kiosk
+Премия за прохождение|Completion bonus
+Поздравляем, магнат!|Congratulations, tycoon!
+Все три бокса открыты, обстановка собрана, занятия проведены. Теперь можно играть в свободном режиме.|All three units are open, fully furnished and classes complete. Enjoy free play!
+Баскетбол|Basketball
+Продолжить игру|Continue playing
+От перехода иди направо мимо киоска 04, затем во двор 05. Забери коробку и установи у ворот своего бокса.|Turn right after the crossing. Walk past kiosk 04 into courtyard 05, collect your box and install it at your unit’s gate.
+Мои заказы|My orders
+доставка за 25 с игры|ready in 25 game seconds
+Забери в ПВЗ и установи у ворот.|Collect at pickup 05 and install at your gate.
+Попадание!|Basket!
+Бросок|In flight
+Наведи прицел на кольцо · бросай в зелёной зоне|Aim at the rim · shoot in the green zone
+Бросить|Shoot
+Прицелиться|Aim
+Взять мяч|Take ball
+Сесть за стол|Sit at the desk
+Лера|Lera
+Оля|Olya
+Алина|Alina
+Маша|Masha
+Соня|Sonya
+Лак|Nail polish
+Веди кистью по ногтю от основания к кончику|Brush each nail from base to tip
+Гаражный джаз|Garage jazz
+Снег за окном|Winter bells
+Дождь по крыше|Rain on the roof
+Электропиано и бас|Electric piano and bass
+Колокольчики и мягкие аккорды|Chimes and soft chords
+Тихий дождь без музыки|Soft rain without music
+Фоновый звук|Background audio
 Начислить|Add
 Тестовое пополнение|Test credit
 В коробке 5 л пены для мойки|5 L of detailing foam in the box
@@ -10,7 +65,7 @@ const lexicon=`
 Пена из киоска получена · ещё завтра|Foam collected · more tomorrow
 Бесплатно · 5 л пены в киоске 04|Free · 5 L of foam at kiosk 04
 Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».|Take the foam to gate 01 and press Complete delivery.
-Раз в день в киоске 04 дают 5 л пены. Перейди по зебре, поверни налево и забери коробку. Вернись к воротам 01.|Get 5 L of foam free each day. Cross at the zebra crossing, turn left to kiosk 04 and carry the box back to gate 01.
+Раз в день в киоске 04 дают 5 л пены. Перейди по зебре, поверни направо и забери коробку. Вернись к воротам 01.|Get 5 L of foam free each day. Cross at the zebra crossing, turn right to kiosk 04 and carry the box back to gate 01.
 
 Найм · теперь доступен детейлер|Hiring · detailer unlocked
 открыт доступ к боксу №|unlocked unit #

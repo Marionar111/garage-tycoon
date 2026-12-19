@@ -108,7 +108,7 @@ function decorShop(room){
   if(i!==room)return '';let text='';
   if(s.stage<[4,5,8][i])return text+'<p>Сначала арендуй бокс в «Объявах».</p>';
   const apply=k=>{s.decor[i]=k;sync();openPage('shop')};
-  if(!s.styles?.[i])return text+'<p>'+decorNames[i].join(' или ')+'</p>'+buy('Оба стиля',3200,()=>{s.styles??={};s.styles[i]=true;s.decor[i]=1},'shop');
+  if(!s.styles?.[i])return '';
   return text+'<div class="duo-table">'+['Без отделки',...decorNames[i]].map((label,k)=>btn((s.decor[i]===k?'✓ ':'')+label,()=>apply(k))).join('')+'</div>'
  }).join('')
 }

@@ -25,7 +25,7 @@ for(let x of [-14,-5,21,30]){
  obj(planter,metal,0,.28,0,1.8,.56,.77);
  for(let i=0;i<5;i++)obj(planter,i%2?0x439969:0x326953,i*.32-.64,.72,0,.34,.62,.63)
 }
-for(let x of [-12,28.9]){
+for(let x of [28.9]){
  obj(scene,0x6a807f,x,2,-1.47,5.5,4,6.65);
  for(let i=-2;i<3;i++)obj(scene,glass,x+i,1.87,1.9,.86,1.31,.13);
  sign(scene,x<0?'ШИНОМОНТАЖ':'МОТОКЛУБ',x,3.25,1.95,4.2,.57)
@@ -47,12 +47,13 @@ function loungePrompt(){
  }]
 }
 function districtAction(x,z){
+ const act=shippingAction(x,z)||courtAction(x,z);if(act)return act;
  if(s.parcel&&Math.abs(x)<3&&z>=2&&z<5.7)return ['В коробке 5 л пены для мойки','Принять доставку',()=>{
   s.parcel=false;s.deliveryDay=dayNumber();s.foam=+(s.foam+5).toFixed(2);
   note('Доставка · +5 л пены');sync()
  }];
  if(z>12.1&&Math.abs(x-4)<2)return s.stage<4?['Посылки · сначала открой детейлинг']:s.parcel?['Вернись к воротам 01 и прими доставку']:s.deliveryDay===dayNumber()?['Посылки · приходи завтра']:['Доставка в бокс №1 · +5 л пены','Взять 5 л бесплатно',()=>{s.parcel=true;note('Вернись к воротам 01 и прими доставку');sync()}];
- if(z>11.98)return [x>4?'Киоск посылок ← 04 · переход 12':'Киоск посылок → 04 · переход 12'];
+ if(z>11.98)return ['Киоск посылок 04 · переход 12','МКарты',()=>openPage('maps')];
  if(z>5.65)return ['Переход · иди прямо'];
  if(z>4.5&&Math.abs(x-12)<1.36)return [crossingBlocked()?'Подожди, пока проедут машины':'Переход → киоск посылок напротив'];
  if(x< -4||x>20)return [x<0?'Боксы и переход →':'← Боксы и переход'];
@@ -97,7 +98,7 @@ function districtTick(dt,t){
    v.position.set(Math.sin(i*8+u)*.06*(1+u),-.1+.17*u,-.24-.38*u);v.scale.setScalar(Math.min(1,u*2)*(.37+.64*u))
   })
  }
- crate.visible=!!s.parcel&&action!==useTool&&!puffTime;
+ crate.visible=!!(s.parcel||carrying())&&action!==useTool&&!puffTime;
  if((saveIn-=dt)<0){saveIn=8;save()}
 }
 function applyQuality(){

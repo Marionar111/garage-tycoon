@@ -26,6 +26,43 @@ function selectVehicle(index){
   fit(8,index===1&&j>0?.267:w*.47,.656,-R-(index===1&&j>0?.24:.111),Math.PI);
   fit(9,w*.462,.634,F+.125)
  }
+ // Bake UVs onto the actual body triangles once per car. No floating cards at panel edges.
+ if(root.updateWorldMatrix){
+  currentCar.patches??=projectPanels(root);
+  dirt.forEach((m,i)=>m.geometry=currentCar.patches[i])
+ }
+}
+function projectPanels(root){
+ root.updateWorldMatrix(true,true);
+ const panels=dirt.map(m=>{
+  m.updateMatrix();
+  return {inv:m.matrix.clone().invert(),xyz:[],uv:[],m}
+ });
+ const invRoot=root.matrixWorld.clone().invert(),a=new T.Vector3(),b=new T.Vector3(),c=new T.Vector3();
+ const ab=new T.Vector3(),ac=new T.Vector3(),norm=new T.Vector3();
+ root.traverse(o=>{
+  if(!o.isMesh||o.material.transparent)return;
+  const {position}=o.geometry.attributes,index=o.geometry.index;
+  const matrix=invRoot.clone().multiply(o.matrixWorld);
+  const pts=Array.from({length:position.count},(_,i)=>new T.Vector3().fromBufferAttribute(position,i).applyMatrix4(matrix));
+  for(let i=0;i<(index?.count||pts.length);i+=3){
+   const pa=pts[index?index.getX(i):i],pb=pts[index?index.getX(i+1):i+1],pc=pts[index?index.getX(i+2):i+2];
+   norm.crossVectors(ab.subVectors(pb,pa),ac.subVectors(pc,pa)).normalize();
+   for(const {inv,xyz,uv,m} of panels){
+    if(Math.abs(norm.dot(m.userData.normal))<.32)continue;
+    a.copy(pa).applyMatrix4(inv);b.copy(pb).applyMatrix4(inv);c.copy(pc).applyMatrix4(inv);
+    if(Math.min(a.x,b.x,c.x)>.5||Math.max(a.x,b.x,c.x)<-.5||Math.min(a.y,b.y,c.y)>.5||Math.max(a.y,b.y,c.y)<-.5)continue;
+    if(Math.max(a.z,b.z,c.z)<-.26||Math.min(a.z,b.z,c.z)>.1)continue;
+    for(const p of [a,b,c]){xyz.push(p.x,p.y,p.z);uv.push(p.x+.5,p.y+.5)}
+   }
+  }
+ });
+ return panels.map(({xyz,uv})=>{
+  const g=new T.BufferGeometry();
+  g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+  g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  return g
+ })
 }
 function touchHitsCar(){
  camera.updateMatrixWorld();auto.updateMatrixWorld();
@@ -41,9 +78,52 @@ obj(washer,gold,0,0,-.519,.063,.065,.09);
 obj(buffer,teal,0,0,0,.16,.135,.44);
 let disc=cyl(buffer,white,0,0,-.27,.152,.08);disc.rotation.x=Math.PI/2;
 obj(disc,dark,.084,.049,0,.065,.021,.063);
-for(let i=0;i<8;i++){
- let drop=obj(jet,0x9eeaff,0,0,0,.007,.007,.1);
- drop.material=new T.MeshBasicMaterial({color:0xbfeeff,transparent:true,opacity:.6})
+// A continuous tapered sheet of spray and a soft impact plume, both attached to the nozzle.
+const fanGeo=new T.BufferGeometry(),fanPos=new T.BufferAttribute(new Float32Array(12),3);
+fanGeo.setAttribute('position',fanPos);
+fanGeo.setAttribute('uv',new T.Float32BufferAttribute([0,0,1,0,0,1,1,1],2));
+fanGeo.setIndex([0,1,2,2,1,3]);
+const sprayUniforms={time:{value:0},foam:{value:0}};
+const fan=new T.Mesh(fanGeo,new T.ShaderMaterial({
+ uniforms:sprayUniforms,transparent:true,side:T.DoubleSide,depthWrite:false,
+ vertexShader:'varying vec2 v; void main(){v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:`varying vec2 v; uniform float time;uniform float foam;
+ void main(){
+  float x=abs(2.*v.x-1.);
+  float grain=fract(sin(dot(floor(vec2(v.x*120.,v.y*56.-time*143.)),vec2(12.99,76.1)))*15246.);
+  float ray=.63+.37*sin(215.*v.x+sin(25.*v.y-time*42.));
+  float a=(1.-smoothstep(.2,1.,x))*(.32+.51*grain)*ray;
+  gl_FragColor=vec4(mix(vec3(.58,.88,1.),vec3(.99,1.,1.),foam),a*(.74+.59*foam));
+ }`
+}));
+fan.frustumCulled=false;jet.add(fan);
+const mistPositions=new T.BufferAttribute(new Float32Array(54*3),3),mistGeo=new T.BufferGeometry();
+mistGeo.setAttribute('position',mistPositions);
+const impact=new T.Points(mistGeo,new T.PointsMaterial({color:0xe6faff,size:.029,transparent:true,opacity:.58,depthWrite:false}));
+impact.frustumCulled=false;jet.add(impact);jet.visible=false;
+function sprayFan(ndc,slope,now){
+ const len=aim<0?3.5:Math.max(.94,-camera.worldToLocal(targets[aim].mesh.getWorldPosition(point)).z);
+ const x=ndc.x*slope*camera.aspect*len,y=ndc.y*slope*len;
+ const start=tool.position;
+ const dx=x-start.x,dy=y-start.y,dz=-len-start.z;
+ const norm=Math.hypot(dx,dy,dz);
+ washer.quaternion.setFromUnitVectors(along.set(0,0,-1),tip.set(dx,dy,dz).normalize());
+ tip.multiplyScalar(.551).add(start);
+ const width=Math.min(.257,norm*(phase==='foam'?.145:.084));
+ for(let k=0;k<2;k++){
+  const sign=k?1:-1;
+  fanPos.setXYZ(k,tip.x+sign*.012,tip.y,tip.z);
+  fanPos.setXYZ(k+2,x+sign*width,y+sign*.037,-len+.025)
+ }
+ fanPos.needsUpdate=true;jet.visible=true;
+ sprayUniforms.time.value=now*.001;sprayUniforms.foam.value=phase==='foam'?1:0;
+ impact.visible=aim>=0;
+ if(aim<0)return;
+ for(let k=0;k<54;k++){
+  const t=(now*.0037+k*.618)%1,theta=k*2.4;
+  mistPositions.setXYZ(k,x+Math.cos(theta)*(.035+t*.22),y+.21*t*Math.sin(theta)-.163*t*t,-len+.035+t*.24)
+ }
+ mistPositions.needsUpdate=true
 }
 for(let a of [tool,jet])a.traverse(o=>o.castShadow=false);
 let polishing=false,targets=[],aim=-1,phase='',job;
@@ -52,22 +132,77 @@ const services=[
  ['Мойка и фары','foam','rinse','lamps'],['Чистка стёкол','windows'],['Комплекс','foam','rinse','rims','lamps']
 ];
 function needsFoam(){return services[s.orders%services.length][1]==='foam'}
-function stainTexture(foam){
- const cv=document.createElement('canvas');cv.width=cv.height=128;
- let c=cv.getContext('2d');
- for(let k=0;k<160;k++){
-  let a=rand()*6.28,r=rand()*58;
-  c.fillStyle=(foam?['#ecfbff','#addef0','#ffffff']:['#79543a','#553926','#997454'])[k%3];
-  c.beginPath();c.arc(64+r*Math.cos(a),64+r*Math.sin(a),1+rand()*(58-r)*.36,0,7);c.fill()
+// Each panel has an independent canvas mask. The same progress drives a saved job and staff work.
+function grimeTexture(foam,n){
+ const cv=document.createElement('canvas');cv.width=cv.height=192;
+ const c=cv.getContext('2d');
+ let seed=421+n*123+(foam?71:0);
+ const rnd=()=>((seed=seed*16807%2147483647)/2147483647);
+ if(!c.createImageData)return cv;
+ const layer=c.createImageData(192,192),a=layer.data;
+ const cells=Array.from({length:4096},rnd);
+ function noise(x,y){
+  let i=Math.floor(x),k=Math.floor(y),u=x-i,v=y-k;
+  u=u*u*(3-2*u);v=v*v*(3-2*v);
+  const j=(i+k*64)%4000;
+  return (cells[j]*(1-u)+cells[j+1]*u)*(1-v)+(cells[j+64]*(1-u)+cells[j+65]*u)*v
  }
- const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
- return new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,alphaTest:.25})
+ for(let y=0;y<192;y++)for(let x=0;x<192;x++){
+  const u=(x-96)/92,v=(y-96)/92,j=4*(x+y*192);
+  const blot=noise(x*.034,y*.04)*.55+noise(x*.085,y*.115)*.27+noise(x*.216,y*.237)*.18;
+  const drip=noise(x*.135,y*.014),grain=rnd();
+  const edge=1-Math.pow(Math.abs(u),3.7)-Math.pow(Math.abs(v),3.7);
+  const cover=Math.min(1,Math.max(0,(edge-.54+blot*.84+drip*.18)*3.1));
+  const color=foam?174+blot*65+grain*21:46+blot*61+grain*37;
+  a[j]=color;a[j+1]=foam?color+12:color*.725;a[j+2]=foam?color+23:color*.45;
+  a[j+3]=cover*(foam?162+96*blot:Math.min(248,Math.max(0,(blot*.67+drip*.22+grain*.19-.27)*610)))
+ }
+ c.putImageData(layer,0,0);
+ for(let i=0;i<330;i++){
+  const x=10+rnd()*172,y=12+rnd()*151;
+  c.beginPath();c.arc(x,y,.23+rnd()**3*2.7,0,Math.PI*2);
+  if(foam){c.strokeStyle='#ffffffae';c.lineWidth=.68;c.stroke()}
+  else{c.fillStyle=i%3?'#3e2d2099':'#bb926b99';c.fill()}
+  if(i<31){c.fillStyle=foam?'#ffffff65':'#4c341f68';c.fillRect(x,y,1+rnd()*2,rnd()*22)}
+ }
+ return cv
 }
-const muddy=stainTexture(false),soapy=stainTexture(true);
+const mudMaps=[],foamMaps=[];
+for(let n=0;n<4;n++){mudMaps.push(grimeTexture(false,n));foamMaps.push(grimeTexture(true,n))}
+function refreshPanel(mesh,remaining=1,uv=null){
+ const {ctx,pattern}=mesh.userData;
+ if(!ctx.createRadialGradient||!mesh.material.map)return;
+ const x=uv?96+uv.x*192:96,y=uv?96-uv.y*192:96;
+ const fresh=remaining===1;
+ if(fresh){
+  ctx.clearRect(0,0,192,192);
+  ctx.drawImage(phase==='rinse'?foamMaps[pattern]:mudMaps[pattern],0,0)
+ }else{
+  const amt=1-remaining;
+  const radius=26+amt*156;
+  const mask=ctx.createRadialGradient(x,y,0,x,y,radius);
+  mask.addColorStop(0,'#000');mask.addColorStop(.52,'#000b');mask.addColorStop(1,'#0000');
+  ctx.globalCompositeOperation='destination-out';ctx.fillStyle=mask;ctx.fillRect(0,0,192,192);
+  if(amt>.51){ctx.globalAlpha=(amt-.51)*1.8;ctx.fillStyle='#000';ctx.fillRect(0,0,192,192);ctx.globalAlpha=1}
+  ctx.globalCompositeOperation='source-over';
+  if(phase==='foam'){
+   const {pad}=mesh.userData,pc=pad.getContext('2d');
+   pc.clearRect(0,0,192,192);pc.drawImage(foamMaps[pattern],0,0);
+   if(remaining>0){
+    pc.globalCompositeOperation='destination-in';pc.fillStyle=mask;pc.fillRect(0,0,192,192);pc.globalCompositeOperation='source-over'
+   }else ctx.clearRect(0,0,192,192);
+   ctx.drawImage(pad,0,0)
+  }
+ }
+ ctx.clearRect(0,0,192,2);ctx.clearRect(0,190,192,2);ctx.clearRect(0,0,2,192);ctx.clearRect(190,0,2,192);
+ mesh.material.map.needsUpdate=true
+}
 function spot(area,x,y,z,width,height,ry=0,rx=0,kind='body'){
  const a=obj(auto,white,x,y,z,width,height,1,new T.PlaneGeometry(1,1));
- a.rotation.set(rx,ry,0,'YXZ');a.material=muddy;a.castShadow=false;
- a.userData={area,kind,radius:Math.min(.4,width*.51),normal:new T.Vector3(Math.sin(ry)*Math.cos(rx),-Math.sin(rx),Math.cos(ry)*Math.cos(rx))};
+ a.rotation.set(rx,ry,0,'YXZ');const cv=document.createElement('canvas'),pad=document.createElement('canvas');cv.width=cv.height=pad.width=pad.height=192;
+ const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter;
+ a.material=new T.MeshBasicMaterial({map,transparent:true,side:T.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});a.castShadow=false;
+ a.userData={ctx:cv.getContext('2d'),pad,pattern:dirt.length%4,area,kind,radius:Math.min(.4,width*.51),normal:new T.Vector3(Math.sin(ry)*Math.cos(rx),-Math.sin(rx),Math.cos(ry)*Math.cos(rx))};
  dirt.push(a)
 }
 for(let j of [-1,1]){
@@ -83,35 +218,35 @@ for(let j of [-1,1]){
 }
 let queue=[];
 function storeJob(){
- s.pending={index:s.orders-1,phase,left:targets.map(m=>m.left)}
+ s.pending={index:s.orders-1,model:regularCars.indexOf(ticket),phase,left:targets.map(m=>m.left)}
 }
 function restoreJob(){
  if(!s.pending||s.stage<4||s.failed)return;
- const {index,phase:step,left}=s.pending;
- s.orders=index;arrive(0);
+ const {index,model,phase:step,left}=s.pending;
+ s.orders=index;arrive(0,model??modelOrder[index%12]);
  while(phase!==step&&queue.length)nextPhase();
  auto.visible=true;auto.position.set(0,0,-.67);auto.rotation.y=0;
  const g=guests[0];g.state='ready';g.exit=1;g.hero.visible=true;g.hero.position.set(2.18,0,-.81);
  targets.forEach(({mesh},i)=>{
   const v=left[i]??1;targets[i].left=v;
-  if(!v){if(phase==='foam')mesh.material=soapy;else if(!polishing)mesh.visible=false}
+  if(!polishing){refreshPanel(mesh,v);if(!v&&phase!=='foam')mesh.visible=false}
   if(polishing)mesh.material.color.set(0x837652).lerp(new T.Color(0xfff9dc),1-v)
  });
- storeJob();save()
+ progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);storeJob();save()
 }
 function startDetail(){
  job=services[s.orders++%services.length];queue=job.slice(1);
  selectVehicle(regularCars.indexOf(ticket));
  driverDoor.rotation.y=0;
- nextPhase();storeJob();toast(ticket.name+' · '+job[0]);save()
+ nextPhase();storeJob();toast(ticket.name+' · '+(ticket.special?'★ 10 000 ₽':job[0]));save()
 }
 function nextPhase(){
  phase=queue.shift();polishing=phase==='lamps';progress=0;
  dirt.forEach(m=>{
   m.visible=phase==='rinse'||phase==='foam'||m.userData.kind===phase;
-  m.material=phase==='rinse'?soapy:muddy
+  if(m.visible)refreshPanel(m)
  });
- jet.children.forEach(o=>o.material.color.set(phase==='foam'?0xffffff:0x76ceff));
+
  lights.forEach((m,i)=>{m.userData.area=i?'правая фара':'левая фара';m.material.color.set(polishing?0x837652:0xfff9dc);m.material.emissive.setHex(polishing?0:0x514b34)});
  targets=(polishing?lights:dirt.filter(m=>m.visible)).map(mesh=>({mesh,left:1}))
 }
@@ -121,7 +256,7 @@ function detailPrompt(){
  let hint=left.find(t=>t.mesh===targets[aim]?.mesh)||left[0];
  return [ticket.name+' · '+phaseNames[phase]+' '+(targets.length-left.length)+'/'+targets.length+(s.workers?' · мастер работает':''),(touchInput.active?'Пальцем':'ЛКМ')+' · '+(hint?.mesh.userData.area||'')+' · обойди авто',useTool]
 }
-function workAt(i,amount){
+function workAt(i,amount,uv=null){
  const target=targets[i];if(!target?.left||guests[0].state!=='ready')return;
  if(phase==='foam'&&target.left===1){
   if(s.foam<.12)return;
@@ -131,9 +266,9 @@ function workAt(i,amount){
  if(polishing){
   target.mesh.material.color.set(0x837652).lerp(new T.Color(0xfff9dc),1-target.left);
   if(!target.left)target.mesh.material.emissive.setHex(0x807e6b)
- }else if(!target.left){
-  if(phase==='foam')target.mesh.material=soapy;
-  else target.mesh.visible=false
+ }else{
+  refreshPanel(target.mesh,target.left,uv);
+  if(!target.left&&phase!=='foam')target.mesh.visible=false
  }
  progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);
  if(progress>=100){
@@ -167,14 +302,16 @@ function aimTool(dt,now){
  if(polishing){disc.rotation.y=now*.03;
  if(touchInput.tool)tool.position.set(ndc.x*slope*camera.aspect*.69,ndc.y*slope*.69,-.42)}
  else{
-  jet.visible=true;tip.set(tool.position.x,tool.position.y,-.56);
-  let len=aim<0?3:camera.position.distanceTo(targets[aim].mesh.getWorldPosition(point));
-  jet.children.forEach((m,i)=>{
-   along.set(ndc.x*slope*camera.aspect*len+(rand()-.5)*.11,ndc.y*slope*len+(rand()-.5)*.11,-len);
-   m.position.lerpVectors(tip,along,.5);
-   m.scale.z=tip.distanceTo(along);
-   m.quaternion.setFromUnitVectors(new T.Vector3(0,0,1),along.sub(tip).normalize())
-  })
+  sprayFan(ndc,slope,now)
  }
- if(aim>=0)workAt(aim,dt*(polishing?.85:5.7))
+ if(aim>=0){
+  const m=targets[aim].mesh;
+  let uv=null;
+  if(!polishing){
+   m.getWorldPosition(point);
+   ray.ray.closestPointToPoint(point,tip);uv=m.worldToLocal(tip);
+   uv.x=T.MathUtils.clamp(uv.x,-.4,.4);uv.y=T.MathUtils.clamp(uv.y,-.4,.4)
+  }
+  workAt(aim,dt*(polishing?.85:phase==='foam'?2.36:2.91),uv)
+ }
 }

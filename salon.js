@@ -1,0 +1,149 @@
+'use strict';
+const manicure={active:false,elapsed:0,ink:0,pointer:null};
+const polishes=['#c3214f','#81235a','#895ed7','#268b82','#f38576','#f3abbe'];
+const clients=[
+ ['Лера',0xd88c62,0x522b21,0x489e99],
+ ['Оля',0xffc7a2,0xe8c389,0x795ca9],
+ ['Алина',0x945139,0x292131,0xff8167],
+ ['Маша',0xe8a97e,0x983f28,0x425780],
+ ['Соня',0xb87957,0x302926,0xee72a4]
+];
+const roundDetail=new T.SphereGeometry(1,28,18);
+function oval(parent,color,x,y,z,w,h,d){
+ const m=obj(parent,color,x,y,z,w,h,d,roundDetail);m.castShadow=false;return m
+}
+const bun=oval(guests[1].hero,0x522b21,0,2.17,-.193,.29,.26,.29);
+const specs=group(guests[1].hero,0,1.7,.32);
+for(const j of [-1,1])obj(specs,0x261f2d,j*.155,0,0,1,1,1,new T.TorusGeometry(.117,.014,5,24));
+obj(specs,0x261f2d,0,0,0,.088,.023,.02);
+function styleGuest(g){
+ const index=s.nextClient??0;
+ s.nextClient=(index+1+Math.floor(Math.random()*(clients.length-1)))%clients.length;
+ const [name,skin,hair,shirt]=clients[index],c=g.hero.children;
+ g.persona={name,skin,hair,shirt};
+ g.hero.scale.set(.81+index*.024,.835+(index%3)*.035,.85);
+ for(const m of [c[3],c[4],c[5],bun,c[c.length-4]])m.material=solid8(hair);
+ c[2].material=solid8(skin);c[0].material=solid8(shirt);
+ for(let k of [1,3]){
+  g.limbs[k].children[0].material=solid8(shirt);
+  g.limbs[k].children[1].material=solid8(skin)
+ }
+ bun.visible=index===1||index===3;specs.visible=index===0||index===4;
+ c[c.length-4].scale.y=index%2?.54:1.04;
+ c[c.length-3].visible=index%2===0
+}
+// The hand is in world space on the salon desk. View from the technician's chair.
+const nailDesk=group(scene,6.13,1.13,-1.59);
+nailDesk.visible=false;
+const skinParts=[],tips=[],skinBase=0xf3b892;
+function flesh(...args){const part=oval(nailDesk,skinBase,...args);skinParts.push(part);return part}
+obj(nailDesk,0xf5dadb,0,0,-.013,.61,.009,.693);
+for(const j of [-1,1])obj(nailDesk,0xc18983,j*.277,.005,0,.002,.001,.63);
+const cuff=oval(nailDesk,0x489e99,0,.068,.328,.093,.069,.222);
+flesh(0,.047,.155,.066,.046,.16);
+flesh(0,.045,.02,.096,.045,.124);
+flesh(.066,.041,.002,.056,.037,.072);
+for(let n=0;n<11;n++){
+ const a=n*Math.PI/10;
+ oval(nailDesk,n%2?0xf9efe1:0xd19a48,.069*Math.cos(a),.048+.048*Math.sin(a),.196,.012,.012,.012)
+}
+const nailPositions=[[-.099,-.159,.019],[-.049,-.198,.021],[.005,-.218,.022],[.061,-.19,.021],[.146,-.071,.025]];
+for(let k=0;k<5;k++){
+ const [x,z,r]=nailPositions[k],bx=[-.066,-.032,.006,.048,.077][k],bz=k===4?.04:-.039;
+ const angle=Math.atan2(bx-x,bz-z),length=Math.hypot(bx-x,bz-z);
+ const finger=flesh((x+bx)/2,.035,(z+bz)/2,r*1.14,.026,length*.5+.022);
+ finger.rotation.y=angle;
+ const body=flesh(x,.031,z,r*1.08,.025,.039);body.rotation.y=angle;
+ const nail=oval(nailDesk,0xffdfd5,x,.054,z,r*.846,.006,.027);
+ nail.rotation.y=angle;
+ const gel=oval(nailDesk,0xffffff,x,.055,z,r*.83,.0065,.027);
+ gel.rotation.y=angle;gel.material=new T.MeshStandardMaterial({roughness:.18});
+ const shine=oval(nailDesk,0xffede5,x-r*.37,.061,z,.0015,.0008,.011);
+ shine.rotation.y=angle;
+ tips.push({x,z,r,nail,gel,shine,angle})
+}
+const brush=group(nailDesk);
+cyl(brush,0x2d2330,0,.026,0,.007,.048);
+cyl(brush,0xc69b69,0,.069,0,.007,.055);
+cyl(brush,0x291e34,0,.135,0,.016,.105);
+brush.rotation.z=-.66;brush.rotation.x=-.3;
+const nailCamera=new T.PerspectiveCamera(42,1,.008,100);
+function enterDesk(){
+ const q=manicure,guest=guests[1];
+ if(!guest.persona)styleGuest(guest);
+ Object.assign(q,{active:true,elapsed:0,pointer:null,ink:0,last:null,strokes:[0,0,0,0,0]});
+ q.origin=camera.position.clone();
+ q.hired=crew[1].hero.visible;crew[1].hero.visible=false;
+ q.hidden=[];
+ for(const a of [crate,pipe,puff,tool,jet,guests[1].limbs[1],guests[1].limbs[3],...nails.children.filter(o=>o.isInstancedMesh||o.isMesh&&o.position.y>1.17&&o.position.x>.09&&o.position.x<1.38)]){
+  if(a.visible){a.visible=false;q.hidden.push(a)}
+ }
+ for(const p of skinParts)p.material=solid8(guest.persona.skin);
+ cuff.material=solid8(guest.persona.shirt);
+ nailDesk.visible=true;brush.visible=false;
+ for(const t of tips)t.gel.visible=t.shine.visible=false;
+ sheet.className='manicure';
+ sheet.innerHTML='<div class="nailBar"><b>'+guest.persona.name+' · 4 800 ₽</b><span id="nailCount">0 / 5</span>'+btn('Отойти',closePage,'quit')+'</div>'+
+ '<div class="kit"><p>Веди кистью по ногтю от основания к кончику</p><div>'+polishes.map((color,i)=>btn('<i style="background:'+color+'"></i>',()=>pickPolish(i),'swatch')).join('')+'</div>'+btn('Высушить под УФ-лампой',dryNails,'cure')+'</div><div id="paintArea"></div>';
+ sheet.querySelector('.cure').hidden=true;pickPolish(0);
+ const area=$('paintArea');
+ area.onpointerdown=e=>{
+  if(q.pointer!==null||q.elapsed<.75)return;
+  q.pointer=e.pointerId;area.setPointerCapture?.(q.pointer);paintStroke(e)
+ };
+ area.onpointermove=e=>{if(q.pointer===e.pointerId)paintStroke(e)};
+ area.onpointerup=area.onpointercancel=area.onlostpointercapture=()=>{q.pointer=null;q.last=null;brush.visible=false};
+}
+function pickPolish(i){
+ manicure.ink=i;
+ sheet.querySelectorAll('.swatch').forEach((el,k)=>{el.classList.toggle('picked',i===k);el.setAttribute('aria-label',tr('Лак')+' '+(k+1))})
+}
+function nailFrame(dt){
+ const q=manicure;
+ q.elapsed+=dt;
+ const move=T.MathUtils.clamp(q.elapsed/.83,0,1),t=move*move*(3-2*move);
+ nailCamera.aspect=innerWidth/innerHeight;
+ const fov=2*Math.atan(Math.max(.297,.248/nailCamera.aspect)/.625)*180/Math.PI;
+ nailCamera.fov=camera.fov*(1-t)+fov*t;nailCamera.updateProjectionMatrix();
+ const start=q.origin;
+ nailCamera.position.set(start.x+(6.13-start.x)*t,start.y+(1.786-start.y)*t+.45*Math.sin(Math.PI*t),start.z+(-1.925-start.z)*t);
+ nailCamera.lookAt(6.145,1.18,-1.715);
+ renderer.render(scene,nailCamera)
+}
+function paintStroke(e){
+ e.preventDefault();
+ const q=manicure;
+ ray.setFromCamera({x:e.clientX/innerWidth*2-1,y:1-e.clientY/innerHeight*2},nailCamera);
+ const o=ray.ray.origin,d=ray.ray.direction,k=(1.19-o.y)/d.y;
+ const x=o.x+d.x*k-6.13,z=o.z+d.z*k+1.59;
+ brush.visible=true;brush.position.set(x,.06,z);
+ const last=q.last||{x,z};q.last={x,z};
+ const n=Math.min(80,Math.max(1,Math.ceil(Math.hypot(x-last.x,z-last.z)/.005)));
+ for(let j=1;j<=n;j++)paintAt(last.x+(x-last.x)*j/n,last.z+(z-last.z)*j/n)
+ const count=q.strokes.filter(v=>v===63).length;
+ $('nailCount').textContent=count+' / 5';sheet.querySelector('.cure').hidden=count!==5
+}
+function paintAt(x,z){
+ const q=manicure;
+ tips.forEach((v,i)=>{
+  const cos=Math.cos(v.angle),sin=Math.sin(v.angle),dx=x-v.x,dz=z-v.z;
+  const u=dx*cos-dz*sin,l=dx*sin+dz*cos;
+  if(Math.abs(u)>v.r+.004||Math.abs(l)>.036)return;
+  const row=T.MathUtils.clamp(Math.floor((.027-l)/.009),0,5);
+  q.strokes[i]|=1<<row;
+  const fraction=q.strokes[i].toString(2).split('1').length-1;
+  const f=fraction/6;
+  v.gel.visible=true;v.gel.material.color.set(polishes[q.ink]);v.gel.scale.z=.027*f;
+  const offset=(row<3?1:-1)*.024*(1-f);
+  v.gel.position.set(v.x+sin*offset,.057,v.z+cos*offset);v.shine.visible=f===1
+ })
+}
+function dryNails(){
+ if(!manicure.active||!s.polish||manicure.strokes.some(x=>x!==63))return;
+ s.polish--;finish(1,4800,'Ногти огонь. Пока сушила, мне ещё и фары протёрли.')
+}
+function leaveDesk(){
+ manicure.active=nailDesk.visible=false;crew[1].hero.visible=manicure.hired;
+ for(const m of manicure.hidden)m.visible=true;
+ sheet.className='';manicure.pointer=null;lastHint=''
+}

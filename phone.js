@@ -58,7 +58,7 @@ function btn(text,fn,cls='row'){
 sheet.onclick=e=>{let b=e.target.closest('button[data-n]');if(b)handlers[b.dataset.n]?.()};
 const go=(title,id,cls)=>btn(title,()=>openPage(id),cls);
 function closePage(){
- if(s.stage<2||s.failed)return;lastHint="";
+ if(s.stage<2||s.failed)return;if(manicure.active)leaveDesk();if(page==="victory")s.showWin=false;lastHint="";
  $('veil').hidden=true;$('hud').hidden=false;sheet.innerHTML='';sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');keys.clear();sync()
 }
 function buy(label,cost,apply,app='store'){
@@ -91,21 +91,10 @@ function chat(i){
  btn('Отправить сообщение',()=>{s.chats.push(i);save();openPage(i)},'primary'))
 }
 const apps=[
- ['stats','Статистика','#062e51','#13aaac','M4 20V9M10 20V4M16 20V12M22 20H2'],
- ['bank','Банк','#a53b20','#ff9d67','M5 8h14a2 2 0 0 1 2 2v8H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h13M16 13h2'],
- ['store','Склад','#006ac9','#54bdff','M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9M8 6l8 4'],
- ['hh','Найм','#bc3049','#ff7a91','M12 12a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM5 20v-1a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v1M18 7a2.5 2.5 0 0 1 0 5'],
- ['maps','МКарты','#007b71','#62cfad','M12 21s6-5.3 6-10a6 6 0 0 0-12 0c0 4.7 6 10 6 10zM12 13a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'],
- ['shop','ЗОНЗОН','#5642c8','#a78bff','M5 9h14l1 12H4L5 9zM9 10V7a3 3 0 0 1 6 0v3'],
- ['tax','Налог','#8e5c00','#dfad42','M6 4h12v17l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6M9 16h3'],
- ['guide','Помощь','#eb6a10','#ffb745','M9 8a3 3 0 1 1 4 3c-1 .6-1 1-1 2M12 16v.2M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0'],
- ['settings','Настройки','#354050','#a7b3bd','M4 6h16M4 12h16M4 18h16M8 4v4M16 10v4M10 16v4'],
- ['ads','Объявы','#ad3266','#ff81ad','M4 11l8-6 8 6v9h-5v-6H9v6H4z']
+ ['stats','Статистика'],['bank','Банк'],['store','Склад'],['hh','Найм'],['maps','МКарты'],['shop','ЗОНЗОН'],
+ ['music','Музыка'],['tax','Налог'],['guide','Помощь'],['settings','Настройки'],['ads','Объявы']
 ];
 const duoIcon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
-function appIcon([,name,dark,light,path]){
- return '<span class="duo-icon" style="--dark:'+dark+';--light:'+light+'">'+duoIcon(path)+'</span><span>'+name+'</span>'
-}
 let showAllNotes=false;
 function home(){
  const appTile=a=>go(appIcon(a),a[0],'duo-app');
@@ -186,16 +175,7 @@ function recruitment(){
  '</div><p class="duo-note">В телефоне игровое время на паузе.</p>'
 }
 function garageMap(){
- const spot=(x,z)=>[130+x*7.9,68+z*8];
- const [px,py]=spot(s.x,s.z);
- const map='<svg viewBox="0 0 390 216" role="img" aria-label="Карта района">'+
- '<rect width="390" height="216" fill="#cfe2c9"/><rect y="84" width="390" height="103" fill="#ede9df"/><path stroke="#8895a4" stroke-width="46" d="M0 138H390"/><path stroke="white" stroke-width="2" stroke-dasharray="14 8" d="M0 138H390"/>'+
- '<path stroke="white" stroke-width="19" stroke-dasharray="4 4" d="M225 116V162"/>'+
- names.map((name,i)=>'<rect x="'+(101+i*63)+'" y="21" width="58" height="63" rx="4" fill="'+(s.stage>=[2,5,8][i]?['#127679','#ad335c','#c56420'][i]:'#77848b')+'"/><text fill="white" font-size="16" x="'+(121+i*63)+'" y="58">0'+(i+1)+'</text>').join('')+
- '<rect x="136" y="186" width="51" height="28" rx="4" fill="#df6c35"/><text x="152" y="206" fill="white">04</text>'+
- (s.stage>=4&&(s.parcel||s.deliveryDay!==dayNumber())?'<path d="M130 90 H225 V178 H162 V189" fill="none" stroke="#cf5826" stroke-width="3" stroke-dasharray="6 4"/><circle cx="'+(s.parcel?130:162)+'" cy="'+(s.parcel?90:182)+'" r="6" fill="#ff9931" stroke="white" stroke-width="2"/>':'')+
- '<circle cx="'+px+'" cy="'+py+'" r="13" fill="#1559ef44"/><circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg>';
- return '<div class="duo-map-grid"><div><div class="duo-map">'+map+'</div><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 Посылки</p><p>Синяя точка · ты здесь</p>'+(s.stage<4?'':'<p class="route">'+(s.parcel?'Отнеси 5 л пены к воротам 01 и нажми «Принять доставку».':s.deliveryDay===dayNumber()?'Пена из киоска получена · ещё завтра':'Раз в день в киоске 04 дают 5 л пены. Перейди по зебре, поверни налево и забери коробку. Вернись к воротам 01.')+'</p>')+'</div><article class="duo-rating"><small>РЕЙТИНГ</small><strong>'+s.rating.toFixed(1)+' <span>/ 5</span></strong><p>Чем выше рейтинг, тем быстрее приходят гости.</p><hr><h3>Отзывы</h3>'+
+ return '<div class="duo-map-grid">'+orderMap()+'<article class="duo-rating"><small>РЕЙТИНГ</small><strong>'+s.rating.toFixed(1)+' <span>/ 5</span></strong><p>Чем выше рейтинг, тем быстрее приходят гости.</p><hr><h3>Отзывы</h3>'+
  (s.reviews.map(m=>'<p>'+escapeHTML(m)+'</p>').join('')||'<p>Пока отзывов нет.</p>')+'</article></div>'
 }
 function report(){
@@ -207,19 +187,6 @@ function report(){
  a.log.map(r=>'<p><b>'+(r.value>0?'+':'')+rub(r.value)+'</b>Д'+r.day+' · '+escapeHTML(r.label)+'</p>').join('')
 }
 function cardPic(id){return '<img class="cardpic" src="goods/'+id+'.webp" alt="">'}
-function storefront(){
- if(s.stage<4)return '<div class="duo-person"><h3>Товары для гаража</h3><p>Сначала открой детейлинг.</p></div>';
- const product=(id,n,sub,action)=>'<article class="product">'+cardPic(id)+'<div><h3>'+n+'</h3><p>'+sub+'</p>'+action+'</div></article>';
- const tabs='<div class="pills">'+names.map((n,i)=>btn('0'+(i+1)+' '+n,()=>{shopRoom=i;openPage('shop')},shopRoom===i?'chosen':'')).join('')+'</div>';
- if(s.stage<[4,5,8][shopRoom])return tabs+'<p>Сначала арендуй этот бокс в «Объявах».</p>';
- const front=tabs+'<h3>Мебель и свет</h3><div class="duo-shop-grid">';
- const end='</div><h3>Отделка</h3>'+decorShop(shopRoom);
- if(shopRoom)return front+furniture.map(([title,cost,room],i)=>{
-  return room!==shopRoom?'':product('furn'+i,title,['Мягкая обивка','Три полки','Дуб и сталь','Три секции'][i],s.furn[i]?'<p>✓ Установлено</p>':buy('Купить',cost,()=>s.furn[i]=true,'shop'))
- }).join('')+end;
- return front+product('sofa','Диван','Меньше жалоб',s.sofa?'<p>✓ Установлен</p>':buy('Купить диван',4000,()=>s.sofa=true,'shop'))+
- product('neon','Неон','+500 ₽ за авто',s.neon?'<p>✓ Установлен</p>':buy('Купить неон',6000,()=>s.neon=true,'shop'))+end
-}
 function appBody(id){
  switch(id){
  case 'home':return home();
@@ -232,7 +199,8 @@ function appBody(id){
  case 'store':return store();
  case 'maps':return garageMap();
  case 'hh':return recruitment();
- case 'shop':return storefront();
+ case 'shop':return catalog();
+ case 'music':return musicPanel();
  case 'tax':return '<article class="duo-receipt"><small>СЧЁТ · ГСК «РЖАВЫЙ БОЛТ»</small><hr><p>К оплате</p><strong>'+rub(s.tax)+'</strong><p>Уплачено '+rub(s.paid)+'</p><p>Сегодня заработано '+rub(s.daily)+'</p><p>В полночь · 8% выручки за день</p><p>Прогноз '+rub(taxEstimate())+'</p>'+(s.lastBill?'<p>День '+s.lastBill.day+' · начислено '+rub(s.lastBill.amount)+'</p>':'')+'<hr>'+
  btn('<span>Автооплата</span><span class="duo-switch'+(s.auto?' on':'')+'">'+(s.auto?'Вкл.':'Выкл.')+'</span>',()=>{s.auto=!s.auto;save();openPage(id)},'row duo-autopay')+
  (s.tax?btn('Оплатить',()=>{payTax();openPage(id)},'primary'):'')+'</article>';
@@ -247,6 +215,7 @@ function openPage(id){
 }
 function drawPage(id){
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
+ if(id==='victory'){sheet.innerHTML=winScreen();return}
  if(id==='failed'){
   sheet.innerHTML='<small>BOLT BANK</small><h2>Банкротство</h2><p>Срок кредита истёк. На счёте '+rub(s.cash)+' · долг '+rub(s.loan.left)+'</p><p>Выполнено заказов · '+s.jobs+'</p>'+btn('Начать заново',reset,'primary');return
  }
@@ -257,11 +226,13 @@ function drawPage(id){
  if(id==='clean'||id==='ready'){
  sheet.innerHTML=id==='clean'?'<small>УБОРКА · 5 ИЗ 5</small><h2>Открыть детейлинг?</h2><p>Осталось купить оборудование через приложение «Склад».</p>'+go('Открыть Склад · 22 000 ₽','store','primary'):'<h2>Детейлинг открыт!</h2><p>Прими клиента у ворот. На телефоне проводи пальцем по машине. Обойди кузов, нанеси пену и смой её водой. Крыша видна сбоку. На компьютере используй E и левую кнопку мыши. Esc вернёт курсор.</p>'+btn('В гараж',closePage,'primary');return
  }
- if(['nail','mix'].includes(id)){sheet.innerHTML=serviceUI(id);return}
+ if(id==='nail'){enterDesk();return}
+ if(id==='mix'){sheet.innerHTML=serviceUI();return}
  renderPhone(id)
 }
 let wide=false,back=false;
 const duoMeta={
+ music:['DUO FM','Фоновый звук'],
  stats:['ОТЧЁТЫ','Доходы от заказов и расходы'],
  home:['ГСК «РЖАВЫЙ БОЛТ»','Рабочий экран телефона'],
  bank:['ФИНАНСЫ','Кредиты и погашение'],
@@ -323,23 +294,16 @@ function startService(i){
  openPage(i===1?'nail':'mix')
 }
 function finish(i,amount,msg){depart(i);earn(amount,msg,i);closePage()}
-function serviceUI(id){
+function serviceUI(){
+ const id='mix';
  let q=service,out='';
- if(id==='nail'){
- out='<h2>Маникюр · 4 800 ₽</h2><p>«Хочу как у начальницы, только дороже». Выбери лак и покрась все пять ногтей.</p><div id="fingers">'+[85,128,150,134,106].map((h,i)=>btn('<span class="nail" style="background:'+ (q.done[i]||'#fff3ef')+'"></span><style>#fingers button:nth-child('+(i+1)+'){height:'+h+'px}</style>',()=>{
- q.done[i]=q.paint;
- openPage(id)
- },'')).join('')+'</div><div class="palette">'+['#de367c','#8d59ee','#00af9c','#ff795d','#323241'].map(c=>btn('<span style="display:block;width:19px;height:19px;background:'+c+';border-radius:50%;outline:'+(q.paint===c?'3px solid white':'none')+'"></span>',()=>{q.paint=c;openPage(id)},'')).join('')+'</div>'
- if(q.done.filter(Boolean).length===5)out+=btn('Высушить под УФ-лампой',()=>{s.polish--;finish(1,4800,'Ногти огонь. Пока сушила, мне ещё и фары протёрли.')},'primary')
- }else{
  out='<h2>Кальянная</h2><p>'+hookahFlavors[q.want].req+'</p>';
  if(q.pick==null)out+=hookahFlavors.map((v,i)=>btn(v.name,()=>{q.pick=i;openPage(id)})).join('');
  else if(!(q.coals>=3))out+='<p>Переложи три уголька щипцами на чашу.</p>'+[1,2,3].map(n=>btn(q['coal'+n]?'✓ На чаше':'◈  Уголь '+n,()=>{if(!q['coal'+n]){q['coal'+n]=true;q.coals=(q.coals||0)+1;openPage(id)}})).join('')
  else out+='<b>'+hookahFlavors[q.pick].name+'</b><p>Прогрев · цель 65–95%</p><progress max="100" value="'+q.heat+'"></progress>'+btn('Раздуть угли · '+q.heat+'%',()=>{q.heat+=18;if(q.heat>95){q.heat=25;toast('Перегрев! Сброс до 25%')}openPage(id)})+(q.smoke===100?btn('Подать гостю',()=>{s.coals--;finish(2,q.pick===q.want?6500:4200,q.pick===q.want?'Микс шикарный. Аромат шин в подарок.':'Вкус перепутали!')},'primary'):q.heat>=65?btn('Раскурить · '+q.smoke+'%',()=>{
  q.smoke+=35;if(q.smoke>=100)q.smoke=100;openPage(id)
  },'primary'):'')
- }
  return out+btn('Отойти',closePage)
 }
-document.documentElement.lang=s.lang;document.title=tr("Гаражный магнат • Ржавый Болт");restoreJob();sync();if(s.failed)openPage("failed");else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
+document.documentElement.lang=s.lang;document.title=tr("Гаражный магнат • Ржавый Болт");restoreJob();sync();checkVictory();if(s.failed)openPage("failed");else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
 

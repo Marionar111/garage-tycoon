@@ -13,10 +13,11 @@ const profiles=[
  [.917,2.365,2.32,1.408,.339,1.014,1.443,-.022,-.975,-1.92],
  [.908,2.337,2.294,1.42,.335,.975,1.424,.062,-.984,-1.777],
  [.899,2.128,2.105,1.31,.33,1.014,1.441,.072,-1.464,-2.013],
- [.905,2.264,2.25,1.34,.372,1.075,1.704,.182,-1.732,-2.164]
+ [.905,2.264,2.25,1.34,.372,1.075,1.704,.182,-1.732,-2.164],
+ [.789,1.785,1.729,1.147,.306,.976,1.536,.112,-1.215,-1.657]
 ];
-const modelOrder=[0,8,2,9,1,3,10,5,11,7,4,6];
-const plates=['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52','К 171 АМ  16','Т 412 АВ  77','Е 009 РТ  63','О 004 КУ  52','Е 070 ВК  77','В 330 ХТ  16','Т 007 СМ  78','О 444 ВР  54'];
+const modelOrder=[0,8,2,9,1,3,10,5,11,7,4,6,12];
+const plates=['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52','К 171 АМ  16','Т 412 АВ  77','Е 009 РТ  63','О 004 КУ  52','Е 070 ВК  77','В 330 ХТ  16','Т 007 СМ  78','О 444 ВР  54','М 010 АТ  16'];
 const coachwork=new Map();
 function enamel(color,windowPane=false){
  const mat=new T.MeshStandardMaterial({color,roughness:windowPane?.19:.31,metalness:.27,side:T.DoubleSide});
@@ -244,7 +245,7 @@ function contactShadow(w,len){
  return shade
 }
 function addFascia(a,i,lamps,paint,nose,lite){
- const [w,F,R,ax,r,b,h,fore,aft]=profiles[i],classic=[0,1,3,5,7].includes(i),sport=i>=8,roundLamp=[0,1,5].includes(i);
+ const [w,F,R,ax,r,b,h,fore,aft]=profiles[i],classic=[0,1,3,5,7].includes(i),sport=i>=8,roundLamp=[0,1,5,12].includes(i);
  const y=nose-.143,front=F+.024,steel=0xb9c2c8;
  const box=(c,x,Y,z,dx,dy,dz)=>obj(a,c,x,Y,z,dx,dy,dz);
  const shade=(c,x,Y,z,dx,dy,dz)=>{const m=box(c,x,Y,z,dx,dy,dz);m.material=paint;return m};
@@ -286,7 +287,12 @@ function addFascia(a,i,lamps,paint,nose,lite){
   const deep=i===8||i===11;
   strip(0x0c131a,[[-.56,.252,.283],[-.37,.243,deep?y+.075:.46],[.37,.243,deep?y+.075:.46],[.56,.252,.283]],front+.011);
   for(let k=0;k<(deep?10:4);k++)box(0x404853,0,.27+.039*k,front+.021,.996-.038*k,.015,.013);
-  if(i===8){
+  if(i===12){
+   const smile=[];
+   for(let k=-8;k<=8;k++)smile.push(new T.Vector3(k*.041,.44+.084*(k/8)**2,F+.046));
+   obj(a,trim8,0,0,0,1,1,1,new T.TubeGeometry(new T.CatmullRomCurve3(smile),20,.023,6));
+   obj(a,steel,0,y,front+.017,1,1,1,new T.TorusGeometry(.051,.009,5,24));
+  }else if(i===8){
    for(const j of [-1,1]){
     strip(chrome8,[[j*.304,y-.034,y],[j*.50,y-.045,y-.01],[j*.755,y+.044,y+.069]],front+.041);
     strip(trim8,[[j*.436,.267,.319],[j*.656,.213,.233],[j*.775,.234,.246]],front+.037)
@@ -314,7 +320,14 @@ function addFascia(a,i,lamps,paint,nose,lite){
   if(roundLamp){
    let head=new T.MeshStandardMaterial({color:white});
    for(const offset of i===0?[-.099,.099]:[0]){
-    const radius=i===0?.084:.109;
+    const radius=i===0?.084:i===12?.145:.109;
+    if(i===12){
+     for(let lash=0;lash<6;lash++){
+      const u=(lash-2.5)*.047,base=Math.sqrt(radius*radius-u*u);
+      const points=[[0,0,0],[.019,.051,.035],[.058,.09,.067],[.084,.111,.075]].map(([x,Y,d])=>new T.Vector3(cx+j*(u+x),y+base+Y,z+d));
+      obj(a,0x211323,0,0,0,1,1,1,new T.TubeGeometry(new T.CatmullRomCurve3(points),8,.012,5))
+     }
+    }
     const ring=obj(a,steel,cx+offset,y,z,1,1,1,new T.TorusGeometry(radius+.007,.011,7,30));
     const bulb=cyl(a,white,cx+offset,y,z,radius,.022);bulb.rotation.x=Math.PI/2;bulb.material=head;
     if(offset<=0)lamps.push(bulb);
@@ -372,7 +385,7 @@ function addFascia(a,i,lamps,paint,nose,lite){
  if(!lite){
   sign(a,plates[i],0,classic?.382:.419,F+.157,.513,.113,'#f8f6ec','#101318');
   sign(a,plates[i],0,.537,-R-.093,.513,.113,'#f8f6ec','#101318').rotation.y=Math.PI;
-  sign(a,['В А З','НИВА','LADA','Г А З','LARGUS','АЗЛК','ВАЗ','ЖИГУЛИ','TOYOTA','BMW','GTI','SUBARU'][i],0,.824,-R-.053,.254,.069,'#202632','#d5dce0').rotation.y=Math.PI;
+  sign(a,['В А З','НИВА','LADA','Г А З','LARGUS','АЗЛК','ВАЗ','ЖИГУЛИ','TOYOTA','BMW','GTI','SUBARU','MATIZ'][i],0,.824,-R-.053,.254,.069,'#202632','#d5dce0').rotation.y=Math.PI;
   box(trim8,0,.405,F+.121,.543,.127,.067);
   if(i===1){
    const spare=obj(a,rubber8,.267,.834,-R-.131,1,1,1,new T.TorusGeometry(.272,.093,10,36));

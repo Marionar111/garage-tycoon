@@ -209,5 +209,5 @@ function detailWorker(dt,t){
  spray.position.set((x+start.x)/2,(q.y+start.y)/2,(z+start.z)/2);
  spray.scale.z=Math.hypot(x-start.x,q.y-start.y,z-start.z);
  spray.lookAt(x,q.y,z);
- workAt(targets.indexOf(g.target),dt*(1+.25*s.skill)*(polishing?.36:1.9))
+ workAt(targets.indexOf(g.target),dt*(s.extras.tools?1.15:1)*(1+.25*s.skill)*(polishing?.36:1.9))
 }

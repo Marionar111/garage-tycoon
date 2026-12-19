@@ -20,7 +20,10 @@ function setVolume(n){s.music=n;lesson.muted=!n;wakeRadio();save()}
 function toggleMusic(){setVolume(s.music?0:35);toast(s.music?'Музыка включена':'Музыка выключена')}
 function radioBeat(){
  const t=audioCtx.currentTime,volume=document.hidden||lesson.mode==='live'?0:s.music/100;
- master.gain.setTargetAtTime(volume,t,.18);
+ if(s.station===2)rainSound(audioCtx);
+ rainBus?.gain.setTargetAtTime(s.station===2?volume*.53:0,t,.17);
+ master.gain.setTargetAtTime(s.station===2?0:volume,t,.18);
+ if(s.station===2)return;
  if(!volume)return;
  if(nextTone<t)nextTone=t+.045;
  function noteAt(key,length,gain,delay=0,type='sine'){
@@ -32,6 +35,12 @@ function radioBeat(){
  }
  while(nextTone<t+.32){
   const n=barStep%8,bar=Math.floor(barStep/8),c=chords[bar%8];
+  if(s.station===1){
+   if(!n)for(const step of [0,3,7,10])noteAt([50,55,48,53][bar%4]+step,4,.063,.045*step);
+   const v=[74,0,81,79,77,0,0,72,71,74,0,79,0,0,0,0,76,0,79,0,83,81,79,0,77,0,76,72,0,0,0,0][barStep%32];
+   if(v){noteAt(v,2.1,.105);noteAt(v+12,1.13,.038,.007);noteAt(v+19,.52,.014,.006)}
+   nextTone+=.445;barStep=(barStep+1)%128;continue
+  }
   if(!n||n===5){
    c.slice(1).forEach((key,i)=>noteAt(key,n?1.8:3.9,n?.036:.069,i*.022));
    noteAt(c[0]+(n?7:0),2.3,.135,0,'triangle')

@@ -100,14 +100,12 @@ for(let i=-15;i<35;i+=2){
 }
 for(let j=0;j<9;j++)obj(scene,white,12,.006,6.11+j*.645,2.75,.012,.34);
 for(let i=-36;i<46;i+=3){
- let h=3+rand()*9;
- obj(scene,[0x948e87,0x788591,0xb77956][Math.floor(rand()*3)],i,h/2,-24-rand()*6,3.5,h,6);
  for(let j=0;j<2;j++){
  let x=i+rand()*2,z=-9-rand()*7,y=2+rand()*4;
  cyl(scene,0x654942,x,.8,z,.18,2);
  for(let k=0;k<3;k++)obj(scene,[0x275958,0x387360,0x608755][k],x,y*(.45+.23*k),z,1.65-k*.29,y*.63,1.65-k*.29,new T.ConeGeometry(1,1,8))
  }}
-for(let x of [-7,24]){
+for(let x of [24]){
  obj(scene,0xae654b,x,2,-2,5,4,8);obj(scene,metal,x,4,-2,5.4,.33,8.4);
  obj(scene,glass,x,1.9,2,4,1.7,.1);
  for(let i=-2;i<=2;i++)obj(scene,white,x+i,1.9,2.1,.06,1.7,.1)
@@ -124,7 +122,8 @@ const regularCars=[
  {name:'Toyota Camry',color:0x31405b,baseReward:5200},
  {name:'BMW 330i',color:0x166d97,baseReward:6100},
  {name:'Volkswagen Golf GTI',color:0xe9e9df,baseReward:4600},
- {name:'Subaru Forester',color:0x30675c,baseReward:5600}
+ {name:'Subaru Forester',color:0x30675c,baseReward:5600},
+ {name:'Daewoo Matiz ♡',color:0xff68ac,baseReward:10000,special:true}
 ];
         const hookahFlavors = [
             { id: 'watermelon', name: '🍉 Ледяной Арбуз + Мята', req: '«Хочу что-то свежее: Ледяной Арбуз + Мята!»' },
@@ -194,7 +193,7 @@ hero.scale.setScalar(.85);return {hero,limbs,x}
 }
 // ГСК
 for(let j=-4;j<8;j++){
- if(j===2)continue;
+ if(j===2||j===0)continue;
  let a=group(scene,j*6,0,17);a.rotation.y=Math.PI;
  obj(a,0xab8063,0,2,0,6,4,4);obj(a,metal,0,4,0,6,.2,4.4);
  obj(a,j%2?dark:teal,0,1.65,2.1,5,3.3,.12);sign(a,'ГСК   /   '+(j+21),0,3.63,2.2,1.6,.41)
@@ -270,7 +269,7 @@ function sync(){
  clearPlayerSpace();
  rooms.forEach(({door,inside},i)=>{door.visible=s.stage<[2,5,8][i];inside.visible=s.stage>=[4,5,8][i]});
  nails.visible=s.stage>=6;lounge.visible=s.stage>=7;sofa.visible=s.sofa;neon.visible=s.neon;
- trophy.visible=s.jobs>=60;syncFurniture();
+ syncExtras();trophy.visible=s.jobs>=60;syncFurniture();
  applyDecor();
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
  $('taxDue').textContent=tr('Налог  '+rub(s.tax));$('cash').textContent=rub(s.cash)+'  ·  ★ '+s.rating.toFixed(1);
@@ -280,8 +279,12 @@ function sync(){
  renderer.shadowMap.needsUpdate=true;save()
 }
 function earn(sum,review,source=0){
- if(source===0&&s.raining)sum=Math.round(sum*1.25);
- sum+=s.neon&&source===0?500:0;s.cash+=sum;s.daily+=sum;s.jobs++;
+ if(source===1&&s.extras.mirror)sum+=400;
+ if(source===3&&s.extras.disco)sum+=800;
+ const exclusive=source===0&&ticket?.special;
+ if(exclusive)sum=10000;
+ if(!exclusive&&source===0&&s.raining)sum=Math.round(sum*1.25);
+ sum+=s.neon&&source===0&&!exclusive?500:0;s.cash+=sum;s.daily+=sum;s.jobs++;
  s.stats.count[source]++;s.stats.sales[source]+=sum;record(['Детейлинг','Маникюр','Кальянная','Джампинг'][source],sum);
  let stars=source===0&&s.sofa?5:3+s.jobs%3;
  s.rating=Math.round((s.rating*3+stars)*2.5)/10;
@@ -291,15 +294,16 @@ function earn(sum,review,source=0){
  if(s.jobs===7&&s.stage===4)note('Объявы · открыт доступ к боксу №2');
  if(s.jobs===30&&s.stage===7)note('Объявы · открыт доступ к боксу №3');
  if(s.jobs===60)note('Цель района выполнена · золотая вывеска!');
- sync()
+ sync();if(source===3)checkVictory()
 }
-function arrive(i){
+function arrive(i,model){
  let g=guests[i];g.work=0;g.state='in';
+ if(i===1)styleGuest(g);
  if(i){enterStreet(g,i===1?6.1:9.9,i===1?-.77:-.34,i===1?-.47:.46);return}
  if(!i){
   g.hero.visible=false;g.state='approach';auto.position.set(39,0,7.23);auto.rotation.y=-Math.PI/2;auto.visible=false;g.speed=0;
   g.walk=[];g.seat=false;g.pause=0;
-  ticket=regularCars[modelOrder[s.orders%regularCars.length]];progress=0;
+  ticket=regularCars[model??modelOrder[s.orders%modelOrder.length]];progress=0;
   startDetail()
  }
 }
@@ -390,7 +394,7 @@ function context(){
  if(z>2.4)return ['Зайди в зал · маникюр слева, кальянная справа'];
  if(i===2&&guests[i].state!=='ready'&&x>=9.3&&z<1.6)return ['Личный перерыв · подойди к правой стене'];
  if(guests[i].state!=='ready')return [i===2&&guests[i].cool>0?'Кальянная · бронь через '+Math.ceil(guests[i].cool)+' с':'Ждём гостя…'];
- return [i===1?'Маникюрный стол':'Кальянная · фруктовые миксы','Обслужить гостя',()=>{
+ return [i===1?'Маникюрный стол · '+(guests[1].persona?.name||''):'Кальянная · фруктовые миксы',i===1?'Сесть за стол':'Обслужить гостя',()=>{
  if(!s[i===1?'polish':'coals']){toast('Пополните запасы');return openPage('store')}
  startService(i)}]
  }
@@ -398,7 +402,10 @@ function context(){
 }
 function valid(x,z){
  if(lesson.mode==='live'&&onMat()&&!onMat(x,z))return false;
- if(x< -15.75||x>31.5||z>14.45||z< -4)return false;
+ if(z>14.45)return Math.abs(x)<2.57&&z<19.17;
+ if(x< -15.75||x>31.5)return false;
+ if(x< -4.55&&x> -15.6&&z<=2.43)return z> -7.43&&Math.hypot(x+10,z+7)>.42&&Math.hypot(x+14,z-2.31)>1&&Math.hypot(x+5,z-2.31)>1;
+ if(z< -4)return false;
  if(z>5.65&&z<12.02){
   if(Math.abs(x-12)>1.21||(crossingBlocked()&&(s.z<=5.65||s.z>=12.02)))return false
  }
@@ -463,7 +470,9 @@ let cameraHeight=1.62,prev=performance.now(),lastHint='';
 function frame(now){
  let dt=Math.min(.09,(now-prev)/1000);prev=now;
  requestAnimationFrame(frame);
- if(document.hidden||(!play()&&!needsFrame))return;
+ if(document.hidden)return;
+ if(manicure.active){nailFrame(dt);return}
+ if(!play()&&!needsFrame)return;
  needsFrame=false;
  if(play()){
  s.yaw+=(down('ArrowLeft')-down('ArrowRight'))*dt*2.15;
@@ -473,8 +482,9 @@ function frame(now){
  if(valid(x,s.z))s.x=x;if(valid(s.x,z))s.z=z;
  walking=a||b?walking+dt*10:0;
  clockTick(dt);if(s.failed)return;
- streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);
+ streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);winterTick(dt,now);orderTick();if(!play())return;
  let [hint,label,fn]=context();action=fn;
+ $('task').classList.toggle('washing',fn===useTool);if(fn===useTool)$('task').style.setProperty('--clean',progress+'%');
  if(hint+label!==lastHint){$('hint').textContent=tr(hint);$('use').hidden=!fn;$('use').textContent=tr(fn===useTool?label:'E   /   '+label);$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}
  }
  s.pitch=Math.max(-1.32,Math.min(1.32,s.pitch));
