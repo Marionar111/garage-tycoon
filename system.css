@@ -174,3 +174,7 @@
 #sheet.duo section.moneyRows{display:block}
 #sheet.duo .moneyRows .cashLine+.cashLine{border-top:1px solid #8794ab40}
 #sheet.duo .moneyRows .cashLine span:first-child{min-width:0;overflow-wrap:anywhere}
+#sheet.duo-bank .loanChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:5px}
+#sheet.duo-bank .loanAmount{margin:0;padding:13px 2px;background:#9af3d5;color:#103d37;border:0;border-radius:11px;font-size:13px;font-weight:800;white-space:nowrap;min-height:44px}
+#sheet.duo-bank .testMoney{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-weight:800}
+#sheet.duo-bank .testMoney small{margin:0;letter-spacing:0;font-size:11px}

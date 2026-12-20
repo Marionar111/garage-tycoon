@@ -428,3 +428,15 @@ for(const icon of manifest.icons){
  assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),icon.sizes)
 }
 console.log('Variable frame times at both walls and install icons passed.');
+const testManifest=JSON.parse(src('test.webmanifest'));
+assert.notEqual(testManifest.id,manifest.id);
+assert.equal(testManifest.start_url,'./?test=1');
+run(`
+{
+ s.loan=null;s.stage=3;openPage('bank');
+ if(sheet.innerHTML.includes('loanAmount'))throw Error('Early loan');
+ s.stage=4;openPage('bank');
+ if(sheet.innerHTML.includes('testMoney')||(sheet.innerHTML.match(/class="loanAmount"/g)||[]).length!==3)throw Error('Loan choices');
+}
+`);
+console.log('Separate launch URLs and bank actions passed.');

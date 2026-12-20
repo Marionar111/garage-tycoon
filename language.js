@@ -742,6 +742,7 @@ const lexicon=`
 В срок банк спишет остаток. Если денег не хватит, бизнес обанкротится и игра закончится.|The bank collects the balance automatically at the deadline. Insufficient funds mean bankruptcy and game over.
 Погасить полностью|Pay in full
 Внести 5 000 ₽|Pay 5,000 ₽
+Новый кредит доступен после погашения текущего.|Repay your current loan before taking out another.
 Кредит на развитие|Business loan
 3 игровых дня · переплата 12% за весь срок|3 game days · 12% total interest
 Вернуть|Repay

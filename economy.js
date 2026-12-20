@@ -10,8 +10,9 @@ function termText(){
  const m=untilDue();
  return Math.floor(m/1440)+' д '+String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
 }
+const loanAmounts=[15000,35000,60000];
 function issueLoan(n){
- if(s.loan||s.failed||s.stage<4||![15000,35000,60000].includes(n))return;
+ if(s.loan||s.failed||s.stage<4||!loanAmounts.includes(n))return;
  s.loan={principal:n,due:s.clock+3*1440,left:amountDue(n),warning:0};
  s.cash+=n;record('Кредит',n);note('Банк · получено '+rub(n));sync();openPage('bank')
 }
@@ -40,13 +41,22 @@ function testCredit(){
 }
 function loanPanel(n=0){
  const l=s.loan;
- let html=accountCard();
- if(testBank&&!n)html+=btn('Начислить +100 000 ₽<small>Тестовое пополнение</small>',testCredit,'row testMoney');
- if(s.stage<4)return html+'<p>Сначала открой детейлинг.</p>';
- if(l)return html+'<article class="duo-grant"><small>К погашению</small><h2>'+rub(l.left)+'</h2><progress max="'+amountDue(l.principal)+'" value="'+(amountDue(l.principal)-l.left)+'"></progress><p>До списания · '+termText()+'</p><p>В срок банк спишет остаток. Если денег не хватит, бизнес обанкротится и игра закончится.</p>'+
- (s.cash>=l.left?btn('Погасить полностью',()=>payLoan(l.left),'primary'):'')+
- (l.left>5000&&s.cash>=5000?btn('Внести 5 000 ₽',()=>payLoan(5000)):'')+'</article>';
- if(!n)return html+'<h3>Кредит на развитие</h3><p>3 игровых дня · переплата 12% за весь срок</p>'+[15000,35000,60000].map(v=>btn(rub(v)+'<small>Вернуть '+rub(amountDue(v))+'</small>',()=>{loanOffer=v;openPage('offer')})).join('');
+ if(!n||l||s.stage<4){
+  const cash=testBank?btn('+100 000 ₽<small>Тестовое пополнение</small>',testCredit,'row testMoney'):'';
+  let credit;
+  if(l){
+   credit='<article class="duo-grant"><small>К погашению</small><h2>'+rub(l.left)+'</h2><progress max="'+amountDue(l.principal)+'" value="'+(amountDue(l.principal)-l.left)+'"></progress><p>До списания · '+termText()+'</p>'+
+    (s.cash>=l.left?btn('Погасить полностью',()=>payLoan(l.left),'primary'):'')+
+    (l.left>5000&&s.cash>=5000?btn('Внести 5 000 ₽',()=>payLoan(5000)):'')+
+    '<p>Новый кредит доступен после погашения текущего.</p><p>В срок банк спишет остаток. Если денег не хватит, бизнес обанкротится и игра закончится.</p></article>'
+  }else if(s.stage<4){
+   credit='<p>Сначала открой детейлинг.</p>'
+  }else{
+   credit='<div class="loanChoices">'+loanAmounts.map(v=>btn(rub(v),()=>{loanOffer=v;openPage('offer')},'loanAmount')).join('')+'</div><p>3 игровых дня · переплата 12% за весь срок</p>'
+  }
+  return accountCard()+cash+'<h3>Кредит на развитие</h3>'+credit+
+   '<div class="moneyRows">'+btn('<span>Налог</span><b>'+rub(s.tax)+' ›</b>',()=>openPage('tax'),'cashLine')+'</div>'
+ }
  return '<article class="duo-grant"><small>Условия кредита</small><h2>'+rub(n)+'</h2><p>Вернуть '+rub(amountDue(n))+' · 3 игровых дня · переплата 12% за весь срок</p><p>В срок банк спишет остаток. Если денег не хватит, бизнес обанкротится и игра закончится.</p>'+btn('Подтвердить кредит',()=>issueLoan(n),'primary')+go('Отмена','bank')+'</article>'
 }
 let loanOffer=0;
@@ -83,9 +93,7 @@ function guide(){
  return '<article class="duo-person"><small>Текущая цель</small><h3>'+goalText()+'</h3><p>WASD · ходить · E · действие · T · телефон · Esc · курсор · Пробел · прыжок</p><p>На телефоне веди пальцем слева для движения, справа для обзора.</p></article><ol class="guide">'+pages.map(x=>'<li>'+x+'</li>').join('')+'</ol>'
 }
 function accountCard(){
- return '<section class="account"><div><b>BOLT / BUSINESS</b><span>•• 2040</span></div><small>Доступный баланс</small><strong>'+rub(s.cash)+'</strong><div><span data-player>'+escapeHTML(s.name)+'</span><b>DUO</b></div></section>'+
- '<div class="moneyRows">'+btn('<span>Налог</span><b>'+rub(s.tax)+' ›</b>',()=>openPage('tax'),'cashLine')+
- (s.loan?'<div class="cashLine"><span>К погашению</span><b>'+rub(s.loan.left)+'</b></div>':'')+'</div>'
+ return '<section class="account"><div><b>BOLT / BUSINESS</b><span>•• 2040</span></div><small>Доступный баланс</small><strong>'+rub(s.cash)+'</strong><div><span data-player>'+escapeHTML(s.name)+'</span><b>DUO</b></div></section>'
 }
 function statement(){
  return '<h3>Последние операции</h3><section class="moneyRows">'+(s.stats.log.map(r=>'<div class="cashLine"><span>'+escapeHTML(r.label)+'<small>День '+r.day+'</small></span><b class="'+(r.value>0?'plus':'')+'">'+(r.value>0?'+':'')+rub(r.value)+'</b></div>').join('')||'<div class="cashLine">Нет операций</div>')+'</section>'
