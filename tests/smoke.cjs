@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Начать поиск/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -209,6 +209,8 @@ function clubClick(label){
 s.cash=700000;openPage('club');if(page!=='ads')throw Error('Locked');
 clubClick('Снять бокс №4');
 if(page!=='club'||s.cash!==545000||!valid(26,1)||valid(23,2.1))throw Error('Rent');
+if(s.sweep?.room!==3||sheet.innerHTML.includes('Компьютер №1'))throw Error('Dirty club');
+piles.filter(p=>p.a.visible).forEach(clearPile);openPage('club');
 clubClick('Компьютер №1');
 if(hasSeat(1)||club.vip||!hasSeat(0))throw Error('Early upgrade');
 closePage();s.x=26.25;s.z=1.1;
@@ -348,3 +350,32 @@ run(`
 }
 `);
 console.log('Staff dialogue, reception, silent payment, manual alerts and shared PS5 session passed.');
+run(`
+{
+ s.stage=5;club.open=false;beginCleanup(1);sync();
+ if(!s.sweep||piles.filter(p=>p.a.visible).length!==4||store().includes(steps[5][0]))throw Error('Dirty salon');
+ piles.filter(p=>p.a.visible).forEach(clearPile);
+ if(!store().includes(steps[5][0]))throw Error('Salon still locked');
+ s.raining=true;weatherChange(0);if(!s.blizzard)throw Error('No storm');
+ s.raining=false;weatherChange();
+ if(s.drifts.length!==4||yardWorkAction(0,13))throw Error('Storm footprint');
+ for(const k of [...s.drifts])yardWorkAction(drifts[k].position.x,4)[2]();
+ if(s.drifts.length)throw Error('Snow left');
+ s.stage=8;beginCleanup(2);sync();installGym();
+ if(gym.visible||onMat(16,1))throw Error('Gym too early');
+ piles.filter(p=>p.a.visible).forEach(clearPile);
+ if(gym.visible||!store().includes('Установить 7'))throw Error('Gym not empty');
+ installGym();if(!gym.visible||!onMat(16,1))throw Error('Gym missing');
+ s.x=-10;s.z=.86;s.cash=3000;district.round=null;audioCtx=null;
+ for(const [me,them,delta] of [[0,2,-1000],[1,1,0],[3,0,1000]]){
+  const before=s.cash;placeRival(0);rival.id=0;rival.state='offer';shot.mode='idle';acceptMatch();acceptMatch();
+  if(s.cash!==before-1000)throw Error('Stake');
+  for(let i=0;i<3;i++){
+   shot.score=i<me;nextTurn();s.duel.hit=i<them;
+   rivalThrow(2)
+  }
+  if(s.duel||s.cash!==before+delta)throw Error('Match settlement')
+ }
+}
+`);
+console.log('New leases, empty gym, blizzard footprint, stakes, tie and both payouts passed.');

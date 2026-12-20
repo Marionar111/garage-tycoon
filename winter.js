@@ -189,10 +189,11 @@ function courtAction(x,z){
  if(!onCourt(x,z))return null;
  if(carrying())return ['Сначала отнеси коробку в гараж'];
  if(shot.mode==='flying'||shot.mode==='return')return [shot.score?'Попадание!':'Бросок…'];
+ if(s.duel?.turn||s.duel&&rival.walk.length)return [scoreLine()+' · '+rival.persona.name];
  const playing=roundPrompt();if(playing)return playing;
- if(shot.mode==='idle')return ['Баскетбол · '+s.baskets+'/'+s.shots,'Взять мяч',()=>{shot.mode='held';shot.streak=0}];
+ if(shot.mode==='idle')return [s.duel?scoreLine():'Баскетбол · '+s.baskets+'/'+s.shots,'Взять мяч',()=>{shot.mode='held';shot.streak=0}];
  if(z<basket.z+.9||rangeToRim()<1.8)return ['Отойди от кольца'];
- const line=rangeToRim().toFixed(1)+' м · '+s.baskets+'/'+s.shots+(shot.streak?' · ×'+shot.streak:'');
+ const line=s.duel?scoreLine():rangeToRim().toFixed(1)+' м · '+s.baskets+'/'+s.shots+(shot.streak?' · ×'+shot.streak:'');
  if(shot.mode==='aim')return [line,'Отпусти в зелёной зоне',chargeShot];
  return [line,touchInput.active?'Удерживай для броска':'Удерживай E',chargeShot]
 }
@@ -245,6 +246,7 @@ function ballSound(hz){
  o.connect(gain);gain.connect(audioCtx.destination);o.start();o.stop(t+.17)
 }
 function courtTick(dt){
+ if(s.duel?.turn){rivalThrow(dt);return}
  if(!onCourt()&&shot.mode!=='flying'){shot.mode='idle';ball.position.set(-10,.154,.86)}
  if(shot.mode!=='aim'&&arc[0].visible)arc.forEach(dot=>dot.visible=false);
  $('power').hidden=shot.mode!=='aim';
@@ -284,12 +286,13 @@ function courtTick(dt){
   if((p.z< -7.52&&v.z<0)||(p.z>2.46&&v.z>0))v.z*=-.58
  }
  if(shot.time>2.25){
+  if(s.duel){nextTurn();return}
   if(!shot.score){shot.streak=0;if(onCourt())toast(shot.power<.5?'Недолёт':'Перелёт')}
   shot.from={x:p.x,y:p.y,z:p.z};shot.time=0;shot.mode=onCourt()?'return':'idle'
  }
 }
 function winterTick(dt,now){
- cityLights();courtTick(dt);snowTick(dt,now);
+ cityLights();rivalTick(dt,now);courtTick(dt);snowTick(dt,now);
  clerk.hero.rotation.y=Math.PI+Math.max(-.55,Math.min(.55,-s.x*.3));
  clerk.limbs[1].rotation.z=atCounter()&&s.z>14?-2.25+.23*Math.sin(now*.006):-.18;
  moodTick()
@@ -303,13 +306,20 @@ for(let i=0;i<flakes.array?.length;i+=3){
  flakes.array[i]=i%15===0?-14+Math.random()*8:Math.random()*46-16;flakes.array[i+1]=Math.random()*12;
  flakes.array[i+2]=i%15===0?-5+Math.random()*7.4:2.4+Math.random()*14
 }
+let gust=0;
 function snowTick(dt,t){
+ gust+=((s.blizzard?1:0)-gust)*(1-Math.exp(-dt/3));
+ flurry.material.size=.059+.042*gust;
  updateMap();
  if(!flakes.array)return;
  const count=Math.round((s.quality==='low'?340:s.quality==='high'?1150:720)*(1+snowfall));
  snowGeo.setDrawRange(0,count);
  for(let i=0;i<count*3;i+=3){
-  flakes.array[i]+=(.55+snowfall)*dt*Math.cos(i+t*.0015);
+  flakes.array[i]+=dt*((.55+snowfall)*Math.cos(i+t*.0015)+gust*(6+2*Math.sin(t*.003)));
+  if(flakes.array[i+2]<2.4){
+   if(flakes.array[i]>-5.3)flakes.array[i]=-14.9;
+   if(flakes.array[i]<-15.1)flakes.array[i]=-5.5
+  }else if(flakes.array[i]>36)flakes.array[i]-=55;
   flakes.array[i+1]=(flakes.array[i+1]+12-dt*(.86+.5*snowfall+(i%7)*.105))%12
  }
  flakes.needsUpdate=true

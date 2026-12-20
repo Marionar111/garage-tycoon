@@ -60,7 +60,7 @@ function todayRequest(){
   const pool=['car','job'];
   if(s.stage>=6)pool.push('nails');
   if(s.stage>=7)pool.push('lounge');
-  if(s.stage>=8)pool.push('dance');
+  if(s.stage>=8&&!s.emptyGym)pool.push('dance');
   if(club.open&&(club.pcs||club.console))pool.push('pc');
   const games=['basket','picture','far','round'];
   district.today={day,options:[pool[(day-1)%pool.length],games[(day-1)%games.length]],tally:{},snaps:[],paid:false}
@@ -154,6 +154,7 @@ const courtMarks=roundSpots.map(([x,z],i)=>{
  return {ring,mat}
 });
 function startRound(){
+ if(s.duel)return toast('Сначала закончи матч 33');
  if(s.stage<4||s.failed||carrying()||photoMode||lesson.mode==='live'||shot.mode==='flying'||shot.mode==='return')return;
  district.focus='';district.round={step:0,time:0,started:false};
  shot.mode='idle';shot.streak=0;closePage();

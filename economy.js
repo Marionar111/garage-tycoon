@@ -40,7 +40,7 @@ function testCredit(){
 }
 function loanPanel(n=0){
  const l=s.loan;
- let html='<div class="duo-bank"><small>BOLT • BUSINESS</small><strong>'+rub(s.cash)+'</strong><p>Доступный баланс</p></div>';
+ let html=accountCard();
  if(testBank&&!n)html+=btn('Начислить +100 000 ₽<small>Тестовое пополнение</small>',testCredit,'row testMoney');
  if(s.stage<4)return html+'<p>Сначала открой детейлинг.</p>';
  if(l)return html+'<article class="duo-grant"><small>К погашению</small><h2>'+rub(l.left)+'</h2><progress max="'+amountDue(l.principal)+'" value="'+(amountDue(l.principal)-l.left)+'"></progress><p>До списания · '+termText()+'</p><p>В срок банк спишет остаток. Если денег не хватит, бизнес обанкротится и игра закончится.</p>'+
@@ -51,6 +51,8 @@ function loanPanel(n=0){
 }
 let loanOffer=0;
 function goalText(){
+ if(s.duel)return scoreLine()+' · ← Баскетбол';
+ if(s.sweep||s.emptyGym||s.drifts.length)return cleanupText();
  const priority=yardGoal();if(priority)return priority;
  const msg=shippingGoal();if(msg)return msg;
  if(s.stage===4&&!s.jobs&&s.pending)return 'Бокс №1 · '+phaseNames[phase];
@@ -79,4 +81,21 @@ function guide(){
  'В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.'
  ];
  return '<article class="duo-person"><small>Текущая цель</small><h3>'+goalText()+'</h3><p>WASD · ходить · E · действие · T · телефон · Esc · курсор · Пробел · прыжок</p><p>На телефоне веди пальцем слева для движения, справа для обзора.</p></article><ol class="guide">'+pages.map(x=>'<li>'+x+'</li>').join('')+'</ol>'
+}
+function accountCard(){
+ return '<section class="account"><div><b>BOLT / BUSINESS</b><span>•• 2040</span></div><small>Доступный баланс</small><strong>'+rub(s.cash)+'</strong><div><span data-player>'+escapeHTML(s.name)+'</span><b>DUO</b></div></section>'+
+ '<div class="moneyRows">'+btn('<span>Налог</span><b>'+rub(s.tax)+' ›</b>',()=>openPage('tax'),'cashLine')+
+ (s.loan?'<div class="cashLine"><span>К погашению</span><b>'+rub(s.loan.left)+'</b></div>':'')+'</div>'
+}
+function statement(){
+ return '<h3>Последние операции</h3><section class="moneyRows">'+(s.stats.log.map(r=>'<div class="cashLine"><span>'+escapeHTML(r.label)+'<small>День '+r.day+'</small></span><b class="'+(r.value>0?'plus':'')+'">'+(r.value>0?'+':'')+rub(r.value)+'</b></div>').join('')||'<div class="cashLine">Нет операций</div>')+'</section>'
+}
+function taxPanel(){
+ const bill=s.lastBill;
+ const line=(k,v)=>'<div class="cashLine"><span>'+k+'</span><b>'+v+'</b></div>';
+ return '<section class="taxBalance"><small>Налог • 8%</small><strong>'+rub(s.tax)+'</strong><span>'+(s.tax?'К оплате':'✓ Задолженности нет')+'</span>'+
+ (s.tax?btn('Оплатить '+rub(s.tax),()=>{payTax();openPage('tax')},'primary'):'')+'</section>'+
+ '<section class="moneyRows">'+btn('<span>Автооплата<small>В полночь · 8% выручки за день</small></span><span class="duo-switch'+(s.auto?' on':'')+'">'+(s.auto?'Вкл.':'Выкл.')+'</span>',()=>{s.auto=!s.auto;save();openPage('tax')},'cashLine duo-autopay')+
+ line('Уплачено',rub(s.paid))+'</section><h3>День '+dayNumber()+'</h3><section class="moneyRows">'+line('Сегодня заработано',rub(s.daily))+line('Прогноз',rub(taxEstimate()))+
+ (bill?line('День '+bill.day+' · начислено',rub(bill.amount)):'')+'</section>'+btn('Банк · '+rub(s.cash)+' ›',()=>openPage('bank'))
 }

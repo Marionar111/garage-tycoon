@@ -1,6 +1,34 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+Последние операции|Recent transactions
+Нет операций|No transactions
+Задолженности нет|Nothing due
+Установить 7 батутов|Install 7 trampolines
+Включено в аренду|Included in rent
+установить батуты|install trampolines
+Зал готов · открой запись на занятие|Gym ready · start sign-ups
+убери мусор по жёлтым меткам|clear the yellow markers
+Чисто! Открой ПК-клуб в телефоне|All clear! Open the PC club app
+Чисто! Установи батуты на Складе|All clear! Install the trampolines in Storage
+Чисто! Купи стол на Складе|All clear! Buy the table in Storage
+Буран · сильный ветер и снег|Blizzard · high winds and snow
+Буран стих · очисти тротуар у своих боксов|Storm over · clear the sidewalk outside your garages
+Тротуар расчищен|Sidewalk cleared
+Очистить снег|Shovel snow
+Сугробы|Snowdrifts
+по 3 броска|3 shots each
+Играть в 33|Play 33
+Сначала закончи матч 33|Finish the match first
+слева от мойки|left of the car wash
+по три броска|three shots each
+Ничья · ставка возвращена|Draw · stake returned
+Победа|Win
+Поражение|Loss
+ставка|stake
+выигрыш|payout
+возврат|refund
+
 Телевизор|TV
 Приставка с экраном|Console with screen
 за каждое авто|per car

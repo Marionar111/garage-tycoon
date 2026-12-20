@@ -152,7 +152,7 @@ function rentals(){
   out+='<article><div><img src="box'+i+'.jpg" alt="'+names[i]+' · пример обстановки"><small>'+status+'</small></div><section><strong>'+rub(price)+'</strong><h3>Бокс №'+(i+1)+' · '+names[i]+'</h3><p>'+descriptions[i]+'</p>';
   if(s.stage===stage&&!hasRep(i))out+='<p>Выполни заказы · '+s.jobs+'/'+repGate[i]+'</p>';
   if(s.stage===stage&&hasRep(i))out+=buy('Снять бокс №'+(i+1)+' · '+names[i],price,()=>{
-   s.stage++;note(i===1?'Бокс №2 твой! Купи стол на Складе.':'Бокс №3 открыт! Набери группу на джампинг.')
+   s.stage++;beginCleanup(i)
   },'ads');
   if(s.stage<stage)out+='<p>'+(i===1?'Сначала открой детейлинг':'Сначала открой кальянную')+'</p>';
   out+='</section></article>'
@@ -162,8 +162,10 @@ function rentals(){
 function store(){
  if(s.stage===2)return '<p>Сначала убери весь хлам в гараже.</p>';
  let v=steps[s.stage],out='';
+ if(s.sweep?.room===1){v=null;out='<p>'+cleanupText()+'</p>'}
+ else if(s.emptyGym)out=s.sweep?'<p>'+cleanupText()+'</p>':btn('Установить 7 батутов<small>Включено в аренду</small>',installGym,'primary');
  if(v)out+=cardPic(({3:'wash',5:'nail',6:'bowl'})[s.stage])+buy(v[0],v[1],()=>{s.stage++;if(s.stage===4)Object.assign(s,{x:0,z:4.7,yaw:0,pitch:-.08,firstOffer:s.orders===0});if(s.stage!==4)note(v[2])},s.stage===3?'ready':'store');
- else out+=!club.open?go('Аренда гаражей → Объявы','ads'):'<p>Всё открыто!</p>';
+ else if(!out)out+=!club.open?go('Аренда гаражей → Объявы','ads'):'<p>Всё открыто!</p>';
  let stock='';
  if(s.stage>=4)stock+=cardPic('foam')+buy('Пена +10 л',1500,()=>s.foam=+(s.foam+10).toFixed(2));
  if(s.stage>=6)stock+=cardPic('lacquer')+buy('Лаки +12',2400,()=>s.polish+=12);
@@ -204,7 +206,7 @@ function appBody(id){
  case 'district':return districtApp();
  case 'club':return clubPanel();
  case 'stats':return report();
- case 'bank':return loanPanel();
+ case 'bank':return loanPanel()+statement();
  case 'offer':return loanPanel(loanOffer);
  case 'settings':return settings();
  case 'guide':return guide();
@@ -214,9 +216,7 @@ function appBody(id){
  case 'hh':return recruitment();
  case 'shop':return catalog();
  case 'music':return musicPanel();
- case 'tax':return '<article class="duo-receipt"><small>СЧЁТ · ГСК «РЖАВЫЙ БОЛТ»</small><hr><p>К оплате</p><strong>'+rub(s.tax)+'</strong><p>Уплачено '+rub(s.paid)+'</p><p>Сегодня заработано '+rub(s.daily)+'</p><p>В полночь · 8% выручки за день</p><p>Прогноз '+rub(taxEstimate())+'</p>'+(s.lastBill?'<p>День '+s.lastBill.day+' · начислено '+rub(s.lastBill.amount)+'</p>':'')+'<hr>'+
- btn('<span>Автооплата</span><span class="duo-switch'+(s.auto?' on':'')+'">'+(s.auto?'Вкл.':'Выкл.')+'</span>',()=>{s.auto=!s.auto;save();openPage(id)},'row duo-autopay')+
- (s.tax?btn('Оплатить',()=>{payTax();openPage(id)},'primary'):'')+'</article>';
+ case 'tax':return taxPanel();
  default:return chat(id)
  }
 }
@@ -226,13 +226,16 @@ function openPage(id){
  if(id==='club'&&!club.open)id='ads';
  if(s.failed)id='failed';
  const pocket=play()&&id==='home'?$(document.body.classList.contains('touch-mode')?'touchPhone':'phoneBtn').getBoundingClientRect?.():null;
+ const scroll=id===page&&!play()?sheet.querySelector('.duo-content')?.scrollTop:0;
  drawPage(id);syncDanceAudio();
  if(pocket&&sheet.className.includes('duo')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   const rect=sheet.getBoundingClientRect();
   sheet.animate([{transform:'translate('+(pocket.left-rect.left)+'px,'+(pocket.top-rect.top)+'px) scale(.38)',transformOrigin:'top left'},{transform:'none',transformOrigin:'top left'}],{duration:420,easing:'cubic-bezier(.18,.8,.25,1)'})
  }
  if(s.lang==='en')localizeSheet();
- sheet.scrollTop=0
+ sheet.scrollTop=0;
+ const content=sheet.querySelector('.duo-content');
+ if(content&&scroll)content.scrollTop=scroll
 }
 function drawPage(id){
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');

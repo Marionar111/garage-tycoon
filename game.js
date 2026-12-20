@@ -301,14 +301,14 @@ function sync(){
  clearPlayerSpace();
  rooms.forEach(({door,inside},i)=>{door.visible=s.stage<[2,5,8][i];inside.visible=s.stage>=[4,5,8][i]});
  nails.visible=s.stage>=6;lounge.visible=s.stage>=7;sofa.visible=s.sofa;neon.visible=s.neon;
- syncCourtyard();syncClub();syncExtras();syncScreens();trophy.visible=s.jobs>=60;syncFurniture();
+ syncYardWork();syncCourtyard();syncClub();syncExtras();syncScreens();trophy.visible=s.jobs>=60;syncFurniture();
  applyDecor();
  trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
  hudStatus();
  $('hud').classList.toggle('hasParcel',!!atCounter());
  $('phoneBtn').innerHTML='<kbd>T</kbd><span>'+tr('Достать телефон')+(s.tax?' •':'')+'</span>';
  needsFrame=true;
- const layout=JSON.stringify([s.stage,s.clean,s.sofa,s.neon,s.decor,s.furn,s.extras,s.jobs>=60,
+ const layout=JSON.stringify([s.stage,s.clean,s.sweep,s.drifts,s.emptyGym,s.sofa,s.neon,s.decor,s.furn,s.extras,s.jobs>=60,
   club.open,club.pcs,club.vip,club.console,club.snacks,club.admin]);
  if(layout!==shadowState){renderer.shadowMap.needsUpdate=true;shadowState=layout}
  save()
@@ -399,10 +399,10 @@ function tickGuests(dt,t){
 }
 function context(){
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
- const extra=photoPrompt()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
+ const extra=yardWorkAction(x,z)||challengerAction()||photoPrompt()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
  if(s.stage>=4&&x>12.3&&x<20&&z<6){
   if(s.stage<8)return ['Бокс №3 · Джампинг 40+','Объявы',()=>openPage('ads')];
-  return classPrompt();
+  if(s.emptyGym)return [cleanupText()];return classPrompt();
  }
  if(s.stage===2){
  let item=trash.filter(t=>t.a.visible).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];
@@ -466,7 +466,7 @@ function valid(x,z){
  if(s.stage>=6&&Math.hypot(x-6.1,z+.77)<.69)return false;
  if(z>2.43)return true;
  if(Math.abs(x)<2.78)return s.stage<4||z> -1.99||Math.abs(x)<2.05;
- if(s.stage>=8&&Math.abs(x-16)<2.78)return z> -1.05;
+ if(s.stage>=8&&Math.abs(x-16)<2.78)return z>(s.emptyGym?-3.8:-1.05);
  return s.stage>=5&&Math.abs(x-8)<2.77&&z>-.67
 }
 const play=()=>$('veil').hidden&&!s.failed;

@@ -155,3 +155,22 @@
 #sheet.duo-home .widgets button{font-size:12px}
 #sheet.duo-home .widgets .weather small{white-space:nowrap}
 @media(max-width:355px){#sheet.duo-home .widgets small{white-space:normal!important}}
+#sheet.duo-bank{--duo-bg:#101821;--duo-panel:#1c2936;--duo-action:#117660;--duo-muted:#aac0cf}
+#sheet.duo-tax{--duo-bg:#edf2f8;--duo-rail:#dae7f6;--duo-panel:#fff;--duo-ink:#172e51;--duo-muted:#506681;--duo-action:#1755bd}
+#sheet.duo:is(.duo-bank,.duo-tax) .duo-head p{display:none}
+#sheet.duo .account,#sheet.duo .taxBalance{padding:17px;border-radius:19px;color:white;font-variant-numeric:tabular-nums;display:grid;gap:4px;background:radial-gradient(circle at 100% 80%,transparent 23%,#95ffcd40 23.5%,transparent 24%,transparent 29%,#95ffcd40 29.5%,transparent 30%),linear-gradient(112deg,#085449,#128474)}
+#sheet.duo .account div{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.07em;margin-bottom:10px}
+#sheet.duo .account div:last-child{margin:12px 0 0;text-transform:uppercase;overflow-wrap:anywhere;gap:12px}
+#sheet.duo .account strong,#sheet.duo .taxBalance strong{font:750 27px/1.16 system-ui;letter-spacing:-.7px}
+#sheet.duo :is(.account,.taxBalance) small{color:#fff;opacity:.86}
+#sheet.duo .taxBalance{background:#154aa0;gap:7px}
+#sheet.duo .taxBalance button.primary{background:#fff;color:#164daa;margin:6px 0 0}
+#sheet.duo .moneyRows{margin:12px 0;border-radius:16px;background:var(--duo-panel);padding:0 12px}
+#sheet.duo .moneyRows .cashLine{display:flex;width:100%;margin:0;align-items:center;justify-content:space-between;text-align:left;background:none;gap:6px;font-size:13px;font-weight:550;padding:13px 0;border:0;border-radius:0;color:var(--duo-ink)}
+#sheet.duo .cashLine+.cashLine{border-top:1px solid #8794ab40}
+#sheet.duo .cashLine small{display:block;color:var(--duo-muted);font-size:11px;margin:3px 0 0}
+#sheet.duo .cashLine b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#sheet.duo .cashLine .plus{color:#72edbf}
+#sheet.duo section.moneyRows{display:block}
+#sheet.duo .moneyRows .cashLine+.cashLine{border-top:1px solid #8794ab40}
+#sheet.duo .moneyRows .cashLine span:first-child{min-width:0;overflow-wrap:anywhere}

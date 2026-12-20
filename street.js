@@ -91,7 +91,7 @@ function applyDecor(){designs.forEach((pair,i)=>pair.forEach((g,k)=>g.visible=s.
 function decorShop(){
  if(s.stage<4)return '';
  return '<section class="designShop"><h3>Оформление гаражей</h3>'+names.map((name,i)=>{
-  if(s.stage<[4,5,8][i])return '';
+  if(s.stage<[4,5,8][i]||s.sweep?.room===i||i===2&&s.emptyGym)return '';
   const pack=goods('style'+i);
   const apply=k=>{s.decor[i]=k;sync();openPage('store')};
   const paint=themes[i].map(c=>'#'+c.toString(16).padStart(6,'0'));

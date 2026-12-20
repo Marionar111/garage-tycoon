@@ -1,7 +1,7 @@
 'use strict';
 const bounce={y:0,v:0};
 const lesson={mode:'idle',elapsed:0,hits:0,lastHit:-1};
-const gym=rooms[2].inside,uniforms=[0xca5975,0x469881,0x6979cb,0xe68b3b,0x8e51a6,0xc85739];
+const gym=group(rooms[2].inside),uniforms=[0xca5975,0x469881,0x6979cb,0xe68b3b,0x8e51a6,0xc85739];
 function trampoline(x,z,c,r){
  cyl(gym,c,x,.16,z,r,.28);cyl(gym,dark,x,.306,z,r-.094,.02);
  let rim=obj(gym,white,x,.323,z,1,1,1,new T.TorusGeometry(r*.55,.014,5,32));
@@ -20,7 +20,7 @@ for(let j of [-1,1]){
  obj(gym,dark,j*3.13,.77,-5.06,.87,1.54,.59);
  for(let h of [.46,1.13])obj(gym,metal,j*3.13,h,-4.75,1,1,1,new T.TorusGeometry(.251,.058,7,18))
 }
-function onMat(x=s.x,z=s.z){return s.stage>=8&&Math.hypot(x-16,z-1.05)<.9}
+function onMat(x=s.x,z=s.z){return s.stage>=8&&!s.emptyGym&&Math.hypot(x-16,z-1.05)<.9}
 let audioCtx;
 // AERO has a 600 ms beat. One jump spans two beats after the lead-in.
 const jumpTime=1.2,leadIn=1.4,jumpCount=16;
@@ -59,6 +59,7 @@ function dancePose(g,i,t){
  }
 }
 function recruit(){
+ if(s.emptyGym)return;
  if(lesson.mode!=='idle')return;
  Object.assign(lesson,{mode:'joining',elapsed:0,hits:0});
  let delay=0;

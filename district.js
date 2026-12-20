@@ -46,7 +46,7 @@ function districtTick(dt,t){
  deliveryTick(dt);districtView(t);
  if(s.clock>=s.front){
   s.raining=!s.raining;s.front=s.clock+(s.raining?145+rand()*90:340+rand()*480);
-  note(s.raining?'Снегопад · +25% за детейлинг':'Лёгкий снег · обычные тарифы');minute=-1;save()
+  weatherChange();minute=-1;save()
  }
  snowfall+=((s.raining?1:0)-snowfall)*(1-Math.exp(-dt/4));
  puffTime=Math.max(0,puffTime-dt);

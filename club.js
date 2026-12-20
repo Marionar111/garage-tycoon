@@ -133,10 +133,10 @@ function clubBuy(label,cost,allowed,apply,pageId='club'){
  },'clubBuy')
 }
 function clubListing(){
- const available=s.stage>=8&&!club.open;
+ const available=s.stage>=8&&!s.emptyGym&&!club.open;
  return '<article><div><img src="club.svg" alt="Night Shift"><small>'+(club.open?'Арендовано':available?'Свободно':'Позже')+'</small></div><section><strong>'+rub(clubRent)+'</strong><h3>Бокс №4 · ПК-клуб</h3><p>Два зала · 126 м²</p>'+
- (club.open?go('Управление клубом','club'):available?clubBuy('Снять бокс №4',clubRent,()=>s.stage>=8&&!club.open,()=>{
-  club.open=true;note('ПК-клуб открыт · купи первый компьютер')
+ (club.open?go('Управление клубом','club'):available?clubBuy('Снять бокс №4',clubRent,()=>s.stage>=8&&!s.emptyGym&&!club.open,()=>{
+  club.open=true;beginCleanup(3)
  }):'<p>Сначала открой джампинг.</p>')+'</section></article>'
 }
 function adminButton(pageId='club'){
@@ -144,6 +144,7 @@ function adminButton(pageId='club'){
 }
 function clubPanel(){
  if(!club.open)return '';
+ if(s.sweep?.room===3)return '<h3>'+cleanupText()+'</h3><p>Сначала убери весь хлам в гараже.</p>';
  const n=club.pcs,active=club.sessions.filter(a=>a?.phase==='playing').length;
  const stations=seats.map((p,i)=>{
   if(!hasSeat(i))return '';
