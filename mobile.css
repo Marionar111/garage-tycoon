@@ -77,3 +77,10 @@ body>canvas{display:block;width:100vw;height:100vh;height:100dvh}
 #beatLane .now{background:var(--acid)}#beatLane .hit{background:#45fdd5}
 #grade{display:inline-block;background:#111b26;color:var(--acid);padding:4px 12px}
 @media(max-height:500px){#track{top:22%;width:54vw}#beatLane{height:36px}#beatLane span{font-size:16px;line-height:24px;width:24px}}
+/* Keep long presses and rapid taps in the game. Preserve editing inside text fields. */
+body,body *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body input,body textarea,body [contenteditable=true]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+body,body button,#veil{touch-action:manipulation}
+#hud,#paintArea,body>canvas{touch-action:none}
+#sheet.duo .duo-content{touch-action:pan-y}
+@media(pointer:coarse){#sheet input,#sheet textarea{font-size:max(16px,1em)}}

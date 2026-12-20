@@ -245,6 +245,30 @@ function ballSound(hz){
  gain.gain.setValueAtTime(s.music*.002,t);gain.gain.exponentialRampToValueAtTime(.0001,t+.16);
  o.connect(gain);gain.connect(audioCtx.destination);o.start();o.stop(t+.17)
 }
+function advanceBall(p,v,dt){
+ let made=false;ball.rotation.x-=dt*7;
+ while(dt>0){
+  const step=Math.min(dt,.006);dt-=step;
+  const before=p.y;
+  p.x+=v.x*step;p.z+=v.z*step;p.y+=v.y*step-4.905*step*step;v.y-=9.81*step;
+  const dx=p.x-basket.x,dz=p.z-basket.z,r=Math.hypot(dx,dz)||.001,dy=p.y-basket.y;
+  if(before>=basket.y&&dy<0){
+   const f=(before-basket.y)/(before-p.y);
+   const crossX=dx-v.x*step*(1-f),crossZ=dz-v.z*step*(1-f);
+   if(Math.hypot(crossX,crossZ)<.139)made=true
+  }
+  if(p.z< -6.507&&v.z<0&&Math.abs(dx)<1.02&&p.y>2.91&&p.y<4.2){p.z=-6.507;v.z*=-.61}
+  const gap=r-basket.r,len=Math.hypot(gap,dy)||.001;
+  if(len<.145){
+   const nx=dx/r*gap/len,ny=dy/len,nz=dz/r*gap/len,k=v.x*nx+v.y*ny+v.z*nz;
+   if(k<0){v.x-=1.59*k*nx;v.y-=1.59*k*ny;v.z-=1.59*k*nz}
+  }
+  if(p.y<.151){if(v.y< -1.5)ballSound(155);p.y=.151;v.y=Math.abs(v.y)*.64;v.x*=.8;v.z*=.8}
+  if((p.x< -15.36&&v.x<0)||(p.x> -4.6&&v.x>0))v.x*=-.58;
+  if((p.z< -7.52&&v.z<0)||(p.z>2.46&&v.z>0))v.z*=-.58
+ }
+ return made
+}
 function courtTick(dt){
  if(s.duel?.turn){rivalThrow(dt);return}
  if(!onCourt()&&shot.mode!=='flying'){shot.mode='idle';ball.position.set(-10,.154,.86)}
@@ -266,27 +290,11 @@ function courtTick(dt){
   return
  }
  if(shot.mode!=='flying')return;
- shot.time+=dt;ball.rotation.x-=dt*7;
- while(dt>0){
-  const step=Math.min(dt,.006);dt-=step;
-  const before=p.y;
-  p.x+=v.x*step;p.z+=v.z*step;p.y+=v.y*step-4.905*step*step;v.y-=9.81*step;
-  const dx=p.x-basket.x,dz=p.z-basket.z,r=Math.hypot(dx,dz)||.001,dy=p.y-basket.y;
-  if(before>=basket.y&&dy<0&&r<.139&&!shot.score){
-   shot.score=true;s.baskets++;shot.streak++;ballSound(1120);shot.flash=.34;toast('Попадание!');basketLanded();save()
-  }
-  if(p.z< -6.507&&v.z<0&&Math.abs(dx)<1.02&&p.y>2.91&&p.y<4.2){p.z=-6.507;v.z*=-.61}
-  const gap=r-basket.r,len=Math.hypot(gap,dy)||.001;
-  if(len<.145){
-   const nx=dx/r*gap/len,ny=dy/len,nz=dz/r*gap/len,k=v.x*nx+v.y*ny+v.z*nz;
-   if(k<0){v.x-=1.59*k*nx;v.y-=1.59*k*ny;v.z-=1.59*k*nz}
-  }
-  if(p.y<.151){if(v.y< -1.5)ballSound(155);p.y=.151;v.y=Math.abs(v.y)*.64;v.x*=.8;v.z*=.8}
-  if((p.x< -15.36&&v.x<0)||(p.x> -4.6&&v.x>0))v.x*=-.58;
-  if((p.z< -7.52&&v.z<0)||(p.z>2.46&&v.z>0))v.z*=-.58
+ shot.time+=dt;if(advanceBall(p,v,dt)&&!shot.score){
+  shot.score=true;s.baskets++;shot.streak++;ballSound(1120);shot.flash=.34;toast('Попадание!');basketLanded();save()
  }
  if(shot.time>2.25){
-  if(s.duel){nextTurn();return}
+  if(s.duel){shot.from={x:p.x,y:p.y,z:p.z};nextTurn();return}
   if(!shot.score){shot.streak=0;if(onCourt())toast(shot.power<.5?'Недолёт':'Перелёт')}
   shot.from={x:p.x,y:p.y,z:p.z};shot.time=0;shot.mode=onCourt()?'return':'idle'
  }
@@ -340,9 +348,6 @@ const dome=new T.Mesh(new T.SphereGeometry(76,32,18),new T.ShaderMaterial({
   vec3 sunDir=normalize(vec3(-.69,.13+.38*daylight,.72));
   float glow=max(0.,dot(d,sunDir));
   c+=vec3(1.,.72,.41)*daylight*(1.-haze)*(.38*pow(glow,12.)+1.6*pow(glow,480.));
-  vec2 cell=floor(d.xz/(altitude+.04)*230.);
-  float stars=step(.998,fract(sin(dot(cell,vec2(12.9898,78.233)))*43758.54));
-  c+=vec3(stars*(1.-daylight)*.51*smoothstep(.11,.45,altitude)*(1.-haze));
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
  }`
@@ -393,9 +398,54 @@ function streetSurfaces(){
  asphalt.material=new T.MeshStandardMaterial({map,roughness:.72})
 }
 streetSurfaces();
+// Fixed sky directions, irregular brightness and colour. A single batch follows the camera.
+function winterStars(){
+ const xyz=[],light=[];
+ let state=18367;
+ function noise(){state=state*16807%2147483647;return state/2147483647}
+ for(let i=0;i<1950;i++){
+  const y=noise(),a=noise()*Math.PI*2,r=Math.sqrt(1-y*y);
+  xyz.push(72*r*Math.cos(a),72*y,72*r*Math.sin(a));
+  light.push(.065+.87*noise()**5,noise(),a)
+ }
+ const geo=new T.BufferGeometry();
+ geo.setAttribute('position',new T.BufferAttribute(new Float32Array(xyz),3));
+ geo.setAttribute('glow',new T.BufferAttribute(new Float32Array(light),3));
+ const mat=new T.ShaderMaterial({
+  transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+  uniforms:{...skyUniforms,seconds:{value:0},pixelScale:{value:1}},
+  vertexShader:`
+   attribute vec3 glow;
+   uniform float daylight,haze,seconds,pixelScale;
+   varying vec3 tint;
+   void main(){
+    float fade=smoothstep(.08,.51,position.y/72.)*(1.-smoothstep(.0,.48,daylight))*(1.-.98*haze);
+    float pulse=.93+.07*sin(seconds*(1.1+glow.y)+glow.z*61.);
+    tint=mix(vec3(.64,.79,1.),vec3(1.,.86,.68),glow.y)*fade*pulse*glow.x;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+    gl_PointSize=(2.7+glow.x*4.8)*pixelScale;
+   }`,
+  fragmentShader:`
+   varying vec3 tint;
+   void main(){
+    vec2 p=gl_PointCoord-vec2(.5);float r=dot(p,p);
+    gl_FragColor=vec4(tint,exp(-r*72.)+.12*exp(-r*15.));
+    #include <colorspace_fragment>
+   }`
+ });
+ const stars=new T.Points(geo,mat);stars.frustumCulled=false;scene.add(stars);
+ return stars
+}
+const starField=winterStars();
 function moodTick(){
  dome.position.copy(camera.position);
  const light=T.MathUtils.clamp((skyLight.intensity-.41)/.88,0,1);
+ starField.visible=light<.48&&snowfall<.99;
+ if(starField.visible){
+  starField.position.copy(camera.position);
+  starField.material.uniforms.seconds.value=performance.now()*.001;
+  starField.material.uniforms.pixelScale.value=Math.max(.82,Math.min(1.7,canvas.height/850))
+ }
  skyUniforms.daylight.value=light;skyUniforms.haze.value=snowfall;
  nightPool.opacity=.08+.49*(1-light);
 }

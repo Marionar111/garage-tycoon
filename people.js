@@ -241,7 +241,7 @@ function animatePeople(dt,t){
   const watching=near&&Math.cos(turn)>.43&&!g.seat&&!g.moving&&g.state!=='boarding'&&g.state!=='exiting'&&g.px===undefined;
   const look=watching?Math.sin(turn)*.52:Math.sin(a*1.36)*.084;
   g.head.rotation.y+=(look-g.head.rotation.y)*Math.min(1,dt*6);
-  g.head.rotation.x=.023*Math.sin(a*2.06)+(g.seat?.093:0);
+  g.head.rotation.z=0;g.head.rotation.x=.023*Math.sin(a*2.06)+(g.seat?.093:0);
   g.body.position.y=.96+Math.sin(a*2.35)*.007;
   g.body.rotation.y=g.moving?.084*Math.sin(g.stride):.022*Math.sin(a*1.48);
   g.body.rotation.z=g.seat?0:.016*Math.cos(a*1.4);
@@ -256,9 +256,10 @@ function animatePeople(dt,t){
    g.limbs[3].rotation.z=.1+wave*1.52;
    g.limbs[3].elbow.rotation.x=-.15-wave*1.08
   }
-  if(g===smoker)placeHose();
   g.moving=false
  }
+ mimeConversation(t);
+ if(smoker)placeHose();
 }
 
 // The grip follows the wrist. The hanging portion follows a sagging curve to the bowl.

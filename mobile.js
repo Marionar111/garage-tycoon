@@ -117,3 +117,11 @@
 
 // Start after both desktop and touch controls exist.
 requestAnimationFrame(frame);
+function blockGameSelection(e){
+ if(!e.target.closest?.('input,textarea,[contenteditable=true]')&&e.cancelable)e.preventDefault()
+}
+for(const type of ['selectstart','contextmenu','gesturestart','gesturechange'])
+ document.addEventListener(type,blockGameSelection,{passive:false});
+document.addEventListener('touchmove',e=>{
+ if(e.touches.length>1)blockGameSelection(e)
+},{passive:false});

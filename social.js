@@ -133,6 +133,7 @@ function say(g,text,delay=0){
  b.map.needsUpdate=true;b.sprite.visible=false;b.time=-delay;talking.add(g)
 }
 function speechTick(dt){
+ nextGreeting=Math.max(0,nextGreeting-dt);
  for(const g of talking){
   const b=g.bubble,h=g.hero,p=h.position;
   b.time+=dt;
@@ -146,20 +147,18 @@ function speechTick(dt){
   b.sprite.material.opacity=Math.min(1,b.time*7,(3.2-b.time)*4)
  }
 }
-const tableFor=['','Столик на одного','Нас двое','Нас трое'];
 const carRequests=['Помоете машину по кругу?','Отполируете фары?','Почистите диски?','Помоете кузов и отполируете фары?','Стёкла отмоете?','Можно комплексную мойку?'];
 function requestService(i){
- const g=guests[i],en=s.lang==='en',n=i===2?partySize(g):1;
+ const g=guests[i],en=s.lang==='en';
  const hired=[s.workers,s.nailStaff,s.barStaff][i];
  const stocked=[phase!=='foam'||s.foam>0,s.polish,s.coals][i];
- const order=i===0?(en?tr(job[0])+' please!':carRequests[services.indexOf(job)]||job[0]):
- i===1?(en?'Can you match this nail design?':'Сделаете маникюр по фото?'):
- (en?'Table for '+n+' · ':n===1?'Мне, пожалуйста, ':tableFor[n]+'. Можно ')+(en?['Watermelon Mint','Mango Passion Fruit','Iced Berry Punch','Fresh Citrus']:['арбуз с мятой','манго с маракуйей','ягодный пунш','цитрусовый фреш'])[g.persona.want]+'?';
- say(g,order);
- if(hired&&stocked){
-  say(crew[i],(en?['I’ll get started!','Of course, have a seat!','Take the sofa, I’ll get it ready.']:
-   ['Сейчас займусь машиной!','Конечно, присаживайтесь!',['Уже готовлю, присаживайтесь!','Сейчас всё принесу!','Диван ваш, угли уже греются.'][s.lastLounge%3]])[i],2.65)
- }else if(i>0)note((i===1?'Маникюр · ':'Кальянная · ')+(stocked?g.persona.name:'Пополните запасы'))
+ if(i!==2){
+  say(g,i===0?(en?tr(job[0])+' please!':carRequests[services.indexOf(job)]||job[0]):
+   (en?'Can you match this nail design?':'Сделаете маникюр по фото?'));
+  if(hired&&stocked)say(crew[i],(en?['I’ll get started!','Of course, have a seat!']:
+   ['Сейчас займусь машиной!','Конечно, присаживайтесь!'])[i],2.65)
+ }
+ if(i>0&&(!hired||!stocked))note((i===1?'Маникюр · ':'Кальянная · ')+(stocked?g.persona.name:'Пополните запасы'))
 }
 function clubChat(i,a){
  const en=s.lang==='en',n=(a.party?.length||0)+1;
@@ -168,3 +167,55 @@ function clubChat(i,a){
  if(club.admin)say(host,en?'Ready, go ahead!':'Запускаю, проходите!',2.65)
 }
 restoreClub();
+
+// Resolve actors separately from buildings. A player already overlapping a seat can always step away.
+function clearOfPeople(x,z){
+ for(const g of residents){
+  if(g===rider?!courier.visible:!g.hero.visible)continue;
+  const p=g===rider?courier.position:g.hero.position;
+  const dx=x-p.x,dz=z-p.z;
+  if(Math.abs(dx)>.68||Math.abs(dz)>.68)continue;
+  const r=g===rider?.67:g.seat?.42:.51;
+  const d=dx*dx+dz*dz;
+  if(d<r*r&&d<(s.x-p.x)**2+(s.z-p.z)**2)return false
+ }
+ return true
+}
+const greetings=[
+ ['Что-то случилось?','Everything okay?'],['Слушаю тебя!','I’m listening.'],
+ ['Ты ко мне?','Looking for me?'],['Привет, сосед!','Hey, neighbor!'],
+ ['Подсказать дорогу?','Need directions?'],['Как сам?','How’s it going?'],
+ ['О, кого я вижу!','Look who it is!'],['Ты по делу?','Need something?'],
+ ['Здорово! Как бизнес?','Hey! How’s business?'],['Здесь скользко, осторожно!','Careful, it’s icy!']
+];
+let nextGreeting=0;
+function yieldToPlayer(g,dx,dz,dt,t){
+ const p=g.hero.position,x=s.x-p.x,z=s.z-p.z,dist=Math.hypot(x,z);
+ if(dist>1.85){g.met=false;g.pauseFor=0;return false}
+ if(dist<1.46&&!g.met){
+  g.met=true;
+  const casual=neighbours.includes(g);
+  g.pauseFor=casual?1.95:.65;
+  if(g!==guests[2]&&g!==companions[0]&&g!==companions[1]&&!nextGreeting&&!talking.has(g)&&!g.seat&&lesson.mode!=='live'&&
+    (casual||g.state==='in'||g.mode==='arriving')&&p.z>=2.45&&!(p.z>5.6&&p.z<12)){
+   const index=neighbours.indexOf(g);
+   const id=index>=0?index+4*((g.helloCount||0)%2):4+Math.floor(Math.random()*6);
+   g.helloCount=(g.helloCount||0)+1;
+   say(g,words(...greetings[id]));nextGreeting=3.6
+  }
+ }
+ if(g.pauseFor>0){
+  g.pauseFor-=dt;walkPose(g,t,false);
+  const a=Math.atan2(x,z)-g.hero.rotation.y;
+  g.hero.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*9);
+  return true
+ }
+ const length=Math.hypot(dx,dz);
+ if(length<.001||dist>1.04||dx*x+dz*z<=0)return false;
+ const ux=dx/length,uz=dz/length,side=x*uz-z*ux;
+ if(Math.abs(side)>.59)return false;
+ const offset=(side>0?1:-1)*Math.min(.12,dt*1.56);
+ if(Math.abs(uz)>.7||p.z<2.5||p.z>5.55&&p.z<12.1)p.x-=offset*uz;
+ else p.z+=offset*ux;
+ walkPose(g,t,true,Math.abs(offset));return true
+}

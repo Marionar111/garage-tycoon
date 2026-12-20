@@ -130,12 +130,12 @@ run('for(let k=0;k<200;k++)moveTraffic(.05)');
 assert(run('traffic[0].position.x>=15.54&&traffic[1].position.x<=8.46'));
 run('s.x=4;s.z=12.23;closePage();s.stage=8;let oldFoam=s.foam;s.foamAt=s.clock+4;deliveryTick(.05)');
 assert(run('!s.foamRun&&!courier.visible'));
-run('s.clock+=4;deliveryTick(.05);let parkX=s.foamRun.x;openPage("bank");deliveryTick(.05)');
+run('s.clock+=4;deliveryTick(.05);let gift=s.foamOffer.litres;if(gift<3||gift>10||s.foamRun)throw Error("Offer");deliveryTick(10);if(s.foamRun)throw Error("Unsolicited delivery");openPage("chat");acceptFoam();acceptFoam();closePage();deliveryTick(.05);let parkX=s.foamRun.x;openPage("bank");deliveryTick(.05)');
 assert(run('parkX===s.foamRun.x'));
 run('closePage();for(let i=0;i<115;i++)deliveryTick(.05)');
-assert(run('s.foamRun.delivered&&s.foam===+(oldFoam+5).toFixed(2)&&s.foamAt>=s.clock+720&&s.foamAt<=s.clock+1440'));
+assert(run('s.foamRun.delivered&&s.foam===+(oldFoam+gift).toFixed(2)&&s.foamAt>=s.clock+720&&s.foamAt<=s.clock+1440'));
 run('let wasAuto=auto.visible;auto.visible=false;for(let i=0;i<230;i++)deliveryTick(.05);auto.visible=wasAuto');
-assert(run('!courier.visible&&!s.foamRun&&s.foam===+(oldFoam+5).toFixed(2)'));
+assert(run('!courier.visible&&!s.foamRun&&s.foam===+(oldFoam+gift).toFixed(2)'));
 run('s.x=10.4;s.z=.7;let oldCoals=s.coals;interact()');
 assert(run('puffTime===5&&s.coals===oldCoals-1'));
 run("s.front=s.clock;s.raining=false;districtTick(.05,25);s.lang='en'");
@@ -333,7 +333,7 @@ run(`
  if(!admin.seat)throw Error('Bar desk');
  arrive(2);gather(false,g.party=friends(s.lastLounge,.9));
  g.walk=[];g.hero.position.set(9.9,0,-.34);g.state='ready';requestService(2);
- if(!talking.has(g)||!talking.has(admin))throw Error('Missing dialogue');
+ if(talking.has(g)||talking.has(admin))throw Error('Lounge text');
  for(let i=0;i<360;i++){
   staffTick(.05,i*50);loungeVisit(g,.05,i*50);tickParty(false,g.state,.05,i*50);
   if(i===90&&(admin.seat||admin.mode!=='serve'))throw Error('Bowl duty')
@@ -376,8 +376,8 @@ run(`
   const before=s.cash;placeRival(0);rival.id=0;rival.state='offer';shot.mode='idle';acceptMatch();acceptMatch();
   if(s.cash!==before-1000)throw Error('Stake');
   for(let i=0;i<3;i++){
-   shot.score=i<me;nextTurn();s.duel.hit=i<them;
-   rivalThrow(2)
+   shot.score=i<me;nextTurn();s.duel.aim=i<them?0:.66;
+   for(let frame=0;frame<48;frame++)rivalThrow(.05)
   }
   if(s.duel||s.cash!==before+delta)throw Error('Match settlement')
  }
@@ -445,3 +445,17 @@ run(`
 }
 `);
 console.log('Separate launch URLs and bank actions passed.');
+run(`
+{
+ const g=neighbours[0];
+ s.x=0;s.z=4;g.hero.position.set(1,0,4);g.met=false;
+ if(clearOfPeople(.7,4)||!clearOfPeople(-.1,4))throw Error('Player collision');
+ if(!yieldToPlayer(g,-1,0,.05,1100))throw Error('Pedestrian failed to stop');
+ const p={x:basket.x,y:basket.y-.1,z:basket.z};
+ if(advanceBall(p,{x:0,y:4,z:0},.06))throw Error('Scored going up');
+ if(!advanceBall(p,{x:0,y:-4,z:0},.06))throw Error('Failed to score going down');
+ p.x+=.55;p.y=basket.y+.1;
+ if(advanceBall(p,{x:0,y:-4,z:0},.06))throw Error('Scored outside hoop');
+}
+`);
+console.log('Player separation, greetings and hoop crossing direction passed.');

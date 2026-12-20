@@ -76,6 +76,10 @@ function walkPath(g,dt,t,speed=2.62){
   const busy=[...traffic,auto].some(v=>v.visible&&Math.abs(v.position.x-12)<3.54&&v.position.z>5.85);
   if(busy){walkPose(g,t,false);return false}
  }
+ if(d<1.18&&Math.hypot(s.x-x,s.z-z)<.55&&Math.hypot(s.x-p.x,s.z-p.z)<1.17){
+  g.walk.shift();walkPose(g,t,false);return !g.walk.length
+ }
+ if(yieldToPlayer(g,dx,dz,dt,t))return false;
  const turn=Math.atan2(dx,dz)-h.rotation.y;
  h.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*13);walkPose(g,t,true,speed*dt);
  if(d<=step){

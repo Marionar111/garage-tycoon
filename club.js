@@ -395,6 +395,9 @@ const neighbours=[0xbc4747,0x367aa0,0x2d7166,0xc3894c].map((c,i)=>{
 function streetLife(dt,t){
  for(const [i,g] of neighbours.entries()){
   const h=g.hero;
+  if(yieldToPlayer(g,g.dir,0,dt,t))continue;
+  const homeLane=[3.86,4.78,12.73,13.12][i];
+  if(Math.abs(h.position.x-s.x)>1.2)h.position.z+=(homeLane-h.position.z)*Math.min(1,dt*3);
   // Stop at the endpoint once, even when a long frame overshoots it.
   const left=-15.6,right=31.37,step=dt*(1.16+i*.121);
   if(g.turnLeft>0){

@@ -31,3 +31,9 @@
 .release19 ul{padding-left:18px}
 #hud.missed19:after{content:'';position:fixed;inset:0;pointer-events:none;animation:miss19 .45s both}
 @keyframes miss19{from{box-shadow:inset 0 0 12vw #ee282890;background:#ff151511}to{opacity:0}}
+#sheet.duo-chat .foamChat{background:#e8f0e9;border-radius:16px;padding:12px;min-height:320px;color:#16382d;text-align:left}
+#sheet .foamChat header{display:grid;gap:4px;padding:12px 4px;color:#076447}
+#sheet .foamChat header small,#sheet .foamChat center{color:#496d60;font-size:12px}
+#sheet .foamChat div{padding:10px 12px;font-size:14px;line-height:1.4;margin:14px 0;background:white;max-width:92%;border-radius:3px 14px 14px 14px}
+#sheet .foamChat .sent{margin-left:auto;background:#bbf6c6;border-radius:14px 3px 14px 14px}
+#sheet.duo-chat .foamChat .primary{background:#087551;color:white;font-size:14px;border-radius:20px}

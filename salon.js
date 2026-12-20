@@ -23,16 +23,17 @@ function styleGuest(g){
 const nailDesk=group(scene,6.13,1.13,-1.59);
 nailDesk.visible=false;
 const skinParts=[],tips=[],skinBase=0xf3b892;
-function flesh(...args){const part=oval(nailDesk,skinBase,...args);skinParts.push(part);return part}
+function flesh(...args){const part=oval(clientHand,skinBase,...args);skinParts.push(part);return part}
 obj(nailDesk,0xf5dadb,0,0,-.013,.61,.009,.693);
 for(const j of [-1,1])obj(nailDesk,0xc18983,j*.277,.005,0,.002,.001,.63);
-const cuff=oval(nailDesk,0x489e99,0,.068,.328,.093,.069,.222);
+const clientHand=group(nailDesk);
+const cuff=oval(clientHand,0x489e99,0,.068,.328,.093,.069,.222);
 flesh(0,.047,.155,.066,.046,.16);
 flesh(0,.045,.02,.096,.045,.124);
 flesh(.066,.041,.002,.056,.037,.072);
 for(let n=0;n<11;n++){
  const a=n*Math.PI/10;
- oval(nailDesk,n%2?0xf9efe1:0xd19a48,.069*Math.cos(a),.048+.048*Math.sin(a),.196,.012,.012,.012)
+ oval(clientHand,n%2?0xf9efe1:0xd19a48,.069*Math.cos(a),.048+.048*Math.sin(a),.196,.012,.012,.012)
 }
 const nailPositions=[[-.099,-.159,.019],[-.049,-.198,.021],[.005,-.218,.022],[.061,-.19,.021],[.146,-.071,.025]];
 for(let k=0;k<5;k++){
@@ -41,11 +42,11 @@ for(let k=0;k<5;k++){
  const finger=flesh((x+bx)/2,.035,(z+bz)/2,r*1.14,.026,length*.5+.022);
  finger.rotation.y=angle;
  const body=flesh(x,.031,z,r*1.08,.025,.039);body.rotation.y=angle;
- const nail=oval(nailDesk,0xffdfd5,x,.054,z,r*.846,.006,.027);
+ const nail=oval(clientHand,0xffdfd5,x,.054,z,r*.846,.006,.027);
  nail.rotation.y=angle;
- const gel=oval(nailDesk,0xffffff,x,.055,z,r*.83,.0065,.027);
+ const gel=oval(clientHand,0xffffff,x,.055,z,r*.83,.0065,.027);
  gel.rotation.y=angle;gel.material=new T.MeshStandardMaterial({roughness:.18});
- const shine=oval(nailDesk,0xffede5,x-r*.37,.061,z,.0015,.0008,.011);
+ const shine=oval(clientHand,0xffede5,x-r*.37,.061,z,.0015,.0008,.011);
  shine.rotation.y=angle;
  tips.push({x,z,r,nail,gel,shine,angle})
 }
@@ -58,7 +59,8 @@ const nailCamera=new T.PerspectiveCamera(42,1,.008,100);
 function enterDesk(){
  const q=manicure,guest=guests[1];
  if(!guest.persona)styleGuest(guest);
- Object.assign(q,{active:true,elapsed:0,pointer:null,ink:0,last:null,strokes:[0,0,0,0,0]});
+ clientHand.position.set(0,0,0);clientHand.scale.x=1;
+ Object.assign(q,{second:false,swap:0,firstMatch:false,active:true,elapsed:0,pointer:null,ink:0,last:null,strokes:[0,0,0,0,0]});
  q.colors=Array(5).fill(-1);
  const shade=(s.stats.count[1]+1)%polishes.length;
  q.wish=[shade,shade,(shade+2)%polishes.length,shade,shade];
@@ -73,13 +75,13 @@ function enterDesk(){
  nailDesk.visible=true;brush.visible=false;
  for(const t of tips)t.gel.visible=t.shine.visible=false;
  sheet.className='manicure';
- sheet.innerHTML='<div class="nailBar"><b>'+guest.persona.name+' · 4 800 ₽</b><span id="nailCount">0 / 5</span>'+btn('Отойти',closePage,'quit')+'</div>'+
+ sheet.innerHTML='<div class="nailBar"><b>'+guest.persona.name+' · 4 800 ₽</b><span id="nailCount">1/2 · 0/5</span>'+btn('Отойти',closePage,'quit')+'</div>'+
  '<div class="nailWish"><span>'+tr('Образец')+' <b>+600 ₽</b></span>'+q.wish.map((color,i)=>'<i style="background:'+polishes[color]+'" id="wish'+i+'">'+(color+1)+'</i>').join('')+'</div>'+
  '<div class="kit"><p>Веди кистью по ногтю от основания к кончику</p><div>'+polishes.map((color,i)=>btn('<i style="background:'+color+'">'+(i+1)+'</i>',()=>pickPolish(i),'swatch')).join('')+'</div>'+btn('Высушить под УФ-лампой',dryNails,'cure')+'</div><div id="paintArea"></div>';
  sheet.querySelector('.cure').hidden=true;pickPolish(0);
  const area=$('paintArea');
  area.onpointerdown=e=>{
-  if(q.pointer!==null||q.elapsed<.75)return;
+  if(q.pointer!==null||q.swap||q.elapsed<.75)return;
   q.pointer=e.pointerId;area.setPointerCapture?.(q.pointer);paintStroke(e)
  };
  area.onpointermove=e=>{if(q.pointer===e.pointerId)paintStroke(e)};
@@ -92,6 +94,20 @@ function pickPolish(i){
 function nailFrame(dt){
  const q=manicure;
  q.elapsed+=dt;
+ if(q.swap){
+  q.swap=Math.max(0,q.swap-dt);
+  const reach=1-Math.abs(q.swap*2-1);
+  clientHand.position.set((q.second?-1:1)*.08*reach,.058*reach,.67*reach);
+  if(!q.second&&q.swap<=.5){
+   q.second=true;clientHand.scale.x=-1;
+   q.strokes.fill(0);q.colors.fill(-1);
+   tips.forEach((v,i)=>{
+    v.gel.visible=v.shine.visible=false;
+    $('wish'+i).classList.remove('matched');$('wish'+i).textContent=q.wish[i]+1
+   });
+   $('nailCount').textContent='2/2 · 0/5'
+  }
+ }
  const move=T.MathUtils.clamp(q.elapsed/.83,0,1),t=move*move*(3-2*move);
  nailCamera.aspect=innerWidth/innerHeight;
  const fov=2*Math.atan(Math.max(.297,.248/nailCamera.aspect)/.625)*180/Math.PI;
@@ -108,11 +124,11 @@ function paintStroke(e){
  const o=ray.ray.origin,d=ray.ray.direction,k=(1.19-o.y)/d.y;
  const x=o.x+d.x*k-6.13,z=o.z+d.z*k+1.59;
  brush.visible=true;brush.position.set(x,.06,z);
- const last=q.last||{x,z};q.last={x,z};
- const n=Math.min(80,Math.max(1,Math.ceil(Math.hypot(x-last.x,z-last.z)/.005)));
- for(let j=1;j<=n;j++)paintAt(last.x+(x-last.x)*j/n,last.z+(z-last.z)*j/n)
+ const px=x*clientHand.scale.x;const last=q.last||{x:px,z};q.last={x:px,z};
+ const n=Math.min(80,Math.max(1,Math.ceil(Math.hypot(px-last.x,z-last.z)/.005)));
+ for(let j=1;j<=n;j++)paintAt(last.x+(px-last.x)*j/n,last.z+(z-last.z)*j/n)
  const count=q.strokes.filter(v=>v===63).length;
- $('nailCount').textContent=count+' / 5';sheet.querySelector('.cure').hidden=count!==5
+ $('nailCount').textContent=(q.second?'2':'1')+'/2 · '+count+'/5';sheet.querySelector('.cure').hidden=count!==5
 }
 function paintAt(x,z){
  const q=manicure;
@@ -134,8 +150,14 @@ function paintAt(x,z){
  })
 }
 function dryNails(){
- if(!manicure.active||!s.polish||manicure.strokes.some(x=>x!==63))return;
- const matched=manicure.colors.every((v,i)=>v===manicure.wish[i]);
+ if(!manicure.active||manicure.swap||!s.polish||manicure.strokes.some(x=>x!==63))return;
+ const q=manicure;
+ if(!q.second){
+  q.firstMatch=q.colors.every((v,i)=>v===q.wish[i]);q.swap=1;q.pointer=q.last=null;
+  sheet.querySelector('.cure').hidden=true;brush.visible=false;
+  $('nailCount').textContent=words('Другая рука','Other hand');return
+ }
+ const matched=q.firstMatch&&manicure.colors.every((v,i)=>v===manicure.wish[i]);
  if(matched)district.nailMatches++;
  s.polish--;finish(1,matched?5400:4800,matched?'В точку! Как на образце.':'Ногти огонь. Пока сушила, мне ещё и фары протёрли.')
 }

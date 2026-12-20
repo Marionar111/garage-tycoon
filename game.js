@@ -265,7 +265,7 @@ function hudStatus(){
 function toast(msg){
  if(s.quiet)return;
  const el=$('notice');
- const [id,title]=/^Двор · /.test(msg)?['camera','Камера']:
+ const [id,title]=/^(Саня|Sanya) · /.test(msg)?['chat',words('Чаты','Chats')]:/^Двор · /.test(msg)?['camera','Камера']:
  /ЗОНЗОН|ПВЗ|Установлено|Курьер · установка/.test(msg)?['shop','ZonZon']:
  /ПК-клуб|VIP|^PC |PS5/.test(msg)?['club','Night Shift']:
  /пен[уаы]|доставк|Склад/i.test(msg)?['store','Склад']:
@@ -544,7 +544,7 @@ function frame(now){
  let a=down('KeyD')-down('KeyA')+touchInput.x,b=down('KeyS')-down('KeyW')+touchInput.z,v=4.2*dt/Math.max(1,Math.hypot(a,b)),c=Math.cos(s.yaw),d=Math.sin(s.yaw);
  let x=s.x+(a*c+b*d)*v,z=s.z+(b*c-a*d)*v;
  const oldX=s.x,oldZ=s.z;
- if(shot.mode!=='aim'){if(valid(x,s.z))s.x=x;if(valid(s.x,z))s.z=z;}
+ if(shot.mode!=='aim'){if(valid(x,s.z)&&clearOfPeople(x,s.z))s.x=x;if(valid(s.x,z)&&clearOfPeople(s.x,z))s.z=z;}
  const moved=Math.hypot(s.x-oldX,s.z-oldZ);
  walkSound(moved);
  walking=moved&&!freeJump.y&&!bounce.y?walking+moved*Math.PI/1.32:0;

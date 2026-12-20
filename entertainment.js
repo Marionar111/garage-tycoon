@@ -71,16 +71,11 @@ function loungeGroup(g,t){
   p.hero.rotation.y=(9.72-p.hero.position.x)*.43+.08*Math.sin(t*.002);
  }
  if(party.length>1){
-  const n=Math.floor(elapsed/3.6);
-  if(g.line!==n&&n<5){
-   g.line=n;const p=party[n%party.length];
-   for(const other of party)if(other!==p&&other.bubble){other.bubble.sprite.visible=false;talking.delete(other)}
-   const lines=s.extras.loungePad?
-    words(['Следующий раунд мой!','Сначала побей мой рекорд.','Ой, ты это видел?','Давай теперь я!','Ладно, реванш завтра.'],['My turn next!','Beat my score first.','Did you see that?','Pass it here!','Rematch tomorrow.']):
-    words(['Кто сегодня пешком?','Все. Снег за дверью видел?','А я на такси!','До соседнего гаража?','Зато с комфортом!'],['Who walked here?','Everyone. Seen the snow?','I took a cab!','From next door?','Worth it!']);
-   say(p,lines[n])
-  }
- }
+  const n=Math.floor(elapsed/2.63),u=elapsed/2.63-n;
+  speaker=party[(n+s.lastLounge)%party.length];
+  listener=party[(n+1+s.lastLounge)%party.length];
+  gesture=u<.8?Math.sin(u*Math.PI/.8):0
+ }else speaker=listener=null;
  if(!smoker)return 0;
  const phase=loungePose(smoker,t);return phase
 }
@@ -113,4 +108,39 @@ function updateEntertainment(t){
   g.body.localToWorld(pad.position.set(0,.222,.452));
   pad.rotation.set(-.14,g.hero.rotation.y+g.body.rotation.y,.054*Math.sin(t*.007))
  }
+}
+
+// Tiny abstract marks follow the speaking guest's mouth, independent of order prompts.
+let speaker=null,listener=null,gesture=0;
+const chatter=Array.from({length:4},(_,i)=>{
+ const cv=document.createElement('canvas');cv.width=cv.height=64;
+ const c=cv.getContext('2d');c.lineCap='round';c.lineJoin='round';
+ const paths=[[[11,44],[22,20],[36,41],[51,15]],[[10,31],[22,13],[37,48],[55,28]],[[10,42],[31,22],[38,39],[51,17]],[[7,27],[23,40],[36,17],[53,29]]];
+ c.beginPath();paths[i].forEach(([x,y],j)=>j?c.lineTo(x,y):c.moveTo(x,y));
+ c.lineWidth=13;c.strokeStyle='#352541';c.stroke();c.lineWidth=7;c.strokeStyle=i%2?'#ffcd72':'#fff9ec';c.stroke();
+ const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
+ const glyph=new T.Sprite(new T.SpriteMaterial({map,transparent:true,depthWrite:false}));
+ glyph.visible=false;scene.add(glyph);return glyph
+});
+function mimeConversation(t){
+ const active=speaker&&listener&&guests[2].state==='seated'&&gesture>0;
+ const dir=active?Math.sign(listener.hero.position.x-speaker.hero.position.x):1;
+ if(active){
+  speaker.head.rotation.y=dir*.44;listener.head.rotation.y=-dir*.43;
+  listener.head.rotation.x=.08+.105*Math.sin(t*.009);
+  speaker.head.rotation.z=.055*Math.sin(t*.012);
+  if(speaker!==gamer){
+   const a=speaker.limbs[3];
+   a.rotation.x=-.8-gesture*.28;a.rotation.z=.28+gesture*.68;
+   a.elbow.rotation.x=-1.05-.57*Math.sin(t*.013)
+  }
+  speaker.head.updateWorldMatrix?.(true,false)
+ }
+ chatter.forEach((glyph,i)=>{
+  glyph.visible=!!active;if(!active)return;
+  const u=(t*.00137+i/4)%1;
+  speaker.head.localToWorld(glyph.position.set(0,-.106,.249));
+  glyph.position.x+=dir*(.05+.47*u);glyph.position.y+=u*(.21+.047*i);
+  glyph.scale.setScalar(.095+.095*u);glyph.material.opacity=Math.sin(u*Math.PI)*gesture
+ })
 }

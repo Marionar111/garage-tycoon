@@ -17,12 +17,19 @@ for(const j of [-1,1]){
 courier.rotation.y=Math.PI/2;
 courier.traverse(o=>o.castShadow=false);
 function scheduleFoam(){s.foamAt=s.clock+4*(180+Math.random()*180)}
+function acceptFoam(){
+ const offer=s.foamOffer;
+ if(!offer||offer.state!=='waiting'||s.foamRun||s.failed)return;
+ offer.state='travel';s.foamRun={x:-20,stop:0,delivered:false,litres:offer.litres};
+ sync();openPage('chat')
+}
 function deliveryTick(dt){
  if(s.stage<4||s.failed||!play())return;
  if(!Number.isFinite(s.foamAt))scheduleFoam();
- if(!s.foamRun&&s.clock>=s.foamAt){
-  s.foamRun={x:-20,stop:0,delivered:false};
-  save()
+ if(!s.foamRun&&s.clock>=s.foamAt&&s.foamOffer?.state!=='waiting'){
+  const litres=3+Math.floor(Math.random()*8);
+  s.foamOffer={litres,state:'waiting',day:dayNumber()};
+  note(words('Саня · Есть лишняя пена, '+litres+' л. Завезти?','Sanya · Spare foam, '+litres+' L. Want it?'));save()
  }
  const run=s.foamRun;
  if(!run)return;
@@ -31,8 +38,10 @@ function deliveryTick(dt){
  else if(!run.delivered){
   run.x=Math.min(-2.28,run.x+dt*Math.min(4.6,1+(-2.28-run.x)*1.4));
   if(run.x>=-2.28){
-   run.delivered=true;run.stop=2.3;s.foam=+(s.foam+5).toFixed(2);
-   scheduleFoam();note('Курьер привёз 5 л пены · запас пополнен');sync()
+   const litres=run.litres??5;
+   run.delivered=true;run.stop=2.3;s.foam=+(s.foam+litres).toFixed(2);
+   if(s.foamOffer)s.foamOffer.state='done';
+   scheduleFoam();note(words('Саня · Оставил в боксе '+litres+' л пены','Sanya · Left '+litres+' L of foam at the garage'));sync()
   }
  }else{
   const blocked=run.x<0&&auto.visible&&Math.abs(auto.position.x)<2.4&&auto.position.z>1.8&&auto.position.z<6.9;

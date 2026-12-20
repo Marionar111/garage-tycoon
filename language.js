@@ -94,7 +94,7 @@ const lexicon=`
 Сакура|Blossom
 Видел горы на стене у ПВЗ? Хочу такие же цвета на ногтях. Образец оставила на столе в салоне.|See the mountains by the pickup point? I want those colours on my nails. The pattern is on the salon table.
 Мой первый маникюр с видом на горы. И всё это в гаражах!|My first manicure with a mountain view. In a garage!
-Повтори рисунок на пяти ногтях|Match all five nails
+Повтори рисунок на обеих руках|Match the design on both hands
 Зоя Петровна|Ms Zoya
 Ритм сорок плюс|Rhythm 40+
 Диско|Disco
@@ -200,7 +200,7 @@ const lexicon=`
 Все истории пройдены! Радужная подсветка включится с любой твоей вывеской.|All stories complete! Every custom sign now has rainbow lights.
 Пройди все шесть историй, чтобы включить радужную подсветку гаража.|Finish all six stories for rainbow garage lights.
 Вывеска бокса|Garage sign
-Иногда курьер бесплатно привозит 5 л пены прямо в бокс 01.|A courier occasionally delivers 5 L of free foam directly to unit 01.
+Саня предлагает 3–10 л пены в чатах. Ответь ему, чтобы получить доставку.|Sanya offers 3–10 L of foam in Chats. Reply to get a delivery.
 Курьер привёз 5 л пены · запас пополнен|Courier delivered 5 L of foam · restocked
 От перехода иди направо во двор 05. Забери коробку и установи у ворот своего бокса.|Turn right after the crossing into yard 05. Pick up your parcel and install it at your door.
 во двор|into the yard

@@ -1,5 +1,5 @@
 'use strict';
-const version='19.0';
+const version='20.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,11 +8,10 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('«Гаражи и бабки» — новое название и иконка с розовым Матизом. Исправлены развороты прохожих.','New name and pink Matiz app icon. Pedestrians now turn smoothly.'),
- words('Камера со свободной съёмкой, галерея и пустой мессенджер.','Free camera, photo gallery and a new messenger.'),
- words('Анимированные баннеры и режим «Не беспокоить».','Animated notifications and Do Not Disturb.'),
- words('Новые игры на экранах, разговоры в кальянной и трюки в такт.','New game screens, lounge conversations and timed tricks.'),
- words('Расчищай снег лопатой. Заваленный вход замедляет поток клиентов.','Shovel the snow. Blocked entrances slow customer arrivals.')
+ words('Саня предлагает в чатах от 3 до 10 л пены. Ответь, чтобы он её привёз.','Reply to Sanya in Chats for 3–10 L of foam.'),
+ words('Маникюр обеих рук и жесты вместо реплик за столиком.','Paint both hands. Lounge guests chat with gestures.'),
+ words('В «33» у соперника та же физика броска, что и у тебя.','Your rival now uses the same basketball physics.'),
+ words('Прохожие замечают тебя. Обновили звёздное небо и управление на телефоне.','Pedestrians notice you. Updated night sky and mobile controls.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -21,6 +20,13 @@ function dismissUpdate(){
 icons9.camera=['#cbd1da','<rect x="6" y="15" width="44" height="31" rx="7" fill="#222730"/><path d="M17 16l4-6h14l4 6" fill="#222730"/><circle cx="28" cy="30" r="11" stroke="#a1acbc" stroke-width="3" fill="#273c59"/><circle cx="41" cy="20" r="2" fill="#ffcc5e"/>'];
 icons9.chat=['#11ae70','<path d="M11 45l3-10a18 18 0 1 1 8 8z" fill="white"/><path d="M19 24h18M19 31h12" stroke="#11ae70" stroke-width="4"/>'];
 function messenger(){
+ const a=s.foamOffer;
+ if(a){
+  const reply=words('Да, бро, спасибо, было бы славно!','Yeah, thanks bro, that would be great!');
+  return '<div class="foamChat"><header><b>'+words('Саня','Sanya')+'</b><small>'+words('Друг · продажа автохимии','Friend · car care supplier')+'</small></header><center>'+words('День ','Day ')+a.day+'</center><div>'+
+   words('Бро, у меня после продаж осталось '+a.litres+' л пены. Давай бесплатно завезу в гараж?','Hey, I’ve got '+a.litres+' L of foam left over. Drop it off for free?')+'</div>'+
+   (a.state==='waiting'?btn(reply,acceptFoam,'primary'):'<div class="sent">'+reply+' ✓✓</div><div>'+(a.state==='done'?words('Всё, пена в первом боксе!','All done, check the first garage!'):words('Уже еду!','On my way!'))+'</div>')+'</div>'
+ }
  return '<div class="chats19"><h2>'+words('Чаты','Chats')+'</h2><div>⌕　'+words('Поиск','Search')+'</div>'+appIcon(['chat',''])+'<h3>'+words('Пока нет сообщений','No messages yet')+'</h3><p>'+words('Здесь появятся твои переписки.','Your conversations will appear here.')+'</p></div>'
 }
 s.album??=[];

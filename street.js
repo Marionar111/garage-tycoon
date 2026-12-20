@@ -55,6 +55,7 @@ function loungeVisit(g,dt,t){
  }
  if(!['toSofa','fromSofa'].includes(g.state))return false;
  let [x,z]=g.route[0],dx=x-h.position.x,dz=z-h.position.z,d=Math.hypot(dx,dz),step=dt*2.7;
+ if(yieldToPlayer(g,dx,dz,dt,t))return true;
  h.rotation.y=Math.atan2(dx,dz);walkPose(g,t,true,Math.min(d,step));
  if(d<=step){
   h.position.set(x,0,z);g.route.shift();

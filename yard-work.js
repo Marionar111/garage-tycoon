@@ -183,19 +183,38 @@ function rivalTick(dt,t){
 function nextTurn(){
  const d=s.duel;if(!d||d.turn)return;
  d.shots++;if(shot.score)d.me++;
- d.turn=.001;d.hit=Math.random()<.58;shot.mode='idle';save()
+ d.turn=.001;d.aim=(Math.random()-.5)*.49;d.flight=null;shot.mode='idle';save()
 }
 function rivalThrow(dt){
  const d=s.duel,p=rival.hero.position;
+ if(d.aim==null){d.aim=d.hit?0:.32;d.turn=.001;delete d.hit}
+ const prev=d.turn;
  d.turn+=dt;
- const u=Math.max(0,Math.min(1,(d.turn-.47)/1.21));
- for(const k of [1,3])rival.limbs[k].rotation.x=-1.24-1.46*Math.min(1,d.turn*2.15)*(1-u);
- ball.position.set(p.x+(basket.x-p.x+(d.hit?0:.73))*u,1.52+.56*Math.min(1,d.turn/.47)+.97*u+5.9*u*(1-u),p.z+(basket.z-p.z)*u);
- if(d.turn<1.68)return;
- if(d.hit){d.them++;ballSound(1120);shot.flash=.34}
- say(rival,d.hit?(s.lang==='en'?'Got it!':'Есть!'):(s.lang==='en'?'Missed!':'Мимо!'));
- walkPose(rival,0,false);d.turn=0;
- shot.from={x:ball.position.x,y:ball.position.y,z:ball.position.z};shot.time=0;shot.mode=onCourt()?'return':'idle';
+ const u=Math.min(1,d.turn/.47);
+ for(const k of [1,3])rival.limbs[k].rotation.x=-1.24-1.46*u*Math.max(0,1-(d.turn-.47)*1.6);
+ const x=p.x+.18,z=p.z-.34;
+ if(d.turn<.47){
+  if(u<.55&&shot.from){
+   const v=u/.55,from=shot.from;
+   ball.position.set(from.x+(x-from.x)*v,from.y+(1.6-from.y)*v+2*v*(1-v),from.z+(z-from.z)*v)
+  }else ball.position.set(x,1.6+.48*Math.max(0,(u-.55)/.45),z);
+  return
+ }
+ if(!d.flight){
+  const time=1.27;
+  d.flight={pos:{x,y:2.08,z},v:{x:(basket.x+d.aim-x)/time,y:(basket.y-2.08)/time+4.905*time,z:(basket.z-z)/time},made:false}
+ }
+ const f=d.flight;
+ if(advanceBall(f.pos,f.v,d.turn-Math.max(.47,prev))&&!f.made){
+  f.made=true;ballSound(1120);shot.flash=.34
+ }
+ ball.position.copy(f.pos);
+ shot.flash=Math.max(0,shot.flash-dt);net.scale.y=1+.45*Math.sin(shot.flash*9);
+ if(d.turn<2.39)return;
+ if(f.made)d.them++;
+ say(rival,f.made?(s.lang==='en'?'Got it!':'Есть!'):(s.lang==='en'?'Missed!':'Мимо!'));
+ walkPose(rival,0,false);d.turn=0;d.flight=null;
+ shot.from={...f.pos};shot.time=0;shot.score=false;shot.mode=onCourt()?'return':'idle';
  if(d.shots===3){
   const pay=d.me>d.them?2000:d.me===d.them?1000:0;
   s.cash+=pay;if(pay)record(pay===1000?'33 · возврат':'33 · выигрыш',pay);
