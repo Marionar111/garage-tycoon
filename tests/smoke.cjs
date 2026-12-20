@@ -35,9 +35,9 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
-assert.match(get('sheet').innerHTML,/Начать поиск/);
+assert.match(get('sheet').innerHTML,/Garage Tycoon/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
 assert.match(get('sheet').innerHTML,/Артур Геннадьевич/);
 
@@ -359,7 +359,12 @@ run(`
  s.raining=true;weatherChange(0);if(!s.blizzard)throw Error('No storm');
  s.raining=false;weatherChange();
  if(s.drifts.length!==4||yardWorkAction(0,13))throw Error('Storm footprint');
- for(const k of [...s.drifts])yardWorkAction(drifts[k].position.x,4)[2]();
+ if(flow(0)>.57||flow(2)!==1)throw Error('Local flow');
+ for(const k of [...s.drifts]){
+  s.x=drifts[k].position.x;s.z=4;shovelTick(5);yardWorkAction(s.x,4)[2]();shovelTick(1);
+  if(!s.drifts.includes(k))throw Error('Instant cleanup');
+  shovelTick(1.2)
+ }
  if(s.drifts.length)throw Error('Snow left');
  s.stage=8;beginCleanup(2);sync();installGym();
  if(gym.visible||onMat(16,1))throw Error('Gym too early');
@@ -379,3 +384,24 @@ run(`
 }
 `);
 console.log('New leases, empty gym, blizzard footprint, stakes, tie and both payouts passed.');
+run(`
+{
+ s.quiet=true;$('notice').hidden=true;note('quiet');
+ if(!$('notice').hidden||s.notes[0]!=='quiet')throw Error('DND');
+ s.quiet=false;
+ s.stage=8;s.x=16;s.z=1.1;s.drifts=[];
+ lesson.mode='idle';recruit();
+ if(new Set(dancers.map(g=>g.px+','+g.pz)).size!==6)throw Error('Duplicate mats');
+ for(const g of dancers)g.arrived=true;
+ startDance();lesson.elapsed=0;tickClass(.4);
+ if(!lesson.cue?.miss||dancers.some(g=>g.hero.position.y>.34))throw Error('Auto-jump');
+ lesson.elapsed=1;launch();tickClass(.5);
+ if(lesson.hits!==1||!dancers.every(g=>g.hero.position.y>.91))throw Error('Missing trick');
+ if(channels.length!==5||genre(6)<3||genre(1)>2)throw Error('Screen genre');
+ s.extras.loungePad=true;gather(false,[1,3],'playing');
+ const guest=guests[2];guest.rest=19;loungeGroup(guest,120);
+ const first=gamer;guest.rest=12;loungeGroup(guest,250);
+ if(!first||!gamer||first===gamer||smoker!==first)throw Error('Shared controller');
+}
+`);
+console.log('DND, manual dance cues, club channels and lounge turns passed.');

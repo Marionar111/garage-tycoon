@@ -14,7 +14,7 @@ const photoKey=id=>key+'_postcard_'+id;
 // Images stay out of the frequently written save. At most one bounded JPEG per landmark.
 const photoCache=new Map();
 function readPhoto(id){
- if(!gotPicture(id))return '';
+ if(!s.album?.includes(id)&&!gotPicture(id))return '';
  if(!photoCache.has(id)){
   let url;
   try{url=localStorage.getItem(photoKey(id))}catch{}
@@ -23,7 +23,7 @@ function readPhoto(id){
  return photoCache.get(id)
 }
 function clearYardPhotos(){
- for(const id of Object.keys(landmarks))localStorage.removeItem(photoKey(id));
+ for(const id of [...Object.keys(landmarks),...(s.album||[])])localStorage.removeItem(photoKey(id));
  photoCache.clear()
 }
 const finder=$('finder'),spotHalo=new T.Mesh(new T.TorusGeometry(1.09,.027,5,50),new T.MeshBasicMaterial({color:0x7dffdb}));
@@ -36,21 +36,23 @@ function directionTo(x,z){
 }
 function cropSize(){return Math.floor(Math.min(innerWidth*.9,innerHeight*.884)/4)*4}
 function photoNear(){
+ if(photoMode==='free')return true;
  const [x,z]=landmarks[photoMode].spot;
  return Math.hypot(s.x-x,s.z-z)<=photoRadius&&(z<6?s.z<=5.65:s.z>=12.02)
 }
 function photoAimed(){
+ if(photoMode==='free')return true;
  const [x,y,z]=landmarks[photoMode].aim,dx=s.x-x,dz=s.z-z;
  return Math.cos(s.yaw-Math.atan2(dx,dz))>.97&&Math.abs(s.pitch-Math.atan2(y-1.62,Math.hypot(dx,dz)))<.205
 }
 function startPhoto(id){
- if(!storyById(id)||s.stage<4||s.failed)return;
+ if(id!=='free'&&(!storyById(id)||s.stage<4)||s.failed)return;
  if(carrying()||puffTime>0||lesson.mode==='live'||shot.mode==='flying'||shot.mode==='return')return toast('Сначала закончи текущее действие');
  closePage();photoMode=id;lastHint='';
- const [x,z]=landmarks[id].spot;
+ const [x,z]=landmarks[id]?.spot||[0,0];
  ball.visible=false;spotHalo.position.set(x,.087,z);
  $('hud').classList.add('takingPhoto');finder.hidden=false;
- $('photoName').textContent=tr(landmarks[id].title);
+ $('photoName').textContent=tr(landmarks[id]?.title||'Камера');
  $('photoBack').textContent=tr('Выйти');
  $('notice').hidden=true;
  hudStatus();updateMap()
@@ -60,7 +62,7 @@ function endPhotoMode(goBack){
  photoMode='';exposing=false;spotHalo.visible=false;ball.visible=true;
  $('hud').classList.remove('takingPhoto');finder.hidden=true;lastHint='';
  camera.zoom=1;camera.updateProjectionMatrix();hudStatus();updateMap();
- if(goBack)openDistrict('album')
+ if(goBack)openPage('camera')
 }
 $('photoBack').onclick=()=>endPhotoMode(true);
 function photoWaypoint(){
@@ -90,6 +92,7 @@ function takePicture(){
 }
 function photoPrompt(){
  if(!photoMode)return null;
+ if(photoMode==='free')return [tr('Камера'),'Снять',takePicture];
  if(!photoNear()){
   const [x,z]=photoWaypoint();
   const turn=directionTo(x,z);
@@ -104,7 +107,7 @@ function photoPrompt(){
 function photoFrame(){
  if(!photoMode)return;
  const near=photoNear(),w=cropSize(),h=w*.75;
- const zoom=near?2*Math.tan(camera.fov*Math.PI/360)*h/(innerHeight*1.52):1;
+ const zoom=near&&photoMode!=='free'?2*Math.tan(camera.fov*Math.PI/360)*h/(innerHeight*1.52):1;
  if(Math.abs(camera.zoom-zoom)>.0001){camera.zoom=zoom;camera.updateProjectionMatrix()}
  if(finder.dataset.size!==String(w)){
   finder.dataset.size=String(w);finder.style.setProperty('--shot-width',w+'px')
@@ -124,6 +127,7 @@ function finishExposure(){
  ctx.drawImage(canvas,(canvas.width-w)/2,(canvas.height-h)/2,w,h,0,0,640,480);
  const url=picture.toDataURL('image/jpeg',.84);
  if(!url.startsWith('data:image/jpeg;base64,'))return toast('Не удалось сохранить снимок');
+ if(id==='free')return saveFreePhoto(url);
  let saved=true;
  try{localStorage.setItem(photoKey(id),url)}catch{saved=false}
  photoCache.set(id,url);
@@ -141,7 +145,7 @@ function featurePhoto(id){
 function exportPhoto(id){
  const data=readPhoto(id);if(!data)return;
  const link=document.createElement('a');
- link.download='bolt-'+id+'-'+district.photos[id].day+'.jpg';link.href=data;
+ link.download='bolt-'+id+'.jpg';link.href=data;
  document.body.append(link);link.click();link.remove()
 }
 function boardPrompt(x,z){

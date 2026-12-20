@@ -1,6 +1,14 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+Снег · поток|Snow · arrivals
+Очистка|Clearing
+
+Камера|Camera
+Камеру|Camera
+Чаты|Chats
+Фотоальбом|Photo album
+
 Последние операции|Recent transactions
 Нет операций|No transactions
 Задолженности нет|Nothing due
@@ -61,10 +69,10 @@ const lexicon=`
 Записать следующего|Book next car
 Запись принята · машина приедет, как только освободится бокс|Booked · the car will come as soon as the garage clears
 Зажми ЛКМ|Hold LMB
-Миша просит фото бокса. Открой Двор в телефоне.|Misha wants a garage photo. Open Yard on your phone.
+Миша просит фото бокса. Открой Камеру в телефоне.|Misha wants a garage photo. Open Camera on your phone.
 Дядя Миша · первый заказ|Uncle Misha · first job
 Выбрать работу|Choose service
-После первого заказа открой Двор в телефоне. Фотографируй район, помогай соседям и выбирай вывеску.|Open Yard on the phone after your first job. Take photos and help neighbours to earn signs.
+После первого заказа открой Камеру в телефоне. Фотографируй район, помогай соседям и выбирай вывеску.|Open Camera on the phone after your first job. Take photos and help neighbours to earn signs.
 Пока клиент выезжает, запиши следующую машину у ворот. Она приедет без лишнего ожидания.|Book the next car while the current one is leaving to skip the wait.
 Первая реклама|First ad
 Турбо|Turbo

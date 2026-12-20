@@ -63,13 +63,18 @@ function recruit(){
  if(lesson.mode!=='idle')return;
  Object.assign(lesson,{mode:'joining',elapsed:0,hits:0});
  let delay=0;
+ const spots=dancers.map(g=>[g.px,g.pz]);
+ for(let i=spots.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*i);[spots[i],spots[j]]=[spots[j],spots[i]]
+ }
+ dancers.forEach((g,i)=>{[g.px,g.pz]=spots[i]});
  dancers.forEach((g,i)=>{
-  delay+=i?1.4+Math.random()*3.2:.3;g.delay=delay;g.arrived=g.started=false
+  delay+=i?1.4+Math.random()*3.2:.3;g.delay=delay/flow(2);g.arrived=g.started=false
  });
  toast('Открыта запись · ждём шесть участниц')
 }
 function startDance(){
- Object.assign(lesson,{mode:'live',elapsed:-leadIn/jumpTime,hits:0,lastHit:-1});
+ Object.assign(lesson,{mode:'live',elapsed:-leadIn/jumpTime,hits:0,lastHit:-1,cue:null,checked:-1});
  if(aero)aero.currentTime=0;
  syncDanceAudio();
  lesson.until=-3;freeJump.y=freeJump.v=0;
@@ -77,9 +82,16 @@ function startDance(){
 }
 function launch(){
  if(!onMat()||lesson.mode!=='live'||bounce.y||bounce.v)return;
- bounce.v=4.08;
- let beat=Math.round(lesson.elapsed);
- if(beat>=0&&Math.abs(lesson.elapsed-beat)<.23&&beat!==lesson.lastHit&&beat<jumpCount){lesson.hits++;lesson.lastHit=beat;lesson.flash='В такт!'}else lesson.flash='Мимо';lesson.until=lesson.elapsed+.42
+ const beat=Math.round(lesson.elapsed);
+ if(beat>=0&&beat<jumpCount&&Math.abs(lesson.elapsed-beat)<.23&&beat!==lesson.lastHit){
+  bounce.v=4.08;lesson.hits++;lesson.lastHit=beat;lesson.flash='В такт!';
+  lesson.cue={start:lesson.elapsed,beat};lesson.until=lesson.elapsed+.42
+ }else stumble()
+}
+function stumble(){
+ lesson.flash='Мимо';lesson.until=lesson.elapsed+.42;
+ lesson.cue={start:lesson.elapsed,miss:true};
+ const hud=$('hud');hud.classList.remove('missed19');void hud.offsetWidth;hud.classList.add('missed19')
 }
 function classPrompt(){
  if(lesson.mode==='break')return ['Следующая запись через '+Math.ceil(lesson.cool)+' с'];
@@ -93,7 +105,7 @@ function classPrompt(){
 function tickClass(dt){
  if(lesson.mode==='idle')return;
  if(lesson.mode==='break'){
-  lesson.cool-=dt;s.nextGroup=lesson.cool;
+  lesson.cool-=dt*flow(2);s.nextGroup=lesson.cool;
   if(lesson.cool<=0){lesson.mode='idle';note('Джампинг · можно открыть запись')}
   return
  }
@@ -103,6 +115,10 @@ function tickClass(dt){
  else lesson.elapsed+=dt/jumpTime;
  let t=lesson.elapsed,live=lesson.mode==='live',exit=lesson.mode==='exit';
  if(live){
+  const past=Math.floor(t-.23);
+  if(past>=0&&past>lesson.checked&&past<jumpCount){
+   lesson.checked=past;if(lesson.lastHit!==past&&(!lesson.cue||lesson.cue.start<past-.25))stumble()
+  }
   bounce.y+=bounce.v*dt-6*dt*dt;bounce.v-=12*dt;
   if(bounce.y<=0)bounce.y=bounce.v=0
  }
@@ -125,7 +141,13 @@ function tickClass(dt){
   }
   walkPose(g,t*1000,false);
   h.position.set(g.px,.33,g.pz);h.rotation.y=0;
-  if(live&&t<jumpCount)dancePose(g,i,t);
+  const cue=lesson.cue,u=cue?t-cue.start:1;
+  if(live&&t<jumpCount&&u>=0&&u<1&&!cue.miss)dancePose(g,i,cue.beat+u);
+  else if(live&&cue?.miss&&u>=0&&u<.55){
+   const f=Math.sin(u/.55*Math.PI),side=i%2?1:-1;
+   h.rotation.z=.31*f*side;h.rotation.x=.22*f;h.position.y-=.09*f;
+   g.limbs[1].rotation.z=-1.52*f;g.limbs[3].rotation.z=1.13*f
+  }
   else{
    h.rotation.x=h.rotation.z=0;
    g.limbs.forEach(l=>l.rotation.z=0)

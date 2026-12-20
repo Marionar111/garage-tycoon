@@ -58,6 +58,7 @@ function btn(text,fn,cls='row'){
 sheet.onclick=e=>{let b=e.target.closest('button[data-n]');if(b)handlers[b.dataset.n]?.()};
 const go=(title,id,cls)=>btn(title,()=>openPage(id),cls);
 function closePage(){
+ if(page==='release'&&!play())return dismissUpdate();
  if(s.stage<2||s.failed)return;if(manicure.active)leaveDesk();if(page==="victory")s.showWin=false;lastHint="";
  $('veil').hidden=true;$('hud').hidden=false;sheet.innerHTML='';sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');keys.clear();syncDanceAudio();sync()
 }
@@ -96,7 +97,7 @@ function chat(i){
  (done?'<div class="bubble">'+v.ownerReply+'</div>'+(i===3?btn('Снять за 15 000 ₽',rent,'primary'):go('Отказ · к объявлениям','ads','primary')):
  btn('Отправить сообщение',()=>{s.chats.push(i);save();openPage(i)},'primary'))
 }
-const apps=[
+const apps=[['camera','Камера'],['chat','Чаты'],
  ['stats','Статистика'],['bank','Банк'],['store','Склад'],['hh','Найм'],['maps','МКарты'],['shop','ЗОНЗОН'],
  ['club','ПК-клуб'],['music','Музыка'],['tax','Налог'],['guide','Помощь'],['settings','Настройки'],['ads','Объявы']
 ];
@@ -110,7 +111,7 @@ function home(){
  btn('<small>BOLT • '+escapeHTML(s.name)+'</small><strong>'+rub(s.cash)+'</strong><span>★ '+s.rating.toFixed(1)+' · '+s.jobs+' заказов</span>',()=>openPage('bank'),'wallet')+
  btn('<small>'+(s.raining?'❄ Снегопад':'❄ Лёгкий снег')+' · День '+dayNumber()+'</small><span>'+goalText()+'</span>',()=>openPage('guide'),'weather')+'</div>'+
  '<div class="duo-launcher">'+apps.filter(a=>!dock.includes(a[0])).map(appTile).join('')+'</div>'+
- districtWidget()+
+ btn((s.quiet?'☾ ✓ ':'☾ ')+words('Не беспокоить','Do Not Disturb'),toggleQuiet,'alerts')+
  (atCounter()?go('ПВЗ 05 · ваши заказы прибыли →','shop','parcelAlert'):'')+
  (notes?btn('<small>Уведомления '+(showAllNotes?'⌃':'⌄')+'</small>'+notes,()=>{showAllNotes=!showAllNotes;openPage('home')},'alerts'):'')+
  '<div class="dock">'+dock.map(k=>appTile(apps.find(a=>a[0]===k))).join('')+'</div></div>'
@@ -129,9 +130,10 @@ function language(next){
 function langPills(){
  return '<div class="pills">'+['ru','en'].map((l,i)=>btn(i?'English':'Русский',()=>language(l),s.lang===l?'chosen':'')).join('')+'</div>'
 }
+function toggleQuiet(){s.quiet=!s.quiet;$('notice').hidden=true;save();openPage(page)}
 function settings(){
  const options=(labels,values,value,apply)=>'<div class="pills">'+labels.map((n,i)=>btn(n,()=>{apply(values[i]);save();openPage('settings')},value===values[i]?'chosen':'')).join('')+'</div>';
- return '<article class="duo-person"><h3>Язык / Language</h3>'+langPills()+
+ return '<article class="duo-person">'+btn((s.quiet?'☾ ✓ ':'☾ ')+words('Не беспокоить','Do Not Disturb'),toggleQuiet)+'<h3>Язык / Language</h3>'+langPills()+
  '<h3>Графика</h3>'+options(['Низкая','Средняя','Высокая'],['low','medium','high'],s.quality,q=>{s.quality=q;applyQuality()})+
  '<p>На слабых устройствах отключи тени низким качеством.</p><h3>Музыка</h3>'+options(['Выкл.','15%','35%','65%'],[0,15,35,65],s.music,setVolume)+
  '<p>Горячая клавиша · M</p></article>'+go('Как играть','guide')+btn('Начать заново',reset,'duo-reset')
@@ -205,7 +207,9 @@ function appBody(id){
  case 'home':return home();
  case 'district':return districtApp();
  case 'club':return clubPanel();
- case 'stats':return report();
+ case 'camera':return album19();
+ case 'chat':return messenger();
+ case 'stats':return (s.stage>=4?btn(words('Задания и вывески','Challenges and signs'),()=>openDistrict('stories')):'')+report();
  case 'bank':return loanPanel()+statement();
  case 'offer':return loanPanel(loanOffer);
  case 'settings':return settings();
@@ -239,13 +243,14 @@ function openPage(id){
 }
 function drawPage(id){
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
+ if(id==='release'){sheet.className='release19';sheet.innerHTML=releasePanel();return}
  if(id==='victory'){sheet.innerHTML=winScreen();return}
  if(id==='failed'){
   sheet.innerHTML='<small>BOLT BANK</small><h2>Банкротство</h2><p>Срок кредита истёк. На счёте '+rub(s.cash)+' · долг '+rub(s.loan.left)+'</p><p>Выполнено заказов · '+s.jobs+'</p>'+btn('Начать заново',reset,'primary');return
  }
  if(id==='intro'){
- sheet.innerHTML=langPills()+'<small>ГСК «РЖАВЫЙ БОЛТ»</small><h1>ГАРАЖНЫЙ<br><b>МАГНАТ</b></h1><p>Полгода на складе. В кармане 50 000 ₽. Оставь 22 000 ₽ на оборудование. Ищи гараж до 20 тысяч, напиши владельцу и убери хлам.</p><form>Как тебя зовут?<input id="name" maxlength="18" autocomplete="off" placeholder="Введите имя"><button class="primary">Начать поиск помещения →</button></form>';
- $('name').focus();sheet.querySelector('form').onsubmit=e=>{e.preventDefault();s.name=$('name').value.trim()||'Игрок';s.stage=1;save();openPage('ads')};return
+ sheet.innerHTML=welcome();
+ sheet.querySelector('form').onsubmit=e=>{e.preventDefault();s.name=$('name').value.trim()||'Игрок';s.stage=1;s.seenUpdate=version;save();openPage('ads')};return
  }
  if(id==='ready'&&s.firstOffer){$('notice').hidden=true;sheet.className='firstJob';sheet.innerHTML=firstJobPanel();return}
  if(id==='clean'||id==='ready'){
@@ -288,7 +293,7 @@ function duoControl(label,d,handler,cls=''){
 }
 function renderPhone(id){
  const app=typeof id==='number'?'ads':id==='offer'?'bank':id;
- const title=id==='district'?'Двор':typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
+ const title=id==='district'?'Фотоальбом':typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
  const [kicker,sub]=duoMeta[app]||duoMeta.home;
  const split=app==='ads'&&s.stage===1;
  sheet.className='phone duo duo-'+app+(wide?' wide':'')+(back?' duo-back':'');
@@ -305,7 +310,7 @@ function renderPhone(id){
  (id!=='ads'&&s.stage===1?duoControl('К объявлениям','M14 6 8 12l6 6',()=>openPage('ads')):'')+
  (s.stage>=2&&id!=='home'?duoControl('Домой','M4 11l8-6 8 6v9h-5v-6H9v6H4z',()=>openPage('home')):'')+fold+flip+
  (s.stage>=2?duoControl('Убрать телефон','M6 6l12 12M18 6 6 18',closePage):'')+'</div>';
- const head=id==='home'||id==='district'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
+ const head=id==='chat'||id==='home'||id==='district'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
  const adPanel=split?'<aside class="duo-listings" aria-label="Объявления">'+listings(typeof id==='number'?id:null)+'</aside>':'';
  const mainContent=split&&id==='ads'?'<p class="duo-ad-prompt">Любой вариант доступен сразу. Выбери гараж и напиши владельцу.</p>':appBody(id);
  const swipe=btn('<span class="duo-sr">Домой</span>',()=>s.stage===1?openPage('ads'):id==='home'?closePage():openPage('home'),'swipe');
@@ -331,5 +336,7 @@ function serviceUI(){
  },'primary'):'')
  return out+btn('Отойти',closePage)
 }
-document.documentElement.lang=s.lang;document.title=tr("Гаражный магнат • Ржавый Болт");restoreJob();sync();checkVictory();if(s.failed)openPage("failed");else if(s.firstOffer&&s.stage===4&&!ticket&&!s.orders)openPage('ready');else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
+document.documentElement.lang=s.lang;document.title=tr("Гаражный магнат • Ржавый Болт");restoreJob();sync();checkVictory();
+const resumePage=s.failed?'failed':s.firstOffer&&s.stage===4&&!ticket&&!s.orders?'ready':s.stage===1?'ads':null;
+if(returningPlayer)openPage('release');else if(s.failed)openPage("failed");else if(s.firstOffer&&s.stage===4&&!ticket&&!s.orders)openPage('ready');else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
 

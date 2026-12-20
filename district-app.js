@@ -37,15 +37,9 @@ let districtTab='stories',districtDetail='';
 function openDistrict(tab='stories',id=''){
  districtTab=tab;districtDetail=id;openPage('district')
 }
-function districtWidget(){
- if(s.stage<4)return '';
- const lead=storyCards.find(card=>card.id===district.focus)||storyCards.find(c=>storyOpen(c)&&!storyDone(c));
- const label=district.banked?'Забрать '+rub(district.banked):district.round?'Три точки · '+district.round.step+'/3':lead?lead.name+' · '+lead.title:'Истории и фотоальбом';
- return btn('<span><b>Двор</b><small>'+label+'</small></span>'+streetArt(),()=>openDistrict('stories'),'yardWidget')
-}
 function districtApp(){
  const tabs=[['stories','Соседи'],['album','Альбом'],['sign','Вывеска']];
- const top='<div class="yardTop"><strong>Двор</strong><span>ГСК　/　'+district.completed.length+' из 6</span>'+streetArt()+'</div>';
+ const top='<div class="yardTop"><strong>Фотоальбом</strong><span>ГСК　/　'+district.completed.length+' из 6</span>'+streetArt()+'</div>';
  const nav='<div class="yardTabs">'+tabs.map(([id,text])=>btn(text,()=>openDistrict(id),id===districtTab?'selected':'')).join('')+'</div>';
  return '<div class="yardApp">'+top+nav+'<div class="yardInside">'+(districtTab==='album'?albumPage():districtTab==='sign'?signPage():storyPage())+'</div></div>'
 }

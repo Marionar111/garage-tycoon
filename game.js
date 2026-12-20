@@ -263,8 +263,9 @@ function hudStatus(){
  hudTime()
 }
 function toast(msg){
+ if(s.quiet)return;
  const el=$('notice');
- const [id,title]=/^Двор · /.test(msg)?['district','Двор']:
+ const [id,title]=/^Двор · /.test(msg)?['camera','Камера']:
  /ЗОНЗОН|ПВЗ|Установлено|Курьер · установка/.test(msg)?['shop','ZonZon']:
  /ПК-клуб|VIP|^PC |PS5/.test(msg)?['club','Night Shift']:
  /пен[уаы]|доставк|Склад/i.test(msg)?['store','Склад']:
@@ -277,10 +278,14 @@ function toast(msg){
  $('noticeWhen').textContent=s.lang==='en'?'now':'сейчас';
  const body=tr(msg).replace(/^(Двор|ЗОНЗОН|ПК-клуб|Объявы|Склад|Yard|ZonZon|PC club|Listings|Supplies) · /i,'');
  $('noticeBody').textContent=body.charAt(0).toUpperCase()+body.slice(1);
- el.hidden=false;
- if(el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches)
-  el.animate([{opacity:0,transform:'translateY(-13px) scale(.98)'},{opacity:1,transform:'none'}],{duration:240,easing:'ease-out'});
- clearTimeout(toastId);toastId=setTimeout(()=>el.hidden=true,msg.length>50?4150:2950)
+ const motion=el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
+ el.getAnimations?.().forEach(a=>a.cancel());el.hidden=false;
+ if(motion)el.animate([{opacity:0,transform:'translateY(-120%) scale(.91)'},{opacity:1,transform:'translateY(4px)',offset:.74},{transform:'none'}],{duration:420,easing:'cubic-bezier(.18,.75,.22,1)'});
+ clearTimeout(toastId);toastId=setTimeout(()=>{
+  if(!motion){el.hidden=true;return}
+  const out=el.animate([{transform:'none'},{transform:'translateY(-115%) scale(.94)',opacity:0}],{duration:285,easing:'ease-in'});
+  out.onfinish=()=>el.hidden=true
+ },msg.length>50?4150:2950)
 }
 function note(msg){s.notes.unshift(msg);s.notes.length=Math.min(6,s.notes.length);toast(msg)}
 // A new obstacle can overlap a stationary player, including in an older save.
@@ -328,7 +333,7 @@ function earn(sum,review,source=0){
  s.rating=Math.round((s.rating*3+stars)*2.5)/10;
  s.reviews.unshift('★ '+stars+' · '+review+(!source&&stars<5&&!s.sofa?' А диван где?':''));s.reviews.length=Math.min(6,s.reviews.length);
  yardEvent(['car','nails','lounge','dance'][source]);
- if(![s.workers,s.nailStaff,s.barStaff][source])note(source===0&&s.stats.count[0]===1?'Двор · +'+rub(sum)+' · Миша просит фото бокса. Открой Двор в телефоне.':'+'+rub(sum)+(bonus?' · '+(source===0?'ТВ':'Приставка')+' +'+rub(bonus)+' включено':' · Новый отзыв в МКартах'));
+ if(![s.workers,s.nailStaff,s.barStaff][source])note(source===0&&s.stats.count[0]===1?'Двор · +'+rub(sum)+' · Миша просит фото бокса. Открой Камеру в телефоне.':'+'+rub(sum)+(bonus?' · '+(source===0?'ТВ':'Приставка')+' +'+rub(bonus)+' включено':' · Новый отзыв в МКартах'));
  if(s.jobs===3)note('Найм · теперь доступен детейлер');
  if(s.jobs===7&&s.stage===4)note('Объявы · открыт доступ к боксу №2');
  if(s.jobs===30&&s.stage===7)note('Объявы · открыт доступ к боксу №3');
@@ -382,7 +387,7 @@ function tickGuests(dt,t){
  let h=g.hero;
  if(i===0){driveClient(g,dt,t);return}
  if(i===2&&loungeVisit(g,dt,t))return;
- if(!g.state){h.visible=false;if(s.stage>=i+5&&(g.cool=(g.cool||0)-dt)<=0)arrive(i);return}
+ if(!g.state){h.visible=false;if(s.stage>=i+5&&(g.cool=(g.cool||0)-dt*flow(1))<=0)arrive(i);return}
  if(g.state==='in'||g.state==='out'){
   if(walkPath(g,dt,t)){
    if(g.state==='in'){
@@ -394,12 +399,12 @@ function tickGuests(dt,t){
  if(i===1&&g.state==='ready')manicurePose(g,true,true);
  });
   tickParty(false,guests[2].state,dt,t);speechTick(dt);
-  wait-=dt;staffTick(dt,t);detailWorker(dt,t);
+  wait-=dt*flow(0);staffTick(dt,t);detailWorker(dt,t);
  if(s.stage>=4&&!ticket&&(s.booked||(s.workers&&wait<=0))&&(!needsFoam()||s.foam>=2.4))arrive(0);
 }
 function context(){
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
- const extra=yardWorkAction(x,z)||challengerAction()||photoPrompt()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
+ const extra=photoPrompt()||yardWorkAction(x,z)||challengerAction()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
  if(s.stage>=4&&x>12.3&&x<20&&z<6){
   if(s.stage<8)return ['Бокс №3 · Джампинг 40+','Объявы',()=>openPage('ads')];
   if(s.emptyGym)return [cleanupText()];return classPrompt();
@@ -473,6 +478,7 @@ const play=()=>$('veil').hidden&&!s.failed;
 function interact(){if(play()){const fn=context()[2];if(fn!==chargeShot)fn?.()}}
 $('use').onclick=interact;$('phoneBtn').onclick=()=>openPage('home');
 onkeydown=e=>{
+ if(page==='release'){if(['Escape','Enter'].includes(e.code))dismissUpdate();return}
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
  if(play()&&photoMode&&['KeyT','Escape'].includes(e.code)){endPhotoMode(e.code==='KeyT');return}
  if(['KeyT','Escape'].includes(e.code)){if(play()){if(e.code==='Escape')releaseMouse();if(e.code==='KeyT')openPage('home')}else if(s.stage>=2)closePage();return}
@@ -543,7 +549,7 @@ function frame(now){
  walkSound(moved);
  walking=moved&&!freeJump.y&&!bounce.y?walking+moved*Math.PI/1.32:0;
  clockTick(dt);if(s.failed)return;
- streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);winterTick(dt,now);clubTick(dt,now);orderTick();if(!play())return;
+ shovelTick(dt);streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);winterTick(dt,now);clubTick(dt,now);orderTick();if(!play())return;
  let [hint,label,fn]=context();action=fn;
  $('task').classList.toggle('washing',fn===useTool);if(fn===useTool)$('task').style.setProperty('--clean',progress+'%');
  if(hint+label!==lastHint){$('hint').textContent=tr(hint);$('use').hidden=!fn;$('use').textContent=tr(fn===useTool||fn===chargeShot?label:'E   /   '+label);$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}

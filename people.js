@@ -245,8 +245,8 @@ function animatePeople(dt,t){
   g.body.position.y=.96+Math.sin(a*2.35)*.007;
   g.body.rotation.y=g.moving?.084*Math.sin(g.stride):.022*Math.sin(a*1.48);
   g.body.rotation.z=g.seat?0:.016*Math.cos(a*1.4);
-  if(g===guests[2]&&pad.visible){
-   g.body.rotation.y=.52*Math.min(1,(10-g.rest)*2.1);
+  if(g===gamer&&pad.visible){
+   g.body.rotation.y=.42;
    g.head.rotation.y=.14;g.head.rotation.x=-.19
   }
   const blink=(time+i*1.73)%(3+i%5*.41);
@@ -256,7 +256,7 @@ function animatePeople(dt,t){
    g.limbs[3].rotation.z=.1+wave*1.52;
    g.limbs[3].elbow.rotation.x=-.15-wave*1.08
   }
-  if(g===guests[2])placeHose();
+  if(g===smoker)placeHose();
   g.moving=false
  }
 }
@@ -279,7 +279,7 @@ function loungePose(g,t){
  return phase
 }
 function placeHose(){
- const g=guests[2];if(!hose.visible||!g.hero.updateMatrixWorld)return;
+ const g=smoker;if(!g||!hose.visible||!g.hero.updateMatrixWorld)return;
  g.hero.updateMatrixWorld(true);
  g.limbs[1].elbow.localToWorld(hoseHand.set(0,-.353,.016));
  g.head.localToWorld(hoseMouth.set(0,-.11,.209));

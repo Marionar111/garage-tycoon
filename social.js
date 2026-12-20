@@ -60,7 +60,7 @@ function tickParty(ps,phase,dt,t){
    g.walk=ps?[[aisle,.84],[aisle,z],[x,z]]:[[x<9?8.86:9.55,-.68],[x<9?8.86:9.55,-2.87],[x,-2.94],[x,z]]
   }
   if(g.mode==='seating'&&walkPath(g,dt,t,2.77))seatFriend(g,ps);
-  if(g.mode==='playing'){
+  if(g.mode==='playing'&&(ps||phase!=='seated')){
    g.limbs[1].rotation.x=(ps?-.94:-.56)+.1*Math.sin(t*.005+i);
    g.hero.rotation.y=(ps?1.57:(9.72-x)*.28)+.09*Math.sin(t*.002+i)
   }

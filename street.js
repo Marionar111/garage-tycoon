@@ -40,7 +40,7 @@ function loungeVisit(g,dt,t){
  const h=g.hero;
  if(g.state==='seated'){
   g.rest=Math.max(0,g.rest-dt);
-  const phase=loungePose(g,t);
+  const phase=loungeGroup(g,t);
   vapor.visible=phase>1.3;
   vapor.children.forEach((m,i)=>{
    let r=(phase-1.3)*.36+i*.035;
@@ -48,7 +48,7 @@ function loungeVisit(g,dt,t){
    m.scale.setScalar(Math.max(.01,Math.sin(r*3.1))*1.23)
   });
   if(!g.rest){
-   vapor.visible=hose.visible=false;sit(g,false);walkPose(g,t,false);
+   gamer=smoker=null;vapor.visible=hose.visible=false;sit(g,false);walkPose(g,t,false);
    g.state='fromSofa';g.route=[[8.33,-3.15],[8.33,-.32],[9.9,.26]]
   }
   return true
@@ -61,7 +61,7 @@ function loungeVisit(g,dt,t){
   if(!g.route.length){
    h.rotation.y=0;walkPose(g,t,false);
    if(g.state==='toSofa'){
-    g.state='seated';g.rest=20;h.position.y=.23;
+    g.state='seated';g.rest=20;g.line=-1;h.position.y=.23;
     sit(g,true,.23);
     hose.visible=true
    }else leaveStreet(g)

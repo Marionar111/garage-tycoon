@@ -17,10 +17,64 @@ for(let room=1;room<=3;room++){
  }
 }
 const drifts=fronts.flatMap((x,i)=>[-1,1].map(side=>{
- const a=group(scene,x+side*(i===3?2.36:1.69),0,3.98);
- for(let j=0;j<6;j++)obj(a,j%2?0xe5f2ff:white,(j%3-1)*(i===3?1.33:.94),.01,Math.floor(j/3)-.47,i===3?1.01:.78,.32+.23*Math.sin(j+1)**2,.78,bauble);
- mergeFixed(a,[],true);return a
+ const width=i===3?4.7:3.38,a=group(scene,x+side*width/2,0,4);
+ const mesh=new T.PlaneGeometry(width,3.04,22,12);
+ const surface=new T.Mesh(mesh,new T.MeshStandardMaterial({color:0xe4efff,roughness:.96}));
+ a.add(surface);surface.rotation.x=-Math.PI/2;surface.receiveShadow=true;
+ const pos=mesh.attributes?.position;
+ const id=i*2+(side>0?1:0);
+ a.depth=s.drifts.includes(id)?1:0;
+ surface.frustumCulled=false;
+ a.update=(depth,cut)=>{
+  a.visible=depth>.002;
+  if(!pos||!a.visible)return;
+  for(let k=0;k<pos.count;k++){
+   const u=pos.getX(k),v=pos.getY(k),world=a.position.x+u;
+   const edge=Math.min(1,(1.52-Math.abs(v))*2,(width/2-side*u)*2);
+   const h=.29+.06*Math.sin(world*2+v)+.05*Math.cos(v*4+world)+.09*v*v;
+   const lane=Math.min(2,Math.floor((u/width+.5)*3));
+   const stroke=cut*3-lane;
+   const path=stroke<=0?1:stroke>=1?0:T.MathUtils.clamp((v/3.04+.5-stroke)*7+.45,0,1);
+   const ripple=.023*Math.sin(6*world-3*v)*Math.cos(5*v);
+   pos.setZ(k,-.014+depth*edge*edge*(h+ripple)*path)
+  }
+  pos.needsUpdate=true;mesh.computeVertexNormals()
+ };
+ a.update(a.depth,0);return a
 }));
+const spade=group(scene);spade.visible=false;
+obj(spade,0x317592,0,.03,0,.57,.07,.53);
+obj(spade,metal,0,.06,-.261,.57,.066,.034);
+obj(spade,0xb47c48,0,.49,.24,.046,1.02,.046).rotation.x=.46;
+obj(spade,dark,0,.95,.48,.26,.049,.048);
+let dig=null;
+function ownsFront(i){return [s.stage>=2,s.stage>=5,s.stage>=8,club.open][Math.floor(i/2)]}
+function flow(room){
+ return 1-.22*(Number(s.drifts.includes(room*2))+Number(s.drifts.includes(room*2+1)))
+}
+function shovelTick(dt){
+ const next=s.blizzard?Math.min(1,(s.cover||0)+dt/30):0;
+ if(s.blizzard)s.cover=next;
+ drifts.forEach((a,i)=>{
+  const target=s.drifts.includes(i)?1:ownsFront(i)?next:0;
+  if(a.depth===target)return;
+  a.depth+=Math.sign(target-a.depth)*Math.min(Math.abs(target-a.depth),dt*.23);
+  a.update(a.depth,0)
+ });
+ if(!dig)return;
+ const {i}=dig,a=drifts[i],d=Math.hypot(s.x-a.position.x,s.z-4);
+ if(d>3.1){a.update(a.depth,0);dig=null;spade.visible=false;return}
+ dig.time+=dt;
+ const u=Math.min(1,dig.time/2.1),f=u*3%1;
+ a.update(a.depth,u);spade.visible=true;
+ spade.position.set(a.position.x+(Math.floor(u*3)-1)*(i>=6?4.7:3.38)/3,.06+.32*f*f,5.25-f*2.52);
+ spade.rotation.x=-.44*Math.sin(f*Math.PI);
+ if(u===1){
+  a.depth=0;a.visible=spade.visible=false;dig=null;
+  s.drifts=s.drifts.filter(k=>k!==i);sync();
+  if(!s.drifts.length)note('Тротуар расчищен')
+ }
+}
 function beginCleanup(room){
  s.sweep={room,left:[0,1,2,3]};
  if(room===2)s.emptyGym=true;
@@ -28,7 +82,7 @@ function beginCleanup(room){
 }
 function syncYardWork(){
  for(const p of piles)p.a.visible=s.sweep?.room===p.room&&s.sweep.left.includes(p.k);
- drifts.forEach((a,i)=>a.visible=s.drifts.includes(i));
+
  gym.visible=!s.emptyGym
 }
 function cleanupText(){
@@ -59,19 +113,19 @@ function yardWorkAction(x,z){
  if(s.emptyGym&&!s.sweep&&Math.abs(x-16)<3.8&&z<3)return [cleanupText(),'Склад',()=>openPage('store')];
  if(z>2.65&&z<5.55){
   const i=s.drifts.find(k=>Math.abs(drifts[k].position.x-x)<(k>=6?2.55:1.94));
-  if(i!=null)return ['Сугробы · '+s.drifts.length,'Очистить снег',()=>{
-   s.drifts=s.drifts.filter(k=>k!==i);sync();
-   if(!s.drifts.length)note('Тротуар расчищен')
+  if(dig)return ['Очистка · '+Math.floor(100*dig.time/2.1)+'%'];
+  if(i!=null)return ['Снег · поток −'+Math.round(100*(1-flow(Math.floor(i/2))))+'%','Очистить снег',()=>{
+   dig={i,time:0};s.yaw=Math.atan2(s.x-drifts[i].position.x,s.z-4);s.pitch=-Math.atan2(1.48,Math.max(.35,Math.hypot(s.x-drifts[i].position.x,s.z-4)))
   }]
  }
 }
 function weatherChange(roll=Math.random()){
  if(s.blizzard){
-  s.blizzard=false;
-  s.drifts=drifts.map((a,i)=>i).filter(i=>i<2||i<4&&s.stage>=5||i<6&&s.stage>=8||club.open);
+  s.blizzard=false;s.cover=0;
+  s.drifts=drifts.map((a,i)=>i).filter(ownsFront);
   sync();note('Буран стих · очисти тротуар у своих боксов')
  }else if(s.raining&&s.stage>=4&&!s.drifts.length&&roll<.12){
-  s.blizzard=true;note('Буран · сильный ветер и снег')
+  s.cover=0;s.blizzard=true;note('Буран · сильный ветер и снег')
  }else note(s.raining?'Снегопад · +25% за детейлинг':'Лёгкий снег · обычные тарифы')
 }
 // The stake is held until both players have taken three shots.

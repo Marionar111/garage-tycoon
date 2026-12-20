@@ -103,6 +103,7 @@ function syncCourtyard(){
  syncDistrictArt()
 }
 function yardGoal(){
+ if(photoMode==='free')return 'Камера';
  if(photoMode)return 'Двор · '+landmarks[photoMode].title;
  if(district.round&&onCourt())return 'Три точки · '+district.round.step+'/3';
  const card=storyById(district.focus);
@@ -111,6 +112,7 @@ function yardGoal(){
  return card.task+' '+storyCount(card)+'/'+card.goal
 }
 function yardPin(){
+ if(photoMode==='free')return null;
  if(photoMode)return landmarks[photoMode].spot;
  if(district.round)return roundSpots[district.round.step];
  const card=storyById(district.focus);
@@ -125,6 +127,7 @@ function focusStory(id){
  closePage();note('Двор · Следуй за мятной меткой на карте')
 }
 function yardChime(){
+ if(s.quiet)return;
  if(!s.music||!audioCtx?.createOscillator||audioCtx.state!=='running'||lesson.mode==='live')return;
  const t=audioCtx.currentTime;
  [587,740,880].forEach((hz,i)=>{

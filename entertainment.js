@@ -56,6 +56,34 @@ function drawArcade(c,t){
  c.fillStyle='#ff81bd';c.fillRect(298,68+56*Math.sin((Math.floor(t/2)*2+1)*2.39),9,45);c.fillText('03',185,33);
  c.fillStyle='#fff5bd';c.fillRect(x-5,y-5,10,10)
 }
+let gamer=null,smoker=null;
+function loungeGroup(g,t){
+ const party=[g,...companions.slice(0,2).filter(p=>p.mode==='playing')];
+ const elapsed=20-g.rest,round=Math.floor(elapsed/6.5);
+ const next=party[round%party.length];
+ smoker=next;
+ gamer=s.extras.loungePad?(party.length>1?party[(round+1)%party.length]:elapsed>10?g:null):null;
+ if(gamer===smoker)smoker=null;
+ hose.visible=!!smoker;
+ for(const p of party){
+  p.limbs[1].rotation.set(-.53,0,-.12);p.limbs[3].rotation.set(-.53,0,.12);
+  for(const i of [1,3])p.limbs[i].elbow.rotation.x=-.8;
+  p.hero.rotation.y=(9.72-p.hero.position.x)*.43+.08*Math.sin(t*.002);
+ }
+ if(party.length>1){
+  const n=Math.floor(elapsed/3.6);
+  if(g.line!==n&&n<5){
+   g.line=n;const p=party[n%party.length];
+   for(const other of party)if(other!==p&&other.bubble){other.bubble.sprite.visible=false;talking.delete(other)}
+   const lines=s.extras.loungePad?
+    words(['Следующий раунд мой!','Сначала побей мой рекорд.','Ой, ты это видел?','Давай теперь я!','Ладно, реванш завтра.'],['My turn next!','Beat my score first.','Did you see that?','Pass it here!','Rematch tomorrow.']):
+    words(['Кто сегодня пешком?','Все. Снег за дверью видел?','А я на такси!','До соседнего гаража?','Зато с комфортом!'],['Who walked here?','Everyone. Seen the snow?','I took a cab!','From next door?','Worth it!']);
+   say(p,lines[n])
+  }
+ }
+ if(!smoker)return 0;
+ const phase=loungePose(smoker,t);return phase
+}
 const pad=group(scene);
 soft(pad,0xe4e8f4,0,0,0,.177,.052,.085);
 for(const j of [-1,1]){
@@ -75,12 +103,10 @@ function updateEntertainment(t){
   if(display.stamp!==-1&&(Math.abs(s.x-(gaming?10:0))>6||s.z>6))continue;
   display.stamp=stamp;(gaming?drawArcade:drawRally)(display.c,t*.001);display.map.needsUpdate=true
  }
- const g=guests[2];
- pad.visible=!!(s.extras.loungePad&&g.state==='seated'&&g.rest<=10);
+ const g=gamer;
+ pad.visible=!!(g&&guests[2].state==='seated');
  if(!pad.visible)return;
- hose.visible=vapor.visible=false;
- const turn=Math.min(1,(10-g.rest)*2.1);
- g.hero.rotation.y=.4*turn;g.body.rotation.y=.52*turn;
+ g.hero.rotation.y=.47;g.body.rotation.y=.42;
  g.limbs[1].rotation.set(-.42,.45,0);g.limbs[3].rotation.set(-.42,-.45,0);
  for(const i of [1,3])g.limbs[i].elbow.rotation.x=-1.24;
  if(g.body.localToWorld){

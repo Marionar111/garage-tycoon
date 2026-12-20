@@ -1,0 +1,33 @@
+#sheet.winterStart:not(.phone){position:fixed;inset:0;width:100%;height:100%;max-height:none;max-width:none;overflow:hidden;border-radius:0;padding:0;border:none;text-align:center;background:linear-gradient(#212958,#344887 63%,#293968);color:#fff1d2}
+.nightRow{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:max(100%,145vh);aspect-ratio:1672/941;background:url(winter-yard.png) center bottom/100% 100% no-repeat;mask-image:linear-gradient(transparent 49%,black 57%)}
+.nightRow div{position:absolute;inset:60% 27% 0;background:radial-gradient(ellipse at 50% 30%,#ffb63744,transparent 39%);animation:warmth 3.8s infinite alternate}
+@keyframes warmth{to{opacity:.23}}
+.skySnow i{position:absolute;top:-3%;width:3px;height:5px;background:#d3dfff;animation:fall19 linear infinite}
+@keyframes fall19{to{transform:translate(-12vw,110vh)}}
+.introBody{position:absolute;top:11%;width:100%}
+#sheet.winterStart h1{font:1000 min(10vw,12vh)/1.1 Courier,monospace;letter-spacing:-.078em;color:inherit;text-shadow:0 5px #171d49;margin:0 0 5vh}
+#sheet.winterStart input{display:block;width:min(78vw,480px);margin:auto;border:3px solid #fff1d2;color:inherit;background:#18224da3;font:700 min(5vw,3.8vh) monospace;padding:1.35vh 18px}
+#sheet.winterStart input::placeholder{color:#c3c6d9}
+#sheet.winterStart .primary{display:block;width:min(61vw,286px);margin:3vh auto;padding:1.2vh 0;background:#ffb13c;color:#27162c;font:900 min(6vw,4.2vh) monospace;box-shadow:0 5px #b4642b}
+.winterStart footer{position:absolute;bottom:0;padding:5vh 12px 2vh;width:100%;font-size:clamp(12px,1.8vh,19px);background:linear-gradient(transparent,#101635ee)}
+.introLang{position:absolute;right:2%;top:2%}
+.introLang button{padding:5px 9px;background:#15204577;font-size:12px}
+.introLang .chosen{color:#ffc361}
+@media(min-aspect-ratio:16/9){.nightRow{width:100%;height:100%}}
+#sheet.duo-chat{--duo-bg:#fafbfc;--duo-ink:#172e29;--duo-rail:#e4f3eb}
+.chats19{text-align:center}
+#sheet .chats19 h2{text-align:left;color:#007a54;font-size:27px}
+.chats19 div{border-radius:24px;padding:12px;background:#e7eeed;color:#566864;text-align:left;margin-bottom:20%}
+.chats19 .duo-icon{margin:auto;display:block;width:60px;border-radius:17px}
+#sheet.duo-camera{--duo-bg:#111316;--duo-rail:#24272b;--duo-ink:white;--duo-muted:#ddd}
+.film19>div{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+#sheet .film19 .thumb{padding:0;margin:0;overflow:hidden;border-radius:5px}
+#sheet.duo-camera .row{background:#24282e;color:#fff}
+#sheet.duo-camera .duo-head p{display:none}
+.film19 img{width:100%;display:block}
+.film19 svg{width:22px;vertical-align:middle;margin-right:8px}
+#sheet.release19:not(.phone){color:white;border:1px solid #ffffff33;background:#172439;border-radius:23px;padding:24px;line-height:1.5}
+.release19 li{margin-bottom:11px}
+.release19 ul{padding-left:18px}
+#hud.missed19:after{content:'';position:fixed;inset:0;pointer-events:none;animation:miss19 .45s both}
+@keyframes miss19{from{box-shadow:inset 0 0 12vw #ee282890;background:#ff151511}to{opacity:0}}
