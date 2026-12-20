@@ -387,33 +387,40 @@ for(let j of [-1,1]){
 for(let i=0;i<4;i++)obj(stop13,0xb06f45,0,.53,-.42+i*.151,3.32,.081,.132);
 sign(stop13,'12    /    РЖАВЫЙ БОЛТ',0,2.21,.32,4.8,.56,'#12273e','#ffd589').rotation.y=Math.PI;
 mergeFixed(stop13,[],true);
-const neighbours=[0xbc4747,0x367aa0,0x2d7166,0xc3894c].map((c,i)=>{
- const g=person(0,c),z=[3.86,4.78,12.73,13.12][i];
- g.hero.position.set([-10,18,4,26][i],0,z);g.dir=i%2?-1:1;
+// Each slot travels one way. A different resident enters after a gap in the stream.
+const neighbours=[[-10,1,3.86],[18,-1,4.81],[4,1,12.44],[26,-1,13.19],[14,1,3.86],[-5,-1,4.81]].map(([x,dir,lane],i)=>{
+ const g=person(0,teal);
+ g.hero.position.set(x,0,lane);g.dir=dir;g.lane=lane;g.slot=i;g.look=0;
  return g
 });
+function pedestrianLane(g){
+ const center=g.lane<6?4.8:12.7;
+ const u=T.MathUtils.clamp((Math.abs(g.hero.position.x-8)-20)/4.7,0,1);
+ return g.lane+(center-g.dir*.34-g.lane)*u*u*(3-2*u)
+}
 function streetLife(dt,t){
  for(const [i,g] of neighbours.entries()){
-  const h=g.hero;
-  if(yieldToPlayer(g,g.dir,0,dt,t))continue;
-  const homeLane=[3.86,4.78,12.73,13.12][i];
-  if(Math.abs(h.position.x-s.x)>1.2)h.position.z+=(homeLane-h.position.z)*Math.min(1,dt*3);
-  // Stop at the endpoint once, even when a long frame overshoots it.
-  const left=-15.6,right=31.37,step=dt*(1.16+i*.121);
-  if(g.turnLeft>0){
-   g.turnLeft=Math.max(0,g.turnLeft-dt);
-   const u=1-g.turnLeft/.42;
-   h.rotation.y=g.dir*Math.PI*(u*u*(3-2*u)-.5);
-   walkPose(g,t,false);
-   continue
+  const h=g.hero,p=h.position;
+  if(!h.visible){
+   g.wait-=dt;
+   if(g.wait>0)continue;
+   p.x=g.dir>0?-22.45:38.45;p.z=pedestrianLane(g);
+   if(neighbours.some(a=>a!==g&&a.hero.visible&&a.lane===g.lane&&Math.abs(a.hero.position.x-p.x)<4))continue;
+   g.look=(g.look+1+Math.floor(Math.random()*2))%3;
+   dressNeighbour(g);h.visible=true
   }
-  const x=h.position.x;
-  h.position.x=T.MathUtils.clamp(x+g.dir*step,left,right);
-  h.rotation.y=g.dir*Math.PI/2;
-  walkPose(g,t+i*630,true,Math.abs(h.position.x-x));
-  if(g.dir>0?h.position.x>=right:h.position.x<=left){
-   g.dir=h.position.x>=right?-1:1;
-   g.turnLeft=.42
+  if(yieldToPlayer(g,g.dir,0,dt,t))continue;
+  const lane=pedestrianLane(g),dx=g.dir*dt*g.pace;
+  const delayed=neighbours.some(a=>a!==g&&a.hero.visible&&a.lane===g.lane&&(a.hero.position.x-p.x)*g.dir>0&&(a.hero.position.x-p.x)*g.dir<1.15);
+  if(delayed){walkPose(g,t,false);continue}
+  const dz=Math.abs(p.x-s.x)>1.2?(lane-p.z)*Math.min(1,dt*4):0;
+  p.x+=dx;p.z+=dz;
+  const turn=Math.atan2(dx,dz)-h.rotation.y;
+  h.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*9);
+  walkPose(g,t+i*630,true,Math.hypot(dx,dz));
+  if(g.dir>0?p.x>=38.45:p.x<=-22.45){
+   h.visible=false;g.wait=1.5+Math.random()*6;
+   g.helloCount=0;g.met=g.sixSeven=false;g.pauseFor=0
   }
  }
  host.hero.rotation.y=-.43+.32*Math.sin(t*.0016);

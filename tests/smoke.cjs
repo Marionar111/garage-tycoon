@@ -414,18 +414,22 @@ run(`
 console.log('DND, manual dance cues, club channels and lounge turns passed.');
 run(`
 {
- const g=neighbours[0];
- for(const dir of [1,-1]){
-  const end=dir===1?31.37:-15.6;
-  g.hero.position.x=end-dir*.001;g.dir=dir;g.turnLeft=0;
-  streetLife(.09,0);
-  if(g.hero.position.x!==end||g.dir!==-dir)throw Error('Missed endpoint');
-  for(let n=0;n<100;n++){
-   streetLife(n%4?.005:.028,n*16);
-   if(g.dir!==-dir)throw Error('Reversed twice');
+ s.x=0;s.z=0;
+ for(const g of neighbours){
+  const dir=g.dir,end=dir>0?38.45:-22.45,old=g.look;
+  g.hero.position.x=end-dir*5.8;g.hero.position.z=pedestrianLane(g);g.hero.visible=true;
+  for(let n=0;n<200&&g.hero.visible;n++){
+   streetLife(n%4?.04:.09,n*50);
+   if(Math.abs(g.hero.position.z-(g.lane<6?4.8:12.7))>.44||g.dir!==dir)throw Error('Left tunnel lane')
   }
-  if((end-g.hero.position.x)*dir<.5)throw Error('Stuck at wall')
+  if(g.hero.visible||g.helloCount)throw Error('Failed to exit');
+  g.wait=0;streetLife(.04,1);
+  if(!g.hero.visible||g.look===old||g.dir!==dir||Math.abs(g.hero.position.x-8)<29)throw Error('Failed to enter')
  }
+ focusDuo.active=true;
+ if(!(focusStep(.12)<1&&focusStep(.12)===.5&&focusStep(.24)===0))throw Error('Phone slow motion');
+ focusDuo.active=false;
+ if(!(focusStep(.195)===.5&&focusStep(.195)===1))throw Error('Phone resume')
 }
 `);
 const manifest=JSON.parse(src('manifest.webmanifest'));
@@ -434,7 +438,7 @@ for(const icon of manifest.icons){
  const png=fs.readFileSync(path.join(root,icon.src));
  assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),icon.sizes)
 }
-console.log('Variable frame times at both walls and install icons passed.');
+console.log('Tunnel exits, resident rotation, phone focus and install icons passed.');
 const testManifest=JSON.parse(src('test.webmanifest'));
 assert.notEqual(testManifest.id,manifest.id);
 assert.equal(testManifest.start_url,'./test/');

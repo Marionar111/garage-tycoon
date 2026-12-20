@@ -1,5 +1,5 @@
 'use strict';
-const version='21.0';
+const version='22.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,8 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В «Чатах» появилась история переписки. Нажми на Саню, чтобы ответить.','Chats now keeps a conversation history. Tap Sanya to reply.'),
- words('Прохожие запоминают встречи. Присмотрись к их жестам!','Neighbors remember you. Watch their gestures!'),
- words('В кальянной меняются игры на приставке. Исправили анимацию рук на диване.','Lounge guests switch games. Fixed seated arm animations.')
+ words('На улице появились новые соседи и дети. Теперь прохожие уходят в пешеходные тоннели.','New neighbors and kids walk through the pedestrian tunnels.'),
+ words('Достаёшь телефон — улица плавно замедляется, а экран оказывается в фокусе.','Take out your phone to slow the street and bring the screen into focus.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

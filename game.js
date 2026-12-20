@@ -526,14 +526,27 @@ document.onmousemove=e=>{
 };
 const down=k=>Number(keys.has(k));
 let cameraHeight=1.62,prev=performance.now(),lastHint='';
-let helpSeconds=9;
+let helpSeconds=9,sceneTime=0;
+const focusDuo={active:false,amount:0};
+function focusStep(seconds){
+ const old=focusDuo.amount;
+ focusDuo.amount=T.MathUtils.clamp(old+(focusDuo.active?seconds/.48:-seconds/.39),0,1);
+ const u=focusDuo.amount;
+ return 1-u*u*(3-2*u)
+}
 function frame(now){
  let dt=Math.min(.09,(now-prev)/1000);prev=now;
  requestAnimationFrame(frame);
  if(document.hidden)return;
  if(manicure.active){nailFrame(dt);return}
- if(!play()&&!needsFrame)return;
+ if(!play()&&!needsFrame&&(!focusDuo.active||focusDuo.amount===1))return;
  needsFrame=false;
+ const speed=focusStep(dt);
+ dt*=speed;sceneTime+=dt*1000;now=sceneTime;
+ // Let only the street coast to rest. No timers, sales or penalties while browsing.
+ if(!play()&&focusDuo.active&&dt>0){
+  moveTraffic(dt);streetLife(dt,now);snowTick(dt,now)
+ }
  if(play()){
  if(helpSeconds>0){
   helpSeconds-=dt;

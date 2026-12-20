@@ -209,7 +209,29 @@ dress(host,{style:'crop',headset:true,glasses:true});
 dress(rider,{style:'cap',pack:0xfc6921});
 rider.limbs[1].rotation.x=rider.limbs[3].rotation.x=-1.24;
 clubGuests.forEach((g,i)=>dress(g,{...loungeRoster[(i+2)%8],shirt:g.shirt,hat:null,style:['crop','bun','crop','curls','bob','crop','waves'][i],headset:true}));
-neighbours.forEach((g,i)=>dress(g,{style:'hat',hat:g.shirt,pom:i%2,scarf:i%2?0xfdbf49:0xeee7d3,pack:g.shirt,beard:i===2,fit:2,female:i%2,height:.824+i*.021}));
+// Three distinct winter outfits per route, cached only after their first visit.
+const locals=[
+ [['hat',0xbc4747,0x252948],['crop',0x316351,0x252833],['cap',0xb48353,0x464154]],
+ [['bob',0x367aa0,0x13182d],['hat',0xa55165,0xffdf8d],['waves',0x52654d,0x442724]],
+ [['cap',0x2d7166,0x172b45],['hat',0x774455,0xededcf],['curls',0xb57237,0x381e16]],
+ [['hat',0xc3894c,0x65484d],['ponytail',0x604481,0x93492b],['bun',0x52658c,0xc0ad9a]],
+ [['hat',0x2989be,0xfad741],['cap',0xc34342,0x354977],['hat',0x67a547,0x214669]],
+ [['hat',0xce5793,0x9fe0ea],['waves',0x913e64,0x5c3122],['hat',0x8760c1,0xf77a46]]
+];
+function dressNeighbour(g){
+ const i=g.slot,k=g.look,child=i>=4&&(i===4||k!==1);
+ const [style,shirt,accent]=locals[i][k];
+ dress(g,{name:'street-'+i+'-'+k,style,shirt,hat:accent,hair:accent,child,
+  skin:[0xeeb18c,0xc38362,0xf6c29d,0xd79972][(i+k)%4],
+  pom:child||i===1,scarf:[0xffcb53,0xc1f2eb,0xe76548][(i+k)%3],
+  pack:child?accent:k===0?0x354764:null,beard:i===2||i===0&&k===1,
+  glasses:k===2&&!child,fit:child?2:(i+k)%4,female:i%2,
+  height:child?.58+k*.035:.81+(i*3+k)%5*.023,wide:child?1.07:1});
+ if(child)g.head.scale.setScalar(1.19);
+ g.hero.rotation.y=g.dir*Math.PI/2;
+ g.pace=child?1.49+k*.06:1.13+(k*3+i)%6*.065
+}
+neighbours.forEach(dressNeighbour);
 dancers.forEach((g,i)=>dress(g,{female:true,style:['bun','bob','ponytail'][i%3],
  hair:[0xbab9af,0x863e2e,0xd7d1c5,0x8e8279,0x5c4337,0xc69762][i],
  glasses:i%2===0,fit:3,wide:1.08+i%3*.065,height:.793+i%2*.049}));

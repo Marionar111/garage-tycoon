@@ -218,7 +218,9 @@ function yieldToPlayer(g,dx,dz,dt,t){
   if(casual&&count<2){
    g.helloCount=count+1;
    g.sixSeven=!count&&Math.random()<.14;
-   const lines=count?returnLines[index]:[greetings[index],greetings[index+4]];
+   const id=(index+g.look)%4;
+   const lines=g.persona.child?(count?[['А я тебя уже видел!','I just saw you!'],['Догоняй!','Catch me!']]:[['Будешь в снежки?','Snowball fight?'],['Смотри, как я умею!','Watch this!']]):
+    count?returnLines[id]:[greetings[id],greetings[id+4]];
    if(lesson.mode!=='live')say(g,words(...lines[Math.floor(Math.random()*lines.length)]))
   }else if(!casual&&g!==guests[2]&&g!==companions[0]&&g!==companions[1]&&!nextGreeting&&!talking.has(g)&&!g.seat&&lesson.mode!=='live'&&
     (g.state==='in'||g.mode==='arriving')&&p.z>=2.45&&!(p.z>5.6&&p.z<12)){

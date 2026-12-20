@@ -96,17 +96,19 @@ for(const side of [-1,1]){
   for(const x of [-4,0,4])cyl(row,metal,x,12.4,-8,.21,1)
  }
  // Snow-capped fence and district heating pipes beside the tunnels.
+ const shift=-side;
  for(let i=-4;i<=4;i++){
+  if(i===side*4)continue;
   obj(row,i%2?0x435b6c:0x526879,i*2,1,-.38,1.96,2.16,.22);
   for(let j=-2;j<=2;j++)obj(row,0x344961,i*2+j*.39,1,-.24,.037,2,.08)
  }
- obj(row,0xe6f4ff,0,2.1,-.34,18,.116,.42);
+ obj(row,0xe6f4ff,shift,2.1,-.34,16,.116,.42);
  for(let i=0;i<2;i++){
-  cyl(row,i?0xc5794e:0x788798,0,2.7+.42*i,-1,.18,18).rotation.z=Math.PI/2;
-  for(let x=-8;x<=8;x+=4)cyl(row,dark,x,2.7+.42*i,-1,.21,.21).rotation.z=Math.PI/2
+  cyl(row,i?0xc5794e:0x788798,shift,2.7+.42*i,-1,.18,16).rotation.z=Math.PI/2;
+  for(let x=shift-7;x<=shift+7;x+=3.5)cyl(row,dark,x,2.7+.42*i,-1,.21,.21).rotation.z=Math.PI/2
  }
- for(let x=-8;x<=8;x+=4)obj(row,metal,x,1.69,-1.23,.15,3.52,.23);
- obj(row,0xb6c8dd,0,.03,.13,17,.51,.73);
+ for(let x=shift-7;x<=shift+7;x+=3.5)obj(row,metal,x,1.69,-1.23,.15,3.52,.23);
+ obj(row,0xb6c8dd,shift,.03,.13,16,.51,.73);
  sign(row,side<0?'ТЭЦ   /   07':'ДЕПО   /   04',0,1.28,-.145,3.2,.69,'#1c3143','#ffcf80');
  mergeFixed(row,[],true)
 }

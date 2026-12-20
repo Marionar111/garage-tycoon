@@ -61,3 +61,13 @@
 #sheet.duo-chat .inbox21 nav button[aria-pressed=true]{background:#d6f6e5;color:#056541}
 #sheet.duo-chat .inbox21 [hidden]{display:none}
 #sheet.duo-chat .inbox21 p{font-size:13px;text-align:center;padding:20px;color:#597169}
+
+/* Only the 3D canvas moves out of focus. Keep phone text and HUD sharp. */
+@media (prefers-reduced-motion:no-preference){
+ body>canvas{transition:filter .39s ease-in-out,transform .39s ease-in-out;transform-origin:42% 52%}
+ body>canvas.phoneFocus{transition-duration:.48s;filter:blur(4px) brightness(.66) saturate(.7);transform:scale(1.065)}
+ #veil:has(#sheet.duo){background:transparent;backdrop-filter:none}
+ #veil.stowing[hidden]{display:grid!important;pointer-events:none}
+ #veil.stowing *{pointer-events:none!important}
+ .touch-mode>canvas.phoneFocus{filter:blur(2.5px) brightness(.66) saturate(.7)}
+}

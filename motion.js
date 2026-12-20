@@ -1,12 +1,18 @@
 'use strict';
 // Переход ведёт в проход между домами. Концы дороги скрыты внутри тоннелей.
 for(const x of [-23,39]){
- obj(scene,metal,x,2,12.7,12,4,1.9);
- // A separate passage for the courier and pedestrians alongside the road.
- obj(scene,metal,x,3.21,4.8,12,1.58,1.9);
- for(const z of [3.93,5.67])obj(scene,metal,x,1.21,z,12,2.42,.16);
- obj(scene,0x101921,x,1.21,4.8,.24,2.42,1.7);
- for(const offset of [2,4])obj(scene,0xffdb9c,x-Math.sign(x)*offset,2.39,4.8,.17,.06,1.32);
+ // Both pavements lead into covered passages. Layered shade conceals the exit.
+ const side=Math.sign(x);
+ for(const z of [4.8,12.7]){
+  obj(scene,metal,x,3.21,z,12,1.58,1.9);
+  for(const dz of [-.87,.87])obj(scene,metal,x,1.21,z+dz,12,2.42,.16);
+  obj(scene,0x101921,x,1.21,z,.24,2.42,1.7);
+  for(const offset of [2,4,5.75])obj(scene,0xffdb9c,x-side*offset,2.39,z,.17,.06,1.32);
+  for(const [offset,opacity] of [[4.4,.24],[3.1,.42],[1.9,.75],[1.05,1]]){
+   const shade=new T.Mesh(new T.PlaneGeometry(1.59,2.42),new T.MeshBasicMaterial({color:0x101921,transparent:true,opacity,depthWrite:false,side:T.DoubleSide}));
+   shade.rotation.y=Math.PI/2;shade.position.set(x-side*offset,1.21,z);scene.add(shade)
+  }
+ }
  obj(scene,metal,x,4.2,8.75,12,.8,10);
  obj(scene,0x101921,x+(x<0?-4:4),2,8.75,.4,4,7);
  obj(scene,0x101921,x+(x<0?-1:1),2,8.75,.4,4,7)
