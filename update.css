@@ -15,10 +15,6 @@
 .introLang .chosen{color:#ffc361}
 @media(min-aspect-ratio:16/9){.nightRow{width:100%;height:100%}}
 #sheet.duo-chat{--duo-bg:#fafbfc;--duo-ink:#172e29;--duo-rail:#e4f3eb}
-.chats19{text-align:center}
-#sheet .chats19 h2{text-align:left;color:#007a54;font-size:27px}
-.chats19 div{border-radius:24px;padding:12px;background:#e7eeed;color:#566864;text-align:left;margin-bottom:20%}
-.chats19 .duo-icon{margin:auto;display:block;width:60px;border-radius:17px}
 #sheet.duo-camera{--duo-bg:#111316;--duo-rail:#24272b;--duo-ink:white;--duo-muted:#ddd}
 .film19>div{display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
 #sheet .film19 .thumb{padding:0;margin:0;overflow:hidden;border-radius:5px}
@@ -31,9 +27,37 @@
 .release19 ul{padding-left:18px}
 #hud.missed19:after{content:'';position:fixed;inset:0;pointer-events:none;animation:miss19 .45s both}
 @keyframes miss19{from{box-shadow:inset 0 0 12vw #ee282890;background:#ff151511}to{opacity:0}}
-#sheet.duo-chat .foamChat{background:#e8f0e9;border-radius:16px;padding:12px;min-height:320px;color:#16382d;text-align:left}
-#sheet .foamChat header{display:grid;gap:4px;padding:12px 4px;color:#076447}
-#sheet .foamChat header small,#sheet .foamChat center{color:#496d60;font-size:12px}
-#sheet .foamChat div{padding:10px 12px;font-size:14px;line-height:1.4;margin:14px 0;background:white;max-width:92%;border-radius:3px 14px 14px 14px}
-#sheet .foamChat .sent{margin-left:auto;background:#bbf6c6;border-radius:14px 3px 14px 14px}
-#sheet.duo-chat .foamChat .primary{background:#087551;color:white;font-size:14px;border-radius:20px}
+
+#sheet.duo-chat .duo-content{padding:0;background:#fff;color:#152720}
+#sheet.duo-chat :is(.duo-view,.duo-main,.foamChat){height:100%;min-height:0}
+#sheet.duo-chat .inbox21 h2{color:#152720;font:750 27px system-ui;margin:18px 16px 8px;text-align:left}
+#sheet.duo-chat :is(.contact21,.back21,.answer21){margin:0;border:none;box-shadow:none;background:none;min-width:0;color:inherit;text-transform:none;letter-spacing:normal}
+#sheet.duo-chat .contact21,.foamChat header{display:flex;align-items:center;text-align:left;gap:11px;width:100%;padding:12px 14px;border-radius:0;font:15px system-ui}
+#sheet.duo-chat .contact21:active{background:#edf6f1}
+.avatar21{display:grid;place-items:center;flex:none;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#fab675,#bb4c34);color:white;font:650 22px system-ui}
+.contact21>span+span{flex:1;min-width:0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 7px;border-bottom:1px solid #e6ece9;padding-block:10px}
+.contact21 span span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px;color:#64726d}
+.contact21 time,.msg21 time{font:11px system-ui;color:#62776d;justify-self:end}
+.contact21.unread time{color:#087b52}
+.contact21 b{background:#08835b;color:#fff;border-radius:50%;font:650 12px/20px system-ui;text-align:center;width:20px;justify-self:end}
+.foamChat{display:flex;flex-direction:column;text-align:left;background:#f4f7f6}
+.foamChat header{padding:9px 10px 9px 0;gap:6px}
+#sheet.duo-chat .back21{padding:0;width:36px;font:34px/40px system-ui;color:#087752}
+.foamChat .avatar21{width:35px;height:35px;font-size:17px}
+#sheet .foamChat small{display:block;color:#56746b;font:12px system-ui;letter-spacing:0;text-transform:none}
+.messages21{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;padding:10px;background:radial-gradient(#d5dcd3 1px,transparent 1px) 0 0/15px 15px,#e9efe6;scrollbar-width:none}
+.messages21 center{background:#fffD;border-radius:10px;width:fit-content;padding:4px 10px;margin:6px auto 14px;color:#466458;font:12px system-ui}
+.msg21{width:fit-content;max-width:86%;background:white;color:#13271e;border-radius:3px 14px 14px;padding:8px 11px;margin:6px 0;box-shadow:0 1px 2px #17372b20;font:14px/1.35 system-ui;display:flow-root}
+.msg21.mine{border-radius:14px 3px 14px 14px;background:#d3fbcb;margin-left:auto}
+.msg21 time{float:right;margin:5px 0 0 9px}
+.foamChat footer{padding:8px}
+#sheet.duo-chat .answer21{width:100%;padding:10px 14px;border-radius:22px;background:#087752;color:white;font:600 14px/1.3 system-ui}
+#sheet.duo-chat .inbox21{display:block}
+#sheet.duo-chat .foamChat{gap:0}
+#sheet.duo-chat .msg21.mine{background:#d3fbcb;color:#13271e;font-weight:400}
+#sheet.duo-chat .answer21{display:flex;align-items:center;text-align:left;gap:8px;justify-content:space-between}
+#sheet.duo-chat .inbox21 nav{display:flex;gap:6px;padding:4px 14px}
+#sheet.duo-chat .inbox21 nav button{border:0;box-shadow:none;padding:7px 11px;margin:0;width:auto;border-radius:20px;font:600 12px system-ui;color:#5a6c64;background:#eef2f1;min-height:0}
+#sheet.duo-chat .inbox21 nav button[aria-pressed=true]{background:#d6f6e5;color:#056541}
+#sheet.duo-chat .inbox21 [hidden]{display:none}
+#sheet.duo-chat .inbox21 p{font-size:13px;text-align:center;padding:20px;color:#597169}

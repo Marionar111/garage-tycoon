@@ -62,6 +62,7 @@ function loungeVisit(g,dt,t){
   if(!g.route.length){
    h.rotation.y=0;walkPose(g,t,false);
    if(g.state==='toSofa'){
+    if(s.extras.loungePad)nextConsoleGame();
     g.state='seated';g.rest=20;g.line=-1;h.position.y=.23;
     sit(g,true,.23);
     hose.visible=true

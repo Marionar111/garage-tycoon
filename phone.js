@@ -104,7 +104,7 @@ const apps=[['camera','Камера'],['chat','Чаты'],
 const duoIcon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 let showAllNotes=false;
 function home(){
- const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='chat'&&s.foamOffer?.state==='waiting')||(a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
+ const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='chat'&&unreadFoam())||(a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
  const dock=['ads','store','bank','settings'];
  const notes=s.notes.slice(0,showAllNotes?6:1).map(m=>'<p>'+escapeHTML(m)+'</p>').join('');
  return '<div class="homescreen"><div class="widgets">'+
@@ -209,6 +209,7 @@ function appBody(id){
  case 'club':return clubPanel();
  case 'camera':return album19();
  case 'chat':return messenger();
+ case 'sanya':return friendThread();
  case 'stats':return (s.stage>=4?btn(words('Задания и вывески','Challenges and signs'),()=>openDistrict('stories')):'')+report();
  case 'bank':return loanPanel()+statement();
  case 'offer':return loanPanel(loanOffer);
@@ -239,7 +240,11 @@ function openPage(id){
  if(s.lang==='en')localizeSheet();
  sheet.scrollTop=0;
  const content=sheet.querySelector('.duo-content');
- if(content&&scroll)content.scrollTop=scroll
+ if(content&&scroll)content.scrollTop=scroll;
+ if(id==='sanya'){
+  const messages=sheet.querySelector('.messages21');
+  if(messages)messages.scrollTop=messages.scrollHeight
+ }
 }
 function drawPage(id){
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
@@ -292,7 +297,7 @@ function duoControl(label,d,handler,cls=''){
  return btn(duoIcon(d)+'<span class="duo-sr">'+label+'</span>',handler,'duo-nav '+cls).replace('<button','<button title="'+label+'"')
 }
 function renderPhone(id){
- const app=typeof id==='number'?'ads':id==='offer'?'bank':id;
+ const app=id==='sanya'?'chat':typeof id==='number'?'ads':id==='offer'?'bank':id;
  const title=id==='bank'&&testBank?words('Банк · Тест','Bank · Test'):id==='district'?'Фотоальбом':typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
  const [kicker,sub]=duoMeta[app]||duoMeta.home;
  const split=app==='ads'&&s.stage===1;
@@ -310,7 +315,7 @@ function renderPhone(id){
  (id!=='ads'&&s.stage===1?duoControl('К объявлениям','M14 6 8 12l6 6',()=>openPage('ads')):'')+
  (s.stage>=2&&id!=='home'?duoControl('Домой','M4 11l8-6 8 6v9h-5v-6H9v6H4z',()=>openPage('home')):'')+fold+flip+
  (s.stage>=2?duoControl('Убрать телефон','M6 6l12 12M18 6 6 18',closePage):'')+'</div>';
- const head=id==='chat'||id==='home'||id==='district'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
+ const head=app==='chat'||id==='home'||id==='district'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
  const adPanel=split?'<aside class="duo-listings" aria-label="Объявления">'+listings(typeof id==='number'?id:null)+'</aside>':'';
  const mainContent=split&&id==='ads'?'<p class="duo-ad-prompt">Любой вариант доступен сразу. Выбери гараж и напиши владельцу.</p>':appBody(id);
  const swipe=btn('<span class="duo-sr">Домой</span>',()=>s.stage===1?openPage('ads'):id==='home'?closePage():openPage('home'),'swipe');

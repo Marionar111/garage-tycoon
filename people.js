@@ -224,7 +224,7 @@ function walkPose(g,t,moving,travel){
   const swing=side*step;
   leg.rotation.x=swing*.55-.04;
   leg.knee.rotation.x=.066+(moving?Math.max(0,side*Math.cos(g.stride))*.64:0);
-  arm.rotation.y=0;arm.rotation.x=-swing*.36;
+  arm.elbow.rotation.y=0;arm.rotation.y=0;arm.rotation.x=-swing*.36;
   arm.rotation.z=side*.09;arm.elbow.rotation.x=moving?-.26:-.14
  }
  g.moving=moving;
@@ -270,12 +270,12 @@ for(let i=0;i<10;i++){
 }
 hose.visible=false;
 const hoseUp=new T.Vector3(0,1,0),hosePoint=new T.Vector3(),hoseEnd=new T.Vector3(),hoseDelta=new T.Vector3();
-function loungePose(g,t){
- const elapsed=20-g.rest,phase=(elapsed*(.88+s.lastLounge*.04))%4;
+function loungePose(g,t,elapsed){
+ const phase=(elapsed*(.88+s.lastLounge*.04))%4;
  const lift=Math.min(1,phase*2.35,Math.max(0,(2.21-phase)*1.8));
  const arm=g.limbs[1];
- arm.rotation.set(-.55-lift*.51,.43,-.033);
- arm.elbow.rotation.x=-.83-lift*1.21;
+ arm.rotation.set(-.54-lift*.68,.28+lift*.17,-.18+lift*.07);
+ arm.elbow.rotation.x=-.83-lift*1.04;
  g.hero.rotation.y=.065*Math.sin(t*.0018);
  return phase
 }

@@ -130,7 +130,7 @@ run('for(let k=0;k<200;k++)moveTraffic(.05)');
 assert(run('traffic[0].position.x>=15.54&&traffic[1].position.x<=8.46'));
 run('s.x=4;s.z=12.23;closePage();s.stage=8;let oldFoam=s.foam;s.foamAt=s.clock+4;deliveryTick(.05)');
 assert(run('!s.foamRun&&!courier.visible'));
-run('s.clock+=4;deliveryTick(.05);let gift=s.foamOffer.litres;if(gift<3||gift>10||s.foamRun)throw Error("Offer");deliveryTick(10);if(s.foamRun)throw Error("Unsolicited delivery");openPage("chat");acceptFoam();acceptFoam();closePage();deliveryTick(.05);let parkX=s.foamRun.x;openPage("bank");deliveryTick(.05)');
+run('s.clock+=4;deliveryTick(.05);let gift=s.foamOffer.litres;if(gift<3||gift>10||s.foamRun)throw Error("Offer");deliveryTick(10);if(s.foamRun)throw Error("Unsolicited delivery");openPage("chat");if(page!=="chat"||!unreadFoam()||!sheet.innerHTML.includes("contact21")||sheet.innerHTML.includes("answer21"))throw Error("Chat list");openPage("sanya");if(unreadFoam()||!sheet.innerHTML.includes("answer21"))throw Error("Read receipt");acceptFoam();acceptFoam();if(page!=="sanya"||sheet.innerHTML.includes("answer21"))throw Error("Reply");closePage();deliveryTick(.05);let parkX=s.foamRun.x;openPage("bank");deliveryTick(.05)');
 assert(run('parkX===s.foamRun.x'));
 run('closePage();for(let i=0;i<115;i++)deliveryTick(.05)');
 assert(run('s.foamRun.delivered&&s.foam===+(oldFoam+gift).toFixed(2)&&s.foamAt>=s.clock+720&&s.foamAt<=s.clock+1440'));
@@ -402,6 +402,13 @@ run(`
  const guest=guests[2];guest.rest=19;loungeGroup(guest,120);
  const first=gamer;guest.rest=12;loungeGroup(guest,250);
  if(!first||!gamer||first===gamer||smoker!==first)throw Error('Shared controller');
+ for(let i=1;i<200;i++){
+  guest.rest=20-i/10;loungeGroup(guest,i*100);
+  if(!Number.isFinite(smoker.limbs[1].rotation.x+smoker.limbs[1].elbow.rotation.x))throw Error('Invalid pose')
+ }
+ s.consoleQueue=[];const games=new Set();
+ for(let i=0;i<6;i++){nextConsoleGame();games.add(s.loungeGame)}
+ if(games.size!==6)throw Error('Console repeated a game');
 }
 `);
 console.log('DND, manual dance cues, club channels and lounge turns passed.');
@@ -451,6 +458,12 @@ run(`
  s.x=0;s.z=4;g.hero.position.set(1,0,4);g.met=false;
  if(clearOfPeople(.7,4)||!clearOfPeople(-.1,4))throw Error('Player collision');
  if(!yieldToPlayer(g,-1,0,.05,1100))throw Error('Pedestrian failed to stop');
+ g.sixSeven=true;yieldToPlayer(g,-1,0,.2,1200);
+ if(g.limbs[1].rotation.x===g.limbs[3].rotation.x)throw Error('Missing gesture');
+ for(let i=2;i<=3;i++){
+  s.x=-2;yieldToPlayer(g,1,0,.05,1300);s.x=0;
+  if(yieldToPlayer(g,1,0,.05,1400)!==(i===2)||g.helloCount!==2)throw Error('Repeat encounter')
+ }
  const p={x:basket.x,y:basket.y-.1,z:basket.z};
  if(advanceBall(p,{x:0,y:4,z:0},.06))throw Error('Scored going up');
  if(!advanceBall(p,{x:0,y:-4,z:0},.06))throw Error('Failed to score going down');

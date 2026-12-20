@@ -188,24 +188,46 @@ const greetings=[
  ['О, кого я вижу!','Look who it is!'],['Ты по делу?','Need something?'],
  ['Здорово! Как бизнес?','Hey! How’s business?'],['Здесь скользко, осторожно!','Careful, it’s icy!']
 ];
+const returnLines=[
+ [['Опять ты! Всё в порядке?','You again! All good?'],['Так и знал, что вернёшься.','Knew you’d be back.']],
+ [['Ещё что-то подсказать?','Anything else?'],['Я уже опаздываю!','I’m already late!']],
+ [['Снова здороваться будем?','Saying hi again?'],['Ну, что на этот раз?','What is it this time?']],
+ [['Сосед, ты забыл что-то?','Forgot something, neighbor?'],['Опять встретились!','We meet again!']]
+];
+function sixSeven(g){
+ const u=1-g.pauseFor/1.95,weight=Math.min(1,u*7,(1-u)*7);
+ for(const side of [-1,1]){
+  const arm=g.limbs[side+2],beat=side*Math.sin(u*Math.PI*6);
+  arm.rotation.x=-weight*(.4+.22*beat);
+  arm.rotation.z=side*(.09+.29*weight);
+  arm.elbow.rotation.x=-.14-weight*(1.16+.42*beat);
+  arm.elbow.rotation.y=side*weight*1.42
+ }
+}
 let nextGreeting=0;
 function yieldToPlayer(g,dx,dz,dt,t){
  const p=g.hero.position,x=s.x-p.x,z=s.z-p.z,dist=Math.hypot(x,z);
- if(dist>1.85){g.met=false;g.pauseFor=0;return false}
+ if(dist>1.85){
+  if(g.met&&neighbours.includes(g)&&talking.delete(g))g.bubble.sprite.visible=false;
+  g.met=false;g.pauseFor=0;return false}
  if(dist<1.46&&!g.met){
   g.met=true;
-  const casual=neighbours.includes(g);
-  g.pauseFor=casual?1.95:.65;
-  if(g!==guests[2]&&g!==companions[0]&&g!==companions[1]&&!nextGreeting&&!talking.has(g)&&!g.seat&&lesson.mode!=='live'&&
-    (casual||g.state==='in'||g.mode==='arriving')&&p.z>=2.45&&!(p.z>5.6&&p.z<12)){
-   const index=neighbours.indexOf(g);
-   const id=index>=0?index+4*((g.helloCount||0)%2):4+Math.floor(Math.random()*6);
-   g.helloCount=(g.helloCount||0)+1;
-   say(g,words(...greetings[id]));nextGreeting=3.6
+  const index=neighbours.indexOf(g),casual=index>=0,count=g.helloCount||0;
+  g.pauseFor=casual?(count<2?1.95:0):.65;
+  g.sixSeven=false;
+  if(casual&&count<2){
+   g.helloCount=count+1;
+   g.sixSeven=!count&&Math.random()<.14;
+   const lines=count?returnLines[index]:[greetings[index],greetings[index+4]];
+   if(lesson.mode!=='live')say(g,words(...lines[Math.floor(Math.random()*lines.length)]))
+  }else if(!casual&&g!==guests[2]&&g!==companions[0]&&g!==companions[1]&&!nextGreeting&&!talking.has(g)&&!g.seat&&lesson.mode!=='live'&&
+    (g.state==='in'||g.mode==='arriving')&&p.z>=2.45&&!(p.z>5.6&&p.z<12)){
+   say(g,words(...greetings[4+Math.floor(Math.random()*6)]));nextGreeting=3.6
   }
  }
  if(g.pauseFor>0){
-  g.pauseFor-=dt;walkPose(g,t,false);
+  g.pauseFor=Math.max(0,g.pauseFor-dt);walkPose(g,t,false);
+  if(g.sixSeven)sixSeven(g);
   const a=Math.atan2(x,z)-g.hero.rotation.y;
   g.hero.rotation.y+=Math.atan2(Math.sin(a),Math.cos(a))*Math.min(1,dt*9);
   return true

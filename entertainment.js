@@ -77,7 +77,7 @@ function loungeGroup(g,t){
   gesture=u<.8?Math.sin(u*Math.PI/.8):0
  }else speaker=listener=null;
  if(!smoker)return 0;
- const phase=loungePose(smoker,t);return phase
+ const phase=loungePose(smoker,t,elapsed);return phase
 }
 const pad=group(scene);
 soft(pad,0xe4e8f4,0,0,0,.177,.052,.085);
@@ -90,13 +90,29 @@ pad.traverse(m=>m.castShadow=false);mergeFixed(pad,[],true);pad.visible=false;
 function syncScreens(){
  garageTV.unit.visible=!!s.extras.tv;gameTV.unit.visible=!!s.extras.loungePad
 }
+function nextConsoleGame(){
+ if(!s.consoleQueue?.length){
+  const pool=Array.from({length:channels.length+1},(_,i)=>i);
+  s.consoleQueue=[];
+  while(pool.length)s.consoleQueue.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+  if(s.consoleQueue[0]===s.loungeGame)[s.consoleQueue[0],s.consoleQueue[1]]=[s.consoleQueue[1],s.consoleQueue[0]]
+ }
+ s.loungeGame=s.consoleQueue.shift();gameTV.stamp=-1
+}
 function updateEntertainment(t){
  const stamp=Math.floor(t/(s.quality==='low'?300:132));
  for(const display of [garageTV,gameTV]){
   if(!display.unit.visible||stamp===display.stamp)continue;
   const gaming=display===gameTV;
   if(display.stamp!==-1&&(Math.abs(s.x-(gaming?10:0))>6||s.z>6))continue;
-  display.stamp=stamp;(gaming?drawArcade:drawRally)(display.c,t*.001);display.map.needsUpdate=true
+  display.stamp=stamp;
+  if(!gaming)drawRally(display.c,t*.001);
+  else if(channels[s.loungeGame]){
+   drawChannel(s.loungeGame,t*.001);
+   display.c.imageSmoothingEnabled=false;
+   display.c.drawImage(channels[s.loungeGame].c.canvas,0,0,320,180)
+  }else drawArcade(display.c,t*.001);
+  display.map.needsUpdate=true
  }
  const g=gamer;
  pad.visible=!!(g&&guests[2].state==='seated');
