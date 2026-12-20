@@ -33,7 +33,7 @@ function bankTick(){
  if(warning>s.loan.warning){s.loan.warning=warning;note('Банк · осталось '+termText()+' · '+rub(s.loan.left));save()}
 }
 // A local testing switch only. There is no shared bank or server account.
-const testBank=/(?:^|[?&])test=1(?:&|$)/.test(location.search||'');
+const testBank=document.documentElement.dataset?.bank==='test'||/(?:^|[?&])test=1(?:&|$)/.test(location.search||'');
 function testCredit(){
  if(!testBank||s.failed||page!=='bank')return;
  s.cash+=100000;record('Тестовое пополнение',100000);

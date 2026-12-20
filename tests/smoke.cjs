@@ -356,7 +356,7 @@ run(`
  if(!s.sweep||piles.filter(p=>p.a.visible).length!==4||store().includes(steps[5][0]))throw Error('Dirty salon');
  piles.filter(p=>p.a.visible).forEach(clearPile);
  if(!store().includes(steps[5][0]))throw Error('Salon still locked');
- s.raining=true;weatherChange(0);if(!s.blizzard)throw Error('No storm');
+ s.drifts=[];s.blizzard=false;s.raining=true;weatherChange(0);if(!s.blizzard)throw Error('No storm');
  s.raining=false;weatherChange();
  if(s.drifts.length!==4||yardWorkAction(0,13))throw Error('Storm footprint');
  if(flow(0)>.57||flow(2)!==1)throw Error('Local flow');
@@ -430,7 +430,12 @@ for(const icon of manifest.icons){
 console.log('Variable frame times at both walls and install icons passed.');
 const testManifest=JSON.parse(src('test.webmanifest'));
 assert.notEqual(testManifest.id,manifest.id);
-assert.equal(testManifest.start_url,'./?test=1');
+assert.equal(testManifest.start_url,'./test/');
+assert.equal(testManifest.scope,testManifest.start_url);
+const testEntry=src('test/index.html');
+assert.equal(testEntry,require('./test-page.cjs')(src('index.html')));
+assert(testEntry.includes('data-bank="test"')&&testEntry.includes('href="./test.webmanifest?v=2"'));
+assert(!src('index.html').includes('data-bank="test"'));
 run(`
 {
  s.loan=null;s.stage=3;openPage('bank');

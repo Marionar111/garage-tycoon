@@ -1,0 +1,38 @@
+<!doctype html><html lang="ru" data-bank="test"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<base href="../"><title>Гаражи и бабки · Тест</title>
+<meta name="application-name" content="Гаражи и бабки · Тест">
+<meta name="apple-mobile-web-app-title" content="Гаражи · Тест">
+<meta name="theme-color" content="#212958">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./test.webmanifest?v=2">
+<link rel="apple-touch-icon" sizes="180x180" href="./icons/matiz-180.png">
+<link rel="icon" type="image/png" sizes="32x32" href="./icons/matiz-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/matiz-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#172637;color:#f5fafc;font:600 15px/1.35 system-ui;overflow:hidden;user-select:none}canvas{display:block;cursor:grab}canvas:active{cursor:grabbing}
+[hidden]{display:none!important}button,input,.panel{border:1px solid #ffffff20;background:#162337ee;color:inherit;font:inherit;border-radius:15px;padding:13px 17px}button{cursor:pointer;background:#304059}button:hover{filter:brightness(1.23)}button:disabled{opacity:.55;cursor:default}input{width:100%;margin:8px 0 16px;user-select:text}small{display:block;color:#a6bacf;letter-spacing:1px;font-size:12px}b{color:#ffbd55}h1,h2,p{margin:8px 0 15px}h1{font-size:clamp(34px,5vw,56px);line-height:.98;font-weight:950;letter-spacing:-2px}p{color:#c6d6e5;font-weight:500}.primary{background:#ffbb4a;color:#142237;font-weight:850;width:100%}.mint{color:#6eebc5}#hud{position:absolute;inset:0;pointer-events:none}#hud button{pointer-events:auto}
+#top,#task,#help,#toast,#phoneBtn,#dot{position:absolute}#top{left:2%;top:3%;max-width:60%}#cash{font-size:21px}#phoneBtn{right:2%;top:3%;background:#102336}#task,#toast,#dot{left:50%;transform:translateX(-50%);text-align:center}#dot{top:50%;border:2px solid white;box-shadow:0 0 3px #000;width:8px;height:8px;border-radius:50%}#task{bottom:9%;max-width:94%;min-width:290px}#task button{margin-top:7px}#help{bottom:2%;width:100%;text-align:center;font-size:13px;text-shadow:0 1px 5px #000,0 1px 3px black}#toast{top:13%;z-index:5;pointer-events:none;background:#095956}
+#veil{position:absolute;inset:0;background:#0614268c;backdrop-filter:blur(5px);display:grid;place-items:center}
+#sheet{width:min(440px,95vw);max-height:96vh;overflow:auto;background:linear-gradient(145deg,#21364e,#101929 65%);border:1px solid #ffffff33;border-radius:28px;padding:28px;box-shadow:0 32px 95px #0006}
+#sheet.phone{display:flex;flex-direction:column;padding:14px;width:min(385px,96vw);height:min(735px,96vh);border:8px solid #080f18;outline:2px solid #768598;border-radius:42px;background:radial-gradient(circle at 90% 0,#344a71,transparent 58%),#101928}
+.bar,nav{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px}.bar{padding:0 9px 10px}.bar i{width:70px;height:18px;border-radius:12px;background:#070e19}
+main{flex:1;overflow:auto;scrollbar-width:thin;padding:0 3px}nav{padding:9px 0 0}nav button{padding:10px;flex:1}
+.row,.bubble{display:block;width:100%;margin:8px 0;padding:13px;border-radius:16px;text-align:left;background:#ffffff0e}.row small{letter-spacing:0;margin-top:5px}.bubble{max-width:90%;font-weight:500}.mine{background:#136257;margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 5px;margin:17px 0 23px}.grid button{font-size:12px;padding:0;background:none;border:0}.grid span{display:grid;place-items:center;width:57px;height:57px;border-radius:17px;margin:0 auto 5px;font-size:25px;font-weight:900;box-shadow:inset 0 2px 2px #ffffff38}
+#fingers{height:170px;display:flex;align-items:end;justify-content:center;gap:4px;background:#0c1626;border-radius:20px;margin:14px 0;overflow:hidden}#fingers button{background:#eeb998;border-radius:35px 35px 0 0;padding:8px 6px;display:flex}.nail{display:block;width:32px;height:44px;background:#ffedeb;border-radius:18px 18px 11px 11px}
+progress{width:100%;accent-color:#58e9bc}.palette{display:flex;gap:8px;margin-bottom:15px}.palette button{height:36px;border-radius:50%}
+</style><link rel="stylesheet" href="duo.css?v=19.0d"><link rel="stylesheet" href="phone-ui.css?v=19.0d"><link rel="stylesheet" href="mobile.css?v=19.0d">
+<link rel="stylesheet" href="system.css?v=19.0d">
+<link rel="stylesheet" href="winter.css?v=19.0d"><link rel="stylesheet" href="club.css?v=19.0d"><link rel="stylesheet" href="neon.css?v=19.0d"><link rel="stylesheet" href="courtyard.css?v=19.0d"><div id="hud"><div id="coachDot" hidden></div>
+ <div id="finder" hidden><div class="finderTop"><span><i></i> DUO <strong id="photoName"></strong></span><button id="photoBack"></button></div><div class="frameGuide"><i></i><i></i><i></i><i></i></div></div><div id="miniMap"></div><button id="phoneBtn">T　Достать телефон</button><div id="power" hidden><i></i></div><div id="neonHud">
+ <div class="balance"><span id="balanceValue"></span> <b>₽</b><span class="reputation">★ <span id="starsValue"></span></span></div>
+ <div class="taxLine"><svg viewBox="0 0 24 24"><path d="M5 22V2l3 2 4-2 4 2 3-2v20l-3-2-4 2-4-2ZM9 9h6m-6 5h4"/></svg><span id="dueValue"></span></div>
+ <div class="mission"><div id="missionText"></div><div id="missionMeter" hidden></div></div>
+ <div class="watch"><svg viewBox="0 0 24 24"><path id="weatherIcon"/></svg><span id="dayValue"></span><b id="watchValue"></b></div>
+ <div id="loanValue"></div>
+</div><div id="track" hidden><div id="beatLane"></div><div id="grade"></div></div><div id="dot"></div><div id="task" class="panel"><div id="hint"></div><button class="primary" id="use"></button></div><div id="help">Пробел · прыжок　 WASD · ходить　 Клик · обзор　 Esc · курсор　 E · действие　 T · телефон</div></div>
+<div id="veil"><div id="sheet"></div></div><aside id="notice" role="status" aria-live="polite" hidden>
+ <div id="noticeIcon"></div><div class="noticeText"><div><strong id="noticeTitle"></strong><small id="noticeWhen"></small></div><div id="noticeBody"></div></div>
+</aside>
+<link rel="stylesheet" href="update.css?v=19.0d"><script src="three.min.js"></script><script src="language.js?v=19.0d"></script><script src="economy.js?v=19.0d"></script><script src="game.js?v=19.0d"></script><script src="vehicles.js?v=19.0d"></script><script src="street.js?v=19.0d"></script><script src="detail.js?v=19.0d"></script><script src="class.js?v=19.0d"></script><script src="motion.js?v=19.0d"></script><script src="district.js?v=19.0d"></script><script src="radio.js?v=19.0d"></script><script src="orders.js?v=19.0d"></script><script src="winter.js?v=19.0d"></script><script src="salon.js?v=19.0d"></script><script src="audio-ui.js?v=19.0d"></script><script src="club.js?v=19.0d"></script><script src="district-life.js?v=19.0d"></script><script src="courtyard.js?v=19.0d"></script><script src="street-photo.js?v=19.0d"></script><script src="district-app.js?v=19.0d"></script><script src="people.js?v=19.0d"></script><script src="entertainment.js?v=19.0d"></script><script src="social.js?v=19.0d"></script><script src="yard-work.js?v=19.0d"></script><script src="update.js?v=19.0d"></script><script src="phone.js?v=19.0d"></script><script src="mobile.js?v=19.0d"></script></html>

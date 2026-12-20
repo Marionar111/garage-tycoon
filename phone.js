@@ -122,7 +122,7 @@ function reset(){
  }
 }
 function language(next){
- s.lang=next;translateControls();document.documentElement.lang=next;document.title='Гаражи и бабки';
+ s.lang=next;translateControls();document.documentElement.lang=next;document.title=testBank?'Гаражи и бабки · Тест':'Гаражи и бабки';
  minute=-1;lastHint='';signs.forEach(draw=>draw());sync();
  const typed=$('name')?.value;
  openPage(page);if(typed&&$('name'))$('name').value=typed
@@ -293,7 +293,7 @@ function duoControl(label,d,handler,cls=''){
 }
 function renderPhone(id){
  const app=typeof id==='number'?'ads':id==='offer'?'bank':id;
- const title=id==='district'?'Фотоальбом':typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
+ const title=id==='bank'&&testBank?words('Банк · Тест','Bank · Test'):id==='district'?'Фотоальбом':typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
  const [kicker,sub]=duoMeta[app]||duoMeta.home;
  const split=app==='ads'&&s.stage===1;
  sheet.className='phone duo duo-'+app+(wide?' wide':'')+(back?' duo-back':'');
@@ -336,7 +336,7 @@ function serviceUI(){
  },'primary'):'')
  return out+btn('Отойти',closePage)
 }
-document.documentElement.lang=s.lang;document.title='Гаражи и бабки';restoreJob();sync();checkVictory();
+document.documentElement.lang=s.lang;document.title=testBank?'Гаражи и бабки · Тест':'Гаражи и бабки';restoreJob();sync();checkVictory();
 const resumePage=s.failed?'failed':s.firstOffer&&s.stage===4&&!ticket&&!s.orders?'ready':s.stage===1?'ads':null;
 if(returningPlayer)openPage('release');else if(s.failed)openPage("failed");else if(s.firstOffer&&s.stage===4&&!ticket&&!s.orders)openPage('ready');else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
 
