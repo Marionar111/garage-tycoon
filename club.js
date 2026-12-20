@@ -395,9 +395,23 @@ const neighbours=[0xbc4747,0x367aa0,0x2d7166,0xc3894c].map((c,i)=>{
 function streetLife(dt,t){
  for(const [i,g] of neighbours.entries()){
   const h=g.hero;
-  h.position.x+=g.dir*dt*(1.16+i*.121);
-  if(h.position.x>31.37||h.position.x< -15.6)g.dir*=-1;
-  h.rotation.y=g.dir*Math.PI/2;walkPose(g,t+i*630,true,dt*(1.16+i*.121))
+  // Stop at the endpoint once, even when a long frame overshoots it.
+  const left=-15.6,right=31.37,step=dt*(1.16+i*.121);
+  if(g.turnLeft>0){
+   g.turnLeft=Math.max(0,g.turnLeft-dt);
+   const u=1-g.turnLeft/.42;
+   h.rotation.y=g.dir*Math.PI*(u*u*(3-2*u)-.5);
+   walkPose(g,t,false);
+   continue
+  }
+  const x=h.position.x;
+  h.position.x=T.MathUtils.clamp(x+g.dir*step,left,right);
+  h.rotation.y=g.dir*Math.PI/2;
+  walkPose(g,t+i*630,true,Math.abs(h.position.x-x));
+  if(g.dir>0?h.position.x>=right:h.position.x<=left){
+   g.dir=h.position.x>=right?-1:1;
+   g.turnLeft=.42
+  }
  }
  host.hero.rotation.y=-.43+.32*Math.sin(t*.0016);
  if(club.open&&s.x>15&&s.z<8){

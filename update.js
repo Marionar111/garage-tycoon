@@ -4,10 +4,11 @@ const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
  sheet.className='winterStart';
- return '<div class="nightRow"><div></div></div><div class="skySnow">'+Array.from({length:105},(_,i)=>'<i style="left:'+i*97%100+'%;animation-delay:-'+i%17+'s;animation-duration:'+(5+i%9)+'s;opacity:'+(.22+i%5*.13)+'"></i>').join('')+'</div><div class="introBody"><h1>Garage Tycoon</h1><form><input id="name" maxlength="18" autocomplete="off" placeholder="'+words('Имя персонажа','Character name')+'" aria-label="'+words('Имя персонажа','Character name')+'"><button class="primary">'+words('Начать','Start')+'</button></form></div><div class="introLang">'+langPills()+'</div><footer>'+words('50 000 ₽ на старте. Сними гараж, открой детейлинг и построй свой бизнес.','Start with ₽50,000. Rent a garage, detail cars and grow your business.')+'</footer>'
+ return '<div class="nightRow"><div></div></div><div class="skySnow">'+Array.from({length:105},(_,i)=>'<i style="left:'+i*97%100+'%;animation-delay:-'+i%17+'s;animation-duration:'+(5+i%9)+'s;opacity:'+(.22+i%5*.13)+'"></i>').join('')+'</div><div class="introBody"><h1>Гаражи и бабки</h1><form><input id="name" maxlength="18" autocomplete="off" placeholder="'+words('Имя персонажа','Character name')+'" aria-label="'+words('Имя персонажа','Character name')+'"><button class="primary">'+words('Начать','Start')+'</button></form></div><div class="introLang">'+langPills()+'</div><footer>'+words('50 000 ₽ на старте. Сними гараж, открой детейлинг и построй свой бизнес.','Start with ₽50,000. Rent a garage, detail cars and grow your business.')+'</footer>'
 }
 function releasePanel(){
- return '<small>GARAGE TYCOON　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
+ return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
+ words('«Гаражи и бабки» — новое название и иконка с розовым Матизом. Исправлены развороты прохожих.','New name and pink Matiz app icon. Pedestrians now turn smoothly.'),
  words('Камера со свободной съёмкой, галерея и пустой мессенджер.','Free camera, photo gallery and a new messenger.'),
  words('Анимированные баннеры и режим «Не беспокоить».','Animated notifications and Do Not Disturb.'),
  words('Новые игры на экранах, разговоры в кальянной и трюки в такт.','New game screens, lounge conversations and timed tricks.'),

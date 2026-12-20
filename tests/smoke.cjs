@@ -37,7 +37,7 @@ const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
 assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
-assert.match(get('sheet').innerHTML,/Garage Tycoon/);
+assert.match(get('sheet').innerHTML,/Гаражи и бабки/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
 assert.match(get('sheet').innerHTML,/Артур Геннадьевич/);
 
@@ -405,3 +405,26 @@ run(`
 }
 `);
 console.log('DND, manual dance cues, club channels and lounge turns passed.');
+run(`
+{
+ const g=neighbours[0];
+ for(const dir of [1,-1]){
+  const end=dir===1?31.37:-15.6;
+  g.hero.position.x=end-dir*.001;g.dir=dir;g.turnLeft=0;
+  streetLife(.09,0);
+  if(g.hero.position.x!==end||g.dir!==-dir)throw Error('Missed endpoint');
+  for(let n=0;n<100;n++){
+   streetLife(n%4?.005:.028,n*16);
+   if(g.dir!==-dir)throw Error('Reversed twice');
+  }
+  if((end-g.hero.position.x)*dir<.5)throw Error('Stuck at wall')
+ }
+}
+`);
+const manifest=JSON.parse(src('manifest.webmanifest'));
+assert.equal(manifest.name,'Гаражи и бабки');
+for(const icon of manifest.icons){
+ const png=fs.readFileSync(path.join(root,icon.src));
+ assert.equal(png.readUInt32BE(16)+'x'+png.readUInt32BE(20),icon.sizes)
+}
+console.log('Variable frame times at both walls and install icons passed.');

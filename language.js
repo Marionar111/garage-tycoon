@@ -344,7 +344,6 @@ const lexicon=`
 Бета-банк|Legacy bank
 Пока тихо.|All quiet.
 
-Гаражный магнат|Garage Tycoon
 Ржавый Болт|Rusty Bolt
 ГСК|Co-op
 ГАРАЖНЫЙ|GARAGE

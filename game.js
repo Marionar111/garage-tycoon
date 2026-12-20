@@ -270,7 +270,7 @@ function toast(msg){
  /ПК-клуб|VIP|^PC |PS5/.test(msg)?['club','Night Shift']:
  /пен[уаы]|доставк|Склад/i.test(msg)?['store','Склад']:
  /налог/i.test(msg)?['tax','Налог']:/₽|банк|кредит/i.test(msg)?['bank','Банк']:
- /Объявы|аренд/i.test(msg)?['ads','Объявы']:['guide','Гаражный магнат'];
+ /Объявы|аренд/i.test(msg)?['ads','Объявы']:['guide','Гаражи и бабки'];
  const [bg,svg]=icons9[id];
  $('noticeIcon').style.backgroundColor=bg;
  $('noticeIcon').innerHTML='<svg viewBox="0 0 56 56">'+svg+'</svg>';
