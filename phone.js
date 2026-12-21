@@ -132,6 +132,7 @@ const apps=[['camera','Камера'],['chat','Чаты'],
  ['stats','Статистика'],['bank','Банк'],['store','Склад'],['hh','Найм'],['maps','МКарты'],['shop','ЗОНЗОН'],
  ['club','ПК-клуб'],['music','Музыка'],['tax','Налог'],['guide','Помощь'],['settings','Настройки'],['ads','Объявы']
 ];
+if(testBank)apps.splice(1,0,['admin','Админ']);
 const duoIcon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 let showAllNotes=false;
 function home(){
@@ -244,7 +245,7 @@ function cardPic(id){return '<img class="cardpic" src="goods/'+id+'.webp" alt=""
 function appBody(id){
  switch(id){
  case 'home':return home();
- case 'bag':return inventoryPanel();
+ case 'admin':return testBank?adminPanel():home();
  case 'misha':return mishaThread();
  case 'club':return clubPanel();
  case 'camera':return album19();
@@ -268,6 +269,8 @@ function appBody(id){
 function openPage(id){
  if(photoMode)endPhotoMode(false);
  if(id==='store'&&(page!=='store'||play()))storeTab='open';
+ if(id==='admin'&&!testBank)id='home';
+ if(barOpen)toggleBar(false);
  if(id==='club'&&!club.open)id='ads';
  if(s.failed)id='failed';
  const pocket=play()&&sheet.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?phoneAnchor():null;
@@ -318,7 +321,7 @@ const duoMeta={
  settings:['DUO','Игра и устройство'],
  guide:['ГСК','Как играть'],
  ads:['АРЕНДА','Гаражи и переписка'],
- bag:['DUO','6 мест'],store:['ГСК　/　01','Каталог оборудования'],
+ admin:['DUO','Admin'],store:['ГСК　/　01','Каталог оборудования'],
  hh:['КОМАНДА','Сотрудники для твоего гаража'],
  maps:['КАРТА И ОТЗЫВЫ','Как гости оценивают твой гараж'],
  shop:['МАРКЕТПЛЕЙС','Улучшения для бокса'],
@@ -341,7 +344,7 @@ function duoControl(label,d,handler,cls=''){
 }
 function renderPhone(id){
  const app=['misha','sanya'].includes(id)?'chat':typeof id==='number'?'ads':id==='offer'?'bank':id;
- const title=id==='bank'&&testBank?words('Банк · Тест','Bank · Test'):id==='bag'?words('Инвентарь','Inventory'):typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
+ const title=id==='bank'&&testBank?words('Банк · Тест','Bank · Test'):typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
  const [kicker,sub]=duoMeta[app]||duoMeta.home;
  const split=app==='ads'&&s.stage===1;
  sheet.className='phone duo duo-'+app+(wide?' wide':'')+(back?' duo-back':'');
@@ -355,11 +358,10 @@ function renderPhone(id){
  let t=Math.floor(s.clock)%1440;
  const time=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
  const controls='<div class="duo-controls">'+
- (s.stage>=2&&id!=='bag'?duoControl(words('Инвентарь','Inventory'),'M5 9h14l1 12H4zM9 10V6a3 3 0 0 1 6 0v4',()=>openPage('bag')):'')+
  (id!=='ads'&&s.stage===1?duoControl('К объявлениям','M14 6 8 12l6 6',()=>openPage('ads')):'')+
  (s.stage>=2&&id!=='home'?duoControl('Домой','M4 11l8-6 8 6v9h-5v-6H9v6H4z',()=>openPage('home')):'')+fold+flip+
  (s.stage>=2?duoControl('Убрать телефон','M6 6l12 12M18 6 6 18',closePage):'')+'</div>';
- const head=app==='chat'||id==='home'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
+ const head=app==='admin'||app==='chat'||id==='home'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
  const adPanel=split?'<aside class="duo-listings" aria-label="Объявления">'+listings(typeof id==='number'?id:null)+'</aside>':'';
  const mainContent=split&&id==='ads'?'<p class="duo-ad-prompt">Любой вариант доступен сразу. Выбери гараж и напиши владельцу.</p>':appBody(id);
  const swipe=btn('<span class="duo-sr">Домой</span>',()=>s.stage===1?openPage('ads'):id==='home'?closePage():openPage('home'),'swipe');

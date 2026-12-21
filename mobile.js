@@ -63,8 +63,9 @@
  }
  function aim(e,p){
   const scale=Math.min(.008,Math.max(.0045,2.4/Math.min(innerWidth,innerHeight)));
-  s.yaw-=(e.clientX-p.x)*scale;
-  s.pitch=Math.max(-1.32,Math.min(1.32,s.pitch-(e.clientY-p.y)*scale));
+  const cameraState=fly24||s;
+  cameraState.yaw-=(e.clientX-p.x)*scale;
+  cameraState.pitch=Math.max(-1.32,Math.min(1.32,cameraState.pitch-(e.clientY-p.y)*scale));
   p.x=e.clientX;p.y=e.clientY
  }
  // Learn about hybrid touchscreens before the canvas gets the first gesture.
@@ -81,7 +82,7 @@
  view.addEventListener('pointerdown',e=>{
   if(!isTouch(e)||look||!play())return;
   e.preventDefault();look={id:e.pointerId,x:e.clientX,y:e.clientY};capture(view,e.pointerId);
-  if(action===useTool){
+  if(!fly24&&action===useTool){
    touchInput.u=e.clientX/innerWidth*2-1;touchInput.v=1-e.clientY/innerHeight*2;
    touchInput.tool=touchHitsCar()
   }

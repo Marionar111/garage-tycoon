@@ -75,15 +75,6 @@
 #bag23{display:none;pointer-events:auto;position:absolute;z-index:3;right:max(12px,env(safe-area-inset-right));top:calc(40px + env(safe-area-inset-top));width:37px;height:37px;padding:8px;background:#10203988;color:#fffd;border:1px solid #fff3;border-radius:12px}
 #bag23 svg{width:100%;height:100%}
 .touch-mode #hud:not(.takingPhoto) #bag23{display:block}
-#sheet.duo-bag{--duo-bg:#f0f3f8;--duo-rail:#dae3ee}
-.bagInfo{display:flex;justify-content:space-between;font-size:13px;margin:12px 0}
-.bag23{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-#sheet .bag23 .item23,.bag23>div{border:1px dashed #cbd4e1;display:grid;place-items:center;align-content:center;gap:6px;min-height:99px;color:#97a9bd;font-size:18px;border-radius:16px}
-#sheet .bag23 .item23{font-size:13px;background:white;border:0;box-shadow:0 2px 6px #223a5610;padding:9px;color:#192f4a;margin:0;text-align:center;overflow-wrap:anywhere}
-#sheet .bag23 .item23 small{color:#536980;font-size:11px;letter-spacing:0;text-transform:none}
-#sheet .bag23 .item23.key{background:#ffedc5;color:#8f5109}
-.item23.box svg{color:#a449ad}
-#sheet.wide .bag23{grid-template-columns:repeat(3,minmax(0,1fr))}
 #sheet.stranger23{width:min(410px,92vw);text-align:left;background:#172534;color:#fffbef;border:1px solid #afbac466;border-radius:22px;padding:23px}
 #sheet.stranger23 small{color:#ffc474}
 #sheet.stranger23 p{color:#e4e9ef;line-height:1.55;font-weight:450}
@@ -104,3 +95,54 @@
 #sheet.duo-store .yardName input{margin-top:5px;width:100%;font-size:16px;background:#fff;color:#152720}
 #sheet.duo-store.wide .signShop{grid-template-columns:1fr 1fr}
 #sheet.duo-store.wide .stockTabs{grid-template-columns:repeat(4,1fr)}
+
+#bar24{--slot:clamp(44px,6.6vw,65px);position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:50%;display:flex;gap:4px;z-index:6;transform:translate(-50%,calc(100% + 50px));visibility:hidden;opacity:0;transition:transform .19s ease-in,opacity .14s,visibility 0s .2s}
+#hud.showBar #bar24{opacity:1;visibility:visible;transform:translate(-50%,0);transition:transform .23s cubic-bezier(.16,.88,.26,1),opacity .15s}
+#hud.showBar #help{display:none}
+#hud.showBar #task{bottom:calc(92px + env(safe-area-inset-bottom))}
+#hud.showBar #bag23{color:#ffdc91;border-color:currentColor}
+#hud #bar24 button{position:relative;display:grid;place-items:center;pointer-events:auto;background:#111b2c8a;border-radius:4px;width:var(--slot);height:var(--slot);border:2px solid #e8f4ff99;box-shadow:inset 0 0 0 2px #030b1933,0 2px 3px #0004;color:white;margin:0;padding:0;touch-action:manipulation;opacity:1}
+#hud #bar24 button:disabled{background:#10182a61;border-color:#e4ecfc6b;pointer-events:none}
+#bar24 svg{width:63%;height:63%;filter:drop-shadow(0 2px 1px #0008)}
+#bar24 i,#bar24 b{position:absolute;font:bold 11px monospace;text-shadow:0 1px 3px black;color:white}
+#bar24 i{top:3px;left:4px}
+#bar24 b{bottom:3px;right:4px}
+#bar24 span{position:absolute;bottom:calc(100% + 6px);display:none;white-space:nowrap;background:#131b2cef;color:white;padding:6px 9px;border-radius:4px;font-size:12px}
+@media(hover:hover){#hud #bar24 button:hover{border-color:white;background:#566982a8}#bar24 button:hover span{display:block}}
+#hud #bar24 button:active{border-color:#ffdc91}
+.touch-mode #bar24{--slot:clamp(36px,11vw,56px);bottom:calc(60px + env(safe-area-inset-bottom))}
+.touch-mode #hud.showBar #touchAct{bottom:calc(125px + env(safe-area-inset-bottom))}
+.touch-mode #hud.showBar #task{bottom:calc(182px + env(safe-area-inset-bottom))}
+@media(orientation:portrait){
+ .touch-mode #bar24{bottom:calc(141px + env(safe-area-inset-bottom));--slot:min(14.5vw,56px)}
+ .touch-mode #hud.showBar #touchAct{bottom:calc(209px + env(safe-area-inset-bottom))}
+ .touch-mode #hud.showBar #task{bottom:calc(264px + env(safe-area-inset-bottom))}
+ .touch-mode #hud.showBar #miniMap{bottom:calc(310px + env(safe-area-inset-bottom))}
+}
+@media(orientation:landscape) and (max-height:520px){
+ .touch-mode #bar24{--slot:clamp(34px,6.6vw,48px);bottom:calc(7px + env(safe-area-inset-bottom))}
+ .touch-mode #hud.showBar #touchAct{bottom:calc(62px + env(safe-area-inset-bottom))}
+ .touch-mode #hud.showBar #task{bottom:calc(113px + env(safe-area-inset-bottom))}
+ .touch-mode #hud.showBar #touchPhone{display:none}
+}
+@media(prefers-reduced-motion:reduce){#hud #bar24{transition:none!important}}
+
+#sheet.duo-admin{--duo-bg:#111925;--duo-rail:#222e41;--duo-ink:#eff5ff;--duo-muted:#bed2e8;--duo-action:#69e0c2}
+#sheet.duo-admin .duo-content{padding:14px 11px;background:#111925}
+.lab24{color:#e9f2ff;font:500 14px system-ui;text-align:left}
+.lab24 header,.lab24 nav,.lab24 .line24{display:flex;align-items:center;gap:6px}
+.lab24 header{justify-content:space-between;margin:1px 3px 12px;font-size:24px;letter-spacing:-.6px}
+.lab24 header span{font:700 11px monospace;letter-spacing:2px;color:#ffca79;border:1px solid #ffca7966;border-radius:6px;padding:4px 8px}
+.lab24 nav{position:sticky;top:-14px;background:#111925;padding:6px 0;z-index:1}
+#sheet.duo-admin .lab24 button{flex:1;background:#33455e;color:#ebf3ff;font:650 13px/1.3 system-ui;border:0;margin:0;padding:10px 6px;min-height:38px;border-radius:9px;min-width:0;box-shadow:none;text-align:center;width:100%}
+#sheet.duo-admin .lab24 .picked{color:#0a312d;background:#80e7ca}
+#sheet.duo-admin .lab24 button:active{transform:scale(.97)}
+.lab24 article{background:#1e2b3d;padding:12px;display:grid;gap:9px;border-radius:14px;margin:10px 0;grid-template-columns:minmax(0,1fr)}
+#sheet.duo-admin .lab24 h3{margin:0;color:#f3f6ff;font:650 15px system-ui;letter-spacing:0;text-transform:none}
+.lab24 .grid24{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#sheet.duo-admin .lab24 :is(input,select){min-width:0;width:54%;max-width:60%;min-height:39px;margin:0;padding:7px;border-radius:8px;background:#121d2e;border:1px solid #465b7b;color:#f0f7ff;color-scheme:dark;font:500 16px system-ui}
+#sheet.duo-admin .lab24 small{color:#b4c6de;font:12px/1.4 system-ui;letter-spacing:0;text-transform:none}
+.lab24 output:not(:empty){display:block;font-size:13px;color:#96efd8;margin:6px 0}
+#hud.flying24>:not(#touchControls),#hud.flying24 #touchControls>:not(#touchStick){display:none!important}
+#flight24{position:absolute;z-index:7;right:max(15px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:7px;background:#101b2bc9;border-radius:15px;padding:6px 6px 6px 14px;color:#a6f8de;font:700 13px monospace}
+#flight24 button{width:44px;height:44px;touch-action:none;padding:0;font:700 19px system-ui;background:#33455e;border-radius:10px}

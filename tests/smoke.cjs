@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Гаражи и бабки/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -508,3 +508,44 @@ run(`
 }
 `);
 console.log('Victor, key, six slots, parcel selection, hidden box, signage, chat and salon passed.');
+run(`
+{
+ s.stage=7;closePage();
+ const press=code=>onkeydown({target:{tagName:'BODY'},code});
+ press('KeyI');
+ if(!play()||!barOpen||(bar.innerHTML.match(/data-slot=/g)||[]).length!==6)throw Error('Live inventory');
+ press('KeyI');if(barOpen||!play())throw Error('I toggle');
+ $('bag23').onclick();press('Digit1');if(barOpen||page!=='home')throw Error('Phone slot');
+ const before=s.cash;
+ openPage('admin');adminCash();togglePeople();startFlight();
+ if(page!=='home'||s.cash!==before||fly24||admin24.hidePeople||apps.some(a=>a[0]==='admin'))throw Error('Public controls')
+}
+`);
+const adminSandbox=vm.createContext({...one,location:{search:'?test=1'}});
+for(const f of scripts.slice(1))vm.runInContext(src(f),adminSandbox,{filename:f});
+vm.runInContext(`
+{
+ if(!testBank||!apps.some(a=>a[0]==='admin'))throw Error('No admin icon');
+ s.stage=7;s.name='test';s.x=3;s.z=4;s.cash=0;s.daily=5000;s.clock=1430;
+ closePage();openPage('admin');
+ $('amount24').value='123 456';adminCash();$('amount24').value='-2';adminCash();
+ if(s.cash!==123456)throw Error('Custom payment');
+ skipTime(60);
+ if(dayNumber()!==2||s.tax!==400||s.clock!==1490)throw Error('Midnight');
+ adminWeather('storm');if(!s.blizzard||!s.raining)throw Error('Weather');
+ adminWeather('clear');if(flurry.visible||s.blizzard||!s.drifts.length)throw Error('End storm');
+ togglePeople();streetLife(.05,1);if(neighbours.some(g=>g.hero.visible))throw Error('Hide');
+ togglePeople();if(!neighbours.every(g=>g.hero.visible))throw Error('Restore');
+ const start=s.clock,x=s.x,z=s.z;
+ startFlight();keys.add('KeyE');frame(100);
+ if(!fly24||s.clock!==start||s.x!==x||s.z!==z)throw Error('Camera movement');
+ endFlight();if(fly24)throw Error('Camera exit');
+ openPage('admin');poseGuest(0);poseTick(.1,15);if(!admin24.actor.hero.visible)throw Error('Pose');poseTick(12,1);
+ openPage('admin');callGuest(1,2);if(guests[1].persona.name!==clients[2][0])throw Error('Nail guest');
+ openPage('admin');callGuest(2,4);if(s.lastLounge!==4)throw Error('Lounge guest');
+ openPage('admin');callGuest(0,regularCars.findIndex(v=>v.special));if(!ticket.special)throw Error('Matiz');
+ openPage('admin');summonVictor();if(stranger.mode!=='sitting')throw Error('Visitor');
+ openPage('admin');summonRival();if(rival.state!=='offer')throw Error('Rival')
+}
+`,adminSandbox);
+console.log('Live inventory and test-only world, guest, wallet and free camera controls passed.');

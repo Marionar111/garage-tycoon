@@ -69,6 +69,7 @@ const lexicon=`
 Записать следующего|Book next car
 Запись принята · машина приедет, как только освободится бокс|Booked · the car will come as soon as the garage clears
 Зажми ЛКМ|Hold LMB
+Админ|Admin
 Инвентарь|Inventory
 Заперто|Locked
 Премии и подарки|Gifts and bonuses

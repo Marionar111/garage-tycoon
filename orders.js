@@ -93,7 +93,7 @@ function shippingAction(x,z){
  if(z>16.5&&Math.abs(x)<2.78){
   const count=readyOrders().length,take=Math.min(freeSlots(),count);
   if(!count)return [held?'Посылки в инвентаре':'ПВЗ · пока нет готовых заказов','ЗОНЗОН',()=>openPage('shop')];
-  if(!take)return ['Нет свободных мест','Инвентарь',()=>openPage('bag')];
+  if(!take)return ['Нет свободных мест','Инвентарь',()=>toggleBar()];
   return ['ПВЗ 05 · '+count,words('Забрать','Collect')+' × '+take,collectParcels]
  }
  if(z>12&&Math.abs(x)<2.8)return ['ПВЗ 05 · пройди во двор'];

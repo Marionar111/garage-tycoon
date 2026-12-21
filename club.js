@@ -399,7 +399,7 @@ function pedestrianLane(g){
  return g.lane+(center-g.dir*.34-g.lane)*u*u*(3-2*u)
 }
 function streetLife(dt,t){
- for(const [i,g] of neighbours.entries()){
+ if(!admin24.hidePeople)for(const [i,g] of neighbours.entries()){
   const h=g.hero,p=h.position;
   if(!h.visible){
    g.wait-=dt;

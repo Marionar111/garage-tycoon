@@ -1,5 +1,5 @@
 'use strict';
-const version='23.0';
+const version='24.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Со второго дня у детейлинга можно встретить незнакомца.','A stranger appears outside detailing from day two.'),
- words('Инвентарь на I вмещает шесть предметов. В ПВЗ можно забрать сразу несколько заказов.','Press I for six inventory slots. Pick up multiple parcels at once.'),
- words('Вывески переехали на Склад. В салоне новое рабочее место Lumi Pro.','Find signs in Supplies and the Lumi Pro desk in the salon.')
+ words('Нажми I или значок коробки, чтобы показать или спрятать инвентарь. Выбирай предметы клавишами 1–6 или касанием.','Inventory is now separate. Press I or tap the box in the top right.'),
+ words('Выбери посылку, чтобы проложить маршрут или установить покупку у ворот.','Pick a parcel to find its destination or install it by the garage.'),
+ ...(testBank?[words('В телефоне появилось приложение «Админ» с управлением временем, погодой, персонажами и камерой.','Use Admin on your phone to control time, weather, characters and camera.')]:[])
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

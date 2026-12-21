@@ -17,21 +17,49 @@ const bagPaths={
  box:'M2 7 12 2l10 5v11l-10 5-10-5zM2 7l10 5 10-5M12 12v11M7 5l10 5v4'
 };
 const bagIcon=k=>'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+bagPaths[k]+'"/></svg>';
-function inventoryPanel(){
- const tile=(kind,name,hint,fn)=>btn(bagIcon(kind)+'<b>'+name+'</b><small>'+hint+'</small>',fn,'item23 '+kind);
- let out=tile('phone','iPhone Duo',words('Открыть','Open'),()=>openPage('home'));
- if(secret.state==='key')out+=tile('key',words('Секретный ключ','Secret key'),words('Бокс 01','Unit 01'),()=>toast(words('Осмотри стену со стороны площадки','Look by the basketball court')));
- for(const i of packed()){
-  const p=goods(i.id),near=s.z>1.92&&s.z<5.6&&Math.abs(s.x-p.room*8)<3;
-  out+=tile('box',tr(p.title),near?words('Установить','Install'):words('Бокс ','Unit ')+boxNum(p.room)+' →',()=>{
-   if(near){install(i);openPage('bag');return}
-   s.shipments.splice(s.shipments.indexOf(i),1);s.shipments.unshift(i);save();openPage('maps')
-  })
- }
- return '<div class="bagInfo">'+words('Занято','Used')+' <b>'+(6-freeSlots())+' / 6</b></div><div class="bag23">'+out+'<div>＋</div>'.repeat(freeSlots())+'</div><p>'+words('Нажми на посылку, чтобы показать маршрут. У ворот её можно установить.','Tap a parcel for directions. Install it at the garage entrance.')+'</p>'
+let barOpen=false;
+const bar=$('bar24');
+const itemArt={
+ phone:'<path fill="#132032" d="M5 1h13v2h2v18h-2v2H5z"/><path fill="#c6d9e7" d="M6 2h11v1h2v18h-2v1H6z"/><path fill="#638ef8" d="M7 3h10v1h1v15H7z"/><path d="M7 14h3v-3h4V8h4v11H7z" fill="#9d69df"/><path fill="#26223f" d="M15 4h2v2h-2zM10 20h5v1h-5z"/><path fill="#b3eeff" d="M8 4h4v2h-2v2H8z"/>',
+ key:'<path fill="#8f501b" d="M12 1h8v2h2v2h1v7h-3v2h-7v2h-2v3H8v3H1v-6h2v-2h3v-3h3V4h3zm3 4v4h4V5z" fill-rule="evenodd"/><path fill="#ffd759" fill-rule="evenodd" d="M12 2h8v2h2v7h-3v2h-6v-2h-2v3H9v2H7v3H4v2H2v-4h2v-2h3v-3h3V5h2zm2 2v5h5V4z"/><path fill="#fff5ab" d="M12 2h7v1h-7zM11 5h2v4h-2z"/>',
+ box:'<path fill="#f3c28c" d="M2 5h20v16H2z"/><path fill="#ffe2b6" d="M2 5h2V3h16v2h2v4H2z"/><path fill="#ae6b43" d="M2 8h20v2H2zm0 12h20v2H2z"/><path fill="#ae6bed" d="M10 3h4v12h-4z"/><path fill="#8845bf" d="M2 11h20v3H2z"/><path fill="#fff6de" d="M4 15h6v4H4z"/>'
+};
+function slots(){
+ return [{kind:'phone',label:'iPhone Duo'},...(secret.state==='key'?[{kind:'key',label:words('Секретный ключ','Secret key')}]:[]),
+  ...packed().map(item=>({kind:'box',label:tr(goods(item.id).title),item}))]
 }
+function toggleBar(on=!barOpen){
+ if(on&&(!play()||fly24||photoMode||s.stage<2))return;
+ barOpen=on;
+ $('hud').classList.toggle('showBar',on);$('bag23').setAttribute('aria-expanded',String(on));
+ bar.setAttribute('aria-hidden',String(!on));bar.inert=!on;
+ if(on)renderBar()
+}
+function renderBar(){
+ const items=slots();
+ bar.innerHTML=Array.from({length:6},(_,i)=>{
+  const tile=items[i],n=i+1;
+  return '<button data-slot="'+i+'" '+(tile?'aria-label="'+escapeHTML(tile.label)+'"':'disabled')+'><i>'+n+'</i>'+
+   (tile?'<svg viewBox="0 0 24 24" shape-rendering="crispEdges">'+itemArt[tile.kind]+'</svg>'+(tile.item?'<b>'+boxNum(goods(tile.item.id).room)+'</b>':'')+'<span>'+escapeHTML(tile.label)+'</span>':'')+'</button>'
+ }).join('')
+}
+function useSlot(i){
+ if(!barOpen||!play())return;
+ const tile=slots()[i];if(!tile)return;
+ if(tile.kind==='phone'){openPage('home');return}
+ if(tile.kind==='key'){
+  if(Math.hypot(s.x+4,s.z+.8)<2&&s.x< -4.4)openSafe();
+  else toast(words('Осмотри стену со стороны площадки','Look by the basketball court'));
+  return
+ }
+ const item=tile.item,p=goods(item.id);
+ if(s.z>1.92&&s.z<5.6&&Math.abs(s.x-p.room*8)<3){install(item);return}
+ s.shipments.splice(s.shipments.indexOf(item),1);s.shipments.unshift(item);sync();
+ toast(tr(p.title)+' → '+words('Бокс ','Unit ')+boxNum(p.room))
+}
+bar.onclick=e=>{const b=e.target.closest('button[data-slot]');if(b){b.blur();useSlot(+b.dataset.slot)}};
 $('bag23').innerHTML=bagIcon('box');
-$('bag23').onclick=()=>{if(play()&&!photoMode&&s.stage>=2)openPage('bag')};
+$('bag23').onclick=()=>{$('bag23').blur();toggleBar()};
 
 // The court is west of the workshop. Local +X points right along its wall.
 const alley=group(scene,-4.01,0,-.8);
@@ -120,7 +148,7 @@ function secretAction(x,z){
  const p=stranger.hero.position;
  if(stranger.hero.visible&&Math.hypot(x-p.x,z-p.z)<1.9){
   if(stranger.mode==='sitting')return [words('Незнакомец','Stranger'),words('Поговорить','Talk'),()=>openPage('stranger')];
-  if(stranger.mode==='approach'&&!freeSlots()&&carrying())return shippingAction(x,z)||[words('Освободи одно место для ключа','Make space for the key'),'Инвентарь',()=>openPage('bag')];
+  if(stranger.mode==='approach'&&!freeSlots()&&carrying())return shippingAction(x,z)||[words('Освободи одно место для ключа','Make space for the key'),'Инвентарь',()=>toggleBar()];
   if(stranger.mode==='approach')return ['Виктор · '+words('Помнишь меня?','Remember me?'),words('Взять чемодан','Take briefcase'),receiveCase]
  }
  if(safe.visible&&secret.state!=='opened'&&x< -4.4&&Math.hypot(x+4,z+.8)<2&&!s.duel&&!district.round&&(shot.mode==='idle'||shot.mode==='held'&&secret.state==='key')){

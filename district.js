@@ -44,7 +44,7 @@ s.front??=s.clock+260;
 let saveIn=8;
 function districtTick(dt,t){
  deliveryTick(dt);districtView(t);
- if(s.clock>=s.front){
+ if(admin24.weather==='auto'&&s.clock>=s.front){
   s.raining=!s.raining;s.front=s.clock+(s.raining?145+rand()*90:340+rand()*480);
   weatherChange();minute=-1;save()
  }
