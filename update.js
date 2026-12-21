@@ -1,5 +1,5 @@
 'use strict';
-const version='22.0';
+const version='23.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,8 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('На улице появились новые соседи и дети. Теперь прохожие уходят в пешеходные тоннели.','New neighbors and kids walk through the pedestrian tunnels.'),
- words('Достаёшь телефон — улица плавно замедляется, а экран оказывается в фокусе.','Take out your phone to slow the street and bring the screen into focus.')
+ words('Со второго дня у детейлинга можно встретить незнакомца.','A stranger appears outside detailing from day two.'),
+ words('Инвентарь на I вмещает шесть предметов. В ПВЗ можно забрать сразу несколько заказов.','Press I for six inventory slots. Pick up multiple parcels at once.'),
+ words('Вывески переехали на Склад. В салоне новое рабочее место Lumi Pro.','Find signs in Supplies and the Lumi Pro desk in the salon.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -31,9 +32,9 @@ function foamStatus(a){
  return a.state==='done'?words('Всё, пена в первом боксе!','All done, check the first garage!'):words('Уже еду!','On my way!')
 }
 function filterChats(unread){
- const row=sheet.querySelector('.contact21');
- row.hidden=unread&&!unreadFoam();
- sheet.querySelector('.inbox21 p').hidden=!row.hidden;
+ const rows=[...sheet.querySelectorAll('.contact21')];
+ rows.forEach(row=>row.hidden=unread&&!row.classList.contains('unread'));
+ sheet.querySelector('.inbox21 p').hidden=rows.some(row=>!row.hidden);
  sheet.querySelectorAll('.inbox21 nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(!!i===unread)))
 }
 function messenger(){
@@ -43,7 +44,7 @@ function messenger(){
  return '<section class="inbox21"><h2>'+words('Чаты','Chats')+'</h2>'+
  '<nav>'+btn(words('Все','All'),()=>filterChats(false),'all21').replace('<button','<button aria-pressed="true"')+
  btn(words('Непрочитанные','Unread'),()=>filterChats(true),'new21').replace('<button','<button aria-pressed="false"')+'</nav><p hidden>'+words('Нет непрочитанных сообщений','No unread messages')+'</p>'+
- go(friendAvatar()+'<span><strong>'+friendName()+'</strong><time>'+time+'</time><span>'+last+'</span>'+(unread?'<b>1</b>':'')+'</span>','sanya','contact21'+(unread?' unread':''))+'</section>'
+ mishaRow()+go(friendAvatar()+'<span><strong>'+friendName()+'</strong><time>'+time+'</time><span>'+last+'</span>'+(unread?'<b>1</b>':'')+'</span>','sanya','contact21'+(unread?' unread':''))+'</section>'
 }
 function friendThread(){
  const a=s.foamOffer;
@@ -65,7 +66,7 @@ function album19(){
  const all=s.album.concat(Object.keys(landmarks).filter(readPhoto));
  const id=previewId;previewId='';
  if(id&&all.includes(id))return '<div class="film19"><img src="'+readPhoto(id)+'">'+btn(words('Скачать','Download'),()=>exportPhoto(id),'primary')+(s.album.includes(id)?btn(words('Удалить','Delete'),()=>{if(confirm(words('Удалить снимок?','Delete photo?'))){s.album=s.album.filter(k=>k!==id);localStorage.removeItem(photoKey(id));photoCache.delete(id);save();openPage('camera')}}):'')+go(words('К снимкам','Back to gallery'),'camera')+'</div>';
- return '<div class="film19">'+btn(yardCameraIcon+words('Снять фото','Take photo'),()=>startPhoto('free'),'primary')+'<h3>'+words('Галерея','Gallery')+' · '+all.length+'</h3><div>'+all.map(k=>btn('<img alt="'+words('Снимок','Photo')+'" src="'+readPhoto(k)+'">',()=>{previewId=k;openPage('camera')},'thumb')).join('')+'</div>'+(!all.length?'<p>'+words('Снимай всё, что видишь в игре.','Capture anything you see in the game.')+'</p>':'')+(s.stage>=4?btn(words('Открытки района','Neighborhood postcards'),()=>openDistrict('album')):'')+'</div>'
+ return '<div class="film19">'+btn(yardCameraIcon+words('Снять фото','Take photo'),()=>startPhoto('free'),'primary')+'<h3>'+words('Галерея','Gallery')+' · '+all.length+'</h3><div>'+all.map(k=>btn('<img alt="'+words('Снимок','Photo')+'" src="'+readPhoto(k)+'">',()=>{previewId=k;openPage('camera')},'thumb')).join('')+'</div>'+(!all.length?'<p>'+words('Снимай всё, что видишь в игре.','Capture anything you see in the game.')+'</p>':'')+'</div>'
 }
 function saveFreePhoto(url){
  const id='snap'+Date.now();

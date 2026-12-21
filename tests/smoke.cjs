@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Гаражи и бабки/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -198,7 +198,7 @@ run(`s.stats.count[3]=3;s.cash=300000;
  if(!installed(style)||orderFor('style0')||s.decor[0]!==1||page!=='store')throw Error('style');
  closePage();for(const p of products){if(installed(p))continue;orderGoods(p);orderGoods(p);closePage()}`);
 assert(run("s.shipments.length===missingGoods()&&!s.won"));
-run('s.clock+=101;orderTick();while(s.shipments.length){s.x=0;s.z=18;interact();if(!carrying())throw Error("Pickup failed");s.x=goods(carrying().id).room*8;s.z=3;interact()}orderTick()');
+run('s.clock+=101;orderTick();for(let n=0;s.shipments.length&&n<20;n++){if(!carrying()){s.x=0;s.z=18;interact()}if(!carrying())throw Error("Pickup failed");s.x=goods(carrying().id).room*8;s.z=3;interact()}orderTick()');
 assert(run('!s.won&&!missingGoods()&&!club.open'));
 run(`
 function clubClick(label){
@@ -282,21 +282,15 @@ console.log('Footstep surfaces, cadence, jump, mute and phone pause passed.');
 run(`
 let persisted15;
 localStorage.setItem=(k,v)=>{if(k===key)persisted15=JSON.parse(v)};
-s.clock=480;s.stage=4;district.today=null;district.banked=0;
-yardEvent("basket");yardEvent("basket");yardEvent("car");yardEvent("car");
-if(district.banked!==900)throw Error('Two paths must only pay once');
-s.clock=1441;sync();
-if(persisted15.district.banked!==900||district.today.paid)throw Error('Midnight carry');
-let prior15=s.cash;collectYardBonus();collectYardBonus();
-if(persisted15.cash!==prior15+900||persisted15.district.banked!==0)throw Error('Bonus duplicated');
-district.photos.garage={day:1,time:500};sync();sync();
-if(persisted15.district.completed.filter(id=>id==='garage').length!==1)throw Error('Story not saved');
-applyName('garage');
+s.clock=480;s.stage=4;s.stats.count[0]=1;sync();sync();
+if(persisted15.district.completed.filter(id=>id==='garage').length!==1)throw Error('Sign unlock');
+openPage('store');showStore('signs');
+applyName('garage');showStore('open');
 if(!customFace.plane.visible||persisted15.district.theme!=='garage')throw Error('Sign not saved');
 s.firstLamps=true;
 if(serviceFor(0)[1]!=='lamps'||serviceFor(1)[1]!=='foam'||serviceFor(6)!==services[0])throw Error('Intro order');
 `);
-console.log("Yard bonus, saved signs, story completion and first service passed.");
+console.log("Warehouse signs, first repair and first service passed.");
 run(`
 {
  s.stage=7;s.cash=90000;s.shipments=[];s.failed=false;s.raining=false;s.neon=false;s.workers=0;ticket=null;closePage();
@@ -317,8 +311,8 @@ run(`
  if(garageTV.unit.visible||gameTV.unit.visible||s.shipments.length!==2)throw Error('Early equipment');
  s.clock+=101;orderTick();s.x=0;s.z=18;interact();s.x=0;s.z=3;interact();
  if(!garageTV.unit.visible||gameTV.unit.visible)throw Error('Pickup installation');
- bookCourier();closePage();s.clock+=41;orderTick();
- if(!gameTV.unit.visible||s.shipments.length)throw Error('Courier installation');
+ if(packed().length!==1||atCounter())throw Error('Bulk pickup');s.x=8;s.z=3;interact();
+ if(!gameTV.unit.visible||s.shipments.length)throw Error('Second installation');
  guest.party=[];const before=s.cash,day=s.daily,extra=s.stats.equipment||0;earn(3000,'test',0);earn(3250,'test',2);
  if(s.cash-before!==8100||s.daily-day!==8100||s.stats.equipment-extra!==1850)throw Error('Equipment revenue')
 }
@@ -476,3 +470,41 @@ run(`
 }
 `);
 console.log('Player separation, greetings and hoop crossing direction passed.');
+run(`
+{
+ s.clock=480;s.stage=7;s.failed=false;s.cash=1500;s.shipments=[];s.x=3;s.z=4.16;
+ s.extras={};s.furn={};s.neon=s.raining=false;ticket=null;s.stats.count[0]=0;
+ secret.state='waiting';stranger.hero.visible=false;closePage();
+ const pass=n=>{for(let i=0;i<n;i++)secretTick(.05,i*50)};
+ pass(1);
+ if(stranger.hero.visible||freeSlots()!==5)throw Error('Day one');
+ s.clock=1441;pass(1);interact();
+ if(page!=='stranger')throw Error('Day two dialog');
+ chooseHelp(false);pass(500);s.clock+=4320;pass(5);
+ if(stranger.hero.visible||s.cash!==1500||persisted15.secret.state!=='declined')throw Error('Refusal');
+ secret.state='waiting';pass(1);interact();chooseHelp(true);chooseHelp(true);pass(600);
+ if(stranger.hero.visible||s.cash!==0||secret.due!==dayNumber()+2||persisted15.secret.due!==secret.due)throw Error('Old save');
+ s.clock+=1440;pass(1);if(stranger.hero.visible)throw Error('Early visitor');
+ s.clock+=1440;pass(250);
+ if(stranger.mode!=='approach'||secretAction(s.x,s.z)?.[2]!==receiveCase)throw Error('No visitor');
+ s.shipments=['sofa','mirror','furn0','furn1','neon','tv'].map(id=>({id,due:s.clock}));
+ s.x=0;s.z=18;collectParcels();collectParcels();
+ if(freeSlots()||packed().length!==5||readyOrders().length!==1)throw Error('Capacity');
+ receiveCase();if(s.cash||secret.state!=='helped')throw Error('Key overflow');
+ s.x=8;s.z=3;shippingAction(8,3)[2]();s.x=3;s.z=4.16;
+ receiveCase();receiveCase();
+ if(s.cash!==25000||secret.state!=='key'||freeSlots()||persisted15.secret.state!=='key')throw Error('Case payment');
+ s.x=-5.7;s.z=-.8;shot.mode='idle';interact();openSafe();pass(25);
+ if(!safe.visible||secret.state!=='opened'||s.cash!==30000||!megaFrame.visible||freeSlots()!==1)throw Error('Chest opening');
+ s.x=-10;s.yaw=-Math.PI/2;pass(1);
+ if(!safe.visible)throw Error('Removed in view');
+ s.yaw=0;pass(2);if(safe.visible||persisted15.secret.removing)throw Error('Still visible');
+ s.shipments=[];s.firstLamps=true;earn(2500,'QA',0);
+ if(!s.misha.lamps||s.cash!==34000||!messenger().includes('Дядя Миша'))throw Error('Misha and sign');
+ openPage('misha');if(!s.misha.read||!sheet.innerHTML.includes('Фары'))throw Error('First message');
+ closePage();s.furn[0]=true;s.extras.mirror=false;earn(2400,'QA',1);
+ if(s.cash!==37200||!pieces[0].visible||basicDesk.visible)throw Error('Lumi upgrade');
+ for(const [x,z] of [[8,-1.6],[6.8,-2.7],[9.9,-2.8],[10.45,-.66]])if(!valid(x,z))throw Error('Blocked aisle');
+}
+`);
+console.log('Victor, key, six slots, parcel selection, hidden box, signage, chat and salon passed.');

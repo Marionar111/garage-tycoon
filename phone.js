@@ -135,7 +135,7 @@ const apps=[['camera','Камера'],['chat','Чаты'],
 const duoIcon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 let showAllNotes=false;
 function home(){
- const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='chat'&&unreadFoam())||(a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
+ const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='chat'&&(unreadFoam()||s.misha&&!s.misha.read))||(a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
  const dock=['ads','store','bank','settings'];
  const notes=s.notes.slice(0,showAllNotes?6:1).map(m=>'<p>'+escapeHTML(m)+'</p>').join('');
  return '<div class="homescreen"><div class="widgets">'+
@@ -204,16 +204,24 @@ function store(){
  if(s.stage>=6)stock+=cardPic('lacquer')+buy('Лаки +12',2400,()=>s.polish+=12);
  if(s.stage>=7)stock+=cardPic('coal')+buy('Миксы и угли +10',2600,()=>s.coals+=10);
  const pickup=s.stage>=4?'<p class="supplyNote">'+words('Саня иногда предлагает пену. Ответь ему в чатах.','Sanya sometimes offers spare foam. Reply in Chats.')+'</p>':'';
- return pickup+'<div class="duo-stock"><div><strong>'+s.foam+' л</strong><small>Пена</small></div><div><strong>'+s.polish+'</strong><small>Лаки</small></div><div><strong>'+s.coals+'</strong><small>Миксы</small></div></div><h3>Расширение</h3><div class="duo-table">'+out+'</div>'+
- (stock?'<h3>Расходники</h3><div class="stocklist">'+stock+'</div>':'')+decorShop()
+ const tabs=[['open',words('Развитие','Growth')],['stock',words('Запасы','Stock')],['decor',words('Отделка','Decor')],['signs',words('Вывески','Signs')]];
+ const nav='<div class="stockTabs">'+tabs.map(([id,label])=>btn(label,()=>showStore(id),storeTab===id?'active':'')).join('')+'</div>';
+ const counts='<div class="duo-stock"><div><strong>'+s.foam+' л</strong><small>Пена</small></div><div><strong>'+s.polish+'</strong><small>Лаки</small></div><div><strong>'+s.coals+'</strong><small>Миксы</small></div></div>';
+ if(s.stage<4)return '<div class="duo-table">'+out+'</div>';
+ if(storeTab==='signs')return nav+signPage();
+ if(storeTab==='decor')return nav+decorShop();
+ if(storeTab==='stock')return nav+counts+'<div class="stocklist">'+stock+'</div>'+pickup;
+ return nav+'<h3>Расширение</h3><div class="duo-table">'+out+'</div>'+btn(words('Пополнить запасы →','Restock →'),()=>showStore('stock'),'row')+counts
 }
+let storeTab='open';
+function showStore(tab){storeTab=tab;openPage('store');const pane=sheet.querySelector('.duo-content');if(pane)pane.scrollTop=0}
 function payTax(){if(!s.tax||s.cash<s.tax)return toast('Недостаточно денег');s.stats.taxes+=s.tax;record('Налог',-s.tax);s.cash-=s.tax;s.paid+=s.tax;s.tax=0;note('Налог оплачен');sync()}
 function recruitment(){
  if(s.stage<4)return '<div class="duo-person"><h3>Команда гаража</h3><p>Сначала открой детейлинг.</p></div>';
  const card=(n,job,detail,action)=>'<article class="duo-person"><span class="duo-avatar">'+n+'</span><h3>'+job+'</h3><p>'+detail+'</p>'+action+'</article>';
  return '<div class="duo-crew"><small>СОТРУДНИКИ</small><strong>'+(s.workers+Number(s.nailStaff)+Number(s.barStaff)+Number(club.admin))+' в штате</strong></div><div class="duo-people">'+
  card('ИП','Илья · детейлер',s.workers?'Уровень '+(1+s.skill)+'/3 · скорость '+(100+25*s.skill)+'%':'Выполняет все заказы. Доля мастера 28%.',!s.workers?s.jobs<3?'<p>Выполни заказы · '+s.jobs+'/3</p>':buy('Нанять мойщика',prices.staff[0],()=>s.workers=1,'hh'):s.skill<2?buy('Обучить · +25% скорости',14500+8500*s.skill,()=>s.skill++,'hh'):'<p>✓ Высший уровень</p>')+
- (s.stage>=6?card('ИЛ','Ирина · маникюр','За работу мастера ты получаешь 2 400 ₽.',s.nailStaff?'<p>✓ В штате</p>':buy('Нанять мастера маникюра',prices.staff[1],()=>s.nailStaff=true,'hh')):'')+
+ (s.stage>=6?card('ИЛ','Ирина · маникюр','За работу мастера ты получаешь '+rub(2400+nailBonus())+'.',s.nailStaff?'<p>✓ В штате</p>':buy('Нанять мастера маникюра',prices.staff[1],()=>s.nailStaff=true,'hh')):'')+
  (s.stage>=7?card('АР','Артур · кальянщик','За работу мастера ты получаешь 3 250 ₽.',s.barStaff?'<p>✓ В штате</p>':buy('Нанять кальянщика',prices.staff[2],()=>s.barStaff=true,'hh')):'')+
  (club.open?card('АД','Администратор ПК-клуба','Сам запускает каждый сеанс.',club.admin?'<p>✓ В штате</p>':adminButton('hh')):'')+
  '</div><p class="duo-note">В телефоне игровое время на паузе.</p>'
@@ -227,7 +235,7 @@ function report(){
  return '<div class="revenue"><small>ВЫРУЧКА</small><strong>'+rub(total)+'</strong><p>Средний чек '+rub(n?Math.round(total/n):0)+'</p></div>'+
  '<div class="chart">'+['Детейлинг','Маникюр','Кальянная','Джампинг','ПК-клуб'].map((name,i)=>'<div>'+name+' × '+a.count[i]+'<b>'+rub(a.sales[i])+'</b><i style="width:'+100*a.sales[i]/Math.max(...a.sales,1)+'%"></i></div>').join('')+'</div>'+
  (a.equipment?'<p>Из них за ТВ и приставку <b>'+rub(a.equipment)+'</b></p>':'')+
- (district.bonus?'<p>Премии двора <b>'+rub(district.bonus)+'</b></p>':'')+
+ (district.bonus?'<p>Премии и подарки <b>'+rub(district.bonus)+'</b></p>':'')+
  '<p>Покупки и аренда <b>'+rub(a.spent)+'</b></p><p>Налоги <b>'+rub(a.taxes)+'</b></p><p>Итого <b>'+rub(total+district.bonus-a.spent-a.taxes-(a.interest||0))+'</b></p>'+
  '<p>Проценты по закрытым кредитам <b>'+rub(a.interest||0)+'</b></p><p>Рекорд дня <b>'+rub(Math.max(s.daily,s.recordDay||0))+'</b></p><small>Без тела кредита'+(a.prior?' · до обновления выполнено заказов: '+a.prior:'')+'</small><h3>Операции</h3>'+
  a.log.map(r=>'<p><b>'+(r.value>0?'+':'')+rub(r.value)+'</b>Д'+r.day+' · '+escapeHTML(r.label)+'</p>').join('')
@@ -236,12 +244,13 @@ function cardPic(id){return '<img class="cardpic" src="goods/'+id+'.webp" alt=""
 function appBody(id){
  switch(id){
  case 'home':return home();
- case 'district':return districtApp();
+ case 'bag':return inventoryPanel();
+ case 'misha':return mishaThread();
  case 'club':return clubPanel();
  case 'camera':return album19();
  case 'chat':return messenger();
  case 'sanya':return friendThread();
- case 'stats':return (s.stage>=4?btn(words('Задания и вывески','Challenges and signs'),()=>openDistrict('stories')):'')+report();
+ case 'stats':return report();
  case 'bank':return loanPanel()+statement();
  case 'offer':return loanPanel(loanOffer);
  case 'settings':return settings();
@@ -258,7 +267,7 @@ function appBody(id){
 }
 function openPage(id){
  if(photoMode)endPhotoMode(false);
- if(id==='district'&&s.stage<4)id='home';
+ if(id==='store'&&(page!=='store'||play()))storeTab='open';
  if(id==='club'&&!club.open)id='ads';
  if(s.failed)id='failed';
  const pocket=play()&&sheet.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?phoneAnchor():null;
@@ -281,6 +290,7 @@ function openPage(id){
 }
 function drawPage(id){
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
+ if(id==='stranger'){sheet.className='stranger23';sheet.innerHTML=strangerDialog();return}
  if(id==='release'){sheet.className='release19';sheet.innerHTML=releasePanel();return}
  if(id==='victory'){sheet.innerHTML=winScreen();return}
  if(id==='failed'){
@@ -308,7 +318,7 @@ const duoMeta={
  settings:['DUO','Игра и устройство'],
  guide:['ГСК','Как играть'],
  ads:['АРЕНДА','Гаражи и переписка'],
- store:['ИНВЕНТАРЬ','Оборудование и расходники'],
+ bag:['DUO','6 мест'],store:['ГСК　/　01','Каталог оборудования'],
  hh:['КОМАНДА','Сотрудники для твоего гаража'],
  maps:['КАРТА И ОТЗЫВЫ','Как гости оценивают твой гараж'],
  shop:['МАРКЕТПЛЕЙС','Улучшения для бокса'],
@@ -330,8 +340,8 @@ function duoControl(label,d,handler,cls=''){
  return btn(duoIcon(d)+'<span class="duo-sr">'+label+'</span>',handler,'duo-nav '+cls).replace('<button','<button title="'+label+'"')
 }
 function renderPhone(id){
- const app=id==='sanya'?'chat':typeof id==='number'?'ads':id==='offer'?'bank':id;
- const title=id==='bank'&&testBank?words('Банк · Тест','Bank · Test'):id==='district'?'Фотоальбом':typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
+ const app=['misha','sanya'].includes(id)?'chat':typeof id==='number'?'ads':id==='offer'?'bank':id;
+ const title=id==='bank'&&testBank?words('Банк · Тест','Bank · Test'):id==='bag'?words('Инвентарь','Inventory'):typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
  const [kicker,sub]=duoMeta[app]||duoMeta.home;
  const split=app==='ads'&&s.stage===1;
  sheet.className='phone duo duo-'+app+(wide?' wide':'')+(back?' duo-back':'');
@@ -345,10 +355,11 @@ function renderPhone(id){
  let t=Math.floor(s.clock)%1440;
  const time=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
  const controls='<div class="duo-controls">'+
+ (s.stage>=2&&id!=='bag'?duoControl(words('Инвентарь','Inventory'),'M5 9h14l1 12H4zM9 10V6a3 3 0 0 1 6 0v4',()=>openPage('bag')):'')+
  (id!=='ads'&&s.stage===1?duoControl('К объявлениям','M14 6 8 12l6 6',()=>openPage('ads')):'')+
  (s.stage>=2&&id!=='home'?duoControl('Домой','M4 11l8-6 8 6v9h-5v-6H9v6H4z',()=>openPage('home')):'')+fold+flip+
  (s.stage>=2?duoControl('Убрать телефон','M6 6l12 12M18 6 6 18',closePage):'')+'</div>';
- const head=app==='chat'||id==='home'||id==='district'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
+ const head=app==='chat'||id==='home'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
  const adPanel=split?'<aside class="duo-listings" aria-label="Объявления">'+listings(typeof id==='number'?id:null)+'</aside>':'';
  const mainContent=split&&id==='ads'?'<p class="duo-ad-prompt">Любой вариант доступен сразу. Выбери гараж и напиши владельцу.</p>':appBody(id);
  const swipe=btn('<span class="duo-sr">Домой</span>',()=>s.stage===1?openPage('ads'):id==='home'?closePage():openPage('home'),'swipe');

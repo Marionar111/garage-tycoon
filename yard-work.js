@@ -104,7 +104,7 @@ function installGym(){
  s.emptyGym=false;sync();closePage();note('Зал готов · открой запись на занятие')
 }
 function yardWorkAction(x,z){
- if(carrying())return;
+
  if(s.sweep&&Math.abs(x-fronts[s.sweep.room])<3.86&&z<2.8){
   const dist=p=>Math.hypot(p.x-x,p.z-z);
   const p=piles.filter(p=>p.a.visible).sort((a,b)=>dist(a)-dist(b))[0];
@@ -155,13 +155,13 @@ function scoreLine(){
  return '33 · '+d.me+' – '+d.them+' · '+Math.min(3,d.shots+1)+'/3'
 }
 function challengerAction(){
- if(rival.state==='offer'&&!district.round&&shot.mode==='idle'&&Math.hypot(s.x-rival.hero.position.x,s.z-rival.hero.position.z)<2.9&&!carrying())
+ if(rival.state==='offer'&&!district.round&&shot.mode==='idle'&&Math.hypot(s.x-rival.hero.position.x,s.z-rival.hero.position.z)<2.9)
   return [rival.persona.name+' · по 3 броска · 1 000 ₽',s.cash>=1000?'Играть в 33':'Недостаточно денег',s.cash>=1000?acceptMatch:undefined]
 }
 function rivalTick(dt,t){
  const d=s.duel;
  if(!rival.hero.visible){
-  if(s.stage<4||district.round||shot.mode!=='idle'||s.cash<1000||carrying()||(inviteIn-=dt)>0)return;
+  if(s.stage<4||district.round||shot.mode!=='idle'||s.cash<1000||(inviteIn-=dt)>0)return;
   if(!(s.x>=-13&&s.x<3.6&&s.z<5.4&&s.z>2.42||onCourt()))return;
   rival.id=Math.floor(Math.random()*challengers.length);
   dress(rival,challengers[rival.id]);rival.hero.visible=true;

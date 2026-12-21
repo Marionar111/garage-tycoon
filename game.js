@@ -195,16 +195,17 @@ const trash=['Старая паутина','Канистра масла','Куч
  return {a,x,z,name}
 });
 const salon=rooms[1].inside,nails=group(salon,-1.87,0,-1.6),lounge=group(salon,1.9,0,-1.6);
+const basicDesk=group(nails);
 const pink=0xf786af,violet=0x71358a;
 for(let [p,c,title] of [[nails,pink,'МАНИКЮР'],[lounge,violet,'КАЛЬЯННАЯ']]){
  obj(p,c,0,1.95,-4,3.77,3.9,.12);sign(p,title,0,2.68,-3.9,3.35,.55,'#231530','#ffe6f4');
  obj(p,c,0,.02,0,3.56,.025,5.7);
- for(let j of [-1,1]){if(p===nails)obj(p,white,1.46*j,.5,0,.12,1,.75);obj(p,0xffddbe,j*1.52,2,-3.88,.07,3,.06)}
- if(p===nails)obj(p,white,0,1.05,0,3.1,.15,.9);
+ for(let j of [-1,1]){if(p===nails)obj(basicDesk,white,1.46*j,.5,0,.12,1,.75);obj(p,0xffddbe,j*1.52,2,-3.88,.07,3,.06)}
+ if(p===nails)obj(basicDesk,white,0,1.05,0,3.1,.15,.9);
  obj(p,c,0,.42,-2.36,3.2,.73,1);obj(p,c,0,1,-2.8,3.2,.74,.28)
 }
-obj(nails,white,-.89,1.43,0,.76,.62,.56);obj(nails,violet,-.89,1.31,.29,.61,.32,.04);
-for(let j=0;j<5;j++){cyl(nails,[red,teal,gold,pink,violet][j],.12+j*.23,1.24,0,.09,.22);cyl(nails,dark,.12+j*.23,1.4,0,.05,.13)}
+obj(basicDesk,white,-.89,1.43,0,.76,.62,.56);obj(basicDesk,violet,-.89,1.31,.29,.61,.32,.04);
+for(let j=0;j<5;j++){cyl(basicDesk,[red,teal,gold,pink,violet][j],.12+j*.23,1.24,0,.09,.22);cyl(basicDesk,dark,.12+j*.23,1.4,0,.05,.13)}
 const bowl=group(lounge,.91,-.56,-.49);
 cyl(bowl,metal,0,.83,0,.18,.55);cyl(bowl,white,0,1.06,0,.6,.11);
 cyl(bowl,teal,0,1.34,0,.26,.45);cyl(bowl,gold,0,1.88,0,.062,.76);cyl(bowl,dark,0,2.19,0,.31,.05);cyl(bowl,red,0,2.3,0,.14,.17);
@@ -265,7 +266,7 @@ function hudStatus(){
 function toast(msg){
  if(s.quiet)return;
  const el=$('notice');
- const [id,title]=/^(Саня|Sanya) · /.test(msg)?['chat',words('Чаты','Chats')]:/^Двор · /.test(msg)?['camera','Камера']:
+ const [id,title]=/^(Саня|Sanya|Дядя Миша|Uncle Misha) · /.test(msg)?['chat',words('Чаты','Chats')]:
  /ЗОНЗОН|ПВЗ|Установлено|Курьер · установка/.test(msg)?['shop','ZonZon']:
  /ПК-клуб|VIP|^PC |PS5/.test(msg)?['club','Night Shift']:
  /пен[уаы]|доставк|Склад/i.test(msg)?['store','Склад']:
@@ -276,7 +277,7 @@ function toast(msg){
  $('noticeIcon').innerHTML='<svg viewBox="0 0 56 56">'+svg+'</svg>';
  $('noticeTitle').textContent=tr(title);
  $('noticeWhen').textContent=s.lang==='en'?'now':'сейчас';
- const body=tr(msg).replace(/^(Двор|ЗОНЗОН|ПК-клуб|Объявы|Склад|Yard|ZonZon|PC club|Listings|Supplies) · /i,'');
+ const body=tr(msg).replace(/^(ЗОНЗОН|ПК-клуб|Объявы|Склад|Yard|ZonZon|PC club|Listings|Supplies) · /i,'');
  $('noticeBody').textContent=body.charAt(0).toUpperCase()+body.slice(1);
  const motion=el.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
  el.getAnimations?.().forEach(a=>a.cancel());el.hidden=false;
@@ -319,7 +320,7 @@ function sync(){
  save()
 }
 function earn(sum,review,source=0){
- if(source===1&&s.extras.mirror)sum+=400;
+ if(source===1)sum+=nailBonus();
  if(source===3&&s.extras.disco)sum+=800;
  const exclusive=source===0&&ticket?.special;
  if(exclusive)sum=10000;
@@ -327,13 +328,16 @@ function earn(sum,review,source=0){
  // Equipment pays once with the completed service, including staff jobs.
  const bonus=source===0&&s.extras.tv?tvBonus:source===2&&s.extras.loungePad?padBonus*partySize():0;
  if(bonus)s.stats.equipment=(s.stats.equipment||0)+bonus;
- sum+=bonus+(s.neon&&source===0&&!exclusive?500:0);s.cash+=sum;s.daily+=sum;s.jobs++;
+ sum+=(source===0&&district.theme==='mega'&&storyDone(megaSign)?1500:0)+bonus+(s.neon&&source===0&&!exclusive?500:0);s.cash+=sum;s.daily+=sum;s.jobs++;
  s.stats.count[source]++;s.stats.sales[source]+=sum;record(['Детейлинг','Маникюр','Кальянная','Джампинг'][source],sum);
  let stars=source===0&&s.sofa?5:3+s.jobs%3;
  s.rating=Math.round((s.rating*3+stars)*2.5)/10;
  s.reviews.unshift('★ '+stars+' · '+review+(!source&&stars<5&&!s.sofa?' А диван где?':''));s.reviews.length=Math.min(6,s.reviews.length);
- yardEvent(['car','nails','lounge','dance'][source]);
- if(![s.workers,s.nailStaff,s.barStaff][source])note(source===0&&s.stats.count[0]===1?'Двор · +'+rub(sum)+' · Миша просит фото бокса. Открой Камеру в телефоне.':'+'+rub(sum)+(bonus?' · '+(source===0?'ТВ':'Приставка')+' +'+rub(bonus)+' включено':' · Новый отзыв в МКартах'));
+ if(source===0&&ticket)district.cars[regularCars.indexOf(ticket)]=true;
+ if(source===0&&s.stats.count[0]===1){
+  s.misha={lamps:!!s.firstLamps,at:s.clock,read:false};
+  note(words('Дядя Миша','Uncle Misha')+' · '+mishaText())
+ }else if(![s.workers,s.nailStaff,s.barStaff][source])note('+'+rub(sum)+(bonus?' · '+(source===0?'ТВ':'Приставка')+' +'+rub(bonus)+' включено':' · Новый отзыв в МКартах'));
  if(s.jobs===3)note('Найм · теперь доступен детейлер');
  if(s.jobs===7&&s.stage===4)note('Объявы · открыт доступ к боксу №2');
  if(s.jobs===30&&s.stage===7)note('Объявы · открыт доступ к боксу №3');
@@ -404,7 +408,7 @@ function tickGuests(dt,t){
 }
 function context(){
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
- const extra=photoPrompt()||yardWorkAction(x,z)||challengerAction()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
+ const extra=photoPrompt()||secretAction(x,z)||yardWorkAction(x,z)||challengerAction()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
  if(s.stage>=4&&x>12.3&&x<20&&z<6){
   if(s.stage<8)return ['Бокс №3 · Джампинг 40+','Объявы',()=>openPage('ads')];
   if(s.emptyGym)return [cleanupText()];return classPrompt();
@@ -448,7 +452,7 @@ function valid(x,z){
  if(lesson.mode==='live'&&onMat()&&!onMat(x,z))return false;
  if(z>14.45)return Math.abs(x)<2.57&&z<18.98;
  if(x< -15.75||x>31.5)return false;
- if(x< -4.55&&x> -15.6&&z<=2.43)return z> -7.43&&Math.hypot(x+10,z+7)>.42&&Math.hypot(x+14,z-2.31)>1&&Math.hypot(x+5,z-2.31)>1;
+ if(x< -4.55&&x> -15.6&&z<=2.43)return !(x> -5.34&&z> -5.36&&z< -2.01)&&z> -7.43&&Math.hypot(x+10,z+7)>.42&&Math.hypot(x+14,z-2.31)>1&&Math.hypot(x+5,z-2.31)>1;
  if(x>20&&z<=2.43)return clubWalkable(x,z);
  if(z< -4)return false;
  if(z>5.65&&z<12.02){
@@ -466,13 +470,14 @@ function valid(x,z){
   const forward=dz*Math.cos(yaw)+dx*Math.sin(yaw);
   if(Math.abs(side)<1.32&&forward<front+.22&&forward> -rear-.22)return false
  }
- if(s.stage>=7&&x>10.29&&x<11.98&&z>-.58&&z<1.32)return false;
+ if(x>10.62&&x<11.98&&z>.42&&z<1.15&&s.stage>=7)return false;
  if(s.sofa&&x>2.36&&x<3.65&&z<1.17&&z> -1.5)return false;
- if(s.stage>=6&&Math.hypot(x-6.1,z+.77)<.69)return false;
+ if(s.stage>=6&&Math.abs(x-6.13)<1.57&&Math.abs(z+1.6)<.47)return false;
+ if(s.stage>=7&&Math.hypot(x-10.81,z+2.09)<.46)return false;
  if(z>2.43)return true;
  if(Math.abs(x)<2.78)return s.stage<4||z> -1.99||Math.abs(x)<2.05;
  if(s.stage>=8&&Math.abs(x-16)<2.78)return z>(s.emptyGym?-3.8:-1.05);
- return s.stage>=5&&Math.abs(x-8)<2.77&&z>-.67
+ return s.stage>=5&&Math.abs(x-8)<(z<1.46?3.5:2.87)&&z> -3.4
 }
 const play=()=>$('veil').hidden&&!s.failed;
 function interact(){if(play()){const fn=context()[2];if(fn!==chargeShot)fn?.()}}
@@ -481,6 +486,7 @@ onkeydown=e=>{
  if(page==='release'){if(['Escape','Enter'].includes(e.code))dismissUpdate();return}
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
  if(play()&&photoMode&&['KeyT','Escape'].includes(e.code)){endPhotoMode(e.code==='KeyT');return}
+ if(e.code==='KeyI'&&s.stage>=2&&!manicure.active){if(play())openPage('bag');else if(page==='bag')closePage();return}
  if(['KeyT','Escape'].includes(e.code)){if(play()){if(e.code==='Escape')releaseMouse();if(e.code==='KeyT')openPage('home')}else if(s.stage>=2)closePage();return}
  if(!play())return;
  if(e.code==='Space'){e.preventDefault();jump();return}
@@ -492,7 +498,7 @@ const ray=new T.Raycaster();
 const canvas=renderer.domElement;
 let softLook=false;
 const mouseHelp='WASD · Ходить   ЛКМ · Инструмент   E · Действие   T · Телефон   Esc · Курсор   M · Музыка';
-const keyHelp='Клик · Обзор   WASD · Ходить   Пробел · Прыжок   E · Действие   T · Телефон';
+const keyHelp='Клик · Обзор   WASD · Ходить   Пробел · Прыжок   E · Действие   T · Телефон   I · Инвентарь';
 function softMode(){
  if(!play())return;
  softLook=true;canvas.style.cursor='none';
@@ -562,7 +568,7 @@ function frame(now){
  walkSound(moved);
  walking=moved&&!freeJump.y&&!bounce.y?walking+moved*Math.PI/1.32:0;
  clockTick(dt);if(s.failed)return;
- shovelTick(dt);streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);winterTick(dt,now);clubTick(dt,now);orderTick();if(!play())return;
+ secretTick(dt,now);shovelTick(dt);streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);winterTick(dt,now);clubTick(dt,now);orderTick();if(!play())return;
  let [hint,label,fn]=context();action=fn;
  $('task').classList.toggle('washing',fn===useTool);if(fn===useTool)$('task').style.setProperty('--clean',progress+'%');
  if(hint+label!==lastHint){$('hint').textContent=tr(hint);$('use').hidden=!fn;$('use').textContent=tr(fn===useTool||fn===chargeShot?label:'E   /   '+label);$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}

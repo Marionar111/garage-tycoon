@@ -187,7 +187,7 @@ const arc=Array.from({length:13},()=>{
 function rangeToRim(){return Math.hypot(s.x-basket.x,s.z-basket.z)}
 function courtAction(x,z){
  if(!onCourt(x,z))return null;
- if(carrying())return ['Сначала отнеси коробку в гараж'];
+
  if(shot.mode==='flying'||shot.mode==='return')return [shot.score?'Попадание!':'Бросок…'];
  if(s.duel?.turn||s.duel&&rival.walk.length)return [scoreLine()+' · '+rival.persona.name];
  const playing=roundPrompt();if(playing)return playing;

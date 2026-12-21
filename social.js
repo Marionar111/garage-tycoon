@@ -175,7 +175,9 @@ function clearOfPeople(x,z){
   const p=g===rider?courier.position:g.hero.position;
   const dx=x-p.x,dz=z-p.z;
   if(Math.abs(dx)>.68||Math.abs(dz)>.68)continue;
-  const r=g===rider?.67:g.seat?.42:.51;
+  // The salon has narrow aisles. Leave room to slide past a seated customer.
+  const inside=x>4&&x<12&&z<2.5;
+  const r=inside?(g.seat?.25:.31):g===rider?.67:g.seat?.42:.51;
   const d=dx*dx+dz*dz;
   if(d<r*r&&d<(s.x-p.x)**2+(s.z-p.z)**2)return false
  }

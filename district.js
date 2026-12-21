@@ -62,7 +62,7 @@ function districtTick(dt,t){
    v.position.set(Math.sin(i*8+u)*.06*(1+u),-.1+.17*u,-.24-.38*u);v.scale.setScalar(Math.min(1,u*2)*(.37+.64*u))
   })
  }
- crate.visible=!!carrying()&&action!==useTool&&!puffTime;
+ crate.visible=false;
  if((saveIn-=dt)<0){saveIn=8;save()}
 }
 function applyQuality(){

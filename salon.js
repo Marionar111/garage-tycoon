@@ -67,7 +67,7 @@ function enterDesk(){
  q.origin=camera.position.clone();
  q.hired=crew[1].hero.visible;crew[1].hero.visible=false;
  q.hidden=[];
- for(const a of [crate,pipe,puff,tool,jet,guests[1].limbs[1],guests[1].limbs[3],...nails.children.filter(o=>o.isInstancedMesh||o.isMesh&&o.position.y>1.17&&o.position.x>.09&&o.position.x<1.38)]){
+ for(const a of [...basicDesk.children.filter(m=>m.position.x>0&&m.position.x<1.38),crate,pipe,puff,tool,jet,guests[1].limbs[1],guests[1].limbs[3],...nails.children.filter(o=>o.isInstancedMesh||o.isMesh&&o.position.y>1.17&&o.position.x>.09&&o.position.x<1.38)]){
   if(a.visible){a.visible=false;q.hidden.push(a)}
  }
  for(const p of skinParts)p.material=solid8(guest.persona.skin);
@@ -75,7 +75,7 @@ function enterDesk(){
  nailDesk.visible=true;brush.visible=false;
  for(const t of tips)t.gel.visible=t.shine.visible=false;
  sheet.className='manicure';
- sheet.innerHTML='<div class="nailBar"><b>'+guest.persona.name+' · 4 800 ₽</b><span id="nailCount">1/2 · 0/5</span>'+btn('Отойти',closePage,'quit')+'</div>'+
+ sheet.innerHTML='<div class="nailBar"><b>'+guest.persona.name+' · '+rub(4800+nailBonus())+'</b><span id="nailCount">1/2 · 0/5</span>'+btn('Отойти',closePage,'quit')+'</div>'+
  '<div class="nailWish"><span>'+tr('Образец')+' <b>+600 ₽</b></span>'+q.wish.map((color,i)=>'<i style="background:'+polishes[color]+'" id="wish'+i+'">'+(color+1)+'</i>').join('')+'</div>'+
  '<div class="kit"><p>Веди кистью по ногтю от основания к кончику</p><div>'+polishes.map((color,i)=>btn('<i style="background:'+color+'">'+(i+1)+'</i>',()=>pickPolish(i),'swatch')).join('')+'</div>'+btn('Высушить под УФ-лампой',dryNails,'cure')+'</div><div id="paintArea"></div>';
  sheet.querySelector('.cure').hidden=true;pickPolish(0);

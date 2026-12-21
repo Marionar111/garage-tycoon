@@ -66,7 +66,7 @@ function finishSession(i,roll=Math.random()){
  const sum=seats[i].rate+(club.snacks?400:0);
  leaveClub(i);
  s.cash+=sum;s.daily+=sum;s.jobs++;s.stats.sales[4]+=sum;s.stats.count[4]++;
- record('ПК-клуб · '+seats[i].label,sum);yardEvent('pc');
+ record('ПК-клуб · '+seats[i].label,sum);
  if(i!==6&&roll<.012){
   club.faults[i]=clubParts[Math.floor(Math.random()*3)][0];
   note('ПК-клуб · '+seats[i].label+' · нужна замена · '+club.faults[i])
@@ -117,7 +117,7 @@ function clubWalkable(x,z){
  return true
 }
 function clubAction(x,z){
- if(x<20.25||z>5.6||s.stage<2||carrying())return null;
+ if(x<20.25||z>5.6||s.stage<2)return null;
  if(!club.open)return ['Бокс №4 · ПК-клуб','Объявы',()=>openPage('ads')];
  const a=waitingGuest();
  if(a&&x>24&&x<28.4&&z>-.85&&z<2.8)return [seats[a.index].label+(a.index===6?partyLabel(a):'')+' · '+rub(seats[a.index].rate),'Начать сеанс',()=>{startSession(a);sync()}];

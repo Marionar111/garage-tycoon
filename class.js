@@ -193,15 +193,39 @@ function updateTrack(){
  $('grade').textContent=tr(lesson.until>t?lesson.flash:t<-.3?'Готовься':touchInput.active?'Прыгай в зоне':'ПРОБЕЛ')
 }
 const furniture=[
- ['Кресло для педикюра',4600,1],['Стеллаж лаков',2800,1],
+ ['Маникюрный стол Lumi Pro',4600,1],['Стеллаж лаков',2800,1],
  ['Скамья для отдыха',3600,2],['Шкафчики',5100,2]
 ];
 const pieces=furniture.map(([,cost,room],i)=>{
  const a=group(rooms[room].inside);
  if(i===0){
-  obj(a,0xffd5e0,-3,.51,-3.18,1,.65,1);
-  obj(a,pink,-3,1.02,-3.64,1,.93,.22);
-  for(let j of [-1,1])obj(a,pink,-3+j*.46,.82,-3.1,.135,.38,.99)
+  a.position.set(-1.87,0,-1.6);
+  const rose=0xce8f71,ivory=0xfff3ee,berry=0x61324c;
+  obj(a,ivory,0,1.065,0,3.08,.12,.92);
+  obj(a,rose,0,.988,0,3.06,.04,.89);
+  for(const side of [-1,1]){
+   const x=side*1.17;
+   obj(a,berry,x,.53,0,.64,.9,.79);
+   obj(a,rose,x,.08,0,.59,.13,.69);
+   for(let j=0;j<4;j++){
+    obj(a,0xe9babf,x,.2+.22*j,.4,.6,.204,.04);
+    obj(a,rose,x,.24+.22*j,.434,.24,.028,.03)
+   }
+  }
+  // Articulated lamp, UV dryer, bottle rack and a recessed dust extractor.
+  cyl(a,rose,-1.35,1.56,-.27,.039,.89);
+  obj(a,rose,-.92,2.13,-.27,.96,.057,.058).rotation.z=.34;
+  obj(a,berry,-.18,2.26,-.27,.9,.096,.2);
+  obj(a,0xffefd7,-.18,2.22,-.27,.86,.036,.21);
+  obj(a,rose,-.88,1.26,.08,.56,.27,.54);
+  obj(a,berry,-.88,1.24,.354,.46,.18,.018);
+  obj(a,0xbfa7ff,-.88,1.31,.37,.45,.028,.02);
+  for(let i=0;i<8;i++){
+   const x=.52+i%4*.227,z=i<4?.13:-.17;
+   cyl(a,uniforms[i%6],x,1.22,z,.074,.19);cyl(a,rose,x,1.38,z,.043,.15)
+  }
+  for(let j=-5;j<=5;j++)obj(a,rose,j*.042,1.126,.31,.016,.002,.112);
+  mergeFixed(a,[],true)
  }
  if(i===1){
   for(let k=0;k<3;k++){
@@ -219,4 +243,5 @@ const pieces=furniture.map(([,cost,room],i)=>{
  }
  return a
 });
-function syncFurniture(){pieces.forEach((a,i)=>a.visible=!!s.furn[i])}
+function nailBonus(){return (s.furn[0]?800:0)+(s.extras.mirror?400:0)}
+function syncFurniture(){basicDesk.visible=!s.furn[0];pieces.forEach((a,i)=>a.visible=!!s.furn[i]&&(i!==0||s.stage>=6))}

@@ -69,10 +69,18 @@ const lexicon=`
 Записать следующего|Book next car
 Запись принята · машина приедет, как только освободится бокс|Booked · the car will come as soon as the garage clears
 Зажми ЛКМ|Hold LMB
-Миша просит фото бокса. Открой Камеру в телефоне.|Misha wants a garage photo. Open Camera on your phone.
+Инвентарь|Inventory
+Заперто|Locked
+Премии и подарки|Gifts and bonuses
++800 ₽ за маникюр|+₽800 per manicure
+Супер Мега|Super Mega
+Виктор|Victor
+Помощь Виктору|Help for Victor
+Чемодан Виктора|Victor’s briefcase
+Тайник|Lockbox
 Дядя Миша · первый заказ|Uncle Misha · first job
 Выбрать работу|Choose service
-После первого заказа открой Камеру в телефоне. Фотографируй район, помогай соседям и выбирай вывеску.|Open Camera on the phone after your first job. Take photos and help neighbours to earn signs.
+После первого заказа загляни в Чаты. Вывески теперь на Складе. Инвентарь открывается клавишей I или кнопкой с коробкой.|Check Chats after your first job. Signs are in Supplies. Press I or tap the box to open your inventory.
 Пока клиент выезжает, запиши следующую машину у ворот. Она приедет без лишнего ожидания.|Book the next car while the current one is leaving to skip the wait.
 Первая реклама|First ad
 Турбо|Turbo
@@ -696,7 +704,7 @@ const lexicon=`
 нужно хотя бы 4.|at least 4 needed.
 Готовься|Get ready
 Прыгай в зоне|Jump in the zone
-Кресло для педикюра|Pedicure chair
+Маникюрный стол Lumi Pro|Lumi Pro nail station
 Стеллаж лаков|Polish rack
 Скамья для отдыха|Rest bench
 Шкафчики|Lockers
