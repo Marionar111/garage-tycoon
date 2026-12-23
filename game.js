@@ -171,13 +171,6 @@ function person(x,shirt){
  shadow.rotation.x=-Math.PI/2;shadow.position.y=.036;shadow.scale.y=.74;hero.add(shadow);
  return {hero,x,shirt,shadow,looks:new Map(),stride:0}
 }
-// ГСК
-for(let j=-4;j<8;j++){
- if(j===2||j===0)continue;
- let a=group(scene,j*6,0,j===1||j===4?19.5:17);a.rotation.y=Math.PI;
- obj(a,0xab8063,0,2,0,6,4,4);obj(a,metal,0,4,0,6,.2,4.4);
- obj(a,j%2?dark:teal,0,1.65,2.1,5,3.3,.12);sign(a,'ГСК   /   '+(j+21),0,3.63,2.2,1.6,.41)
-}
 const trash=['Старая паутина','Канистра масла','Куча хлама','Лысая покрышка','Ржавые банки'].map((name,i)=>{
  let [x,z]=[[-2.65,-4.7],[-2,.55],[0,-1.7],[2.25,-3.6],[2,.75]][i],a=group(scene,x,.02,z);
  if(!i){for(let j=0;j<6;j++)obj(a,white,0,1.55,0,.022,2,.022).rotation.z=j*Math.PI/6;

@@ -1,5 +1,5 @@
 'use strict';
-const version='27.0';
+const version='27.1';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,7 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Вывески для всех боксов и отдельное окно награды за тайник.','Signs for all garages and a dedicated lockbox reward screen.'),
- words('Собирай мусор левой кнопкой мыши. На улице больше деталей и разных машин.','Collect litter with a left click. Enjoy more street details and traffic variety.'),
- words('С третьей просрочки начисляется пеня 5% в день. Пятая грозит потерей гаража. Проверь автооплату в «Налоге».','A 5% daily fee starts on the third late day. You can lose a garage on the fifth. Check autopay in Tax.')
+ words('Обновили гаражи через дорогу. У перехода теперь видна мастерская с открытыми воротами.','The garages across the street have new facades. Look inside the workshop near the crossing.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

@@ -2,7 +2,7 @@
 // Only new rentals lock the doors. Older saves keep their current progress.
 nearWalk27.material=paving27(6)||nearWalk27.material;
 farWalk27.material=paving27(3.54)||farWalk27.material;
-streetDetails27();
+streetDetails27();oppositeGarages();
 s.dialogStyle=testBank?(s.adminStyle??0):0;
 let sequence=null;
 const fade26=$('fade26');

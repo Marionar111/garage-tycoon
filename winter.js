@@ -503,24 +503,6 @@ function streetDetails27(){
   }
   for(const j of [-1,1])soft(props,snow,x+j*(a-.35),.026,2.33,.53,.146,.41)
  }
- // Branches against the skyline, with snow on the windward side.
- for(const [x,z,height] of [[-11,14.86,5.6],[-3.4,15.2,6.6],[8.46,15.27,5],[19.1,14.84,6.8],[29,14.84,5.3],[-7,-6.8,7.8],[5,-7.2,8.1],[17,-7,7.4]]){
-  const tree=group(props,x,0,z);tree.scale.setScalar(height/6);
-  cyl(tree,0xb7af9f,0,2.45,0,.111,4.9);
-  for(let n=0;n<14;n++){
-   const limb=group(tree,0,1.74+.215*n,0);
-   limb.rotation.y=n*2.39;limb.rotation.z=.92-.027*n;
-   const length=2.14-n*.057;
-   obj(limb,0x594e48,0,length/2,0,.066,length,.062);
-   obj(limb,snow,-.043,length/2,0,.027,length*.82,.065);
-   for(const j of [-1,1]){
-    const twig=group(limb,0,length*.75,0);twig.rotation.z=j*.57;
-    obj(twig,0x403832,0,.39,0,.032,.81,.032)
-   }
-   cyl(tree,0x554843,0,.2+n*.28,0,.115,.042)
-  }
-  soft(tree,snow,0,.06,0,.81,.22,.59)
- }
  // Utility lines sag between poles above the roofs, away from pedestrian paths.
  for(const x of [-14,3,20,37]){
   cyl(props,0x605551,x,3.37,14.77,.093,6.74);
@@ -537,4 +519,172 @@ function streetDetails27(){
  }
  mergeFixed(props,[],true);
  props.traverse(mesh=>mesh.castShadow=false)
+}
+
+// The co-op across the road. Keep the two passages and the recessed mural intact.
+function oppositeGarages(){
+ const row=group(scene),iron=0x333b43,snow=0xe7eff8;
+ let seed28=813;
+ const noise=()=>((seed28=seed28*16807%2147483647)/2147483647);
+ function finish(color,brick){
+  const cv=document.createElement('canvas');cv.width=512;cv.height=384;
+  const c=cv.getContext('2d');
+  c.fillStyle=brick?'#918173':color;c.fillRect(0,0,512,384);
+  if(brick){
+   for(let j=0;j<24;j++)for(let i=-1;i<13;i++){
+    const x=i*40+j%2*20,y=j*16;
+    c.fillStyle=color;c.fillRect(x,y,39,15);
+    c.fillStyle=noise()<.5?'#ffcd9050':'#38252242';
+    c.globalAlpha=noise();c.fillRect(x,y,39,15);c.globalAlpha=1;
+    c.fillStyle='#39282255';c.fillRect(x,y+13,39,2)
+   }
+  }else{
+   for(let n=0;n<150;n++){
+    const x=noise()*512,y=noise()>.5?0:384;
+    c.fillStyle='#542f2080';c.fillRect(x,y,1+noise()*6,(y?-1:1)*noise()**3*83)
+   }
+   for(let i=0;i<512;i+=32){
+    c.fillStyle='#14202b44';c.fillRect(i,0,3,384);
+    c.fillStyle='#eeeeef26';c.fillRect(i+3,0,2,384)
+   }
+  }
+  for(let i=0;i<14000;i++){
+   c.fillStyle=noise()>.5?'#21171825':'#ffedde20';c.fillRect(noise()*512,noise()*384,noise()*4,1.6)
+  }
+  for(let y=0;y<86;y++){
+   c.fillStyle='rgba(16,19,29,'+(.66*(1-y/86)**2)+')';
+   c.fillRect(0,y,512,1);c.fillRect(0,383-y,512,1)
+  }
+  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+  return new T.MeshStandardMaterial({map,roughness:.86})
+ }
+ const bricks=['#975842','#b39172','#855344'].map(c=>finish(c,true));
+ const paints=['#456974','#8e493c','#497369','#636376','#416087'].map(c=>finish(c,false));
+ const lamp=new T.MeshBasicMaterial({color:0xffdd94});
+ function surface(a,m,x,y,z,w,h,angle=0,u=0,v=0,du=1,dv=1){
+  const geo=new T.PlaneGeometry(w,h),uv=geo.attributes?.uv;
+  if(uv)for(let k=0;k<uv.count;k++)uv.setXY(k,u+du*uv.getX(k),v+dv*uv.getY(k));
+  const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);mesh.rotation.y=angle;mesh.receiveShadow=true;a.add(mesh)
+ }
+ const entry=group(row,13.4,0,16.04);entry.rotation.y=Math.PI;
+ surface(entry,bricks[2],0,1.9,0,3.8,3.8,0,0,0,.63);
+ obj(entry,iron,0,3.81,-.22,3.84,.12,1.07);
+ obj(entry,snow,0,3.93,-.22,3.87,.15,1.09);
+ obj(entry,iron,0,.94,.04,1.38,1.88,.08);
+ obj(entry,0x446565,0,.93,.1,1.24,1.81,.06);
+ for(let k=0;k<6;k++)obj(entry,dark,0,1.42+.049*k,.14,.67,.028,.03);
+ obj(entry,iron,.45,1,.16,.21,.057,.06);
+ for(const d of [-1,1])soft(entry,snow,d*1.52,0,.09,.43,.21,.41);
+ for(let j=-4;j<8;j++){
+  if(j===0||j===2)continue;
+  const n=j+21,open=j===3,back=j===1||j===4;
+  const a=group(row,j*6,0,back?17.5:15);a.rotation.y=Math.PI;
+  const h=back?4.1:open?4.28:3.74+.12*(n%3),top=back?3.32:open?3.33:3.04;
+  const brick=bricks[n%3],paint=paints[n%5];
+  const box=(...args)=>obj(a,...args);
+  box(0x563e34,0,h/2,-3.93,6,h,.14);
+  box(0x805642,0,(h+top)/2,-.18,6,h-top,.36);
+  surface(a,brick,0,(h+top)/2,.003,6,h-top,0,0,top/h,1,1-top/h);
+  box(iron,0,top,-.01,4.92,.17,.22);
+  for(const d of [-1,1]){
+   box(0x815b48,d*2.7,h/2,-2,.6,h,4);
+   surface(a,brick,d*2.7,h/2,.006,.6,h,0,d<0?0:.9,0,.1,1);
+   if(back||[3,5,-1].includes(j))surface(a,brick,d*2.999,h/2,-2,4,h,d*1.571,0,0,.68);
+   box(iron,2.38*d,top/2,0,.12,top,.16);
+   box(0x57534f,d*2.7,.19,.015,.59,.38,.07);
+   if(!back){
+    cyl(a,0x535b63,d*2.39,1.51,.104,.049,2.92);
+    for(const y of [.35,1.45,2.7])box(0x292f33,d*2.35,y,.11,.21,.128,.09);
+    soft(a,snow,d*2.68,.04,.05,.48,.19,.32)
+   }
+   if(!open){
+    surface(a,paint,d*1.18,top/2,-.091,2.36,top,0,d<0?0:.5,0,.5);
+    for(const y of [.13,top-.17,1.47])box(iron,1.17*d,y,-.066,2.32,.068,.064);
+    if(n%2&&j!==-1)box(iron,d*1.18,.81,-.058,2.53,.072,.064).rotation.z=d*.51;
+    box(iron,d*.053,top/2,-.048,.09,top,.075);
+    box(0x151b21,d*.18,1.36,.017,.05,.31,.09)
+   }
+  }
+  if(!open){
+   box(0x21242a,0,1.21,.029,.55,.09,.08);
+   box(0xc89349,.04,1.14,.095,.135,.158,.085);
+   if(j!==1&&j!==-1){
+    sign(a,String(n),-1.65,2.42,-.065,.76,.44,'#29383f','#fff2c8');
+    if(n%2===0){
+     box(iron,1.25,1.13,-.032,1.15,2.21,.082);
+     box(0x586165,1.25,1.13,.02,1.02,2.08,.04);
+     box(iron,1.58,1.16,.09,.16,.047,.085)
+    }
+   }
+  }else{
+   for(const d of [-1,1])surface(a,brick,d*2.39,1.75,-1.98,3.96,3.5,-d*Math.PI/2,0,0,.66);
+   fitWorkshop28(a,lamp,iron)
+  }
+  if(j!==1){
+   const label=open?'24   /   ШИНОМОНТАЖ':'ГСК   •   '+n;
+   sign(a,label,0,top+.34,.04,open?3.96:1.55,open?.52:.34,open?'#942e21':'#263544','#fff2cd')
+  }
+  // Alternate raised ridges with flat tar roofs.
+  const rise=n%2||open?.43:.055;
+  for(const d of [-1,1]){
+   const half=group(a,d*1.51,h+rise*.5,-1.92);
+   half.rotation.z=-d*Math.atan(rise/3);
+   obj(half,0x3e454f,0,0,0,3.11,.16,4.65);
+   obj(half,snow,0,.145,0,3.12,.154,4.66);
+   for(let k=0;k<8;k++){
+    const x=k*.39-1.36;
+    obj(half,snow,x,.136,2.32,.43,.09+noise()*.135,.074);
+    if(noise()>.48)obj(half,0xc3d7ef,x,-.105,2.31,.03,.19+noise()*.37,.03,pineCone).rotation.z=Math.PI
+   }
+   if(rise>.1)for(let k=0;k<12;k++)box(0x754b3a,d*(k+.5)*.25,h,-.14,.255,rise*(1-k/12)*2,.29)
+  }
+  if(n%3!==1){
+   const x=n%2?1.87:-1.67;
+   cyl(a,iron,x,h+.5,-1.2,.142,1.36);
+   cyl(a,metal,x,h+1.12,-1.2,.19,.084);
+   obj(a,snow,x,h+1.24,-1.2,.246,.19,.246,pineCone)
+  }
+  if(!back){
+   box(iron,0,h-.065,.19,.66,.09,.29);
+   box(white,0,h-.125,.2,.44,.079,.157).material=lamp
+  }
+ }
+ mergeFixed(row,[],true)
+}
+function fitWorkshop28(a,lamp,iron){
+ const box=(...args)=>obj(a,...args);
+ box(0x58433b,0,.02,-1.92,4.8,.07,4);
+ box(0x4c3730,0,1.8,-3.68,4.78,3.6,.15);
+ box(0x744532,-.35,1.75,-3.44,2.39,1.09,.1);
+ for(let k=0;k<8;k++){
+  const x=k*.26-1.29;
+  box(0xb9ae95,x,1.85,-3.34,.052,.56-(k%3)*.07,.08);
+  cyl(a,0xada191,x,2.09,-3.32,.079,.057).rotation.x=Math.PI/2
+ }
+ box(0xb87845,-.54,1.03,-3.02,3.25,.134,.88);
+ for(let n=0;n<5;n++)box(0xb74029,-1.48,.16+n*.174,-2.84,1.04,.147,.48);
+ for(let i=0;i<5;i++)tire(a,1.62,.21+i*.33,-2.32,.58);
+ for(let i=0;i<3;i++)tire(a,-1.6,.21+i*.33,-.52,.535);
+ for(const d of [-1,1]){
+  const rack=group(a,2.29*d,1.42,-1.8);
+  rack.rotation.y=-d*Math.PI/2;
+  for(const y of [0,.62]){
+   obj(rack,iron,0,y,.16,2.02,.067,.41);
+   for(let k=0;k<5;k++){
+    const x=k*.36-.74;
+    obj(rack,[0xb53423,0xba8c39,0x465269][k%3],x,y+.224,.16,.24,.373,.21);
+    cyl(rack,dark,x+.05,y+.439,.16,.05,.058);
+    obj(rack,white,x,y+.23,.274,.18,.11,.015)
+   }
+  }
+ }
+ for(const x of [-1.19,.42])box(iron,x,.55,-2.62,.08,.96,.08);
+ for(let k=0;k<5;k++)box(0xc69573,-1.48,.17+k*.174,-2.584,.58,.035,.04);
+ box(0xc13822,.03,.15,-1.29,1.33,.16,.26);
+ box(0xc13822,.61,.64,-1.29,.083,1.04,.076).rotation.z=-.29;
+ for(const x of [-.49,.47])cyl(a,dark,x,.114,-1.29,.112,.3).rotation.x=1.57;
+ for(const x of [-1.62,1.62])cyl(a,0x393435,x,3.16,-1.74,.026,1.57);
+ box(0x383432,0,2.44,-1.74,3.52,.14,.31);
+ box(white,0,2.36,-1.74,3.36,.072,.28).material=lamp;
+ const glow=new T.PointLight(0xffad59,15,5.6);glow.position.set(0,2.26,-1.84);a.add(glow)
 }
