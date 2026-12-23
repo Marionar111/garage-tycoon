@@ -63,7 +63,7 @@ function leaveClub(i){
 function finishSession(i,roll=Math.random()){
  const a=club.sessions[i];
  if(a?.phase!=='playing')return;
- const sum=seats[i].rate+(club.snacks?400:0);
+ const sum=signBonus27(3)+seats[i].rate+(club.snacks?400:0);
  leaveClub(i);
  s.cash+=sum;s.daily+=sum;s.jobs++;s.stats.sales[4]+=sum;s.stats.count[4]++;
  record('ПК-клуб · '+seats[i].label,sum);
@@ -412,7 +412,7 @@ function streetLife(dt,t){
   if(yieldToPlayer(g,g.dir,0,dt,t))continue;
   const lane=pedestrianLane(g),dx=g.dir*dt*g.pace;
   const delayed=neighbours.some(a=>a!==g&&a.hero.visible&&a.lane===g.lane&&(a.hero.position.x-p.x)*g.dir>0&&(a.hero.position.x-p.x)*g.dir<1.15);
-  if(delayed){walkPose(g,t,false);continue}
+  if(delayed||laneClosed27(p,p.x+dx,p.z)){walkPose(g,t,false);continue}
   const dz=Math.abs(p.x-s.x)>1.2?(lane-p.z)*Math.min(1,dt*4):0;
   p.x+=dx;p.z+=dz;
   const turn=Math.atan2(dx,dz)-h.rotation.y;

@@ -85,7 +85,7 @@ function walkPath(g,dt,t,speed=2.62){
  if(d<1.18&&Math.hypot(s.x-x,s.z-z)<.55&&Math.hypot(s.x-p.x,s.z-p.z)<1.17){
   g.walk.shift();walkPose(g,t,false);return !g.walk.length
  }
- if(yieldToPlayer(g,dx,dz,dt,t))return false;
+ if(laneClosed27(p,p.x+dx,p.z)||yieldToPlayer(g,dx,dz,dt,t))return false;
  const turn=Math.atan2(dx,dz)-h.rotation.y;
  h.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*13);walkPose(g,t,true,speed*dt);
  if(d<=step){
@@ -129,12 +129,41 @@ function moveTraffic(dt){
   const step=Math.min(gap,approachSpeed(v,Math.min(i?7:6.7,Math.sqrt(16*gap)),dt));
   if(!step)v.speed=0;
   p.x+=dir*step;roll(v,step);
-  if(p.x>39)p.x=-23;
-  if(p.x< -23&&(!ticket||!auto.visible||auto.position.x<33))p.x=39;
+  if(p.x>39){p.x=-23;swapTraffic(v,i)}
+  if(p.x< -23&&(!ticket||!auto.visible||auto.position.x<33)){p.x=39;swapTraffic(v,i)}
   else if(p.x< -23)p.x=-23
  })
 }
+// Check the proposed pose against people in the vehicle's own coordinates.
+function occupied27(x,z,yaw){
+ const [w,F,R]=currentCar.spec,c=Math.cos(yaw),d=Math.sin(yaw);
+ const overlaps=(p,r)=>{
+  const dx=p.x-x,dz=p.z-z;
+  if(Math.abs(dx)>3.5||Math.abs(dz)>3.5)return false;
+  const forward=dx*d+dz*c;
+  return Math.abs(dx*c-dz*d)<w+r&&forward> -R-r&&forward<F+r
+ };
+ if(overlaps(s,.42))return 'player';
+ for(const g of residents){
+  if(g===guests[0])continue;
+  const h=g===rider?courier:g.hero;
+  if(h.visible&&overlaps(h.position,g===rider?.54:.36))return 'npc'
+ }
+ return ''
+}
+function laneClosed27(p,x,z){
+ if(!auto.visible||!ticket||Math.abs(x)>1.65||Math.abs(x)>=Math.abs(p.x)||z<2.35||z>5.85)return false;
+ if(Math.abs(p.x)<1.65)return false;
+ const mode=guests[0].state;
+ return ['turn','parking','driving','merge'].includes(mode)&&Math.abs(auto.position.z-z)<2.78
+}
 function moveClientCar(g,dt){
+ g.blocked='';
+ const brake=(x,z,a)=>{
+  g.blocked=occupied27(x,z,a);
+  if(g.blocked)g.speed=0;
+  return !!g.blocked
+ };
  const p=auto.position,h=traffic[0].position,r=4.34,ax=currentCar.spec[3];
  const state=g.state;
  if(state==='approach'||state==='away'){
@@ -153,7 +182,9 @@ function moveClientCar(g,dt){
   const back=state==='turn';
   const prev=g.angle;
   g.angle=T.MathUtils.clamp(g.angle+(back?1:-1)*approachSpeed(g,back?3.15:4.2,dt)/r,0,Math.PI/2);
-  p.x=-r+r*Math.sin(g.angle)-ax*Math.cos(g.angle);p.z=7.23-r+r*Math.cos(g.angle)+ax*Math.sin(g.angle);
+  const nx=-r+r*Math.sin(g.angle)-ax*Math.cos(g.angle),nz=7.23-r+r*Math.cos(g.angle)+ax*Math.sin(g.angle);
+  if(brake(nx,nz,-Math.PI/2+g.angle)){g.angle=prev;return}
+  p.x=nx;p.z=nz;
   auto.rotation.y=-Math.PI/2+g.angle;
   roll(auto,(prev-g.angle)*r,-1/r);
   if(g.angle===Math.PI/2)g.state='parking';
@@ -163,6 +194,7 @@ function moveClientCar(g,dt){
   if(!entering&&p.z>=2.4&&h.x<=5&&h.x> -8.7){g.speed=0;return}
   const gap=entering?p.z+.67:7.23-r+ax-p.z;
   const step=Math.min(gap,approachSpeed(g,entering?Math.min(3.1,Math.sqrt(9*gap)):3.4,dt))*(entering?-1:1);
+  if(brake(p.x,p.z+step,auto.rotation.y))return;
   p.z+=step;roll(auto,step);
   if(entering&&p.z<=-.669){p.z=-.67;g.state='exiting';g.exit=0;g.speed=0}
   if(!entering&&p.z>=7.23-r+ax-.001){p.z=7.23-r+ax;g.state='merge';g.angle=Math.PI/2}

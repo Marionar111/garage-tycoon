@@ -411,8 +411,18 @@ function addFascia(a,i,lamps,paint,nose,lite){
   }
  }else box(white,0,.416,F+.127,.533,.121,.046)
 }
-const traffic=[[6,7.23,0xeeb941,8],[24,10.22,0x246e65,10]].map(([x,z,c,i],k)=>{
- const {root}=makeVehicle(i,c,true);
+// Keep stable lane objects for sound, steering and crossing checks. Swap only off screen.
+const laneLooks=[[[8,0xeeb941],[1,0x829164],[5,0xa52d34],[11,0xd3dadb]],[[10,0x246e65],[3,0x3c4653],[2,0xd3b78e],[7,0x388879]]];
+function swapTraffic(root,i){
+ const list=laneLooks[i],index=(root.variant??-1)+1;
+ root.variant=index%list.length;
+ const look=list[root.variant];
+ const model=look[2]??=makeVehicle(look[0],look[1],true).root;
+ if(root.car)root.remove(root.car);
+ root.add(model);root.car=model;root.userData.wheels=model.userData.wheels
+}
+const traffic=[[6,7.23],[24,10.22]].map(([x,z],k)=>{
+ const root=new T.Group();swapTraffic(root,k);
  root.position.set(x,0,z);root.rotation.y=k?Math.PI/2:-Math.PI/2;
  scene.add(root);return root
 });

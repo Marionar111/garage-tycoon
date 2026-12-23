@@ -26,22 +26,25 @@ function firstJobPanel(){
  btn('Отполировать фары <strong>2 716 ₽</strong>',()=>chooseFirstJob(true),'paperStart')+
  btn('Вместо этого помыть всю машину',()=>chooseFirstJob(false),'paperOther')+'</div>'
 }
-function giftSign(c){
- return '<div class="miniSign" style="--metal:'+c.base+';--ink:'+c.color+'">'+emblem(c.id)+'<strong>'+c.theme+'</strong><span>01</span></div>'
+function giftSign(c,i=0){
+ return '<div class="miniSign" style="--metal:'+c.base+';--ink:'+c.color+'">'+emblem(c.id)+'<strong>'+tr(c.theme)+'</strong><span>0'+(i+1)+'</span></div>'
 }
 function signPage(){
+ const available=i=>ownsFront(i*2)&&s.sweep?.room!==i;
+ if(!available(signRoom))signRoom=0;
+ const tabs='<div class="pills">'+[...names,'ПК-клуб'].map((name,i)=>available(i)?btn('0'+(i+1)+' · '+tr(name),()=>{signRoom=i;showStore('signs')},signRoom===i?'chosen':''):'').join('')+'</div>';
  const unlocked=storyDone(megaSign);
  const cards=unlocked?[megaSign,...storyCards]:storyCards;
- const field='<label class="yardName">'+words('Название на обычных вывесках','Custom name on standard signs')+'<input id="signInput" type="text" maxlength="15" autocomplete="off" placeholder="По умолчанию" value="'+escapeHTML(district.sign).replaceAll('"','&quot;')+'"></label>';
- return '<h3>'+words('Детейлинг · 01','Detailing · 01')+'</h3>'+field+
+ const field='<label class="yardName">'+words('Название на обычных вывесках','Custom name on standard signs')+'<input id="signInput" type="text" maxlength="15" autocomplete="off" placeholder="По умолчанию" value="'+escapeHTML(title27(signRoom)||'').replaceAll('"','&quot;')+'"></label>';
+ return tabs+field+
  '<div class="signShop">'+cards.map(c=>{
-  const active=district.theme===c.id,owned=storyDone(c);
+  const active=theme27(signRoom)===c.id,owned=storyDone(c);
   const label=owned?(active?words('✓ Установлено','✓ Installed'):words('Установить','Install')):tr(c.task)+' · '+storyCount(c)+'/'+c.goal;
-  const face=giftSign(c)+'<span>'+label+'</span>';
+  const face=giftSign(c,signRoom)+'<span>'+label+'</span>';
   return owned?btn(face,()=>applyName(c.id),active?'fitted':'row'):'<div>'+face+'</div>'
  }).join('')+'</div>'+
- (unlocked?'<p>'+words('Супер Мега даёт +1 500 ₽ за машину, пока установлена.','Super Mega adds ₽1,500 per car while mounted.')+'</p>':'')+
- (district.theme?btn('Вернуть заводскую',()=>applyName('')):'')+
+ (unlocked?'<p>'+words('«Супер Мега» одна. Перенеси её в нужный бокс для +1 500 ₽ за заказ, занятие или сеанс.','Move the single Super Mega sign for +₽1,500 per job, class or session.')+'</p>':'')+
+ (theme27(signRoom)?btn('Вернуть заводскую',()=>applyName('')):'')+
  (district.round?btn('Завершить «Три точки»',stopRound):btn('Начать «Три точки»',startRound))
 }
 function mishaText(){

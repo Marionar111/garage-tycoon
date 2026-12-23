@@ -76,7 +76,7 @@ function goalText(){
 function guide(){
  const pages=[
  'Напиши владельцу в Объявах. На первый взнос и оборудование понадобится 37 000 ₽. Ищи бокс до 20 тысяч.',
- words('От остановки иди по мини-карте. Нажми E или кнопку действия, чтобы открыть ворота, собрать мусор и выбросить пакет в баки слева от бокса №1.','Follow the map from the bus stop. Press E or tap the action button to open the doors, bag each item and throw the bag in the bins left of unit 1.'),
+ words('От остановки иди по мини-карте. Открой ворота и выброси пакет у баков слева от бокса №1 клавишей E. Мусор собирай левой кнопкой мыши. На телефоне нажимай кнопку действия.','Follow the map from the bus stop. Press E for doors and bins left of unit 1. Left-click to collect litter. On mobile tap the action button.'),
  'Купи оборудование на Складе. Принимай машины у ворот первого бокса.',
  'Держи ЛКМ на пятнах или веди пальцем по машине. Обойди кузов. Крыша видна сбоку. На полную мойку нужно 2,4 л пены.',
  'После первого заказа загляни в Чаты. Вывески теперь на Складе. Инвентарь открывается клавишей I или кнопкой с коробкой.',
@@ -104,6 +104,77 @@ function taxPanel(){
  return '<section class="taxBalance"><small>Налог • 8%</small><strong>'+rub(s.tax)+'</strong><span>'+(s.tax?'К оплате':'✓ Задолженности нет')+'</span>'+
  (s.tax?btn('Оплатить '+rub(s.tax),()=>{payTax();openPage('tax')},'primary'):'')+'</section>'+
  '<section class="moneyRows">'+btn('<span>Автооплата<small>В полночь · 8% выручки за день</small></span><span class="duo-switch'+(s.auto?' on':'')+'">'+(s.auto?'Вкл.':'Выкл.')+'</span>',()=>{s.auto=!s.auto;save();openPage('tax')},'cashLine duo-autopay')+
+ line(words('Пропуски','Missed payments'),(s.missedTax||0)+'/5')+line(words('Пеня за день','Daily fee'),rub(bill?.fee||0))+
  line('Уплачено',rub(s.paid))+'</section><h3>День '+dayNumber()+'</h3><section class="moneyRows">'+line('Сегодня заработано',rub(s.daily))+line('Прогноз',rub(taxEstimate()))+
+ '<p>'+words('На оплату есть сутки. С 3-го пропуска пеня 5% в день. На 5-й спишут весь баланс. Если его не хватит, заберут последний арендованный бокс. Потеря единственного бокса завершит игру.','One day to pay. From day 3 overdue, 5% daily. On day 5, your entire balance is seized. A shortfall costs your latest unit. Losing your only unit ends the game.')+'</p>'+
  (bill?line('День '+bill.day+' · начислено',rub(bill.amount)):'')+'</section>'+btn('Банк · '+rub(s.cash)+' ›',()=>openPage('bank'))
+}
+
+// A bill issued at midnight has a full day to be paid before it becomes overdue.
+function resetArrears27(){
+ s.missedTax=0;s.nextDemand=0;s.taxUnread=false
+}
+function taxMessage27(text){
+ s.taxMail??=[];s.taxMail.push({text,at:s.clock});s.taxMail=s.taxMail.slice(-12);s.taxUnread=true;
+ note(words('Налоговая · ','Tax office · ')+text)
+}
+function demand27(){
+ if(!s.tax||s.missedTax<3||s.failed||s.clock<s.nextDemand)return;
+ s.nextDemand=s.clock+360;
+ taxMessage27(words('Оплатите налог ','Pay your tax bill of ')+rub(s.tax)+words('. Просрочка ','. Overdue ')+s.missedTax+'/5');save()
+}
+function taxRow27(){
+ const m=s.taxMail?.at(-1);if(!m)return '';
+ return go('<span class="avatar21">₽</span><span><strong>'+words('Налоговая','Tax office')+'</strong><time>'+msgTime(m.at)+'</time><span>'+escapeHTML(m.text)+'</span>'+(s.taxUnread?'<b>1</b>':'')+'</span>','revenue','contact21'+(s.taxUnread?' unread':''))
+}
+function taxThread27(){
+ s.taxUnread=false;save();
+ return '<section class="foamChat"><header>'+go('‹','chat','back21')+'<strong>'+words('Налоговая','Tax office')+'</strong></header><div class="messages21">'+(s.taxMail||[]).map(m=>'<div class="msg21">'+escapeHTML(m.text)+'<time>'+words('День ','Day ')+(1+Math.floor(m.at/1440))+' · '+msgTime(m.at)+'</time></div>').join('')+'</div>'+go(words('К начислениям','Tax details'),'tax','primary')+'</section>'
+}
+function retire27(g){
+ g.hero.visible=false;g.mode=g.state=null;g.walk=[];g.work=0;g.party=[];
+ if(talking.delete(g))g.bubble.sprite.visible=false
+}
+function seize27(){
+ const debt=s.tax,cash=s.cash;
+ s.cash=0;s.tax=0;s.paid+=cash;s.stats.taxes+=cash;record(words('Взыскание','Collection'),-cash);resetArrears27();
+ const message=words('Списано ','Collected ')+rub(cash);
+ if(cash>=debt){taxMessage27(message);return}
+ const room=club.open?3:s.stage>=8?2:s.stage>=5?1:0;
+ if(!room){
+  s.failed=s.taxLoss=true;save();openPage('failed');return
+ }
+ // Leases unlock in order. Removing the latest one preserves the earlier businesses.
+ if(room===3){
+  Object.assign(club,{open:false,admin:false,pcs:0,snacks:false,vip:false,console:false,next:4});
+  club.sessions.fill(null);club.faults.fill(null);
+  [...clubGuests,...companions.slice(2),host].forEach(retire27)
+ }else if(room===2){
+  s.stage=7;s.emptyGym=false;s.nextGroup=0;lesson.mode='idle';lesson.cue=null;
+  bounce.v=bounce.y=0;dancers.forEach(retire27);syncDanceAudio()
+ }else{
+  s.stage=4;s.nailStaff=s.barStaff=false;
+  [...guests.slice(1),...crew.slice(1),...companions.slice(0,2)].forEach(retire27);
+  service={}
+ }
+ if(s.sweep?.room===room){s.sweep=null;s.lockedUnit=null}
+ s.drifts=s.drifts.filter(i=>Math.floor(i/2)!==room);
+ if(dig&&Math.floor(dig.i/2)===room){dig=null;spade.visible=false}
+ mount27(room,'');
+ if(Math.abs(s.x-fronts[room])<6&&s.z<2.8){s.x=fronts[room];s.z=4;s.yaw=0}
+ taxMessage27(message+words('. Изъят бокс №','. Repossessed unit ')+(room+1)+words('. Долг погашен.','. Debt settled.'))
+}
+function bill27(day){
+ const amount=taxEstimate(),old=s.tax;
+ s.recordDay=Math.max(s.recordDay||0,s.daily);
+ s.lastBill={day,amount,sales:s.daily,fee:0};s.daily=0;s.tax+=amount;
+ if(!s.tax)return resetArrears27();
+ if(s.auto&&s.cash>=s.tax)return payTax();
+ s.missedTax=old?(s.missedTax||0)+1:0;
+ if(s.missedTax>=3){
+  const fee=Math.round(old*.05);
+  s.lastBill.fee=fee;s.tax+=fee;s.nextDemand=0;
+  if(s.missedTax>=5)return seize27();
+  demand27()
+ }else note(words('Налог · ','Tax · ')+rub(s.tax)+(s.missedTax?words(' · пропуски ',' · missed ')+s.missedTax+'/5':''))
 }

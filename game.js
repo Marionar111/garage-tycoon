@@ -20,13 +20,7 @@ s.lastBill??=null;
 delete s.time;
 function taxEstimate(){return Math.round(s.daily*.08)}
 function closeBusinessDay(day){
- const amount=taxEstimate();
- s.recordDay=Math.max(s.recordDay||0,s.daily);s.lastBill={day,amount,sales:s.daily};s.daily=0;s.tax+=amount;
- if(s.stage>=4){
-  if(amount&&s.auto&&s.cash>=s.tax)payTax();
-  else note('День '+day+' · налог '+rub(amount));
- }
- sync()
+ bill27(day);sync()
 }
 s.skill??=s.workers>1?2:0;
 s.workers=Number(!!s.workers);
@@ -60,6 +54,7 @@ function clockTick(dt){
  const before=Math.floor(s.clock/1440);
  s.clock+=dt*4;bankTick();if(s.failed)return;
  if(Math.floor(s.clock/1440)>before)closeBusinessDay(before+1);
+ if(s.failed)return;demand27();
  if(minute===Math.floor(s.clock))return;
  minute=Math.floor(s.clock);
  let h=Math.floor(minute/60)%24,light=T.MathUtils.clamp((Math.cos((minute%1440-780)*Math.PI/720)+.18)*2,0,1);
@@ -94,8 +89,8 @@ function tire(p,x,y,z,r=.43){cyl(p,0x1b2532,x,y,z,r,.32);cyl(p,metal,x,y+.015,z,
 let seed=53;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
 obj(scene,0xbac8d3,5,-.35,0,150,.5,110);
 const asphalt=obj(scene,0x566270,6,-.15,8.75,100,.28,6);
-obj(scene,0xa7acb3,5,-.085,2.85,100,.17,6);
-obj(scene,0xa7acb3,5,-.085,13.5,100,.17,3.54);
+const nearWalk27=obj(scene,0xa7acb3,5,-.085,2.85,100,.17,6);
+const farWalk27=obj(scene,0xa7acb3,5,-.085,13.5,100,.17,3.54);
 for(let i=-17;i<38;i+=3)if(Math.abs(i-12)>2)obj(scene,white,i,.002,8.75,1.57,.015,.1);
 for(let i=-15;i<35;i+=2){
  if(Math.abs(i)>2&&Math.abs(i-12)>1)obj(scene,0xe3dfcd,i,.03,5.8,1.96,.105,.17);
@@ -329,7 +324,7 @@ function earn(sum,review,source=0){
  // Equipment pays once with the completed service, including staff jobs.
  const bonus=source===0&&s.extras.tv?tvBonus:source===2&&s.extras.loungePad?padBonus*partySize():0;
  if(bonus)s.stats.equipment=(s.stats.equipment||0)+bonus;
- sum+=(source===0&&district.theme==='mega'&&storyDone(megaSign)?1500:0)+bonus+(s.neon&&source===0&&!exclusive?500:0);s.cash+=sum;s.daily+=sum;s.jobs++;
+ sum+=(signBonus27([0,1,1,2][source]))+bonus+(s.neon&&source===0&&!exclusive?500:0);s.cash+=sum;s.daily+=sum;s.jobs++;
  s.stats.count[source]++;s.stats.sales[source]+=sum;record(['Детейлинг','Маникюр','Кальянная','Джампинг'][source],sum);
  let stars=source===0&&s.sofa?5:3+s.jobs%3;
  s.rating=Math.round((s.rating*3+stars)*2.5)/10;
@@ -352,7 +347,7 @@ function arrive(i,model){
  if(i){enterStreet(g,i===1?6.1:9.9,i===1?-.77:-.34,i===1?-.47:.46);return}
  if(!i){
   dress(g,drivers[s.orders%drivers.length]);
-  g.hero.visible=false;g.state='approach';auto.position.set(39,0,7.23);auto.rotation.y=-Math.PI/2;auto.visible=false;g.speed=0;
+  g.hero.visible=false;g.state='approach';g.blocked='';auto.position.set(39,0,7.23);auto.rotation.y=-Math.PI/2;auto.visible=false;g.speed=0;
   g.walk=[];g.seat=false;g.pause=0;
   s.booked=false;s.firstOffer=false;
   ticket=regularCars[model??modelOrder[s.orders%modelOrder.length]];progress=0;
@@ -409,6 +404,7 @@ function tickGuests(dt,t){
 }
 function context(){
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
+ if(ticket&&guests[0].blocked==='player')return [words('Отойди в сторону, чтобы машина проехала','Step aside to let the car pass')];
  const extra=photoPrompt()||cleanupAction(x,z)||secretAction(x,z)||yardWorkAction(x,z)||challengerAction()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
  if(s.stage>=4&&x>12.3&&x<20&&z<6){
   if(s.stage<8)return ['Бокс №3 · Джампинг 40+','Объявы',()=>openPage('ads')];
@@ -505,7 +501,7 @@ onkeydown=e=>{
  if(!play())return;
  if(e.code==='Space'){e.preventDefault();jump();return}
  if(e.code==='KeyM'){toggleMusic();return}
- keys.add(e.code);if(e.code==='KeyE'){if(context()[2]===chargeShot)chargeShot('key');else interact()}
+ keys.add(e.code);if(e.code==='KeyE'){if(context()[2]===chargeShot)chargeShot('key');else if(context()[2]!==collectNearest27)interact()}
 };
 onkeyup=e=>{keys.delete(e.code);if(e.code==='KeyE')releaseShot('key')};onblur=()=>{keys.clear();releaseMouse();save()};onpagehide=save;
 const ray=new T.Raycaster();
@@ -522,6 +518,7 @@ function releaseMouse(){if(shot.mode==='aim')releaseShot(shot.input,true);touchI
 document.addEventListener('pointerlockchange',()=>{drag=false;keys.clear();$('help').textContent=tr(document.pointerLockElement?mouseHelp:keyHelp)});
 canvas.onmousedown=e=>{
  if(sequence||!play()||e.button!==0||e.sourceCapabilities?.firesTouchEvents)return;
+ if(!fly24&&context()[2]===collectNearest27){collectNearest27();return}
  if(!softLook&&document.pointerLockElement!==canvas){
   if(!canvas.requestPointerLock)softMode();
   else canvas.requestPointerLock()?.catch(softMode);
@@ -589,7 +586,7 @@ function frame(now){
  secretTick(dt,now);shovelTick(dt);streetTick(dt);tickGuests(dt,now);tickJump(dt);districtTick(dt,now);winterTick(dt,now);clubTick(dt,now);orderTick();if(!play())return;
  let [hint,label,fn]=context();action=fn;
  $('task').classList.toggle('washing',fn===useTool);if(fn===useTool)$('task').style.setProperty('--clean',progress+'%');
- if(hint+label!==lastHint){$('hint').textContent=tr(hint);$('use').hidden=!fn;$('use').textContent=tr(fn===useTool||fn===chargeShot?label:'E   /   '+label);$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}
+ if(hint+label!==lastHint){$('hint').textContent=tr(hint);$('use').hidden=!fn;$('use').textContent=tr(fn===useTool||fn===chargeShot?label:fn===collectNearest27&&!touchInput.active?words('ЛКМ','LMB')+'   /   '+label:'E   /   '+label);$('use').disabled=fn===useTool;touchInput.showAction?.(fn,label);lastHint=hint+label}
  }
  s.pitch=Math.max(-1.32,Math.min(1.32,s.pitch));
  const stepUp=action===useTool&&Math.abs(s.x)>1.34&&Math.abs(s.z-auto.position.z)<1.9;

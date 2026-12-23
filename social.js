@@ -197,6 +197,7 @@ const returnLines=[
  [['Сосед, ты забыл что-то?','Forgot something, neighbor?'],['Опять встретились!','We meet again!']]
 ];
 function sixSeven(g){
+ if(!g.persona?.child)return;
  const u=1-g.pauseFor/1.95,weight=Math.min(1,u*7,(1-u)*7);
  for(const side of [-1,1]){
   const arm=g.limbs[side+2],beat=side*Math.sin(u*Math.PI*6);
@@ -219,12 +220,11 @@ function yieldToPlayer(g,dx,dz,dt,t){
   g.sixSeven=false;
   if(casual&&g.social&&count<2){
    g.helloCount=count+1;
-   g.sixSeven=!count&&Math.random()<.14;
+   g.sixSeven=!!g.persona.child&&!count&&Math.random()<.04;
    const id=(index+g.look)%4;
-   const lines=g.persona.child?(count?[['А я тебя уже видел!','I just saw you!'],['Догоняй!','Catch me!']]:[['Будешь в снежки?','Snowball fight?'],['Смотри, как я умею!','Watch this!']]):
+   const lines=g.persona.child?(count?[['А я тебя уже видел!','I just saw you!'],['Догоняй!','Catch me!']]:[['Будешь в снежки?','Snowball fight?'],['А у тебя есть санки?','Do you have a sled?']]):
     count?returnLines[id]:[greetings[id],greetings[id+4]];
-   const line=lines[Math.floor(Math.random()*lines.length)];
-   if(g.persona.child&&!count&&line===lines[1])g.sixSeven=true;
+   const line=g.sixSeven?['Смотри, как умею!','Watch this!']:lines[Math.floor(Math.random()*lines.length)];
    if(lesson.mode!=='live')say(g,words(...line))
   }else if(!casual&&Math.random()<.12&&g!==guests[2]&&g!==companions[0]&&g!==companions[1]&&!nextGreeting&&!talking.has(g)&&!g.seat&&lesson.mode!=='live'&&
     (g.state==='in'||g.mode==='arriving')&&p.z>=2.45&&!(p.z>5.6&&p.z<12)){

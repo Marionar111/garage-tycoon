@@ -23,14 +23,15 @@ function adminPanel(){
   const options=(list,fn)=>list.map((p,i)=>'<option value="'+i+'">'+fn(p)+'</option>').join('');
   const call=(id,label,list,fn,action)=>section(label,'<div class="line24"><select id="'+id+'" aria-label="'+label+'">'+options(list,fn)+'</select>'+button(words('Позвать','Call'),()=>action(Number($(id).value)))+'</div>');
   body=section(words('Тротуары','Street'),button(a.hidePeople?words('Вернуть прохожих','Restore pedestrians'):words('Скрыть прохожих','Hide pedestrians'),togglePeople,a.hidePeople))+
-   call('pose24',words('Сикс-севен рядом · 10 с','Six-seven nearby · 10s'),poseRoster(),p=>p.name,poseGuest)+
+   call('pose24',words('Прохожий · 10 с','Pedestrian · 10s'),poseRoster(),p=>p.name,poseGuest)+
    section(words('Встречи','Encounters'),grid(button(words('Виктор','Victor'),summonVictor)+button(words('Соперник в 33','Hoops rival'),summonRival))+
     button(words('Саня · предложить пену','Sanya · offer foam'),()=>{if(s.stage<4||s.foamRun||s.foamOffer?.state==='waiting')return adminNote(words('Проверь детейлинг и чат с Саней','Check detailing and Sanya’s chat'));s.foamAt=s.clock;closePage()}))+
    call('car24',words('Детейлинг','Detailing'),regularCars,p=>p.name,i=>callGuest(0,i))+
    call('nail24',words('Маникюр','Nails'),clients,p=>p[0],i=>callGuest(1,i))+
    call('lounge24',words('Кальянная','Lounge'),loungeRoster,p=>p.name,i=>callGuest(2,i))
  }else{
-  body=section(words('Свободная камера','Free camera'),'<small>'+words('Мир на паузе. WASD или стик · Q / E высота · Shift ускорение · P фото · F выход.','Paused world. WASD or stick · Q / E altitude · Shift boost · P photo · F exit.')+'</small>'+button(words('Включить Free Cam','Start Free Cam'),startFlight,true))+
+  body=section(words('Диалоги','Dialogs'),grid(dialogStyles().map((label,i)=>button(label,()=>{s.adminStyle=i;s.dialogStyle=i;adminNote('')},s.dialogStyle===i)).join(''))+button(words('Посмотреть пример','Preview'),()=>startTalk(true)))+
+   section(words('Свободная камера','Free camera'),'<small>'+words('Мир на паузе. WASD или стик · Q / E высота · Shift ускорение · P фото · F выход.','Paused world. WASD or stick · Q / E altitude · Shift boost · P photo · F exit.')+'</small>'+button(words('Включить Free Cam','Start Free Cam'),startFlight,true))+
    section(words('Способности','Abilities'),button(words('Лунные прыжки','Moon jumps')+(a.moon?' ✓':''),()=>{a.moon=!a.moon;adminNote('')},a.moon)+button(words('Пополнить все запасы','Refill supplies'),()=>{s.foam=Math.max(s.foam,100);s.polish=Math.max(s.polish,100);s.coals=Math.max(s.coals,100);adminNote(words('Запасы пополнены','Stock restored'))}))+
    section(words('Телепорт','Teleport'),grid([[0,4.7,'Детейлинг','Detailing'],[8,4.8,'Салон','Salon'],[16,4.8,'Батуты','Trampolines'],[26,4.8,'ПК-клуб','PC club'],[-10,1.9,'Площадка','Court'],[0,17,'ПВЗ','Pickup']].map(([x,z,ru,eng])=>button(words(ru,eng),()=>warp24(x,z))).join('')))
  }
@@ -188,5 +189,5 @@ function poseTick(dt,t){
  const g=admin24.actor;
  if((g.left-=dt)<=0){g.hero.visible=false;return}
  walkPose(g,t,false);
- g.pauseFor=g.left%1.95;sixSeven(g)
+ if(g.persona.child&&g.left>8.05){g.pauseFor=g.left-8.05;sixSeven(g)}
 }

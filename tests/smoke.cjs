@@ -58,7 +58,14 @@ function testCleanup(room){
  interact();sequenceFrame(1.3);
  if(s.lockedUnit||!valid(s.x,1))throw Error('Gate blocked');
  for(const p of (room?piles:trash).filter(p=>p.a.visible)){
-  s.x=p.x;s.z=p.z+1;interact();sequenceFrame(.7);sequenceFrame(.6)
+  s.x=p.x;s.z=p.z+1;
+  if(room===0){
+   onkeydown({target:{tagName:'BODY'},code:'KeyE'});onkeyup({code:'KeyE'});
+   if(sequence)throw Error('Keyboard collected litter');
+   canvas.onmousedown({button:0})
+  }else interact();
+  if(sequence?.kind!=='collect')throw Error('Collection action missing');
+  sequenceFrame(.7);sequenceFrame(.6)
  }
  dumpTest(room)
 }
@@ -477,8 +484,10 @@ run(`
  s.x=0;s.z=4;g.hero.position.set(1,0,4);g.met=false;g.social=true;
  if(clearOfPeople(.7,4)||!clearOfPeople(-.1,4))throw Error('Player collision');
  if(!yieldToPlayer(g,-1,0,.05,1100))throw Error('Pedestrian failed to stop');
+ if(g.sixSeven)throw Error('Adult gesture');
+ const previousChild=g.persona.child;g.persona.child=true;
  g.sixSeven=true;yieldToPlayer(g,-1,0,.2,1200);
- if(g.limbs[1].rotation.x===g.limbs[3].rotation.x)throw Error('Missing gesture');
+ if(g.limbs[1].rotation.x===g.limbs[3].rotation.x)throw Error('Missing gesture');g.persona.child=previousChild;
  for(let i=2;i<=3;i++){
   s.x=-2;yieldToPlayer(g,1,0,.05,1300);s.x=0;
   if(yieldToPlayer(g,1,0,.05,1400)!==(i===2)||g.helloCount!==2)throw Error('Repeat encounter')
@@ -506,7 +515,7 @@ run(`
  secret.state='waiting';pass(1);interact();chooseHelp(true);chooseHelp(true);pass(600);
  if(stranger.hero.visible||s.cash!==0||secret.due!==dayNumber()+2||persisted15.secret.due!==secret.due)throw Error('Old save');
  s.clock+=1440;pass(1);if(stranger.hero.visible)throw Error('Early visitor');
- s.clock+=1440;pass(250);
+ s.clock=suitTime()-1;pass(1);if(stranger.hero.visible)throw Error('Early evening');s.clock++;pass(250);
  if(stranger.mode!=='approach'||secretAction(s.x,s.z)?.[2]!==receiveCase)throw Error('No visitor');
  s.shipments=['sofa','mirror','furn0','furn1','neon','tv'].map(id=>({id,due:s.clock}));
  s.x=0;s.z=18;collectParcels();collectParcels();
@@ -570,3 +579,52 @@ vm.runInContext(`
 }
 `,adminSandbox);
 console.log('Live inventory and test-only world, guest, wallet and free camera controls passed.');
+
+run(`
+{
+ s.stage=8;s.failed=false;club.open=true;s.sweep=null;s.lockedUnit=null;s.loan=null;
+ s.cash=300;s.daily=12500;s.tax=0;s.auto=false;resetArrears27();
+ closeBusinessDay(1);
+ if(s.tax!==1000||s.missedTax)throw Error('Tax grace');
+ closeBusinessDay(2);closeBusinessDay(3);
+ if(s.tax!==1000||s.missedTax!==2)throw Error('Premature tax penalty');
+ closeBusinessDay(4);
+ if(s.tax!==1050||!s.taxUnread||!messenger().includes('Налоговая'))throw Error('No tax demand');
+ s.clock+=360;demand27();if(s.taxMail.length<2)throw Error('No repeated demand');
+ closeBusinessDay(5);if(s.tax!==1103)throw Error('Daily penalty');
+ s.cash=1200;closeBusinessDay(6);
+ if(s.cash||s.tax||!club.open||s.missedTax)throw Error('Balance collection');
+ s.cash=2000;s.tax=500;s.missedTax=4;payTax();
+ if(s.cash!==1500||s.missedTax||s.tax)throw Error('Payment resets arrears');
+ secret.state='opened';
+ for(const i of [0,1,2,3]){
+  mount27(i,'mega');sync();
+  if(!faces27[i].plane.visible||signBonus27(i)!==1500||[0,1,2,3].filter(signBonus27).length!==1)throw Error('Sign transfer '+i)
+ }
+ for(const i of [3,2,1,0]){
+  s.cash=10;s.tax=1000;s.missedTax=4;s.daily=0;s.x=fronts[i];s.z=0;
+  closeBusinessDay(9-i);
+  if(s.cash||s.tax||!!s.failed!==(i===0)||i&&ownsFront(i*2))throw Error('Repossession '+i);
+  if(i&&!valid(s.x,s.z))throw Error('Locked in garage');
+ }
+ if(!sheet.innerHTML.includes('Банкротство')||!s.taxLoss)throw Error('Final garage loss')
+}
+`);
+vm.runInContext(`
+{
+ const g=guests[0];s.x=3;s.z=4;
+ for(const n of residents)n.hero.visible=false;
+ courier.visible=false;auto.visible=true;auto.position.set(0,0,4);auto.rotation.y=0;g.state='parking';g.speed=2;
+ const h=neighbours[0].hero;h.visible=true;h.position.set(0,0,1.9);
+ moveClientCar(g,.05);
+ if(g.blocked!=='npc'||auto.position.z!==4)throw Error('Car crossed NPC');
+ h.position.x=4;s.x=0;s.z=1.9;moveClientCar(g,.05);
+ if(g.blocked!=='player'||auto.position.z!==4)throw Error('Car crossed player');
+ s.x=3;moveClientCar(g,.05);
+ if(g.blocked||auto.position.z>=4)throw Error('Car did not resume');
+ const car=traffic[1],before=car.car;
+ car.position.x=39;moveTraffic(.1);
+ if(before===car.car||car.position.x!==-23)throw Error('Traffic rotation')
+}
+`,adminSandbox);
+console.log('Tax grace, reminders, penalties, seizure, bankruptcy, sign transfer and vehicle safety passed.');

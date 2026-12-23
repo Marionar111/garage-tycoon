@@ -129,8 +129,10 @@ function chooseHelp(yes){
  leaveVisitor();closePage();
  say(stranger,yes?words('Большое спасибо! В долгу не останусь.','Thanks! I’ll return the favor.'):words('Извини, уже ухожу.','Sorry, I’m leaving.'))
 }
+// Keep old day-based saves. Victor returns at 20:00 the evening before.
+const suitTime=()=> (secret.due-1)*1440-240;
 function receiveCase(){
- if(secret.state!=='helped'||dayNumber()<secret.due||stranger.mode!=='approach')return;
+ if(secret.state!=='helped'||s.clock<suitTime()||stranger.mode!=='approach')return;
  if(!freeSlots())return toast(words('Освободи одно место для ключа','Make space for the key'));
  secret.state='key';s.cash+=25000;district.bonus+=25000;record('Чемодан Виктора',25000);
  stranger.case.visible=false;leaveVisitor();sync();
@@ -139,7 +141,7 @@ function receiveCase(){
 }
 function openSafe(){
  if(secret.state!=='key'||!safe.visible)return;
- keyEquipped=false;secret.state='opened';secret.removing=true;district.theme='mega';
+ keyEquipped=false;secret.state='opened';secret.removing=true;mount27(0,'mega');secret.pendingLoot=true;
  s.cash+=5000;district.bonus+=5000;record('Тайник',5000);sync();
  openPage('loot');
  s.notes.length=Math.min(5,s.notes.length);s.notes.unshift(words('+5 000 ₽ · Супер Мега установлена · +1 500 ₽ за авто','+₽5,000 · Super Mega installed · +₽1,500 per car'));save()
@@ -167,7 +169,7 @@ function secretTick(dt,t){
  const g=stranger,p=g.hero.position;
  if(!g.hero.visible){
   if(s.stage>=2&&dayNumber()>=2&&secret.state==='waiting')setVisitor(false);
-  else if(secret.state==='helped'&&dayNumber()>=secret.due)setVisitor(true);
+  else if(secret.state==='helped'&&s.clock>=suitTime())setVisitor(true);
   return
  }
  if(g.mode==='leaving'){
@@ -196,10 +198,11 @@ function startTalk(preview){
  talkPreview=preview;talkStep=preview?1:0;openPage('stranger')
 }
 function endTalk(){
- if(talkPreview){talkPreview=false;openPage('settings')}else closePage()
+ if(page==='loot'){delete secret.pendingLoot;save()}
+ if(talkPreview){talkPreview=false;openPage('admin')}else closePage()
 }
 function advanceTalk(){
- if(page==='loot')return closePage();
+ if(page==='loot')return endTalk();
  if(!talkStep){talkStep=1;openPage('stranger')}
 }
 function answerTalk(yes){
@@ -207,29 +210,49 @@ function answerTalk(yes){
  chooseHelp(yes)
 }
 function strangerDialog(){
- const demo=talkPreview?'<nav>'+dialogStyles().map((name,i)=>btn(name,()=>{s.dialogStyle=i;save();openPage('stranger')},i===(s.dialogStyle||0)?'active':'')).join('')+'</nav>':'';
+ const demo=talkPreview?'<nav>'+dialogStyles().map((name,i)=>btn(name,()=>{s.adminStyle=s.dialogStyle=i;save();openPage('stranger')},i===(s.dialogStyle||0)?'active':'')).join('')+'</nav>':'';
  const line=talkStep?words('До знакомых бы добраться. Выручишь на дорогу? Полторы тысячи нужно.','I could stay with friends. Can you spare ₽1,500 for the trip?'):
  words('Слушай, меня Витя зовут. Жена из дома выгнала, всё забрала до гроша…','Hey, I’m Victor. My wife kicked me out. I haven’t got a penny left…');
  const actions=talkStep?btn('1　'+(!talkPreview&&s.cash<1500?words('Не хватает денег','Not enough money'):words('Дать 1 500 ₽','Give ₽1,500')),()=>answerTalk(true),'active')+btn('2　'+words('Послать куда подальше','Tell him to get lost'),()=>answerTalk(false),''):
  btn(words('Дальше　›','Next　›'),advanceTalk,'active');
- return demo+'<article><strong>'+words('Виктор','Victor')+'</strong><p>'+line+'</p><footer>'+actions+btn(talkPreview?words('В настройки','Settings'):words('Уйти','Leave'),endTalk,'exit')+'</footer></article>'
+ return demo+'<article><strong>'+words('Виктор','Victor')+'</strong><p>'+line+'</p><footer>'+actions+btn(talkPreview?words('В админку','Admin'):words('Уйти','Leave'),endTalk,'exit')+'</footer></article>'
 }
 function lootPanel(){
- return '<article><strong>'+words('Тайник открыт','Lockbox opened')+'</strong><p>+5 000 ₽　'+words('на счёте','credited')+'</p><div>'+words('Вывеска «Супер Мега» установлена. Теперь каждый заказ в детейлинге приносит ещё 1 500 ₽.','Super Mega sign installed. Earn an extra ₽1,500 per detailing job.')+'</div><footer>'+btn(words('Отлично　›','Nice　›'),advanceTalk,'active')+'</footer></article>'
+ return '<header><small>'+words('ТАЙНИК　/　01','LOCKBOX　/　01')+'</small><h2>'+words('Награда получена','Rewards collected')+'</h2></header>'+
+ '<section><div class="cash27"><svg viewBox="0 0 96 60" fill="none" stroke="#90eed1" stroke-width="2"><path d="M5 17v38h75M10 12v38h76"/><rect x="15" y="5" width="76" height="40" rx="5" fill="#215748"/><circle cx="53" cy="25" r="15"/><path d="M22 25h8m46 0h8M49 35V15h6a6 6 0 010 12H45m0 4h12"/></svg><div><b>+5 000 ₽</b><span>'+words('Зачислено на счёт','Added to balance')+'</span></div></div>'+
+ giftSign(megaSign)+'<b>+1 500 ₽ '+words('за каждый заказ','per job')+'</b><span>'+words('Вывеска установлена в детейлинге. Перенести её можно в приложении «Склад» → «Вывески».','Installed at Detailing. Move it in Warehouse → Signs.')+'</span></section>'+
+ btn(words('Забрал','Done'),endTalk,'primary')
 }
 const heldKey=group(camera);
 heldKey.visible=false;
 {
- const brass=0xffbd47,glove=0x323041;
- const ring=group(heldKey,-.042,.05,0);
+ const brass=0xffbd47;
+ const ring=group(heldKey,-.041,.066,0);
  obj(ring,brass,0,0,0,1,1,1,new T.TorusGeometry(.031,.007,8,28));
  obj(ring,brass,0,.089,0,.017,.127,.013);
  obj(ring,0xffeb9c,-.005,.087,.007,.004,.119,.002);
  for(const [y,w] of [[.113,.023],[.13,.013],[.146,.027]])obj(ring,brass,w/2,y,0,w,.011,.012);
- soft(heldKey,0x243450,.062,-.115,.044,.075,.137,.079).rotation.z=.39;
- soft(heldKey,glove,.014,-.018,0,.07,.085,.044);
- for(let i=0;i<4;i++)soft(heldKey,glove,-.026+i*.004,.032-i*.026,-.012,.052-i*.005,.017,.025).rotation.z=-.12;
- soft(heldKey,0x514956,-.021,.009,.026,.05,.024,.021).rotation.z=-.46;
+ // A padded winter glove pinches the bow of the key between thumb and index finger.
+ const cuff=group(heldKey,.07,-.126,.04);
+ cuff.rotation.z=.53;
+ for(const [y,r,h,color] of [[-.084,.081,.205,0x304660],[.023,.074,.044,0x142334],[.05,.069,.018,0xa66837]]){
+  const band=cyl(cuff,color,0,y,0,r,h);band.scale.z*=.83
+ }
+ const leather=0xa86536,hide=0xd39452;
+ soft(heldKey,leather,.021,-.021,0,.063,.078,.04);
+ soft(heldKey,0x75412b,.046,-.032,.012,.046,.066,.032).rotation.z=.22;
+ for(let i=0;i<4;i++){
+  const joint=group(heldKey,.016+i*.003,.043-i*.029,-.009);
+  joint.rotation.z=.1+i*.13;
+  soft(joint,leather,-.019,0,-.013,.044-i*.003,.017,.019);
+  soft(joint,hide,-.053+i*.006,-.003,-.002,.021,.016,.02);
+  if(i)soft(joint,0x864525,-.038+i*.005,-.01,.013,.024,.014,.017)
+ }
+ const thumb=group(heldKey,.016,-.016,.031);thumb.rotation.z=.95;
+ soft(thumb,leather,0,.018,0,.025,.048,.021);
+ soft(thumb,hide,.008,.057,0,.021,.035,.02).rotation.z=-.37;
+ soft(thumb,0xe5ad72,.01,.067,.016,.013,.017,.004).rotation.z=-.32;
+ mergeFixed(heldKey,[],true);
  heldKey.traverse(o=>o.castShadow=false)
 }
 function sceneEffects25(now){

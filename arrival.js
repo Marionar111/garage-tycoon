@@ -1,6 +1,9 @@
 'use strict';
 // Only new rentals lock the doors. Older saves keep their current progress.
-s.dialogStyle??=2;
+nearWalk27.material=paving27(6)||nearWalk27.material;
+farWalk27.material=paving27(3.54)||farWalk27.material;
+streetDetails27();
+s.dialogStyle=testBank?(s.adminStyle??0):0;
 let sequence=null;
 const fade26=$('fade26');
 const ease26=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
@@ -42,7 +45,7 @@ function syncGates(){
   shell.visible=!ownsFront(i*2)||s.lockedUnit===i+1;ad.visible=!ownsFront(i*2);
   if(i<3){
    rooms[i].door.visible=false;
-   rooms[i].nameplate.visible=!shell.visible&&(i!==0||!customFace.plane.visible);
+   rooms[i].nameplate.visible=!shell.visible&&(!faces27[i].plane.visible);
    if(s.sweep?.room===i)rooms[i].inside.visible=false
   }else clubGate.visible=false
  })
@@ -93,7 +96,7 @@ function cleanupAction(x,z){
  if(room!==0&&(dx>3.9||z>4.9))return;
  const p=nearestJunk();if(!p)return [cleanupText()];
  const d=Math.hypot(p.x-x,p.z-z);
- return d<2.4&&z<2.94&&dx<3.52?[p.name+' · '+cleanupText(),words('Собрать мусор','Collect trash'),()=>collect26(p)]:[cleanupText()+' · '+Math.ceil(d)+' м']
+ return d<2.4&&z<2.94&&dx<3.52?[p.name+' · '+cleanupText(),words('Собрать мусор','Collect trash'),collectNearest27]:[cleanupText()+' · '+Math.ceil(d)+' м']
 }
 function cleanPanel(){
  const room=finished26;
@@ -213,6 +216,7 @@ function carryTools(){
  toolPose();sack.position.y+=Math.sin(walking)*.012;
  pointPicker(picker.position.x*.67,-.108,-1.07,1)
 }
+function collectNearest27(){const p=nearestJunk();if(p)collect26(p)}
 function collect26(item){
  if(!item.a.visible||sequence)return;
  keyEquipped=false;heldKey.visible=false;

@@ -450,3 +450,91 @@ function moodTick(){
  skyUniforms.daylight.value=light;skyUniforms.haze.value=snowfall;
  nightPool.opacity=.08+.49*(1-light);
 }
+
+// Surface wear is drawn once. Both sidewalks use the same paving pattern.
+function paving27(slab){
+ const cv=document.createElement('canvas');cv.width=cv.height=512;
+ const c=cv.getContext('2d');if(!c.createImageData)return;
+ c.fillStyle='#777b80';c.fillRect(0,0,512,512);
+ for(let j=0;j<4;j++)for(let i=0;i<4;i++){
+  const n=155+Math.floor(Math.random()*11);
+  c.fillStyle='rgb('+n+','+(n+5)+','+(n+12)+')';c.fillRect(i*128+1,j*128+1,126,126);
+  c.fillStyle='#f6ffff55';c.fillRect(i*128+1,j*128+1,126,1)
+ }
+ for(let n=0;n<34000;n++){
+  c.fillStyle=n%2?'#ffffff23':'#1f263524';
+  c.fillRect(Math.random()*512,Math.random()*512,Math.random()*3,1+Math.random())
+ }
+ for(let k=0;k<8;k++){
+  c.beginPath();let x=Math.random()*512,y=128*(1+k%3);
+  c.moveTo(x,y);
+  for(let n=0;n<7;n++)c.lineTo(x+=Math.random()*13-5,y+=Math.random()*9);
+  c.strokeStyle='#31374266';c.stroke()
+ }
+ const map=new T.CanvasTexture(cv);map.wrapS=map.wrapT=T.RepeatWrapping;
+ map.repeat.set(25,slab===6?1.5:.885);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;
+ return new T.MeshStandardMaterial({map,roughness:.89})
+}
+function streetDetails27(){
+ const props=group(scene),snow=0xe6f0fb;
+ // Metal vents, fuse boxes, drainpipes and icicles on the service side.
+ for(let i=0;i<4;i++){
+  const x=i===3?26.25:i*8,h=i===3?5.12:4.62,a=i===3?5.55:3.71;
+  const z=i===3?2.45:2.55;
+  cyl(props,0x697683,x-a,h/2,z,.074,h);
+  for(const y of [.42,1.81,3.54])cyl(props,0x344354,x-a,y,z,.091,.072);
+  const px=i?x+a-.24:-3.24;
+  obj(props,0x394751,px,1.81,z,.54,.75,.19);
+  obj(props,0x949997,px,1.81,z+.101,.46,.66,.022);
+  for(let j=0;j<4;j++)obj(props,0x343e45,px,1.98+.03*j,z+.12,.29,.012,.02);
+  obj(props,gold,px,1.8,z+.12,.18,.15,.02);
+  obj(props,dark,px,1.8,z+.133,.032,.119,.01).rotation.z=-.42;
+  obj(props,snow,px,2.2,z,.58,.055,.23);
+  for(const j of [-1,1])cyl(props,0x48484b,px+j*.1,.85,z,.022,1.28);
+  const vent=x-2.27;
+  cyl(props,metal,vent,h+.36,.26,.17,1.13);
+  cyl(props,dark,vent,h+.86,.26,.21,.073);
+  obj(props,snow,vent,h+1,.26,.31,.19,.31,pineCone);
+  for(let n=0;n<22;n++){
+   const u=n/22,b=2*a+.41;
+   if(Math.abs(u-.5)<.32)continue;
+   const len=.09+.26*Math.cos(n*4+i)**4;
+   obj(props,0xcddeee,x+b*(u-.5),h-.05-len/2,2.3,.04,len,.04,pineCone).rotation.z=Math.PI
+  }
+  for(const j of [-1,1])soft(props,snow,x+j*(a-.35),.026,2.33,.53,.146,.41)
+ }
+ // Branches against the skyline, with snow on the windward side.
+ for(const [x,z,height] of [[-11,14.86,5.6],[-3.4,15.2,6.6],[8.46,15.27,5],[19.1,14.84,6.8],[29,14.84,5.3],[-7,-6.8,7.8],[5,-7.2,8.1],[17,-7,7.4]]){
+  const tree=group(props,x,0,z);tree.scale.setScalar(height/6);
+  cyl(tree,0xb7af9f,0,2.45,0,.111,4.9);
+  for(let n=0;n<14;n++){
+   const limb=group(tree,0,1.74+.215*n,0);
+   limb.rotation.y=n*2.39;limb.rotation.z=.92-.027*n;
+   const length=2.14-n*.057;
+   obj(limb,0x594e48,0,length/2,0,.066,length,.062);
+   obj(limb,snow,-.043,length/2,0,.027,length*.82,.065);
+   for(const j of [-1,1]){
+    const twig=group(limb,0,length*.75,0);twig.rotation.z=j*.57;
+    obj(twig,0x403832,0,.39,0,.032,.81,.032)
+   }
+   cyl(tree,0x554843,0,.2+n*.28,0,.115,.042)
+  }
+  soft(tree,snow,0,.06,0,.81,.22,.59)
+ }
+ // Utility lines sag between poles above the roofs, away from pedestrian paths.
+ for(const x of [-14,3,20,37]){
+  cyl(props,0x605551,x,3.37,14.77,.093,6.74);
+  obj(props,metal,x,6.42,14.77,.11,.11,1.54);
+  for(const j of [-1,1]){
+   const z=14.77+j*.62;
+   cyl(props,0xb8cdda,x,6.54,z,.065,.25);
+   if(x===37)continue;
+   for(let k=0;k<12;k++){
+    const y=n=>6.61-(.64+.1*j)*Math.sin(n*Math.PI/12),dy=y(k+1)-y(k);
+    obj(props,0x242738,x+(k+.5)*17/12,(y(k)+y(k+1))/2,z,Math.hypot(17/12,dy)+.01,.026,.026).rotation.z=Math.atan2(dy,17/12)
+   }
+  }
+ }
+ mergeFixed(props,[],true);
+ props.traverse(mesh=>mesh.castShadow=false)
+}

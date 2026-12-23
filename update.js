@@ -1,5 +1,5 @@
 'use strict';
-const version='26.0';
+const version='27.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Первый рейс на автобусе №12 и маршрут до своего гаража.','Arrive on bus 12 and follow the route to your first garage.'),
- words('Открой ворота, собери хлам захватом и отнеси пакет в баки за углом бокса №1.','Open the doors, bag the junk and take it to the bins beside unit 1.'),
- words('Обновлённое оформление «Ретро».','Refreshed Retro dialogue style.')
+ words('Вывески для всех боксов и отдельное окно награды за тайник.','Signs for all garages and a dedicated lockbox reward screen.'),
+ words('Собирай мусор левой кнопкой мыши. На улице больше деталей и разных машин.','Collect litter with a left click. Enjoy more street details and traffic variety.'),
+ words('С третьей просрочки начисляется пеня 5% в день. Пятая грозит потерей гаража. Проверь автооплату в «Налоге».','A 5% daily fee starts on the third late day. You can lose a garage on the fifth. Check autopay in Tax.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -44,7 +44,7 @@ function messenger(){
  return '<section class="inbox21"><h2>'+words('Чаты','Chats')+'</h2>'+
  '<nav>'+btn(words('Все','All'),()=>filterChats(false),'all21').replace('<button','<button aria-pressed="true"')+
  btn(words('Непрочитанные','Unread'),()=>filterChats(true),'new21').replace('<button','<button aria-pressed="false"')+'</nav><p hidden>'+words('Нет непрочитанных сообщений','No unread messages')+'</p>'+
- mishaRow()+go(friendAvatar()+'<span><strong>'+friendName()+'</strong><time>'+time+'</time><span>'+last+'</span>'+(unread?'<b>1</b>':'')+'</span>','sanya','contact21'+(unread?' unread':''))+'</section>'
+ taxRow27()+mishaRow()+go(friendAvatar()+'<span><strong>'+friendName()+'</strong><time>'+time+'</time><span>'+last+'</span>'+(unread?'<b>1</b>':'')+'</span>','sanya','contact21'+(unread?' unread':''))+'</section>'
 }
 function friendThread(){
  const a=s.foamOffer;

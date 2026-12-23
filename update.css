@@ -177,3 +177,17 @@
 #sheet.scene25.style2 button.active{box-shadow:0 3px #bc7847}
 #sheet.scene25.style2 button:active{transform:translateY(2px);box-shadow:none}
 @media(max-width:540px){#sheet.scene25.style2 footer button{width:100%;margin:0}}
+
+#veil:has(.reward27){place-items:center;background:#0408109c;backdrop-filter:blur(4px)}
+#veil:has(.reward27)~#notice{visibility:hidden}
+#sheet.reward27:not(.phone){box-sizing:border-box;width:min(410px,94vw);max-height:92dvh;overflow:auto;background:radial-gradient(ellipse at 50% 0,#383144,transparent 58%),#121a27;color:#fff4df;box-shadow:0 22px 80px #08080cb3;border:1px solid #f6d69d42;border-radius:20px;padding:24px;text-align:center;animation:line25 .28s ease-out}
+.reward27 header small{font-weight:750;color:#ffd691;letter-spacing:.22em}
+#sheet.reward27 h2{color:#fffbef;margin:6px auto 16px;font-size:clamp(20px,5vw,26px)}
+.reward27 .cash27{display:flex;align-items:center;text-align:left;gap:18px;border-block:1px solid #ffffff20;padding:14px 0;margin-bottom:20px}
+.cash27 svg{width:26%}
+.reward27 section b{font-size:19px;color:#ffdc95}
+.reward27 .cash27 b{color:#9eefd2;font-size:26px}
+.reward27 section>span,.cash27 span{display:block;color:#cad2df;line-height:1.45;font-size:14px;margin-top:3px}
+.reward27 .miniSign{margin:0 auto 15px;max-width:254px;font-size:18px;box-shadow:inset 0 0 0 2px,0 1px 22px #fcbd4624}
+#sheet.reward27 button.primary{width:100%;margin:18px 0 0;background:#ffce85;color:#251a18}
+@media(max-height:500px){#sheet.reward27:not(.phone){padding:12px 20px}.reward27 .cash27{padding:5px;margin:6px 0}.cash27 svg{width:15%}#sheet.reward27 h2,.reward27 .miniSign{margin:4px auto}}

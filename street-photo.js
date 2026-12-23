@@ -156,21 +156,39 @@ for(const j of [-1,1]){
  tube.material=signMat;tube.castShadow=false
 }
 signLights.visible=customFace.plane.visible=false;
-let lastSign;
-function signLabel(card){
- return card.id==='mega'?words('СУПЕР МЕГА','SUPER MEGA'):district.sign||tr(card.theme).toUpperCase()
+const faces27=[customFace, ...[1,2].map(i=>photoPlane(rooms[i].roof,0,4.61,2.202,5.48,.88,1024)),photoPlane(scene,26.25,4.34,2.29,5.52,.89,1024)];
+district.mounts??=['','','',''];
+district.labels??=['','','',''];
+let signRoom=0;
+const theme27=i=>i?district.mounts[i]:district.theme;
+const title27=i=>i?district.labels[i]:district.sign;
+function mount27(room,id){
+ if(id==='mega'){
+  if(district.theme==='mega')district.theme='';
+  district.mounts=district.mounts.map(x=>x==='mega'?'':x)
+ }
+ if(!room)district.theme=id;else district.mounts[room]=id
+}
+function signBonus27(room){return theme27(room)==='mega'&&storyDone(megaSign)?1500:0}
+
+function signLabel(card,i){
+ return card.id==='mega'?words('СУПЕР МЕГА','SUPER MEGA'):title27(i)||tr(card.theme).toUpperCase()
 }
 function repaintName(){
- const card=storyById(district.theme);
- const enabled=!!card&&storyDone(card)&&s.stage>=4;
- const stamp=enabled?[card.id,district.sign,s.lang].join(':'):'';
- if(stamp===lastSign)return;
- lastSign=stamp;
- rooms[0].nameplate.visible=!enabled;megaFrame.visible=enabled&&card.id==='mega';
- signLights.visible=customFace.plane.visible=enabled;
- if(!enabled)return;
- const {ctx:c,map}=customFace;
- signMat.color.set(card.color);
+ megaFrame.visible=false;
+ faces27.forEach((face,i)=>{
+  const card=storyById(theme27(i)),enabled=!!card&&storyDone(card)&&[s.stage>=4,s.stage>=5,s.stage>=8,club.open][i]&&s.sweep?.room!==i;
+  face.plane.visible=enabled;
+  if(!i){signLights.visible=enabled;if(enabled)signMat.color.set(card.color)}
+  if(!enabled)return;
+  if(card.id==='mega'){
+   if(megaFrame.parent!==scene)scene.add(megaFrame);
+   megaFrame.visible=true;megaFrame.position.set(fronts[i],i===3?4.34:4.61,i===3?2.275:2.184)
+  }
+  const stamp=[card.id,title27(i),s.lang].join(':');
+  if(face.stamp===stamp)return;
+  face.stamp=stamp;
+  const {ctx:c,map}=face;
  c.fillStyle=card.base;c.fillRect(0,0,1024,165);
  c.strokeStyle=card.color;c.lineWidth=7;c.lineJoin=c.lineCap='round';
  c.shadowColor=card.color;c.shadowBlur=15;
@@ -179,9 +197,10 @@ function repaintName(){
   c.save();c.translate(43,27);c.scale(2.33,2.33);c.lineWidth=3.4;c.stroke(new Path2D(emblems[card.id]));c.restore()
  }
  c.font='900 84px Arial';c.fillStyle=card.color;c.textAlign='center';c.textBaseline='middle';
- c.fillText(signLabel(card),520,87,677);
- c.shadowBlur=0;c.font='900 60px Arial';c.fillText('01',935,86);
+ c.fillText(signLabel(card,i),520,87,677);
+ c.shadowBlur=0;c.font='900 60px Arial';c.fillText('0'+(i+1),935,86);
  map.needsUpdate=true
+ })
 }
 function syncDistrictArt(){repaintName();refreshPhotoBoard()}
 function nightSign(now){
@@ -195,8 +214,11 @@ const reduceYardMotion=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function applyName(id){
  const card=storyById(id);
  if(id&&(!card||!storyDone(card)))return;
- district.theme=id;
+ mount27(signRoom,id);
  const name=$('signInput')?.value;
- if(typeof name==='string')district.sign=Array.from(name.trim()).slice(0,15).join('');
+ if(typeof name==='string'){
+  const value=Array.from(name.trim()).slice(0,15).join('');
+  if(signRoom)district.labels[signRoom]=value;else district.sign=value
+ }
  sync();showStore('signs');toast('Вывеска обновлена')
 }

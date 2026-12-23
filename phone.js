@@ -106,7 +106,7 @@ function rent(){
 function chooseFirstJob(quick){
  if(s.failed||s.stage!==4||s.orders||ticket||!s.firstOffer)return;
  s.firstLamps=quick;s.firstOffer=false;
- s.x=0;s.z=4.7;s.yaw=0;s.pitch=quick?-.26:-.12;
+ s.x=2;s.z=4.7;s.yaw=.35;s.pitch=quick?-.26:-.12;
  closePage();arrive(0)
 }
 let sortMode=0,shopRoom=0;
@@ -136,7 +136,7 @@ if(testBank)apps.splice(1,0,['admin','Админ']);
 const duoIcon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 let showAllNotes=false;
 function home(){
- const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='chat'&&(unreadFoam()||s.misha&&!s.misha.read))||(a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
+ const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='chat'&&(unreadFoam()||s.taxUnread||s.misha&&!s.misha.read))||(a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
  const dock=['ads','store','bank','settings'];
  const notes=s.notes.slice(0,showAllNotes?6:1).map(m=>'<p>'+escapeHTML(m)+'</p>').join('');
  return '<div class="homescreen"><div class="widgets">'+
@@ -169,7 +169,6 @@ function settings(){
  '<h3>Графика</h3>'+options(['Низкая','Средняя','Высокая'],['low','medium','high'],s.quality,q=>{s.quality=q;applyQuality()})+
  '<h3>'+words('Тени автомобилей','Vehicle shadows')+'</h3>'+options(['Выкл.','Вкл.'],[true,false],!!s.noCarShadow,v=>{s.noCarShadow=v;carShades.forEach(m=>m.visible=!v)})+
  '<h3>'+words('Открытие телефона','Phone animation')+'</h3>'+options([words('Плавное','Smooth'),words('Без анимации','Instant')],[false,true],!!s.lightPhone,v=>s.lightPhone=v)+
- '<h3>'+words('Диалоги','Dialogue')+'</h3>'+options(dialogStyles(),[0,1,2],s.dialogStyle||0,v=>s.dialogStyle=v)+btn(words('Посмотреть пример','Preview'),()=>startTalk(true))+
  '<h3>Музыка</h3>'+options(['Выкл.','15%','35%','65%'],[0,15,35,65],s.music,setVolume)+
  '<p>Горячая клавиша · M</p></article>'+go('Как играть','guide')+btn('Начать заново',reset,'duo-reset')
 }
@@ -219,7 +218,7 @@ function store(){
 }
 let storeTab='open';
 function showStore(tab){storeTab=tab;openPage('store');const pane=sheet.querySelector('.duo-content');if(pane)pane.scrollTop=0}
-function payTax(){if(!s.tax||s.cash<s.tax)return toast('Недостаточно денег');s.stats.taxes+=s.tax;record('Налог',-s.tax);s.cash-=s.tax;s.paid+=s.tax;s.tax=0;note('Налог оплачен');sync()}
+function payTax(){if(!s.tax||s.cash<s.tax)return toast('Недостаточно денег');s.stats.taxes+=s.tax;record('Налог',-s.tax);s.cash-=s.tax;s.paid+=s.tax;s.tax=0;resetArrears27();note('Налог оплачен');sync()}
 function recruitment(){
  if(s.stage<4)return '<div class="duo-person"><h3>Команда гаража</h3><p>Сначала открой детейлинг.</p></div>';
  const card=(n,job,detail,action)=>'<article class="duo-person"><span class="duo-avatar">'+n+'</span><h3>'+job+'</h3><p>'+detail+'</p>'+action+'</article>';
@@ -249,6 +248,7 @@ function appBody(id){
  switch(id){
  case 'home':return home();
  case 'admin':return testBank?adminPanel():home();
+ case 'revenue':return taxThread27();
  case 'misha':return mishaThread();
  case 'club':return clubPanel();
  case 'camera':return album19();
@@ -289,7 +289,7 @@ function openPage(id){
  sheet.scrollTop=0;
  const content=sheet.querySelector('.duo-content');
  if(content&&scroll)content.scrollTop=scroll;
- if(id==='sanya'){
+ if(id==='sanya'||id==='revenue'){
   const messages=sheet.querySelector('.messages21');
   if(messages)messages.scrollTop=messages.scrollHeight
  }
@@ -297,8 +297,9 @@ function openPage(id){
 function drawPage(id){
  $('veil').classList.toggle('search26',s.stage===1);
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
- if(id==='stranger'||id==='loot'){
-  sheet.className='scene25 style'+(s.dialogStyle||0);sheet.innerHTML=id==='loot'?lootPanel():strangerDialog();
+ if(id==='loot'){sheet.className='reward27';sheet.innerHTML=lootPanel();needsFrame=true;return}
+ if(id==='stranger'){
+  sheet.className='scene25 style'+(s.dialogStyle||0);sheet.innerHTML=strangerDialog();
   needsFrame=true;return
  }
  if(['victory','failed','clean','ready'].includes(id))sheet.className='release19';
@@ -306,6 +307,7 @@ function drawPage(id){
  if(id==='release'){sheet.className='release19';sheet.innerHTML=releasePanel();return}
  if(id==='victory'){sheet.innerHTML=winScreen();return}
  if(id==='failed'){
+  if(s.taxLoss){sheet.innerHTML='<small>'+words('Налоговая','Tax office')+'</small><h2>'+words('Банкротство','Bankruptcy')+'</h2><p>'+words('После пяти пропусков оплаты изъят последний гараж.','Five missed payments cost you your last garage.')+'</p>'+btn(words('Начать заново','Restart'),reset,'primary');return}
   sheet.innerHTML='<small>BOLT BANK</small><h2>Банкротство</h2><p>Срок кредита истёк. На счёте '+rub(s.cash)+' · долг '+rub(s.loan.left)+'</p><p>Выполнено заказов · '+s.jobs+'</p>'+btn('Начать заново',reset,'primary');return
  }
  if(id==='intro'){
@@ -352,7 +354,7 @@ function duoControl(label,d,handler,cls=''){
  return btn(duoIcon(d)+'<span class="duo-sr">'+label+'</span>',handler,'duo-nav '+cls).replace('<button','<button title="'+label+'"')
 }
 function renderPhone(id){
- const app=['misha','sanya'].includes(id)?'chat':typeof id==='number'?'ads':id==='offer'?'bank':id;
+ const app=['misha','sanya','revenue'].includes(id)?'chat':typeof id==='number'?'ads':id==='offer'?'bank':id;
  const title=id==='bank'&&testBank?words('Банк · Тест','Bank · Test'):typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
  const [kicker,sub]=duoMeta[app]||duoMeta.home;
  const split=app==='ads'&&s.stage===1;
@@ -397,6 +399,6 @@ function serviceUI(){
  return out+btn('Отойти',closePage)
 }
 document.documentElement.lang=s.lang;document.title=testBank?'Гаражи и бабки · Тест':'Гаражи и бабки';restoreJob();sync();checkVictory();
-const resumePage=s.failed?'failed':s.firstOffer&&s.stage===4&&!ticket&&!s.orders?'ready':s.stage===1?'ads':null;
-if(returningPlayer)openPage('release');else if(s.failed)openPage("failed");else if(s.firstOffer&&s.stage===4&&!ticket&&!s.orders)openPage('ready');else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
+const resumePage=s.failed?'failed':secret.pendingLoot?'loot':s.firstOffer&&s.stage===4&&!ticket&&!s.orders?'ready':s.stage===1?'ads':null;
+if(returningPlayer)openPage('release');else if(s.failed)openPage("failed");else if(secret.pendingLoot)openPage('loot');else if(s.firstOffer&&s.stage===4&&!ticket&&!s.orders)openPage('ready');else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
 
