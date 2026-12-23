@@ -101,7 +101,7 @@ function buy(label,cost,apply,app='store'){
 }
 function rent(){
  if(s.stage!==1||!s.chats.includes(3))return;
- spend('Аренда · Ржавый Болт',15000);s.stage=2;closePage();note('Дядя Миша · Метлу верни сторожу.')
+ spend('Аренда · Ржавый Болт',15000);s.stage=2;startRide()
 }
 function chooseFirstJob(quick){
  if(s.failed||s.stage!==4||s.orders||ticket||!s.firstOffer)return;
@@ -197,7 +197,7 @@ function rentals(){
  return '<p>ГСК «Ржавый Болт» · разовый платёж. На фото пример обстановки.</p>'+out+clubListing()+'</div>'
 }
 function store(){
- if(s.stage===2)return '<p>Сначала убери весь хлам в гараже.</p>';
+ if(s.stage===2)return '<p>'+cleanupText()+'</p>';
  let v=steps[s.stage],out='';
  if(s.sweep?.room===1){v=null;out='<p>'+cleanupText()+'</p>'}
  else if(s.emptyGym)out=s.sweep?'<p>'+cleanupText()+'</p>':btn('Установить 7 батутов<small>Включено в аренду</small>',installGym,'primary');
@@ -295,12 +295,14 @@ function openPage(id){
  }
 }
 function drawPage(id){
+ $('veil').classList.toggle('search26',s.stage===1);
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
  if(id==='stranger'||id==='loot'){
   sheet.className='scene25 style'+(s.dialogStyle||0);sheet.innerHTML=id==='loot'?lootPanel():strangerDialog();
   needsFrame=true;return
  }
  if(['victory','failed','clean','ready'].includes(id))sheet.className='release19';
+ if(id==='clean'){sheet.className='scene25 style'+s.dialogStyle;sheet.innerHTML=cleanPanel();return}
  if(id==='release'){sheet.className='release19';sheet.innerHTML=releasePanel();return}
  if(id==='victory'){sheet.innerHTML=winScreen();return}
  if(id==='failed'){
@@ -311,8 +313,8 @@ function drawPage(id){
  sheet.querySelector('form').onsubmit=e=>{e.preventDefault();s.name=$('name').value.trim()||'Игрок';s.stage=1;s.seenUpdate=version;save();openPage('ads')};return
  }
  if(id==='ready'&&s.firstOffer){$('notice').hidden=true;sheet.className='firstJob';sheet.innerHTML=firstJobPanel();return}
- if(id==='clean'||id==='ready'){
- sheet.innerHTML=id==='clean'?'<small>УБОРКА · 5 ИЗ 5</small><h2>Открыть детейлинг?</h2><p>Осталось купить оборудование через приложение «Склад».</p>'+go('Открыть Склад · 22 000 ₽','store','primary'):'<h2>Детейлинг открыт!</h2><p>Прими клиента у ворот. На телефоне проводи пальцем по машине. Обойди кузов, нанеси пену и смой её водой. Крыша видна сбоку. На компьютере используй E и левую кнопку мыши. Esc вернёт курсор.</p>'+btn('В гараж',closePage,'primary');return
+ if(id==='ready'){
+ sheet.innerHTML='<h2>Детейлинг открыт!</h2><p>Прими клиента у ворот. На телефоне проводи пальцем по машине. Обойди кузов, нанеси пену и смой её водой. Крыша видна сбоку. На компьютере используй E и левую кнопку мыши. Esc вернёт курсор.</p>'+btn('В гараж',closePage,'primary');return
  }
  if(id==='nail'){enterDesk();return}
  if(id==='mix'){sheet.innerHTML=serviceUI();return}

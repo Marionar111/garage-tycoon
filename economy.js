@@ -62,7 +62,7 @@ function loanPanel(n=0){
 let loanOffer=0;
 function goalText(){
  if(s.duel)return scoreLine()+' · ← Баскетбол';
- if(s.sweep||s.emptyGym||s.drifts.length)return cleanupText();
+ if(s.stage===2||s.sweep||s.emptyGym||s.drifts.length)return cleanupText();
  const priority=yardGoal();if(priority)return priority;
  const msg=shippingGoal();if(msg)return msg;
  if(s.stage===4&&!s.jobs&&s.pending)return 'Бокс №1 · '+phaseNames[phase];
@@ -76,7 +76,7 @@ function goalText(){
 function guide(){
  const pages=[
  'Напиши владельцу в Объявах. На первый взнос и оборудование понадобится 37 000 ₽. Ищи бокс до 20 тысяч.',
- 'Войди в первый бокс. Подойди к каждой жёлтой метке и нажми E или кнопку действия.',
+ words('От остановки иди по мини-карте. Нажми E или кнопку действия, чтобы открыть ворота, собрать мусор и выбросить пакет в баки слева от бокса №1.','Follow the map from the bus stop. Press E or tap the action button to open the doors, bag each item and throw the bag in the bins left of unit 1.'),
  'Купи оборудование на Складе. Принимай машины у ворот первого бокса.',
  'Держи ЛКМ на пятнах или веди пальцем по машине. Обойди кузов. Крыша видна сбоку. На полную мойку нужно 2,4 л пены.',
  'После первого заказа загляни в Чаты. Вывески теперь на Складе. Инвентарь открывается клавишей I или кнопкой с коробкой.',

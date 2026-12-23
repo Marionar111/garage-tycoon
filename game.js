@@ -309,8 +309,8 @@ function sync(){
  nails.visible=s.stage>=6;lounge.visible=s.stage>=7;sofa.visible=s.sofa;neon.visible=s.neon;
  if(barOpen)renderBar();
  syncYardWork();syncCourtyard();syncClub();syncExtras();syncScreens();trophy.visible=s.jobs>=60;syncFurniture();
- applyDecor();
- trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.clean.includes(i));
+ applyDecor();syncGates();
+ trash.forEach(({a},i)=>a.visible=s.stage===2&&!s.lockedUnit&&!s.clean.includes(i));
  hudStatus();
  $('hud').classList.toggle('hasParcel',!!atCounter());
  $('phoneBtn').innerHTML='<kbd>T</kbd><span>'+tr('Достать телефон')+(s.tax?' •':'')+'</span>';
@@ -409,17 +409,12 @@ function tickGuests(dt,t){
 }
 function context(){
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
- const extra=photoPrompt()||secretAction(x,z)||yardWorkAction(x,z)||challengerAction()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
+ const extra=photoPrompt()||cleanupAction(x,z)||secretAction(x,z)||yardWorkAction(x,z)||challengerAction()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
  if(s.stage>=4&&x>12.3&&x<20&&z<6){
   if(s.stage<8)return ['Бокс №3 · Джампинг 40+','Объявы',()=>openPage('ads')];
   if(s.emptyGym)return [cleanupText()];return classPrompt();
  }
- if(s.stage===2){
- let item=trash.filter(t=>t.a.visible).sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];
- if(dist(item.x,item.z)<2.35)return [item.name,'Убрать',()=>{
- s.clean.push(trash.indexOf(item));if(s.clean.length===5){s.stage=3;openPage('clean')}sync()}];
- return ['Ближе всего · '+item.name+' · '+Math.ceil(dist(item.x,item.z))+' м']
- }
+ if(s.stage===2)return [cleanupText()];
  if(s.stage===3)return ['В гараже чисто','Открыть детейлинг',()=>openPage('store')];
  if(Math.abs(x)<3.65&&z<6.9){
  if(!ticket&&needsFoam()&&s.foam<2.4&&s.cash>=1500)return ['Для мойки нужно 2,4 л пены','Заказать на Складе',()=>openPage('store')];
@@ -450,6 +445,7 @@ function context(){
  return [x<8?'← Детейлинг　 •　Пикми-зал →':'← Пикми-зал　 •　Джампинг →','Телефон',()=>openPage('home')]
 }
 function valid(x,z){
+ if(s.lockedUnit&&z<2.48&&Math.abs(x-fronts[s.lockedUnit-1])<3.9)return false;
  if(lesson.mode==='live'&&onMat()&&!onMat(x,z))return false;
  if(z>14.45)return Math.abs(x)<2.57&&z<18.98;
  if(x< -15.75||x>31.5)return false;
@@ -481,9 +477,10 @@ function valid(x,z){
  return s.stage>=5&&Math.abs(x-8)<(z<1.46?3.5:2.87)&&z> -3.4
 }
 const play=()=>$('veil').hidden&&!s.failed;
-function interact(){if(play()&&!fly24){const fn=context()[2];if(fn!==chargeShot)fn?.()}}
+function interact(){if(!sequence&&play()&&!fly24){const fn=context()[2];if(fn!==chargeShot)fn?.()}}
 $('use').onclick=interact;$('phoneBtn').onclick=()=>openPage('home');
 onkeydown=e=>{
+ if(sequence)return;
  if(page==='release'){if(['Escape','Enter'].includes(e.code))dismissUpdate();return}
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
  if(play()&&photoMode&&['KeyT','Escape'].includes(e.code)){endPhotoMode(e.code==='KeyT');return}
@@ -524,7 +521,7 @@ function softMode(){
 function releaseMouse(){if(shot.mode==='aim')releaseShot(shot.input,true);touchInput.reset?.();softLook=false;canvas.style.cursor='';$('help').textContent=tr(keyHelp);drag=false;if(document.pointerLockElement)document.exitPointerLock()}
 document.addEventListener('pointerlockchange',()=>{drag=false;keys.clear();$('help').textContent=tr(document.pointerLockElement?mouseHelp:keyHelp)});
 canvas.onmousedown=e=>{
- if(!play()||e.button!==0||e.sourceCapabilities?.firesTouchEvents)return;
+ if(sequence||!play()||e.button!==0||e.sourceCapabilities?.firesTouchEvents)return;
  if(!softLook&&document.pointerLockElement!==canvas){
   if(!canvas.requestPointerLock)softMode();
   else canvas.requestPointerLock()?.catch(softMode);
@@ -545,7 +542,7 @@ function bindThrowButton(el){
 bindThrowButton($('use'));
 document.onpointerlockerror=softMode;
 document.onmousemove=e=>{
- if((!softLook&&document.pointerLockElement!==canvas)||!play())return;
+ if(sequence||(!softLook&&document.pointerLockElement!==canvas)||!play())return;
  const view=fly24||s;view.yaw-=e.movementX*.0026;view.pitch-=e.movementY*.0026
 };
 const down=k=>Number(keys.has(k));
@@ -562,6 +559,7 @@ function frame(now){
  let dt=Math.min(.09,(now-prev)/1000);prev=now;
  requestAnimationFrame(frame);
  if(document.hidden)return;
+ if(sequence){sequenceFrame(dt);return}
  if(fly24){flightFrame(dt);return}
  if(manicure.active){nailFrame(dt);return}
  if(!play()&&!needsFrame&&(!focusDuo.active||focusDuo.amount===1))return;
@@ -600,5 +598,5 @@ function frame(now){
  updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
- updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);renderer.render(scene,camera);finishExposure()
+ updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();renderer.render(scene,camera);finishExposure()
 }

@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','arrival.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Гаражи и бабки/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -45,6 +45,27 @@ assert.equal(run('s.chats.length'),0);
 run("openPage(3); handlers[handlers.length-2]()");
 assert.match(get('sheet').innerHTML,/Снять за 15 000/);
 run("rent()");assert.equal(run('s.stage'),2);assert.equal(run('s.cash'),35000);
+run(`
+function dumpTest(room){
+ if(!fullBag()||s.stage===3||!room&&store().includes('22 000'))throw Error('Early equipment');
+ s.x=-5.85;s.z=-3.48;interact();sequenceFrame(.7);sequenceFrame(.7);
+ if(page!=='clean'||s.sweep||fullBag())throw Error('Waste not delivered');
+ closePage()
+}
+function testCleanup(room){
+ s.x=fronts[room];s.z=3.7;closePage();
+ if(valid(s.x,1))throw Error('Unlocked before use');
+ interact();sequenceFrame(1.3);
+ if(s.lockedUnit||!valid(s.x,1))throw Error('Gate blocked');
+ for(const p of (room?piles:trash).filter(p=>p.a.visible)){
+  s.x=p.x;s.z=p.z+1;interact();sequenceFrame(.7);sequenceFrame(.6)
+ }
+ dumpTest(room)
+}
+sequenceFrame(8);if(s.x!==24||s.z<12)throw Error('Bus');
+testCleanup(0);
+if(s.stage!==3)throw Error('Warehouse locked')
+`);
 for(const id of ['stats','home','bank','guide','settings','store','hh','maps','shop','tax','ads']){
  run("s.stage=7;openPage("+JSON.stringify(id)+")");assert(get('sheet').innerHTML.length>100,id);
  assert.match(get('sheet').innerHTML,/Wi-Fi|Wi‑Fi|5G/);
@@ -208,9 +229,9 @@ function clubClick(label){
 }
 s.cash=700000;openPage('club');if(page!=='ads')throw Error('Locked');
 clubClick('Снять бокс №4');
-if(page!=='club'||s.cash!==545000||!valid(26,1)||valid(23,2.1))throw Error('Rent');
+if(page!=='club'||s.cash!==545000||valid(26,1)||valid(23,2.1))throw Error('Rent');
 if(s.sweep?.room!==3||sheet.innerHTML.includes('Компьютер №1'))throw Error('Dirty club');
-piles.filter(p=>p.a.visible).forEach(clearPile);openPage('club');
+testCleanup(3);openPage('club');
 clubClick('Компьютер №1');
 if(hasSeat(1)||club.vip||!hasSeat(0))throw Error('Early upgrade');
 closePage();s.x=26.25;s.z=1.1;
@@ -347,8 +368,8 @@ console.log('Staff dialogue, reception, silent payment, manual alerts and shared
 run(`
 {
  s.stage=5;club.open=false;beginCleanup(1);sync();
- if(!s.sweep||piles.filter(p=>p.a.visible).length!==4||store().includes(steps[5][0]))throw Error('Dirty salon');
- piles.filter(p=>p.a.visible).forEach(clearPile);
+ if(!s.sweep||piles.some(p=>p.a.visible)||store().includes(steps[5][0]))throw Error('Dirty salon');
+ testCleanup(1);
  if(!store().includes(steps[5][0]))throw Error('Salon still locked');
  s.drifts=[];s.blizzard=false;s.raining=true;weatherChange(0);if(!s.blizzard)throw Error('No storm');
  s.raining=false;weatherChange();
@@ -362,7 +383,7 @@ run(`
  if(s.drifts.length)throw Error('Snow left');
  s.stage=8;beginCleanup(2);sync();installGym();
  if(gym.visible||onMat(16,1))throw Error('Gym too early');
- piles.filter(p=>p.a.visible).forEach(clearPile);
+ testCleanup(2);
  if(gym.visible||!store().includes('Установить 7'))throw Error('Gym not empty');
  installGym();if(!gym.visible||!onMat(16,1))throw Error('Gym missing');
  s.x=-10;s.z=.86;s.cash=3000;district.round=null;audioCtx=null;

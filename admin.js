@@ -130,7 +130,7 @@ function startFlight(){
  fly24={x:s.x,y:camera.position.y||1.62,z:s.z,yaw:s.yaw,pitch:s.pitch,lift:0};
  closePage();focusDuo.amount=0;
  $('hud').classList.add('flying24');$('flight24').hidden=false;
- for(const mesh of [heldKey,tool,jet,pipe,puff,spade])mesh.visible=false
+ for(const mesh of [sack,picker,heldKey,tool,jet,pipe,puff,spade])mesh.visible=false
 }
 function endFlight(){
  if(!fly24)return;

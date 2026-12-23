@@ -164,3 +164,16 @@
 @keyframes line25{from{opacity:0;transform:translateY(8px)}}
 @media(max-height:500px){#sheet.scene25:not(.phone){padding-bottom:10px}.scene25 footer{margin-top:7px}#sheet.scene25 button{padding:8px 11px}}
 #veil:not([hidden]):has(.scene25) ~ #notice{visibility:hidden}
+
+#veil.search26:has(#sheet.duo){background:radial-gradient(ellipse at 42% 31%,#667aa1 0,#3f5178 42%,#252d50 100%);place-items:center;backdrop-filter:none;padding:0}
+#veil.search26 #sheet.duo{margin:auto;justify-self:center;left:auto;right:auto}
+#fade26{position:fixed;inset:0;z-index:2000;background:#101624;touch-action:none}
+#sheet.scene25.style2{--accent:#ffcb78;width:min(780px,100vw)}
+#sheet.scene25.style2 article{background:linear-gradient(112deg,#242641fa,#151728f7);border:1px solid #9897b470;box-shadow:inset 4px 0 var(--accent),0 14px 36px #06061666;padding:clamp(14px,2vw,24px);text-shadow:none;clip-path:polygon(0 0,calc(100% - 16px) 0,calc(100% - 16px) 8px,calc(100% - 8px) 8px,calc(100% - 8px) 16px,100% 16px,100% 100%,0 100%)}
+#sheet.scene25.style2 strong{font:800 14px monospace;letter-spacing:.14em}
+.style2 strong:before{width:7px;height:7px;margin:0 23px 2px 0;box-shadow:9px 0 0 #ffcb7877,18px 0 0 #ffcb7833}
+#sheet.scene25.style2 p{font:600 clamp(17px,2.1vw,22px)/1.4 system-ui;letter-spacing:-.02em;color:#fffbf3}
+#sheet.scene25.style2 button{font:650 14px system-ui;border-radius:6px;box-shadow:0 3px #090a19}
+#sheet.scene25.style2 button.active{box-shadow:0 3px #bc7847}
+#sheet.scene25.style2 button:active{transform:translateY(2px);box-shadow:none}
+@media(max-width:540px){#sheet.scene25.style2 footer button{width:100%;margin:0}}

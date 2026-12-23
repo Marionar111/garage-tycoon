@@ -63,6 +63,7 @@ $('bag23').onclick=()=>{$('bag23').blur();toggleBar()};
 // The court is west of the workshop. Local +X points right along its wall.
 const alley=group(scene,-4.01,0,-.8);
 alley.rotation.y=-Math.PI/2;
+const lids26=[];
 for(const x of [-3.65,-2.16]){
  const bin=group(alley,x,0,.54);
  obj(bin,0x245654,0,.64,0,1.31,1,.92);
@@ -71,11 +72,13 @@ for(const x of [-3.65,-2.16]){
   cyl(bin,0x202933,j*.49,.14,.29,.135,.093).rotation.x=Math.PI/2;
   obj(bin,0xe6a051,j*.51,1.03,.492,.18,.11,.016)
  }
- obj(bin,0x193937,0,1.16,0,1.41,.15,1.02);
- obj(bin,0xe2eff3,0,1.26,-.04,1.39,.075,.94);
- obj(bin,0xa9bbc0,0,1.13,.53,.42,.06,.09)
+ obj(bin,0x0d292a,0,1.145,0,1.22,.014,.86);
+ const lid=group(alley,x,1.16,.06);lids26.push(lid);
+ obj(lid,0x193937,0,0,.48,1.41,.15,1.02);
+ obj(lid,0xe2eff3,0,.1,.44,1.39,.075,.94);
+ obj(lid,0xa9bbc0,0,-.03,1.01,.42,.06,.09)
 }
-mergeFixed(alley,[],true);
+mergeFixed(alley,lids26,true);
 const safe=group(alley,0,1.38,.05),door23=group(safe,-.411,0,.17);
 obj(safe,0x273440,0,0,0,.94,.75,.29);
 obj(safe,0x111823,0,0,.15,.82,.63,.03);

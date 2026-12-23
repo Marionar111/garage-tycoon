@@ -76,28 +76,23 @@ function shovelTick(dt){
  }
 }
 function beginCleanup(room){
- s.sweep={room,left:[0,1,2,3]};
+ s.lockedUnit=room+1;s.sweep={room,left:[0,1,2,3]};
  if(room===2)s.emptyGym=true;
- note('Бокс №'+(room+1)+' · убери мусор по жёлтым меткам')
+ note('Бокс №'+(room+1)+' · открой ворота')
 }
 function syncYardWork(){
- for(const p of piles)p.a.visible=s.sweep?.room===p.room&&s.sweep.left.includes(p.k);
+ for(const p of piles)p.a.visible=!s.lockedUnit&&s.sweep?.room===p.room&&s.sweep.left.includes(p.k);
 
  gym.visible=!s.emptyGym
 }
 function cleanupText(){
+ if(s.lockedUnit)return words('Открой бокс №','Open unit ')+s.lockedUnit;
+ if(fullBag())return words('Баки слева от бокса №1','Bins left of unit 1');
+ if(s.stage===2)return words('В пакете ','Bag ')+s.clean.length+'/5';
  if(s.sweep)return 'Бокс №'+(s.sweep.room+1)+' · уборка '+(4-s.sweep.left.length)+'/4';
  if(s.emptyGym)return 'Склад → установить батуты';
  if(s.drifts.length)return 'Сугробы · '+s.drifts.length+' · Бокс №'+(1+Math.floor(s.drifts[0]/2));
  return ''
-}
-function clearPile(p){
- if(!p.a.visible)return;
- s.sweep.left.splice(s.sweep.left.indexOf(p.k),1);
- if(!s.sweep.left.length){
-  s.sweep=null;note(p.room===3?'Чисто! Открой ПК-клуб в телефоне':p.room===2?'Чисто! Установи батуты на Складе':'Чисто! Купи стол на Складе')
- }
- sync()
 }
 function installGym(){
  if(!s.emptyGym||s.sweep)return;
@@ -105,11 +100,6 @@ function installGym(){
 }
 function yardWorkAction(x,z){
 
- if(s.sweep&&Math.abs(x-fronts[s.sweep.room])<3.86&&z<2.8){
-  const dist=p=>Math.hypot(p.x-x,p.z-z);
-  const p=piles.filter(p=>p.a.visible).sort((a,b)=>dist(a)-dist(b))[0];
-  if(p)return dist(p)<2.25?[p.name+' · '+cleanupText(),'Убрать',()=>clearPile(p)]:[cleanupText()+' · '+Math.ceil(dist(p))+' м']
- }
  if(s.emptyGym&&!s.sweep&&Math.abs(x-16)<3.8&&z<3)return [cleanupText(),'Склад',()=>openPage('store')];
  if(z>2.65&&z<5.55){
   const i=s.drifts.find(k=>Math.abs(drifts[k].position.x-x)<(k>=6?2.55:1.94));

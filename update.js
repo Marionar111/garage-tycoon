@@ -1,5 +1,5 @@
 'use strict';
-const version='25.0';
+const version='26.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Три стиля диалогов в настройках. Ключ можно взять в руку, а тайник показывает награды.','Choose a dialogue style in Settings. Equip the key and see your rewards.'),
- words('Меньше прохожих. Новые тени машин и облегчённое открытие телефона в настройках.','Fewer pedestrians. Adjust vehicle shadows and phone motion in Settings.'),
- ...(testBank?[words('Во Free Cam нажми P или кнопку камеры для снимка.','Press P or tap the camera in Free Cam.')]:[])
+ words('Первый рейс на автобусе №12 и маршрут до своего гаража.','Arrive on bus 12 and follow the route to your first garage.'),
+ words('Открой ворота, собери хлам захватом и отнеси пакет в баки за углом бокса №1.','Open the doors, bag the junk and take it to the bins beside unit 1.'),
+ words('Обновлённое оформление «Ретро».','Refreshed Retro dialogue style.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
