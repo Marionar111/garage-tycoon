@@ -66,11 +66,14 @@ function finishExposure(){
  if(!exposing)return;
  exposing=false;
  if(!photoMode||!play())return;
+ capture25()
+}
+function capture25(){
  // Read immediately after WebGL draws, before its back buffer is recycled. No DOM or device camera.
- const w=Math.round(canvas.width*cropSize()/innerWidth),h=Math.round(w*.75);
- const picture=document.createElement('canvas');picture.width=640;picture.height=480;
+ const w=fly24?canvas.width:Math.round(canvas.width*cropSize()/innerWidth),h=fly24?canvas.height:Math.round(w*.75);
+ const picture=document.createElement('canvas');const scale=fly24?Math.min(1,1024/Math.max(w,h)):640/w;picture.width=Math.round(w*scale);picture.height=fly24?Math.round(h*scale):480;
  const ctx=picture.getContext('2d');
- ctx.drawImage(canvas,(canvas.width-w)/2,(canvas.height-h)/2,w,h,0,0,640,480);
+ ctx.drawImage(canvas,(canvas.width-w)/2,(canvas.height-h)/2,w,h,0,0,picture.width,picture.height);
  const url=picture.toDataURL('image/jpeg',.84);
  if(!url.startsWith('data:image/jpeg;base64,'))return toast('Не удалось сохранить снимок');
  saveFreePhoto(url)

@@ -453,7 +453,7 @@ console.log('Separate launch URLs and bank actions passed.');
 run(`
 {
  const g=neighbours[0];
- s.x=0;s.z=4;g.hero.position.set(1,0,4);g.met=false;
+ s.x=0;s.z=4;g.hero.position.set(1,0,4);g.met=false;g.social=true;
  if(clearOfPeople(.7,4)||!clearOfPeople(-.1,4))throw Error('Player collision');
  if(!yieldToPlayer(g,-1,0,.05,1100))throw Error('Pedestrian failed to stop');
  g.sixSeven=true;yieldToPlayer(g,-1,0,.2,1200);
@@ -494,7 +494,7 @@ run(`
  s.x=8;s.z=3;shippingAction(8,3)[2]();s.x=3;s.z=4.16;
  receiveCase();receiveCase();
  if(s.cash!==25000||secret.state!=='key'||freeSlots()||persisted15.secret.state!=='key')throw Error('Case payment');
- s.x=-5.7;s.z=-.8;shot.mode='idle';interact();openSafe();pass(25);
+ s.x=-5.7;s.z=-.8;shot.mode='idle';interact();openSafe();if(page!=='loot')throw Error('Missing loot');closePage();pass(25);
  if(!safe.visible||secret.state!=='opened'||s.cash!==30000||!megaFrame.visible||freeSlots()!==1)throw Error('Chest opening');
  s.x=-10;s.yaw=-Math.PI/2;pass(1);
  if(!safe.visible)throw Error('Removed in view');

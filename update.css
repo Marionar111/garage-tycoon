@@ -75,11 +75,6 @@
 #bag23{display:none;pointer-events:auto;position:absolute;z-index:3;right:max(12px,env(safe-area-inset-right));top:calc(40px + env(safe-area-inset-top));width:37px;height:37px;padding:8px;background:#10203988;color:#fffd;border:1px solid #fff3;border-radius:12px}
 #bag23 svg{width:100%;height:100%}
 .touch-mode #hud:not(.takingPhoto) #bag23{display:block}
-#sheet.stranger23{width:min(410px,92vw);text-align:left;background:#172534;color:#fffbef;border:1px solid #afbac466;border-radius:22px;padding:23px}
-#sheet.stranger23 small{color:#ffc474}
-#sheet.stranger23 p{color:#e4e9ef;line-height:1.55;font-weight:450}
-#sheet.stranger23 .primary{background:#ffbd63;color:#30251e;width:100%}
-#sheet.stranger23 .row{text-align:center}
 .misha23{overflow:hidden}
 .misha23 svg{width:100%;height:auto}
 #sheet.duo-store .duo-main{display:block}
@@ -146,3 +141,26 @@
 #hud.flying24>:not(#touchControls),#hud.flying24 #touchControls>:not(#touchStick){display:none!important}
 #flight24{position:absolute;z-index:7;right:max(15px,env(safe-area-inset-right));top:max(14px,env(safe-area-inset-top));display:flex;align-items:center;gap:7px;background:#101b2bc9;border-radius:15px;padding:6px 6px 6px 14px;color:#a6f8de;font:700 13px monospace}
 #flight24 button{width:44px;height:44px;touch-action:none;padding:0;font:700 19px system-ui;background:#33455e;border-radius:10px}
+
+#hud #bar24 button.equipped{outline:2px solid #ffc866;background:#805927aa}
+#veil:has(#sheet.scene25){background:linear-gradient(transparent 36%,#050910eb);backdrop-filter:none;align-items:end;justify-items:center;padding:0}
+#sheet.scene25:not(.phone){--accent:#ffd283;color:#fff;background:none;box-shadow:none;border:0;width:min(760px,98vw);margin:auto auto 0;padding:12px 3vw max(5vh,env(safe-area-inset-bottom));max-height:96dvh;text-align:left;overflow:auto}
+.scene25 article{animation:line25 .24s ease-out;text-shadow:0 2px 6px #000;line-height:1.45}
+.scene25 strong{color:var(--accent);font-size:14px;letter-spacing:.15em;text-transform:uppercase}
+.scene25 strong:before{content:'';display:inline-block;width:29px;height:2px;background:currentColor;vertical-align:middle;margin-right:10px}
+#sheet.scene25 p{color:white;font-size:clamp(17px,2.4vw,23px);line-height:1.35;font-weight:600;margin:8px 0}
+.scene25 footer,.scene25 nav{display:flex;flex-wrap:wrap;gap:7px;margin:15px 0 0}
+.scene25 nav{margin-bottom:13px}
+#sheet.scene25 button{font:650 14px system-ui;color:#fff;background:#121923cd;border:1px solid #ffffff44;border-radius:8px;padding:11px 15px;width:auto;margin:0}
+#sheet.scene25 button:is(.active,:hover,:focus-visible){color:#101926;background:var(--accent)}
+#sheet.scene25 .exit{margin-left:auto}
+#sheet.scene25.style1{--accent:#6afad4}
+.style1 article{padding:18px;background:#0a1326e8;border-left:3px solid var(--accent);box-shadow:0 14px 45px #12123366;clip-path:polygon(0 0,96% 0,100% 20px,100% 100%,0 100%)}
+#sheet.scene25.style2{--accent:#ffb652}
+.style2 article{background:#242343;border:3px solid #ffecd2;box-shadow:5px 5px #090a16;padding:15px}
+#sheet.scene25.style2 :is(p,strong,button){font-family:monospace;border-radius:0}
+#sheet.release19:not(.phone){background:linear-gradient(135deg,#253347,#101929);border-top:3px solid #ffd283;border-radius:12px;box-shadow:0 18px 70px #0006}
+.release19 li::marker{color:#ffd283}
+@keyframes line25{from{opacity:0;transform:translateY(8px)}}
+@media(max-height:500px){#sheet.scene25:not(.phone){padding-bottom:10px}.scene25 footer{margin-top:7px}#sheet.scene25 button{padding:8px 11px}}
+#veil:not([hidden]):has(.scene25) ~ #notice{visibility:hidden}

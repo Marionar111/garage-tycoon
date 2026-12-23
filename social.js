@@ -177,7 +177,7 @@ function clearOfPeople(x,z){
   if(Math.abs(dx)>.68||Math.abs(dz)>.68)continue;
   // The salon has narrow aisles. Leave room to slide past a seated customer.
   const inside=x>4&&x<12&&z<2.5;
-  const r=inside?(g.seat?.25:.31):g===rider?.67:g.seat?.42:.51;
+  const r=inside?(g.seat?.25:.31):g===rider?.67:g.seat?.42:neighbours.includes(g)?.35:.51;
   const d=dx*dx+dz*dz;
   if(d<r*r&&d<(s.x-p.x)**2+(s.z-p.z)**2)return false
  }
@@ -215,16 +215,18 @@ function yieldToPlayer(g,dx,dz,dt,t){
  if(dist<1.46&&!g.met){
   g.met=true;
   const index=neighbours.indexOf(g),casual=index>=0,count=g.helloCount||0;
-  g.pauseFor=casual?(count<2?1.95:0):.65;
+  g.pauseFor=casual?(g.social&&count<2?1.95:0):.2;
   g.sixSeven=false;
-  if(casual&&count<2){
+  if(casual&&g.social&&count<2){
    g.helloCount=count+1;
    g.sixSeven=!count&&Math.random()<.14;
    const id=(index+g.look)%4;
    const lines=g.persona.child?(count?[['А я тебя уже видел!','I just saw you!'],['Догоняй!','Catch me!']]:[['Будешь в снежки?','Snowball fight?'],['Смотри, как я умею!','Watch this!']]):
     count?returnLines[id]:[greetings[id],greetings[id+4]];
-   if(lesson.mode!=='live')say(g,words(...lines[Math.floor(Math.random()*lines.length)]))
-  }else if(!casual&&g!==guests[2]&&g!==companions[0]&&g!==companions[1]&&!nextGreeting&&!talking.has(g)&&!g.seat&&lesson.mode!=='live'&&
+   const line=lines[Math.floor(Math.random()*lines.length)];
+   if(g.persona.child&&!count&&line===lines[1])g.sixSeven=true;
+   if(lesson.mode!=='live')say(g,words(...line))
+  }else if(!casual&&Math.random()<.12&&g!==guests[2]&&g!==companions[0]&&g!==companions[1]&&!nextGreeting&&!talking.has(g)&&!g.seat&&lesson.mode!=='live'&&
     (g.state==='in'||g.mode==='arriving')&&p.z>=2.45&&!(p.z>5.6&&p.z<12)){
    say(g,words(...greetings[4+Math.floor(Math.random()*6)]));nextGreeting=3.6
   }

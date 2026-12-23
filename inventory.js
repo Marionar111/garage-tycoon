@@ -39,7 +39,7 @@ function renderBar(){
  const items=slots();
  bar.innerHTML=Array.from({length:6},(_,i)=>{
   const tile=items[i],n=i+1;
-  return '<button data-slot="'+i+'" '+(tile?'aria-label="'+escapeHTML(tile.label)+'"':'disabled')+'><i>'+n+'</i>'+
+  return '<button class="'+(tile?.kind==='key'&&keyEquipped?'equipped':'')+'" data-slot="'+i+'" '+(tile?'aria-label="'+escapeHTML(tile.label)+'"':'disabled')+'><i>'+n+'</i>'+
    (tile?'<svg viewBox="0 0 24 24" shape-rendering="crispEdges">'+itemArt[tile.kind]+'</svg>'+(tile.item?'<b>'+boxNum(goods(tile.item.id).room)+'</b>':'')+'<span>'+escapeHTML(tile.label)+'</span>':'')+'</button>'
  }).join('')
 }
@@ -48,10 +48,9 @@ function useSlot(i){
  const tile=slots()[i];if(!tile)return;
  if(tile.kind==='phone'){openPage('home');return}
  if(tile.kind==='key'){
-  if(Math.hypot(s.x+4,s.z+.8)<2&&s.x< -4.4)openSafe();
-  else toast(words('Осмотри стену со стороны площадки','Look by the basketball court'));
-  return
+  keyEquipped=!keyEquipped;renderBar();return
  }
+ keyEquipped=false;
  const item=tile.item,p=goods(item.id);
  if(s.z>1.92&&s.z<5.6&&Math.abs(s.x-p.room*8)<3){install(item);return}
  s.shipments.splice(s.shipments.indexOf(item),1);s.shipments.unshift(item);sync();
@@ -110,12 +109,13 @@ function setVisitor(suited){
   g.hero.position.set(-22.45,0,4.52);g.hero.rotation.y=Math.PI/2;
   g.mode='approach';g.walk=[];g.called=false;note(words('У гаражей тебя ищет мужчина с чемоданом','A man with a briefcase is looking for you by the garages'))
  }else{
-  g.hero.position.set(3.44,0,2.52);g.hero.rotation.y=-.44;sit(g,true,.12);
+  g.hero.position.set(3.44,0,2.52);g.hero.rotation.y=-.44;sit(g,true,-.05);
+  g.body.rotation.x=.12;for(const k of [0,2])g.limbs[k].knee.scale.y=1.19;
   g.mode='sitting';stool.visible=true
  }
 }
 function leaveVisitor(){
- const g=stranger;g.mode='leaving';sit(g,false);g.pauseFor=0;g.met=true;
+ const g=stranger;g.mode='leaving';g.body.rotation.x=0;sit(g,false);g.pauseFor=0;g.met=true;
  g.walk=[[g.hero.position.x,4.5],[-22.45,4.5]]
 }
 function chooseHelp(yes){
@@ -125,10 +125,6 @@ function chooseHelp(yes){
  secret.state=yes?'helped':'declined';
  leaveVisitor();closePage();
  say(stranger,yes?words('Большое спасибо! В долгу не останусь.','Thanks! I’ll return the favor.'):words('Извини, уже ухожу.','Sorry, I’m leaving.'))
-}
-function strangerDialog(){
- return '<small>'+words('У детейлинга','Outside detailing')+'</small><h2>'+words('Виктор','Victor')+'</h2><p>'+words('Жена выгнала из дома, забрала всё до гроша. Знакомые готовы приютить, только мне до них не добраться. Выручишь? На дорогу нужно 1 500 ₽.','My wife kicked me out and took every last penny. Friends offered me a place to stay. Could you spare ₽1,500 for the trip?')+'</p>'+
- btn(words('Дать 1 500 ₽','Give ₽1,500'),()=>chooseHelp(true),'primary')+btn(words('Послать куда подальше','Tell him to get lost'),()=>chooseHelp(false))+btn(words('Решить позже','Decide later'),closePage)
 }
 function receiveCase(){
  if(secret.state!=='helped'||dayNumber()<secret.due||stranger.mode!=='approach')return;
@@ -140,14 +136,15 @@ function receiveCase(){
 }
 function openSafe(){
  if(secret.state!=='key'||!safe.visible)return;
- secret.state='opened';secret.removing=true;district.theme='mega';
+ keyEquipped=false;secret.state='opened';secret.removing=true;district.theme='mega';
  s.cash+=5000;district.bonus+=5000;record('Тайник',5000);sync();
- note(words('+5 000 ₽ · Супер Мега установлена · +1 500 ₽ за авто','+₽5,000 · Super Mega installed · +₽1,500 per car'))
+ openPage('loot');
+ s.notes.length=Math.min(5,s.notes.length);s.notes.unshift(words('+5 000 ₽ · Супер Мега установлена · +1 500 ₽ за авто','+₽5,000 · Super Mega installed · +₽1,500 per car'));save()
 }
 function secretAction(x,z){
  const p=stranger.hero.position;
  if(stranger.hero.visible&&Math.hypot(x-p.x,z-p.z)<1.9){
-  if(stranger.mode==='sitting')return [words('Незнакомец','Stranger'),words('Поговорить','Talk'),()=>openPage('stranger')];
+  if(stranger.mode==='sitting')return [words('Незнакомец','Stranger'),words('Поговорить','Talk'),()=>startTalk(false)];
   if(stranger.mode==='approach'&&!freeSlots()&&carrying())return shippingAction(x,z)||[words('Освободи одно место для ключа','Make space for the key'),'Инвентарь',()=>toggleBar()];
   if(stranger.mode==='approach')return ['Виктор · '+words('Помнишь меня?','Remember me?'),words('Взять чемодан','Take briefcase'),receiveCase]
  }
@@ -188,4 +185,59 @@ function secretTick(dt,t){
    g.walk[0]=[target,lane];walkPath(g,dt,t,2.85)
   }
  }
+}
+
+let keyEquipped=false,talkStep=0,talkPreview=false;
+const dialogStyles=()=>[words('Кино','Cinema'),words('Неон','Neon'),words('Ретро','Retro')];
+function startTalk(preview){
+ talkPreview=preview;talkStep=preview?1:0;openPage('stranger')
+}
+function endTalk(){
+ if(talkPreview){talkPreview=false;openPage('settings')}else closePage()
+}
+function advanceTalk(){
+ if(page==='loot')return closePage();
+ if(!talkStep){talkStep=1;openPage('stranger')}
+}
+function answerTalk(yes){
+ if(talkPreview)return endTalk();
+ chooseHelp(yes)
+}
+function strangerDialog(){
+ const demo=talkPreview?'<nav>'+dialogStyles().map((name,i)=>btn(name,()=>{s.dialogStyle=i;save();openPage('stranger')},i===(s.dialogStyle||0)?'active':'')).join('')+'</nav>':'';
+ const line=talkStep?words('До знакомых бы добраться. Выручишь на дорогу? Полторы тысячи нужно.','I could stay with friends. Can you spare ₽1,500 for the trip?'):
+ words('Слушай, меня Витя зовут. Жена из дома выгнала, всё забрала до гроша…','Hey, I’m Victor. My wife kicked me out. I haven’t got a penny left…');
+ const actions=talkStep?btn('1　'+(!talkPreview&&s.cash<1500?words('Не хватает денег','Not enough money'):words('Дать 1 500 ₽','Give ₽1,500')),()=>answerTalk(true),'active')+btn('2　'+words('Послать куда подальше','Tell him to get lost'),()=>answerTalk(false),''):
+ btn(words('Дальше　›','Next　›'),advanceTalk,'active');
+ return demo+'<article><strong>'+words('Виктор','Victor')+'</strong><p>'+line+'</p><footer>'+actions+btn(talkPreview?words('В настройки','Settings'):words('Уйти','Leave'),endTalk,'exit')+'</footer></article>'
+}
+function lootPanel(){
+ return '<article><strong>'+words('Тайник открыт','Lockbox opened')+'</strong><p>+5 000 ₽　'+words('на счёте','credited')+'</p><div>'+words('Вывеска «Супер Мега» установлена. Теперь каждый заказ в детейлинге приносит ещё 1 500 ₽.','Super Mega sign installed. Earn an extra ₽1,500 per detailing job.')+'</div><footer>'+btn(words('Отлично　›','Nice　›'),advanceTalk,'active')+'</footer></article>'
+}
+const heldKey=group(camera);
+heldKey.visible=false;
+{
+ const brass=0xffbd47,glove=0x323041;
+ const ring=group(heldKey,-.042,.05,0);
+ obj(ring,brass,0,0,0,1,1,1,new T.TorusGeometry(.031,.007,8,28));
+ obj(ring,brass,0,.089,0,.017,.127,.013);
+ obj(ring,0xffeb9c,-.005,.087,.007,.004,.119,.002);
+ for(const [y,w] of [[.113,.023],[.13,.013],[.146,.027]])obj(ring,brass,w/2,y,0,w,.011,.012);
+ soft(heldKey,0x243450,.062,-.115,.044,.075,.137,.079).rotation.z=.39;
+ soft(heldKey,glove,.014,-.018,0,.07,.085,.044);
+ for(let i=0;i<4;i++)soft(heldKey,glove,-.026+i*.004,.032-i*.026,-.012,.052-i*.005,.017,.025).rotation.z=-.12;
+ soft(heldKey,0x514956,-.021,.009,.026,.05,.024,.021).rotation.z=-.46;
+ heldKey.traverse(o=>o.castShadow=false)
+}
+function sceneEffects25(now){
+ if(!play()&&page==='stranger'&&!talkPreview){
+  camera.position.set(2.77,1.32,3.94);camera.rotation.set(-.27,-.44,0,'YXZ')
+ }
+ if(!play()&&page==='loot')door23.rotation.y=-1.68;
+ heldKey.visible=keyEquipped&&secret.state==='key'&&play()&&!photoMode&&!tool.visible&&!pipe.visible&&!spade.visible&&shot.mode==='idle';
+ if(!heldKey.visible)return;
+ const scale=Math.tan(camera.fov*Math.PI/360)*.48;
+ heldKey.position.set(Math.min(.35,scale*camera.aspect*.54),-.59*scale+.005*Math.sin(now*.002),-.48);
+ heldKey.scale.setScalar(scale/.36);
+ heldKey.rotation.set(.05,-.33,.32+.04*Math.sin(now*.002))
 }

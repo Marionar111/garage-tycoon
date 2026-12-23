@@ -83,7 +83,7 @@ function movePhone(anchor,opening){
 function closePage(){
  if(page==='release'&&!play())return dismissUpdate();
  if(s.stage<2||s.failed)return;if(manicure.active)leaveDesk();if(page==="victory")s.showWin=false;lastHint="";
- const stow=focusDuo.active&&!play();
+ const stow=!s.lightPhone&&focusDuo.active&&!play();
  focusDuo.active=false;canvas.classList.remove('phoneFocus');
  cancelPocket();
  $('veil').hidden=true;$('hud').hidden=false;
@@ -167,7 +167,10 @@ function settings(){
  const options=(labels,values,value,apply)=>'<div class="pills">'+labels.map((n,i)=>btn(n,()=>{apply(values[i]);save();openPage('settings')},value===values[i]?'chosen':'')).join('')+'</div>';
  return '<article class="duo-person">'+btn((s.quiet?'☾ ✓ ':'☾ ')+words('Не беспокоить','Do Not Disturb'),toggleQuiet)+'<h3>Язык / Language</h3>'+langPills()+
  '<h3>Графика</h3>'+options(['Низкая','Средняя','Высокая'],['low','medium','high'],s.quality,q=>{s.quality=q;applyQuality()})+
- '<p>На слабых устройствах отключи тени низким качеством.</p><h3>Музыка</h3>'+options(['Выкл.','15%','35%','65%'],[0,15,35,65],s.music,setVolume)+
+ '<h3>'+words('Тени автомобилей','Vehicle shadows')+'</h3>'+options(['Выкл.','Вкл.'],[true,false],!!s.noCarShadow,v=>{s.noCarShadow=v;carShades.forEach(m=>m.visible=!v)})+
+ '<h3>'+words('Открытие телефона','Phone animation')+'</h3>'+options([words('Плавное','Smooth'),words('Без анимации','Instant')],[false,true],!!s.lightPhone,v=>s.lightPhone=v)+
+ '<h3>'+words('Диалоги','Dialogue')+'</h3>'+options(dialogStyles(),[0,1,2],s.dialogStyle||0,v=>s.dialogStyle=v)+btn(words('Посмотреть пример','Preview'),()=>startTalk(true))+
+ '<h3>Музыка</h3>'+options(['Выкл.','15%','35%','65%'],[0,15,35,65],s.music,setVolume)+
  '<p>Горячая клавиша · M</p></article>'+go('Как играть','guide')+btn('Начать заново',reset,'duo-reset')
 }
 const steps={
@@ -273,11 +276,11 @@ function openPage(id){
  if(barOpen)toggleBar(false);
  if(id==='club'&&!club.open)id='ads';
  if(s.failed)id='failed';
- const pocket=play()&&sheet.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?phoneAnchor():null;
+ const pocket=!s.lightPhone&&play()&&sheet.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?phoneAnchor():null;
  cancelPocket();
  const scroll=id===page&&!play()?sheet.querySelector('.duo-content')?.scrollTop:0;
  drawPage(id);syncDanceAudio();
- if(!sheet.className.includes('duo')){
+ if(s.lightPhone||!sheet.className.includes('duo')){
   focusDuo.active=false;canvas.classList.remove('phoneFocus')
  }else if(pocket){
   focusDuo.active=true;canvas.classList.add('phoneFocus');movePhone(pocket,true)
@@ -293,7 +296,11 @@ function openPage(id){
 }
 function drawPage(id){
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
- if(id==='stranger'){sheet.className='stranger23';sheet.innerHTML=strangerDialog();return}
+ if(id==='stranger'||id==='loot'){
+  sheet.className='scene25 style'+(s.dialogStyle||0);sheet.innerHTML=id==='loot'?lootPanel():strangerDialog();
+  needsFrame=true;return
+ }
+ if(['victory','failed','clean','ready'].includes(id))sheet.className='release19';
  if(id==='release'){sheet.className='release19';sheet.innerHTML=releasePanel();return}
  if(id==='victory'){sheet.innerHTML=winScreen();return}
  if(id==='failed'){
@@ -328,7 +335,7 @@ const duoMeta={
  tax:['ИГРОВЫЕ ПЛАТЕЖИ','Начисления за время работы']
 };
 function animateDuo(){
- if(!sheet.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ if(s.lightPhone||!sheet.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
  sheet.animate([{opacity:.85,transform:'scale(.985)'},{opacity:1,transform:'scale(1)'}],{duration:190,easing:'ease-out'})
 }
 function foldPhone(){

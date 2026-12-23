@@ -233,22 +233,33 @@ function makeVehicle(index,color,lite=false){
  meshStrip(root,paint,[cross(aft+.054,roofW,h-.006,.034,0),cross((fore+aft)/2,roofW+.014,h+.003,.038,0),cross(fore-.054,roofW,h-.006,.034,0)]);
  obj(root,rubber8,0,bottom+.013,0,1.3,.102,F+R-.129);
  addFascia(root,index,lamps,paint,nose,lite);
- const soft=contactShadow(w,F+R);
+ const soft=contactShadow(w,F+R,ax);
  root.add(soft);
  mergeFixed(door);mergeFixed(root,[door,soft,...lamps,...root.userData.wheels.map(w=>w.pivot)]);
  root.traverse(o=>o.castShadow=false);
  return {root,door,lamps,spec,wind,nose}
 }
-let contactMap;
-function contactShadow(w,len){
- if(!contactMap){
-  const c=document.createElement('canvas');c.width=64;c.height=128;
+const carShades=[],contactMaps=new Map();
+function contactShadow(w,len,ax){
+ const key=[w,len,ax].join('/'),width=w*2.9,depth=len*1.28;
+ if(!contactMaps.has(key)){
+  const c=document.createElement('canvas');c.width=128;c.height=256;
   const ctx=c.getContext('2d');
-  for(let i=0;i<16;i++){ctx.fillStyle='rgba(6,10,19,.055)';ctx.fillRect(i*.79,i,64-i*1.58,128-i*2)}
-  contactMap=new T.CanvasTexture(c)
+  if(ctx.createImageData){
+   const image=ctx.createImageData(128,256);
+   for(let j=0;j<256;j++)for(let i=0;i<128;i++){
+    const x=Math.abs((i+.5)/128-.5)*width,z=Math.abs((j+.5)/256-.5)*depth;
+    const under=Math.exp(-((x/w)**5+(z/(len*.5))**6));
+    const tire=Math.exp(-(((x-w+.125)/.145)**2+((z-ax)/.23)**2));
+    image.data.set([6,10,19,Math.round(115*under+119*tire)],4*(128*j+i))
+   }
+   ctx.putImageData(image,0,0)
+  }
+  contactMaps.set(key,new T.CanvasTexture(c))
  }
- const shade=new T.Mesh(new T.PlaneGeometry(w*2.7,len*1.16),new T.MeshBasicMaterial({map:contactMap,transparent:true,depthWrite:false}));
- shade.rotation.x=-Math.PI/2;shade.position.y=.026;
+ const shade=new T.Mesh(new T.PlaneGeometry(width,depth),new T.MeshBasicMaterial({map:contactMaps.get(key),transparent:true,depthWrite:false}));
+ shade.rotation.x=-Math.PI/2;shade.position.y=.022;
+ shade.visible=!s.noCarShadow;carShades.push(shade);
  return shade
 }
 function addFascia(a,i,lamps,paint,nose,lite){

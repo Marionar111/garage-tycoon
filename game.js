@@ -487,7 +487,14 @@ onkeydown=e=>{
  if(page==='release'){if(['Escape','Enter'].includes(e.code))dismissUpdate();return}
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
  if(play()&&photoMode&&['KeyT','Escape'].includes(e.code)){endPhotoMode(e.code==='KeyT');return}
+ if(!play()&&['stranger','loot'].includes(page)){
+  if(e.code==='Escape')endTalk();
+  else if(['KeyE','Space','Enter'].includes(e.code)){e.preventDefault();advanceTalk()}
+  else if(page==='stranger'&&talkStep===1&&['Digit1','Digit2'].includes(e.code))answerTalk(e.code==='Digit1');
+  return
+ }
  if(fly24){
+  if(e.code==='KeyP'){fly24.shot=true;return}
   if(['Escape','KeyT','KeyF'].includes(e.code)){endFlight();return}
   if(e.code==='Space')e.preventDefault();
   keys.add(e.code);return
@@ -593,5 +600,5 @@ function frame(now){
  updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
- updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);renderer.render(scene,camera);finishExposure()
+ updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);renderer.render(scene,camera);finishExposure()
 }

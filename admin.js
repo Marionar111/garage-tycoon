@@ -30,7 +30,7 @@ function adminPanel(){
    call('nail24',words('Маникюр','Nails'),clients,p=>p[0],i=>callGuest(1,i))+
    call('lounge24',words('Кальянная','Lounge'),loungeRoster,p=>p.name,i=>callGuest(2,i))
  }else{
-  body=section(words('Свободная камера','Free camera'),'<small>'+words('Мир на паузе. WASD или стик · Q / E высота · Shift ускорение · F выход.','Paused world. WASD or stick · Q / E altitude · Shift boost · F exit.')+'</small>'+button(words('Включить Free Cam','Start Free Cam'),startFlight,true))+
+  body=section(words('Свободная камера','Free camera'),'<small>'+words('Мир на паузе. WASD или стик · Q / E высота · Shift ускорение · P фото · F выход.','Paused world. WASD or stick · Q / E altitude · Shift boost · P photo · F exit.')+'</small>'+button(words('Включить Free Cam','Start Free Cam'),startFlight,true))+
    section(words('Способности','Abilities'),button(words('Лунные прыжки','Moon jumps')+(a.moon?' ✓':''),()=>{a.moon=!a.moon;adminNote('')},a.moon)+button(words('Пополнить все запасы','Refill supplies'),()=>{s.foam=Math.max(s.foam,100);s.polish=Math.max(s.polish,100);s.coals=Math.max(s.coals,100);adminNote(words('Запасы пополнены','Stock restored'))}))+
    section(words('Телепорт','Teleport'),grid([[0,4.7,'Детейлинг','Detailing'],[8,4.8,'Салон','Salon'],[16,4.8,'Батуты','Trampolines'],[26,4.8,'ПК-клуб','PC club'],[-10,1.9,'Площадка','Court'],[0,17,'ПВЗ','Pickup']].map(([x,z,ru,eng])=>button(words(ru,eng),()=>warp24(x,z))).join('')))
  }
@@ -130,7 +130,7 @@ function startFlight(){
  fly24={x:s.x,y:camera.position.y||1.62,z:s.z,yaw:s.yaw,pitch:s.pitch,lift:0};
  closePage();focusDuo.amount=0;
  $('hud').classList.add('flying24');$('flight24').hidden=false;
- for(const mesh of [tool,jet,pipe,puff,spade])mesh.visible=false
+ for(const mesh of [heldKey,tool,jet,pipe,puff,spade])mesh.visible=false
 }
 function endFlight(){
  if(!fly24)return;
@@ -146,10 +146,12 @@ function flightFrame(dt){
  f.x+=(a*c+b*d)*v;f.z+=(b*c-a*d)*v;
  f.y=T.MathUtils.clamp(f.y+(down('KeyE')+down('Space')-down('KeyQ')+f.lift)*v,.08,65);
  camera.position.set(f.x,f.y,f.z);camera.rotation.set(f.pitch,f.yaw,0,'YXZ');
- renderer.render(scene,camera)
+ renderer.render(scene,camera);if(f.shot){f.shot=false;capture25()}
 }
 if(testBank){
  $('return24').onclick=endFlight;
+ $('snap25').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg>';
+ $('snap25').onclick=()=>{if(fly24)fly24.shot=true};
  for(const [id,delta] of [['ascend24',1],['descend24',-1]]){
   const button=$(id);
   button.onpointerdown=e=>{if(fly24){button.setPointerCapture?.(e.pointerId);fly24.lift=delta}};

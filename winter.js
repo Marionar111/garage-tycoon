@@ -191,6 +191,7 @@ function courtAction(x,z){
  if(shot.mode==='flying'||shot.mode==='return')return [shot.score?'Попадание!':'Бросок…'];
  if(s.duel?.turn||s.duel&&rival.walk.length)return [scoreLine()+' · '+rival.persona.name];
  const playing=roundPrompt();if(playing)return playing;
+ if(!s.duel&&!district.round&&shot.mode==='idle'&&x> -7)return null;
  if(shot.mode==='idle')return [s.duel?scoreLine():'Баскетбол · '+s.baskets+'/'+s.shots,'Взять мяч',()=>{shot.mode='held';shot.streak=0}];
  if(z<basket.z+.9||rangeToRim()<1.8)return ['Отойди от кольца'];
  const line=s.duel?scoreLine():rangeToRim().toFixed(1)+' м · '+s.baskets+'/'+s.shots+(shot.streak?' · ×'+shot.streak:'');

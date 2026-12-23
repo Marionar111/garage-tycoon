@@ -388,9 +388,9 @@ for(let i=0;i<4;i++)obj(stop13,0xb06f45,0,.53,-.42+i*.151,3.32,.081,.132);
 sign(stop13,'12    /    РЖАВЫЙ БОЛТ',0,2.21,.32,4.8,.56,'#12273e','#ffd589').rotation.y=Math.PI;
 mergeFixed(stop13,[],true);
 // Each slot travels one way. A different resident enters after a gap in the stream.
-const neighbours=[[-10,1,3.86],[18,-1,4.81],[4,1,12.44],[26,-1,13.19],[14,1,3.86],[-5,-1,4.81]].map(([x,dir,lane],i)=>{
+const neighbours=[[-10,1,3.86],[18,-1,4.81],[4,1,12.44]].map(([x,dir,lane],i)=>{
  const g=person(0,teal);
- g.hero.position.set(x,0,lane);g.dir=dir;g.lane=lane;g.slot=i;g.look=0;
+ g.hero.position.set(x,0,lane);g.dir=dir;g.lane=lane;g.slot=i;g.look=0;g.social=Math.random()<.3;
  return g
 });
 function pedestrianLane(g){
@@ -407,7 +407,7 @@ function streetLife(dt,t){
    p.x=g.dir>0?-22.45:38.45;p.z=pedestrianLane(g);
    if(neighbours.some(a=>a!==g&&a.hero.visible&&a.lane===g.lane&&Math.abs(a.hero.position.x-p.x)<4))continue;
    g.look=(g.look+1+Math.floor(Math.random()*2))%3;
-   dressNeighbour(g);h.visible=true
+   g.slot=(g.slot+3)%6;g.social=Math.random()<.3;dressNeighbour(g);h.visible=true
   }
   if(yieldToPlayer(g,g.dir,0,dt,t))continue;
   const lane=pedestrianLane(g),dx=g.dir*dt*g.pace;

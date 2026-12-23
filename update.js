@@ -1,5 +1,5 @@
 'use strict';
-const version='24.0';
+const version='25.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Нажми I или значок коробки, чтобы показать или спрятать инвентарь. Выбирай предметы клавишами 1–6 или касанием.','Inventory is now separate. Press I or tap the box in the top right.'),
- words('Выбери посылку, чтобы проложить маршрут или установить покупку у ворот.','Pick a parcel to find its destination or install it by the garage.'),
- ...(testBank?[words('В телефоне появилось приложение «Админ» с управлением временем, погодой, персонажами и камерой.','Use Admin on your phone to control time, weather, characters and camera.')]:[])
+ words('Три стиля диалогов в настройках. Ключ можно взять в руку, а тайник показывает награды.','Choose a dialogue style in Settings. Equip the key and see your rewards.'),
+ words('Меньше прохожих. Новые тени машин и облегчённое открытие телефона в настройках.','Fewer pedestrians. Adjust vehicle shadows and phone motion in Settings.'),
+ ...(testBank?[words('Во Free Cam нажми P или кнопку камеры для снимка.','Press P or tap the camera in Free Cam.')]:[])
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -73,5 +73,6 @@ function saveFreePhoto(url){
  try{localStorage.setItem(photoKey(id),url)}catch{return toast(words('Память заполнена','Storage full'))}
  photoCache.set(id,url);s.album.unshift(id);
  
+ if(fly24){save();toast(words('Снимок в галерее','Saved to gallery'));return}
  previewId=id;endPhotoMode(false);sync();openPage('camera')
 }
