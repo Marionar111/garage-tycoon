@@ -52,9 +52,10 @@ function useSlot(i){
  }
  keyEquipped=false;
  const item=tile.item,p=goods(item.id);
- if(s.z>1.92&&s.z<5.6&&Math.abs(s.x-p.room*8)<3){install(item);return}
+ if(s.atHome&&homeBox(item)){install(item);return}
+ if(!s.atHome&&!homeBox(item)&&s.z>1.92&&s.z<5.6&&Math.abs(s.x-p.room*8)<3){install(item);return}
  s.shipments.splice(s.shipments.indexOf(item),1);s.shipments.unshift(item);sync();
- toast(tr(p.title)+' → '+words('Бокс ','Unit ')+boxNum(p.room))
+ toast(tr(p.title)+' → '+parcelTarget(p))
 }
 bar.onclick=e=>{const b=e.target.closest('button[data-slot]');if(b){b.blur();useSlot(+b.dataset.slot)}};
 $('bag23').innerHTML=bagIcon('box');

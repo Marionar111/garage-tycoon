@@ -14,10 +14,11 @@ const profiles=[
  [.908,2.337,2.294,1.42,.335,.975,1.424,.062,-.984,-1.777],
  [.899,2.128,2.105,1.31,.33,1.014,1.441,.072,-1.464,-2.013],
  [.905,2.264,2.25,1.34,.372,1.075,1.704,.182,-1.732,-2.164],
- [.789,1.785,1.729,1.147,.306,.976,1.536,.112,-1.215,-1.657]
+ [.789,1.785,1.729,1.147,.306,.976,1.536,.112,-1.215,-1.657],
+ [.812,2.104,2.095,1.2,.302,.883,1.332,.115,-.88,-1.91]
 ];
 const modelOrder=[0,8,2,9,1,3,10,5,11,7,4,6,12];
-const plates=['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52','К 171 АМ  16','Т 412 АВ  77','Е 009 РТ  63','О 004 КУ  52','Е 070 ВК  77','В 330 ХТ  16','Т 007 СМ  78','О 444 ВР  54','М 010 АТ  16'];
+const plates=['А 006 МР  16','Н 212 ВА  77','Е 114 КХ  16','В 024 ГА  52','К 171 АМ  16','Т 412 АВ  77','Е 009 РТ  63','О 004 КУ  52','Е 070 ВК  77','В 330 ХТ  16','Т 007 СМ  78','О 444 ВР  54','М 010 АТ  16','Т 086 РН  16'];
 const coachwork=new Map();
 function enamel(color,windowPane=false){
  const mat=new T.MeshStandardMaterial({color,roughness:windowPane?.19:.31,metalness:.27,side:T.DoubleSide});
@@ -232,6 +233,23 @@ function makeVehicle(index,color,lite=false){
  }
  meshStrip(root,paint,[cross(aft+.054,roofW,h-.006,.034,0),cross((fore+aft)/2,roofW+.014,h+.003,.038,0),cross(fore-.054,roofW,h-.006,.034,0)]);
  obj(root,rubber8,0,bottom+.013,0,1.3,.102,F+R-.129);
+ if(index===13){
+  // Separate door sections follow the driver's hinge, including the lettering.
+  for(const side of [-1,1]){
+   const movable=side===1&&!lite;
+   for(const [lo,hi,hinge] of [[-.837,-.437,false],[-.437,.681,movable],[.681,.837,false]]){
+    const mount=hinge?door:root;
+    for(const [y,dy] of [[.319,.255],[.523,.039]]){
+     obj(mount,trim8,side*(w+.006)-(hinge?w:0),y,(lo+hi)/2-(hinge?.681:0),.024,dy,hi-lo-.004)
+    }
+   }
+   const mark=sign(movable?door:root,'ХРЕБЕТ   /   86',side*(w+.018)-(movable?w:0),.616,.121-(movable?.681:0),.806,.097,'#faf6e9','#181d26');
+   mark.rotation.y=side*Math.PI/2;
+   obj(root,trim8,side*.54,b+.054,-R+.11,.068,.142,.094)
+  }
+  obj(root,trim8,0,b+.134,-R+.09,1.55,.064,.211).rotation.x=.12;
+  obj(root,trim8,0,.32,-R-.045,1.48,.21,.096)
+ }
  addFascia(root,index,lamps,paint,nose,lite);
  const soft=contactShadow(w,F+R,ax);
  root.add(soft);
@@ -290,7 +308,15 @@ function addFascia(a,i,lamps,paint,nose,lite){
    }
   }
  }
- if(classic){
+ if(i===13){
+  box(trim8,0,.328,front,1.496,.259,.115);
+  box(0x171c22,0,.56,front,1.41,.138,.093);
+  box(0x353942,0,.49,front+.045,1.45,.031,.023);
+  for(const side of [-1,1]){
+   box(0xff9827,side*.594,.559,front+.055,.224,.069,.032);
+   box(0xffedb5,side*.503,.296,front+.066,.208,.072,.034)
+  }
+ }else if(classic){
   box(steel,0,y,front,w*1.87,.282,.043);
   box(0x0b121a,0,y,front+.024,w*1.846,.256,.023);
   for(let k=-6;k<=6;k++){
@@ -335,7 +361,15 @@ function addFascia(a,i,lamps,paint,nose,lite){
  }
  for(const j of [-1,1]){
   const cx=j*(w-.262),z=front+.061;
-  if(roundLamp){
+  if(i===13){
+   const x=j*.513;
+   box(trim8,x,nose+.124,F-.275,.357,.208,.283);
+   shade(white,x,nose+.229,F-.279,.377,.032,.311).rotation.x=-.072;
+   box(steel,x,nose+.126,F-.129,.307,.157,.021);
+   const optic=box(white,x,nose+.125,F-.112,.268,.123,.02);
+   optic.material=new T.MeshStandardMaterial({color:0xfff3c9,emissive:0x705632});
+   lamps.push(optic)
+  }else if(roundLamp){
    let head=new T.MeshStandardMaterial({color:white});
    for(const offset of i===0?[-.099,.099]:[0]){
     const radius=i===0?.084:i===12?.145:.109;
@@ -403,7 +437,7 @@ function addFascia(a,i,lamps,paint,nose,lite){
  if(!lite){
   sign(a,plates[i],0,classic?.382:.419,F+.157,.513,.113,'#f8f6ec','#101318');
   sign(a,plates[i],0,.537,-R-.093,.513,.113,'#f8f6ec','#101318').rotation.y=Math.PI;
-  sign(a,['В А З','НИВА','LADA','Г А З','LARGUS','АЗЛК','ВАЗ','ЖИГУЛИ','TOYOTA','BMW','GTI','SUBARU','MATIZ'][i],0,.824,-R-.053,.254,.069,'#202632','#d5dce0').rotation.y=Math.PI;
+  sign(a,['В А З','НИВА','LADA','Г А З','LARGUS','АЗЛК','ВАЗ','ЖИГУЛИ','TOYOTA','BMW','GTI','SUBARU','MATIZ','TRUENO'][i],0,.824,-R-.053,.254,.069,'#202632','#d5dce0').rotation.y=Math.PI;
   box(trim8,0,.405,F+.121,.543,.127,.067);
   if(i===1){
    const spare=obj(a,rubber8,.267,.834,-R-.131,1,1,1,new T.TorusGeometry(.272,.093,10,36));

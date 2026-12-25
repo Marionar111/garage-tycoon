@@ -105,8 +105,8 @@ function rent(){
 }
 function chooseFirstJob(quick){
  if(s.failed||s.stage!==4||s.orders||ticket||!s.firstOffer)return;
- s.firstLamps=quick;s.firstOffer=false;
- s.x=2;s.z=4.7;s.yaw=.35;s.pitch=quick?-.26:-.12;
+ s.firstQuote=introPrice(quick);s.firstLamps=quick;s.firstOffer=false;
+ if(!s.atHome)Object.assign(s,{x:2,z:4.7,yaw:.35,pitch:quick?-.26:-.12});
  closePage();arrive(0)
 }
 let sortMode=0,shopRoom=0;
@@ -129,14 +129,14 @@ function chat(i){
  btn('Отправить сообщение',()=>{s.chats.push(i);save();openPage(i)},'primary'))
 }
 const apps=[['camera','Камера'],['chat','Чаты'],
- ['stats','Статистика'],['bank','Банк'],['store','Склад'],['hh','Найм'],['maps','МКарты'],['shop','ЗОНЗОН'],
+ ['awards','Достижения'],['stats','Статистика'],['bank','Банк'],['store','Склад'],['hh','Найм'],['maps','МКарты'],['shop','ЗОНЗОН'],
  ['club','ПК-клуб'],['music','Музыка'],['tax','Налог'],['guide','Помощь'],['settings','Настройки'],['ads','Объявы']
 ];
 if(testBank)apps.splice(1,0,['admin','Админ']);
 const duoIcon=d=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
 let showAllNotes=false;
 function home(){
- const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='chat'&&(unreadFoam()||s.taxUnread||s.misha&&!s.misha.read))||(a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
+ const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='chat'&&(unreadFoam()||s.taxUnread||s.misha&&!s.misha.read))||(a[0]==='awards'&&unclaimedAwards())||(a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
  const dock=['ads','store','bank','settings'];
  const notes=s.notes.slice(0,showAllNotes?6:1).map(m=>'<p>'+escapeHTML(m)+'</p>').join('');
  return '<div class="homescreen"><div class="widgets">'+
@@ -220,7 +220,7 @@ function store(){
  let v=steps[s.stage],out='';
  if(s.sweep?.room===1){v=null;out='<p>'+cleanupText()+'</p>'}
  else if(s.emptyGym)out=s.sweep?'<p>'+cleanupText()+'</p>':btn('Установить 7 батутов<small>Включено в аренду</small>',installGym,'primary');
- if(v)out+=cardPic(({3:'wash',5:'nail',6:'bowl'})[s.stage])+buy(v[0],v[1],()=>{s.stage++;if(s.stage===4)Object.assign(s,{x:0,z:4.7,yaw:0,pitch:-.08,firstOffer:s.orders===0});if(s.stage!==4)note(v[2])},s.stage===3?'ready':'store');
+ if(v)out+=cardPic(({3:'wash',5:'nail',6:'bowl'})[s.stage])+buy(v[0],v[1],()=>{s.stage++;if(s.stage===4){s.firstOffer=s.orders===0;if(!s.atHome)Object.assign(s,{x:0,z:4.7,yaw:0,pitch:-.08})}if(s.stage!==4)note(v[2])},s.stage===3?'ready':'store');
  else if(!out)out+=!club.open?go('Аренда гаражей → Объявы','ads'):'<p>Всё открыто!</p>';
  let stock='';
  if(s.stage>=4)stock+=cardPic('foam')+buy('Пена +10 л',1500,()=>s.foam=+(s.foam+10).toFixed(2));
@@ -267,6 +267,7 @@ function cardPic(id){return '<img class="cardpic" src="goods/'+id+'.webp" alt=""
 function appBody(id){
  switch(id){
  case 'home':return home();
+ case 'awards':return awardPanel();
  case 'admin':return testBank?adminPanel():home();
  case 'revenue':return taxThread27();
  case 'misha':return mishaThread();
@@ -344,6 +345,7 @@ function drawPage(id){
 }
 let wide=false,back=false;
 const duoMeta={
+ awards:['DUO','Прогресс и награды'],
  club:['NIGHT SHIFT','Управление клубом'],
  music:['DUO FM','Фоновый звук'],
  stats:['ОТЧЁТЫ','Доходы от заказов и расходы'],
@@ -419,6 +421,6 @@ function serviceUI(){
  return out+btn('Отойти',closePage)
 }
 document.documentElement.lang=s.lang;document.title=testBank?'Гаражи и бабки · Тест':'Гаражи и бабки';restoreJob();sync();checkVictory();
-const resumePage=s.failed?'failed':secret.pendingLoot?'loot':s.firstOffer&&s.stage===4&&!ticket&&!s.orders?'ready':s.stage===1?'ads':null;
-if(returningPlayer)openPage('release');else if(s.failed)openPage("failed");else if(secret.pendingLoot)openPage('loot');else if(s.firstOffer&&s.stage===4&&!ticket&&!s.orders)openPage('ready');else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
+const resumePage=s.failed?'failed':secret.pendingLoot?'loot':!s.atHome&&s.firstOffer&&s.stage===4&&!ticket&&!s.orders?'ready':s.stage===1?'ads':null;
+if(returningPlayer)openPage('release');else if(s.failed)openPage("failed");else if(secret.pendingLoot)openPage('loot');else if(!s.atHome&&s.firstOffer&&s.stage===4&&!ticket&&!s.orders)openPage('ready');else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
 

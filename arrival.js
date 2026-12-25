@@ -139,7 +139,6 @@ function sequenceFrame(dt){
  if(u<1)return;
  sequence=null;fade26.hidden=true;$('hud').hidden=false;
  if(q.kind==='ride'){scene.remove(q.bus);renderer.shadowMap.needsUpdate=true;
-  q.bus.traverse(o=>{if(o.material?.map){o.material.map.dispose?.();o.material.dispose?.()}if(o.geometry&&o.geometry!==cube&&o.geometry!==round)o.geometry.dispose?.()});
   s.yaw=1.5;s.pitch=-.09;helpSeconds=12}
  if(q.kind==='gate'){renderer.shadowMap.needsUpdate=true;s.lockedUnit=null;s.yaw=0;s.pitch=-.26}
  if(q.kind==='collect'){
@@ -242,9 +241,19 @@ function grabFrame(q,u){
 }
 
 // Route 12 stops on the far (+X) lane, with its doors facing the shelter.
-function startRide(){
- s.lockedUnit=1;s.x=24;s.z=13.12;s.yaw=1.5;s.pitch=-.09;
- run26('ride',7.9);
+let coach12;
+function startRide(returning=false){
+ if(!returning)s.lockedUnit=1;
+ s.atHome=false;
+ s.x=24;s.z=13.12;s.yaw=1.5;s.pitch=-.09;
+ run26('ride',7.9,{returning});
+ if(coach12){
+  Object.assign(sequence,coach12);
+  scene.add(coach12.bus);
+  traffic[1].position.x=-17;traffic[1].speed=0;
+  fade26.style.opacity='1';save();renderer.shadowMap.needsUpdate=true;
+  return
+ }
  $('veil').inert=true;
  const bus=sequence.bus=group(scene,24,0,10.48),paint=0x187883;
  const panels=sequence.panels=[];
@@ -283,6 +292,7 @@ function startRide(){
  obj(bus,gold,0,.444,1.21,1.62,.12,.21);
  sign(bus,'12   ГСК',1.66,2.38,1.234,1.39,.39,'#183632','#ffba4b');
  mergeFixed(bus,[...panels,...sequence.wheels],true);
+ coach12={bus,panels,wheels:sequence.wheels};
  traffic[1].position.x=-17;traffic[1].speed=0;
  fade26.style.opacity='0';save();renderer.shadowMap.needsUpdate=true
 }
@@ -294,10 +304,12 @@ function rideFrame(t,dt){
  if(t>=.46&&!sequence.unveiled){
   sequence.unveiled=true;closePage();$('hud').hidden=true
  }
- fade26.style.opacity=String(t<.46?ease26(t/.46):1-wake);
+ fade26.style.opacity=String(t<.46?(sequence.returning?1:ease26(t/.46)):1-wake);
  panels.forEach((g,i)=>g.position.x=(i?1:-1)*(.4+open*.79));
- bus.position.x=24+travel;wheels.forEach(w=>w.rotation.z=-travel/.49);
- camera.position.set(24+.04*Math.sin(exit*4*Math.PI),1.79+.31*wake-.48*ease26((exit-.59)/.35)+.054*Math.sin(exit*5*Math.PI),10.18+2.94*exit);
+ const approach=sequence.returning?7*Math.pow(1-Math.min(1,t/1.94),2):0;
+ bus.position.x=24+travel-approach;
+ wheels.forEach(w=>w.rotation.z=(approach-travel)/.49);
+ camera.position.set(24-approach+.04*Math.sin(exit*4*Math.PI),1.79+.31*wake-.48*ease26((exit-.59)/.35)+.054*Math.sin(exit*5*Math.PI),10.18+2.94*exit);
  camera.rotation.set(-.58+.56*wake-.15*Math.sin(Math.PI*exit),Math.PI+turn*2.83-.73*ease26((t-5.42)/1.08)+2.54*ease26((t-6.57)/1.31),-.12*(1-wake),'YXZ');
  snowTick(dt,t*1000)
 }

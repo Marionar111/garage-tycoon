@@ -79,7 +79,7 @@ function roadAudio(ctx,volume){
   const stereo=(dx*Math.cos(s.yaw)-dz*Math.sin(s.yaw))/(distance+1);
   pan.pan.setTargetAtTime(stereo,ctx.currentTime,.11);
   filter.frequency.setTargetAtTime(240+930*proximity,ctx.currentTime,.09);
-  gain.gain.setTargetAtTime(play()?volume*speed*proximity*.18:0,ctx.currentTime,.12)
+  gain.gain.setTargetAtTime(play()&&!s.atHome?volume*speed*proximity*.18:0,ctx.currentTime,.12)
  }
 }
 
@@ -87,6 +87,7 @@ function roadAudio(ctx,volume){
 const footfalls=new Map();
 let strideLeft=.32,footSide=1;
 function groundAt(x,z){
+ if(s.atHome)return 'floor';
  if(onCourt(x,z))return 'court';
  if(z<2.43||z>17)return 'floor';
  if(z>5.65&&z<12.02)return 'road';

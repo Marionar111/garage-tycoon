@@ -22,9 +22,10 @@ function portrait(card){
 function firstJobPanel(){
  return '<div class="garagePaper"><span class="paperKicker">01　/　ДЕТЕЙЛИНГ ОТКРЫТ</span><h2>Первый клиент</h2><div class="paperChat">'+portrait(storyCards[0])+'<div><strong>Дядя Миша</strong><p>Фары тряпкой протёр. Теперь у меня два матовых солнца. Спасай!</p></div></div>'+
  '<div class="carSlip"><span>ВАЗ-2106</span><b>А 006 МР　16</b></div>'+
- '<p>'+(touchInput.active?'Проведи по каждой фаре пальцем.':'Кликни в игру для обзора. Наведи прицел на фару и удерживай левую кнопку мыши или E.')+' Подсветка покажет, где ещё поработать.</p>'+
- btn('Отполировать фары <strong>2 716 ₽</strong>',()=>chooseFirstJob(true),'paperStart')+
- btn('Вместо этого помыть всю машину',()=>chooseFirstJob(false),'paperOther')+'</div>'
+ '<p>'+words('Выбери один заказ. За полную мойку Миша заплатит больше.','Pick one job. Misha will pay more for a full wash.')+'</p>'+
+ btn(words('Отполировать фары','Polish headlights')+'<strong>'+rub(introPrice(true))+'</strong>',()=>chooseFirstJob(true),'paperStart')+
+ btn(words('Помыть всю машину','Full car wash')+'<strong>'+rub(introPrice(false))+'</strong>',()=>chooseFirstJob(false),'paperStart')+
+ '<p>'+words('Фары — полировка. Мойка — пена и вода по всему кузову.','Polish both lamps or foam and rinse the whole car.')+'</p></div>'
 }
 function giftSign(c,i=0){
  return '<div class="miniSign" style="--metal:'+c.base+';--ink:'+c.color+'">'+emblem(c.id)+'<strong>'+tr(c.theme)+'</strong><span>0'+(i+1)+'</span></div>'

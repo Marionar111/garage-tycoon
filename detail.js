@@ -134,9 +134,18 @@ const services=[
 // The introductory headlight job swaps the first two services only.
 function serviceFor(index){return services[s.firstLamps&&index<2?1-index:index%services.length]}
 function needsFoam(){return serviceFor(s.orders)[1]==='foam'}
+// The twentieth booking of each two-cycle block is the rare coupe.
+function nextCarIndex(index){
+ return index%26===19?13:modelOrder[index%modelOrder.length]
+}
+function introPrice(quick){
+ const base=regularCars[0].baseReward+(quick?0:750);
+ const amount=Math.round(base*(.55+s.rating*.12));
+ return Math.round(amount*(s.raining?1.25:1))
+}
 function nextOrderLabel(){
- const next=regularCars[modelOrder[s.orders%modelOrder.length]];
- return next.name+' · '+serviceFor(s.orders)[0]+(next.special?' · ★ 10 000 ₽':'')
+ const next=regularCars[nextCarIndex(s.orders)];
+ return next.name+' · '+serviceFor(s.orders)[0]+(next.special?' · ★ '+rub(next.baseReward):'')
 }
 function bookingPrompt(){
  if(s.booked)return ['Записан · '+nextOrderLabel()];
@@ -252,7 +261,7 @@ function startDetail(){
  job=serviceFor(s.orders++);queue=job.slice(1);
  selectVehicle(regularCars.indexOf(ticket));
  driverDoor.rotation.y=0;
- nextPhase();storeJob();hudStatus();if(!s.workers)toast(ticket.name+' · '+(ticket.special?'★ 10 000 ₽':job[0]));save()
+ nextPhase();storeJob();hudStatus();if(!s.workers)toast(ticket.name+' · '+(ticket.special?'★ '+rub(ticket.baseReward):job[0]));save()
 }
 function nextPhase(){
  phase=queue.shift();polishing=phase==='lamps';progress=0;aim=-1;

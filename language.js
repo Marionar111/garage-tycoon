@@ -383,6 +383,10 @@ const lexicon=`
 Сдаю строго под чистый склад по безналу. Автомойки не интересуют.|Dry storage only. Bank transfers only. No car washes.
 Гараж в ГСК «Ржавый Болт», 35 м²|Rusty Bolt garage, 35 m²
 Разовый платёж. Требует уборки.|One-time fee. Needs cleaning.
+Домой можно уехать с остановки напротив ПК-клуба. У двери квартиры нажми E, чтобы вернуться. Вещи для дома ищи в ZonZon, награды — в Достижениях.|Head home from the bus stop across from the PC club. Press E at your front door to return. Find furniture in ZonZon and rewards in Achievements.
+Достижения|Achievements
+Прогресс и награды|Progress and rewards
+С установкой · 10 с|With installation · 10s
 Дядя Миша|Uncle Misha
 Дядь Миш, привет! Я|Hi Uncle Misha! I’m
 готов снять ваш гараж за 15 000 ₽. Сам всё отмою и приберу!|I’ll take it for 15,000 ₽ and clean it myself!

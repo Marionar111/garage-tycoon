@@ -16,14 +16,23 @@ const products=[
  ['disco',2,'Диско-шар',9900,'+800 ₽ за занятие'],
  ...names.map((n,i)=>['style'+i,i,'Оба стиля',3200,decorNames[i].join(' / ')])
 ].map(([id,room,title,cost,desc])=>({id,room,title,cost,desc}));
-const goods=id=>products.find(p=>p.id===id);
+const homeItems=[
+ ['flatCouch','Диван-книжка','Sofa bed',5800,'Под ковром','Under the rug'],
+ ['flatPC','Домашний ПК','Desktop PC',21500,'Стол, кресло и компьютер','Desk, chair and PC'],
+ ['flatShelf','Книжный шкаф','Bookcase',3600,'Книги и винил','Books and records'],
+ ['flatPlant','Фикус','Ficus',1250,'Керамическое кашпо','Ceramic pot'],
+ ['flatLight','Торшер','Floor lamp',2400,'Тёплый свет','Warm reading light']
+].map(([id,ru,en,cost,desc,descEn])=>({id,cost,room:4,get title(){return words(ru,en)},get desc(){return words(desc,descEn)}}));
+const goods=id=>products.find(p=>p.id===id)||homeItems.find(p=>p.id===id);
+const homeBox=item=>goods(item.id).room===4;
+const parcelTarget=p=>p.room===4?words('Домой · автобус №12','Home · Bus 12'):'Нести в бокс '+boxNum(p.room);
 const installed=({id,room})=>id.startsWith('style')?s.styles[room]:id.startsWith('furn')?s.furn[id.slice(4)]:['sofa','neon'].includes(id)?s[id]:s.extras[id];
 const orderFor=id=>s.shipments.find(item=>item.id===id);
 const carrying=()=>s.shipments.find(item=>item.carried);
 const readyForPickup=item=>!item.courier&&item.due<=s.clock&&!item.carried;
 const atCounter=()=>s.shipments.find(readyForPickup);
 const missingGoods=()=>products.filter(p=>!installed(p)).length;
-const boxNum=r=>'0'+(r+1);
+const boxNum=r=>r===4?'⌂':'0'+(r+1);
 const deliveryFee=1500;
 // Previously purchased design packs no longer need physical pickup.
 for(const parcel of [...s.shipments]){
@@ -35,7 +44,7 @@ for(const parcel of [...s.shipments]){
 function orderGoods(p){
  if(s.sweep?.room===p.room||p.room===2&&s.emptyGym)return;
  if(p.id==='furn0'&&s.stage<6||p.id==='loungePad'&&s.stage<7)return;
- if(s.failed||s.stage<[4,5,8][p.room]||installed(p)||orderFor(p.id))return;
+ if(s.failed||s.stage<[4,5,8,0,4][p.room]||installed(p)||orderFor(p.id))return;
  if(s.cash<p.cost)return toast('Не хватает '+rub(p.cost-s.cash));
  spend(p.title,p.cost);
  if(p.id.startsWith('style')){
@@ -57,7 +66,7 @@ function bookCourier(){
 function deliveryPanel(){
  const batch=readyOrders();
  if(!batch.length)return '';
- return '<section class="dispatch"><div><strong>ПВЗ 05 · '+batch.length+' × '+rub(deliveryFee)+'</strong><small>До гаража с установкой · 10 с</small></div>'+
+ return '<section class="dispatch"><div><strong>ПВЗ 05 · '+batch.length+' × '+rub(deliveryFee)+'</strong><small>С установкой · 10 с</small></div>'+
  btn('Заказать доставку <b>'+rub(batch.length*deliveryFee)+'</b>',bookCourier,'dispatchBtn')+'</section>'
 }
 function orderButton(p){
@@ -67,13 +76,14 @@ function orderButton(p){
  const item=orderFor(p.id);
  if(!item)return btn('Заказать<small>'+rub(p.cost)+'</small>',()=>orderGoods(p));
  if(item.courier)return '<p>'+courierLabel(item)+'</p>';
- return go(item.carried?'Нести в бокс '+boxNum(p.room):item.due>s.clock?'В пути · '+Math.ceil((item.due-s.clock)/4)+' с':'В ПВЗ →','maps')
+ return go(item.carried?parcelTarget(p):item.due>s.clock?'В пути · '+Math.ceil((item.due-s.clock)/4)+' с':'В ПВЗ →','maps')
 }
 function courierLabel(item){
  return 'Курьер · '+Math.max(0,Math.ceil((item.due-s.clock)/4))+' с'
 }
 function shippingGoal(){
  const item=carrying();
+ if(item&&homeBox(item))return words('Домой · остановка напротив ПК-клуба','Home · bus stop opposite the PC club');
  if(item)return 'ЗОНЗОН · установи у ворот '+boxNum(goods(item.id).room);
  if(atCounter())return 'ПВЗ 05 · самовывоз или доставка в ЗОНЗОН';
  if(club.open){
@@ -88,7 +98,7 @@ function shippingGoal(){
 }
 function shippingAction(x,z){
  const held=carrying();
- const parcel=s.shipments.find(i=>i.carried&&Math.abs(x-goods(i.id).room*8)<3);
+ const parcel=s.shipments.find(i=>i.carried&&!homeBox(i)&&Math.abs(x-goods(i.id).room*8)<3);
  if(parcel&&z>1.92&&z<5.6)return [goods(parcel.id).title,'Установить',()=>install(parcel)];
  if(z>16.5&&Math.abs(x)<2.78){
   const count=readyOrders().length,take=Math.min(freeSlots(),count);
@@ -129,27 +139,27 @@ function consignmentList(){
  if(!s.shipments.length)return '';
  return '<h3>Мои заказы</h3>'+s.shipments.map(item=>{
   const p=goods(item.id);
-  const label=item.courier?courierLabel(item):item.carried?'Нести в бокс '+boxNum(p.room):item.due<=s.clock?'В ПВЗ':'В пути · '+Math.ceil((item.due-s.clock)/4)+' с';
+  const label=item.courier?courierLabel(item):item.carried?parcelTarget(p):item.due<=s.clock?'В ПВЗ':'В пути · '+Math.ceil((item.due-s.clock)/4)+' с';
   return '<p class="shipment"><span>'+p.title+'</span><b>'+label+'</b></p>'
  }).join('')
 }
 function orderMap(){
  const held=carrying(),r=held?goods(held.id).room:0;
  const px=(s.x+17)*7.9,py=57+s.z*8,route=s.shipments.some(i=>!i.courier);
- const tx=held?134+r*63:134,ty=held?84:211;
- const path='M'+(134+r*63)+' 84H229 V162H134V211';
- const text=held?'Нести в бокс '+boxNum(r):route?'От перехода иди направо во двор 05. Забери коробку и установи у ворот своего бокса.':'ПВЗ 05 · пункт выдачи ЗОНЗОН';
+ const tx=r===4?324:held?134+r*63:134,ty=r===4?161:held?84:211;
+ const path=r===4?'M134 211V161H324':'M'+(134+r*63)+' 84H229 V162H134V211';
+ const text=held?parcelTarget(goods(held.id)):route?'От перехода иди направо во двор 05. Забери коробку и установи у ворот своего бокса.':'ПВЗ 05 · пункт выдачи ЗОНЗОН';
  return '<div>'+mapBase()+pinDrawing(yardPin())+
  (route?'<path d="'+path+'" stroke="#ffd690" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="'+tx+'" cy="'+ty+'" r="6" fill="#ff9139" stroke="white" stroke-width="2"/>':'')+'<circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg><p>Синяя точка · ты здесь</p><p class="route">'+text+'</p><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 ПК-клуб · 05 ПВЗ</p>'+consignmentList()+'</div>'
 }
 function catalog(){
  if(s.stage<4)return '<p>Сначала открой детейлинг.</p>';
- const tabs='<div class="pills">'+names.map((n,i)=>btn(boxNum(i)+' '+n,()=>{shopRoom=i;openPage('shop')},shopRoom===i?'chosen':'')).join('')+'</div>';
+ const tabs='<div class="pills">'+names.map((n,i)=>btn(boxNum(i)+' '+n,()=>{shopRoom=i;openPage('shop')},shopRoom===i?'chosen':'')).join('')+btn(words('Квартира','Apartment'),()=>{shopRoom=4;openPage('shop')},shopRoom===4?'chosen':'')+'</div>';
  const ship='<div class="zz-banner"><b>ZonZon</b><span>ПВЗ 05 · 25 с</span></div>'+go(s.shipments.length?'Мои заказы · '+s.shipments.length+'　→':'Самовывоз · маршрут →','maps','pickup');
  if(s.sweep?.room===shopRoom||shopRoom===2&&s.emptyGym)return ship+tabs+'<p>'+cleanupText()+'</p>'+deliveryPanel();
  if(s.stage<[4,5,8][shopRoom])return ship+tabs+'<p>Сначала арендуй этот бокс в «Объявах».</p>'+deliveryPanel();
- const card=p=>'<article class="product">'+(p.id in extraArt?extraArt[p.id]:cardPic(p.id))+'<div><h3>'+p.title+'</h3><p>'+p.desc+'</p>'+orderButton(p)+'</div></article>';
- return ship+tabs+(atCounter()?'':'<p>Доставка доступна после прибытия в ПВЗ.</p>')+'<div class="duo-shop-grid">'+products.filter(p=>p.room===shopRoom&&!p.id.startsWith('style')).map(card).join('')+'</div>'+deliveryPanel()
+ const card=p=>'<article class="product">'+(p.room===4?homeArt(p.id):p.id in extraArt?extraArt[p.id]:cardPic(p.id))+'<div><h3>'+p.title+'</h3><p>'+p.desc+'</p>'+orderButton(p)+'</div></article>';
+ return ship+tabs+(atCounter()?'':'<p>Доставка доступна после прибытия в ПВЗ.</p>')+'<div class="duo-shop-grid">'+(shopRoom===4?homeItems:products).filter(p=>p.room===shopRoom&&!p.id.startsWith('style')).map(card).join('')+'</div>'+deliveryPanel()
 }
 function artwork(bg,body){
  return '<svg class="cardpic" viewBox="0 0 160 108"><path fill="'+bg+'" d="M0 0h160v108H0z"/>'+body+'</svg>'
@@ -180,6 +190,7 @@ function pinTransform(pin){return pin?'translate('+((pin[0]+17)*7.9)+' '+Math.ma
 $('miniMap').innerHTML=mapBase()+'<g id="yardPin" transform="translate(-40 0)">'+pinShape+'</g>'+'<path id="route26" fill="none" stroke="#ffd277" stroke-width="7" stroke-linecap="round" stroke-dasharray="6 10"/><g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#95eeff44"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#1e9eff"/></g></svg>';
 let mapX,mapZ,mapYaw,mapTarget,currentPin;
 function updateMap(){
+ if(s.atHome)return;
  const pin=yardPin();
  if(currentPin!==pin){currentPin=pin;$('yardPin').setAttribute('transform',pinTransform(pin))}
  if(mapX!==s.x||mapZ!==s.z||mapYaw!==s.yaw){
@@ -188,6 +199,6 @@ function updateMap(){
   $('heading').setAttribute('transform','translate('+x+' '+y+') rotate('+(-s.yaw*180/Math.PI)+')');
  }
  const held=carrying();
- const target=route26()||(held?'translate('+(134+63*goods(held.id).room)+' 85)':atCounter()?'translate(104 203)':'translate(-40 0)');
+ const target=route26()||(held&&homeBox(held)?'translate(324 161)':held?'translate('+(134+63*goods(held.id).room)+' 85)':atCounter()?'translate(104 203)':'translate(-40 0)');
  if(mapTarget!==target){mapTarget=target;$('destination').setAttribute('transform',target)}
 }

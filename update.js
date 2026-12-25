@@ -1,5 +1,5 @@
 'use strict';
-const version='27.4';
+const version='28.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,8 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Напротив зебры теперь сквозной проход. Видно, как посетители выходят из двора и возвращаются за угол.','Guests now walk through the passage across the street and return around the corner.'),
- words('После заката на баскетбольной площадке загораются прожекторы. Убрали цветные отражения гирлянд и снизили нагрузку во время снегопада.','Floodlights come on at dusk on the basketball court. We removed coloured reflections from the string lights and reduced the cost of snowfall.')
+ words('После смены · подойди к остановке напротив ПК-клуба. Автобус №12 отвезёт домой. Обратно — через входную дверь.','After hours · head to the bus stop across from the PC club and take the 12 home. Return via your front door.'),
+ words('В ZonZon появился раздел «Квартира». А в «Достижениях» тебя ждут 11 целей с наградами.','Find furniture in ZonZon’s Apartment tab and claim rewards for 11 achievements.'),
+ words('Встречай редкую AE86 Trueno за 14 000 ₽, новые сообщения Сани и две цены на первый заказ Миши.','Look out for the rare ₽14,000 AE86 Trueno job, new messages from Sanya and two quotes for Misha’s first booking.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -24,12 +25,21 @@ function msgTime(m){
  if(!Number.isFinite(m))return '';
  return [Math.floor(m/60)%24,Math.floor(m)%60].map(n=>String(n).padStart(2,'0')).join(':')
 }
-function foamText(a){
- return words('Бро, осталось '+a.litres+' л пены после продаж. Завезти бесплатно в гараж?','Hey, I’ve got '+a.litres+' L of foam left over. Drop it off for free?')
+// Save the dialogue index with its offer, including in the chat history.
+const foamLines=[
+ [['Бро, осталось # л пены после продаж. Завезти бесплатно в гараж?','Hey, I’ve got # L of foam left over. Drop it off for free?'],['Да, бро, спасибо, было бы славно!','Yeah, thanks bro, that would be great!'],['Уже еду!','On my way!'],['Всё, пена в первом боксе!','All done, check the first garage!']],
+ [['Слушай, клиент забрал всё, кроме пены. Тебе # л пригодятся?','My client left # L of foam behind. Need it?'],['Ещё как! Оставь у мойки, спасибо.','Absolutely! Leave it at the wash, thanks.'],['Закину по пути.','I’ll swing by.'],['У мойки оставил. Не заморозь!','Left it at the wash. Keep it warm!']],
+ [['Увидел твою очередь. Подкинуть # л пены за так?','Saw your queue. Want # L of foam on the house?'],['Ты как раз вовремя, завози!','Perfect timing. Bring it over!'],['Тогда стартую.','Heading out now.'],['Готово. Теперь хоть автобус мой.','Done. Enough to wash a bus!']],
+ [['Склад разгребаю. Тут # л твоей любимой пены. Заберёшь?','Clearing the shelves. Found # L of your favourite foam. Interested?'],['Да! Можешь до бокса докинуть?','Yes! Can you bring it to the garage?'],['Без проблем, я рядом.','Sure, I’m nearby.'],['Канистра в боксе.','Canister’s in the garage.']],
+ [['У меня в багажнике # л пены катаются. Пристроим?','Been driving around with # L of foam in the boot. Want it?'],['Место найдётся. С меня чай!','Got room for it. Tea’s on me!'],['Лови доставку.','Delivery coming up.'],['Оставил внутри. Чай в другой раз!','Left it inside. Rain check on the tea!']],
+ [['Пробники приехали, целых # л. Проверишь на своих тачках?','Samples arrived, # L in all. Try them out?'],['Давай, как раз есть на ком проверить.','Sure, I’ve got just the car.'],['Везу, потом расскажешь.','Coming over. Tell me how it goes.'],['Пробники на месте!','Samples delivered!']]
+];
+function foamLine(a,i){
+ const pair=foamLines[a.variant??0][i];
+ return words(...pair).replace('#',a.litres)
 }
-function foamStatus(a){
- return a.state==='done'?words('Всё, пена в первом боксе!','All done, check the first garage!'):words('Уже еду!','On my way!')
-}
+function foamText(a){return foamLine(a,0)}
+function foamStatus(a){return foamLine(a,a.state==='done'?3:2)}
 function filterChats(unread){
  const rows=[...sheet.querySelectorAll('.contact21')];
  rows.forEach(row=>row.hidden=unread&&!row.classList.contains('unread'));
@@ -48,12 +58,12 @@ function messenger(){
 function friendThread(){
  const a=s.foamOffer;
  if(unreadFoam()){a.read=true;save()}
- const reply=words('Да, бро, спасибо, было бы славно!','Yeah, thanks bro, that would be great!');
+ const reply=a?foamLine(a,1):'';
  const bubble=(text,at,sent=false)=>'<div class="msg21'+(sent?' mine':'')+'">'+text+'<time>'+msgTime(at)+(sent?' ✓✓':'')+'</time></div>';
  let day=0;
  const history=a?[...(s.foamHistory||[]),a].map(o=>{
   const label=day===o.day?'':'<center>'+words('День ','Day ')+o.day+'</center>';day=o.day;
-  return label+bubble(foamText(o),o.at)+(o.state==='waiting'?'':bubble(reply,o.replyAt,true)+bubble(words('Уже еду!','On my way!'),o.replyAt))+
+  return label+bubble(foamText(o),o.at)+(o.state==='waiting'?'':bubble(foamLine(o,1),o.replyAt,true)+bubble(foamLine(o,2),o.replyAt))+
    (o.state==='done'?bubble(foamStatus(o),o.doneAt):'')
  }).join(''):'<center>'+words('Саня напишет, когда появится лишняя пена для детейлинга.','Sanya will message you when he has spare foam for detailing.')+'</center>';
  return '<section class="foamChat"><header>'+go('‹<span class="duo-sr">'+words('Чаты','Chats')+'</span>','chat','back21')+friendAvatar()+'<span><strong>'+friendName()+'</strong><small>'+words('Друг · автохимия','Friend · car care')+'</small></span></header><div class="messages21">'+history+'</div>'+

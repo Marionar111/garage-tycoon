@@ -195,3 +195,7 @@
 #sheet.duo-home .duo-notes h3{margin:0 0 4px}
 #sheet.duo-home .duo-notes p{font-size:13px}
 #sheet.duo-home .duo-status span{color:inherit}
+#sheet.duo .prizes article{margin:10px 0;padding:14px;border:1px solid #e8e4f8;border-radius:17px;background:#fff;color:#25203a}
+#sheet.duo .prizes p{margin:6px 0;font-size:13px;color:#625775}
+#sheet.duo .prizes progress{width:100%;height:7px;accent-color:#6b45d8}
+#sheet.duo .prizes button{width:100%;background:#613aca;color:white;margin-top:8px}

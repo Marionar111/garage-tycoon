@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','arrival.js','ultra.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','arrival.js','ultra.js','flat.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Гаражи и бабки/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -628,3 +628,32 @@ vm.runInContext(`
 }
 `,adminSandbox);
 console.log('Tax grace, reminders, penalties, seizure, bankruptcy, sign transfer and vehicle safety passed.');
+const release28=vm.createContext({...one,location:{search:''}});
+for(const f of scripts.slice(1))vm.runInContext(src(f),release28,{filename:f});
+vm.runInContext(`
+{
+ Object.assign(s,{stage:4,x:24,z:13.12,orders:0,firstOffer:true,raining:false,foam:24});
+ if(context()[2]!==goHome)throw Error('Missing stop');
+ goHome();
+ if(!s.atHome||flatAction()[2]!==goToGarages)throw Error('Missing home route');
+ const cash=s.cash;
+ collectAward(awards28[1]);collectAward(awards28[1]);
+ if(s.cash!==cash+700)throw Error('Double claim');
+ goToGarages();sequenceFrame(8);
+ const full=introPrice(false);
+ if(s.atHome||s.stage!==4||full<=introPrice(true))throw Error('Trip or pricing');
+ chooseFirstJob(false);
+ const finish=()=>{
+  guests[0].state='ready';
+  for(let n=0;n<4&&s.pending;n++)targets.forEach((v,i)=>workAt(i,1))
+ };
+ s.raining=true;finish();
+ if(s.pending||s.cash!==cash+700+full)throw Error('First quote changed');
+ if(nextCarIndex(12)!==12||nextCarIndex(25)!==12||nextCarIndex(45)!==13)throw Error('Rare rotation');
+ s.orders=19;arrive(0);restoreJob();
+ if(ticket!==regularCars[13])throw Error('Trueno not restored');
+ const prev=s.cash;finish();
+ if(s.cash-prev!==14000||!district.cars[13])throw Error('Trueno payout '+(s.cash-prev))
+}
+`,release28);
+console.log('Home, achievements, first quote, rare car schedule, saved order and payout passed.');

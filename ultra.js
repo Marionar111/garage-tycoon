@@ -217,7 +217,7 @@ const ultra = (() => {
   const quad = new T.Mesh(new T.PlaneGeometry(2,2),highlights);
   screen.add(quad);
   return {
-   draw(view){
+   draw(view,world=scene){
     renderer.getDrawingBufferSize(sceneSize);
     const {x:w,y:h} = sceneSize;
     color.setSize(w,h);
@@ -225,7 +225,7 @@ const ultra = (() => {
     uniforms.pixel.value.set(1/w,1/h);
     uniforms.clipRange.value.set(view.near,view.far);
     renderer.setRenderTarget(color);
-    renderer.render(scene,view);
+    renderer.render(world,view);
     quad.material=highlights;
     renderer.setRenderTarget(glow);
     renderer.render(screen,ortho);
@@ -239,24 +239,24 @@ const ultra = (() => {
    }
   };
  }
- function draw(view){
+ function draw(view,world=scene){
   fpsMeter?.sample();
   if(s.quality !== 'ultra'){
-   renderer.render(scene,view);
+   renderer.render(world,view);
    return;
   }
   adapt();
   try{
-   nightLighting();
+   if(world===scene)nightLighting();
    pipeline ??= createPipeline();
-   pipeline.draw(view);
+   pipeline.draw(view,world);
   }catch(error){
    renderer.setRenderTarget(null);
    console.warn('Ultra',error);
    s.quality='high';
    applyQuality();
    save();
-   renderer.render(scene,view);
+   renderer.render(world,view);
    toast(words('Включена высокая графика','Switched to High graphics'));
   }
  }

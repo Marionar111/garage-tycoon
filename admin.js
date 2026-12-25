@@ -116,6 +116,7 @@ function callGuest(i,index){
  arrive(i,index);closePage()
 }
 function canWarp(){
+ if(s.atHome){adminNote(words('Вернись к гаражам на автобусе','Take the bus back first'));return false}
  if(s.duel||lesson.mode==='live'||shot.mode!=='idle'||dig){adminNote(words('Сначала закончи занятие','Finish your activity first'));return false}
  return true
 }

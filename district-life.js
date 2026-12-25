@@ -29,8 +29,11 @@ function deliveryTick(dt){
  if(!s.foamRun&&s.clock>=s.foamAt&&s.foamOffer?.state!=='waiting'){
   const litres=3+Math.floor(Math.random()*8);
   if(s.foamOffer)s.foamHistory=[...(s.foamHistory||[]),s.foamOffer].slice(-5);
-  s.foamOffer={litres,state:'waiting',day:dayNumber(),at:s.clock};
-  note(words('Саня · Есть лишняя пена, '+litres+' л. Завезти?','Sanya · Spare foam, '+litres+' L. Want it?'));save()
+  const recent=(s.foamHistory||[]).slice(-3).map(o=>o.variant??0);
+  const variants=foamLines.map((_,i)=>i).filter(i=>!recent.includes(i));
+  const variant=variants[Math.floor(Math.random()*variants.length)];
+  s.foamOffer={litres,variant,state:'waiting',day:dayNumber(),at:s.clock};
+  note(friendName()+' · '+foamText(s.foamOffer));save()
  }
  const run=s.foamRun;
  if(!run)return;
@@ -42,7 +45,7 @@ function deliveryTick(dt){
    const litres=run.litres??5;
    run.delivered=true;run.stop=2.3;s.foam=+(s.foam+litres).toFixed(2);
    if(s.foamOffer){s.foamOffer.state='done';s.foamOffer.doneAt=s.clock}
-   scheduleFoam();note(words('Саня · Оставил в боксе '+litres+' л пены','Sanya · Left '+litres+' L of foam at the garage'));sync()
+   scheduleFoam();note(friendName()+' · '+(s.foamOffer?foamStatus(s.foamOffer):words('Пена в боксе','Foam delivered'))+' · '+litres+words(' л',' L'));sync()
   }
  }else{
   const blocked=run.x<0&&auto.visible&&Math.abs(auto.position.x)<2.4&&auto.position.z>1.8&&auto.position.z<6.9;
@@ -59,6 +62,7 @@ mergeFixed(courier,[rider.hero,...wheels14],true);
 
 // The ends of the street share the apartment textures and day/night cycle.
 const flues=[],steam14=group(scene);
+steam14.visible=false;
 for(const side of [-1,1]){
  const edge=side<0?-17:33;
  const row=group(scene,edge,0,-4);
