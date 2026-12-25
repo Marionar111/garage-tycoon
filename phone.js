@@ -163,10 +163,30 @@ function langPills(){
  return '<div class="pills">'+['ru','en'].map((l,i)=>btn(i?'English':'Русский',()=>language(l),s.lang===l?'chosen':'')).join('')+'</div>'
 }
 function toggleQuiet(){s.quiet=!s.quiet;$('notice').hidden=true;save();openPage(page)}
+function chooseGraphics(value){
+ if(value===s.quality)return;
+ if(value==='ultra'){
+  const warning=words(
+   'Включить «Ультра»? Более чёткие тени, мягкое свечение и объёмное затенение требуют мощной видеокарты. На слабых устройствах игра может тормозить, а телефон — нагреваться и быстрее разряжаться.',
+   'Enable Ultra? Sharper shadows, bloom and ambient occlusion need a powerful GPU. Slower devices may struggle, and phones may heat up and drain faster.'
+  );
+  if(!confirm(warning))return;
+  if(!renderer.capabilities.isWebGL2){
+   toast(words('Для «Ультра» нужен WebGL 2','Ultra requires WebGL 2'));
+   return;
+  }
+ }
+ s.quality=value;
+ applyQuality()
+}
 function settings(){
  const options=(labels,values,value,apply)=>'<div class="pills">'+labels.map((n,i)=>btn(n,()=>{apply(values[i]);save();openPage('settings')},value===values[i]?'chosen':'')).join('')+'</div>';
  return '<article class="duo-person">'+btn((s.quiet?'☾ ✓ ':'☾ ')+words('Не беспокоить','Do Not Disturb'),toggleQuiet)+'<h3>Язык / Language</h3>'+langPills()+
- '<h3>Графика</h3>'+options(['Низкая','Средняя','Высокая'],['low','medium','high'],s.quality,q=>{s.quality=q;applyQuality()})+
+ '<h3>Графика</h3>'+options(['Низкая','Средняя','Высокая',words('Ультра','Ultra')],['low','medium','high','ultra'],s.quality,chooseGraphics)+
+ (testBank?'<h3>'+words('Счётчик FPS','FPS counter')+'</h3>'+options(['Выкл.','Вкл.'],[false,true],s.showFPS!==false,value=>{
+  s.showFPS=value;
+  fpsMeter.hide()
+ }):'')+
  '<h3>'+words('Тени автомобилей','Vehicle shadows')+'</h3>'+options(['Выкл.','Вкл.'],[true,false],!!s.noCarShadow,v=>{s.noCarShadow=v;carShades.forEach(m=>m.visible=!v)})+
  '<h3>'+words('Открытие телефона','Phone animation')+'</h3>'+options([words('Плавное','Smooth'),words('Без анимации','Instant')],[false,true],!!s.lightPhone,v=>s.lightPhone=v)+
  '<h3>Музыка</h3>'+options(['Выкл.','15%','35%','65%'],[0,15,35,65],s.music,setVolume)+

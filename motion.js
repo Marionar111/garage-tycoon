@@ -17,10 +17,6 @@ for(const x of [-23,39]){
  obj(scene,0x101921,x+(x<0?-4:4),2,8.75,.4,4,7);
  obj(scene,0x101921,x+(x<0?-1:1),2,8.75,.4,4,7)
 }
-obj(scene,0x918a7f,12,-.06,17,6,.1,10);
-obj(scene,0xbc9986,12,2.1,20,8,4.2,1.2);
-obj(scene,0xb78060,13.4,1.9,16.4,3.8,3.8,.7);
-sign(scene,'ДВОР  12',13.4,2.38,16.01,2,.48).rotation.y=Math.PI;
 // The pole ends below the panel. Each side has its own outward-facing decal.
 function crosswalkDecal(){
  const paper=document.createElement('canvas');paper.width=paper.height=256;

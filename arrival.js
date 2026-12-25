@@ -135,7 +135,7 @@ function sequenceFrame(dt){
   parcel26.position.set(s.x+(-4.55-s.x)*travel,1.37+.35*Math.sin(travel*2.35)-.85*fall,s.z+(binZ-s.z)*travel);
   parcel26.rotation.z=.4*(1-travel);parcel26.visible=u>.23&&fall<.81
  }
- renderer.render(scene,camera);
+ ultra.draw(camera);
  if(u<1)return;
  sequence=null;fade26.hidden=true;$('hud').hidden=false;
  if(q.kind==='ride'){scene.remove(q.bus);renderer.shadowMap.needsUpdate=true;

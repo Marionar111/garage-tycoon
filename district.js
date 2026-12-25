@@ -66,6 +66,7 @@ function districtTick(dt,t){
  if((saveIn-=dt)<0){saveIn=8;save()}
 }
 function applyQuality(){
+ ultra.configure();
  renderer.shadowMap.enabled=s.quality!=='low';renderer.shadowMap.needsUpdate=true;resize()
 }
 // Batch only fixed siblings. Doors, guests, vehicles, props and room visibility remain independent.

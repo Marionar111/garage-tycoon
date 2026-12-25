@@ -115,7 +115,7 @@ function nailFrame(dt){
  const start=q.origin;
  nailCamera.position.set(start.x+(6.13-start.x)*t,start.y+(1.786-start.y)*t+.45*Math.sin(Math.PI*t),start.z+(-1.925-start.z)*t);
  nailCamera.lookAt(6.145,1.18,-1.715);
- renderer.render(scene,nailCamera)
+ ultra.draw(nailCamera)
 }
 function paintStroke(e){
  e.preventDefault();

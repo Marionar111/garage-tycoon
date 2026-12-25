@@ -147,7 +147,7 @@ function flightFrame(dt){
  f.x+=(a*c+b*d)*v;f.z+=(b*c-a*d)*v;
  f.y=T.MathUtils.clamp(f.y+(down('KeyE')+down('Space')-down('KeyQ')+f.lift)*v,.08,65);
  camera.position.set(f.x,f.y,f.z);camera.rotation.set(f.pitch,f.yaw,0,'YXZ');
- renderer.render(scene,camera);if(f.shot){f.shot=false;capture25()}
+ ultra.draw(camera);if(f.shot){f.shot=false;capture25()}
 }
 if(testBank){
  $('return24').onclick=endFlight;
@@ -190,4 +190,42 @@ function poseTick(dt,t){
  if((g.left-=dt)<=0){g.hero.visible=false;return}
  walkPose(g,t,false);
  if(g.persona.child&&g.left>8.05){g.pauseFor=g.left-8.05;sixSeven(g)}
+}
+
+// Sample presented game frames, once per scene rather than once per postprocessing pass.
+const fpsMeter = testBank ? createFrameMeter() : null;
+function createFrameMeter(){
+ const label=document.createElement('span');
+ label.id='fpsMeter';
+ label.hidden=true;
+ label.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 77px);left:14px;z-index:11;pointer-events:none;background:#071527cf;color:#abffd3;border-radius:7px;padding:4px 8px;font:600 12px/1.3 ui-monospace,monospace';
+ document.body.append(label);
+ let start=0, previous=0, count=0;
+ function hide(){
+  label.hidden=true;
+  previous=0
+ }
+ function sample(){
+  if(s.showFPS===false||!play()||photoMode||document.hidden){
+   hide();
+   return
+  }
+  const time=performance.now();
+  if(!previous||time-previous>1500){
+   label.textContent='— FPS';
+   label.hidden=false;
+   start=time;
+   count=0
+  }else{
+   count++
+  }
+  if(time-start>=600){
+   label.textContent=Math.round(1000*count/(time-start))+' FPS';
+   start=time;
+   count=0
+  }
+  previous=time
+ }
+ document.addEventListener('visibilitychange',hide);
+ return {sample,hide}
 }

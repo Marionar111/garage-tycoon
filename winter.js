@@ -169,7 +169,24 @@ for(let i=0;i<14;i++){
   obj(net,white,0,0,0,1,1,1,new T.TubeGeometry(new T.CatmullRomCurve3(pts),5,.006,4))
  }
 }
-for(let i=-5;i<=5;i++)cyl(court,metal,i,1.62,-5.217,.039,3.24);
+for(let i=-6;i<=6;i++)cyl(court,metal,i*.96,1.62,-5.217,.039,3.24);
+// A snow-capped service annex closes the exposed corner behind the bins.
+const annex=group(scene,-2.14,0,-7.12);
+obj(annex,0x385263,1.8,1.81,0,7.48,3.72,2.26);
+obj(annex,0x202e39,1.8,3.72,0,7.66,.14,2.44);
+obj(annex,0xe6edf7,1.8,3.84,0,7.72,.15,2.48);
+for(let k=0;k<12;k++)obj(annex,0x486573,-1.96,1.85,k*.18-.99,.052,3.6,.045);
+for(const z of [-.85,.85])cyl(annex,0x192f3e,-2.04,1.82,z,.061,3.68);
+obj(annex,0x172b3b,-2.02,2.45,0,.11,.84,1.45);
+for(let j=0;j<7;j++)obj(annex,metal,-2.095,2.13+j*.102,0,.056,.05,1.37);
+obj(annex,dark,-2.04,3.27,0,.48,.12,.87);
+obj(annex,white,-2.15,3.19,0,.26,.06,.65).material=lightBox;
+for(let j=0;j<3;j++){
+ const z=1.36+j*.34;
+ obj(annex,0x273b4d,-1.896,2.13,z,.075,4.26,.15);
+ obj(annex,0xffac20,-1.94,1.93,z,.035,.43,.15)
+}
+mergeFixed(annex,[],true);
 for(let k=0;k<10;k++)obj(court,metal,0,k*.34+.13,-5.216,11.5,.02,.02);
 sign(court,'BOLT  /  STREETBALL',-3.31,2.23,-5.135,3.22,.55);
 mergeFixed(net);mergeFixed(court,[net]);
@@ -308,7 +325,7 @@ function winterTick(dt,now){
  globe.rotation.y=now*.001;
 }
 // One point buffer for all flakes. Keep snow outside the roof lines.
-const snowGeo=new T.BufferGeometry(),flakes=new T.BufferAttribute(new Float32Array(2300*3),3);
+const snowGeo=new T.BufferGeometry(),flakes=new T.BufferAttribute(new Float32Array(3200*3),3);
 const flurry=new T.Points(snowGeo,new T.PointsMaterial({color:0xffffff,size:.059,transparent:true,opacity:.73,depthWrite:false}));
 snowGeo.setAttribute('position',flakes);flurry.frustumCulled=false;scene.add(flurry);
 for(let i=0;i<flakes.array?.length;i+=3){
@@ -321,7 +338,7 @@ function snowTick(dt,t){
  flurry.material.size=.059+.042*gust;
  updateMap();
  if(!flakes.array)return;
- const count=Math.round((s.quality==='low'?340:s.quality==='high'?1150:720)*(1+snowfall));
+ const count=Math.round((s.quality==='low'?340:s.quality==='ultra'?1600:s.quality==='high'?1150:720)*(1+snowfall));
  snowGeo.setDrawRange(0,count);
  for(let i=0;i<count*3;i+=3){
   flakes.array[i]+=dt*((.55+snowfall)*Math.cos(i+t*.0015)+gust*(6+2*Math.sin(t*.003)));
@@ -480,17 +497,25 @@ function streetDetails27(){
  // Metal vents, fuse boxes, drainpipes and icicles on the service side.
  for(let i=0;i<4;i++){
   const x=i===3?26.25:i*8,h=i===3?5.12:4.62,a=i===3?5.55:3.71;
-  const z=i===3?2.45:2.55;
+  const z=2.53;
+  // Fixed pilasters support the pipe and box even after the rental facade comes off.
+  const px=i===3?31.56:i===0?-3.51:x+3.51;
+  for(const anchor of [x-a,px]){
+   const width=anchor===px?.64:.29;
+   obj(props,0x374854,anchor,2.1,2.19,width,4.2,.51);
+   obj(props,0x1d303f,anchor,.15,2.21,width+.05,.3,.53);
+   obj(props,metal,anchor,4.11,2.2,width+.045,.14,.56)
+  }
   cyl(props,0x697683,x-a,h/2,z,.074,h);
   for(const y of [.42,1.81,3.54])cyl(props,0x344354,x-a,y,z,.091,.072);
-  const px=i?x+a-.24:-3.24;
+  obj(props,0x27363f,px,1.8,2.435,.58,.82,.08);
   obj(props,0x394751,px,1.81,z,.54,.75,.19);
   obj(props,0x949997,px,1.81,z+.101,.46,.66,.022);
   for(let j=0;j<4;j++)obj(props,0x343e45,px,1.98+.03*j,z+.12,.29,.012,.02);
   obj(props,gold,px,1.8,z+.12,.18,.15,.02);
   obj(props,dark,px,1.8,z+.133,.032,.119,.01).rotation.z=-.42;
   obj(props,snow,px,2.2,z,.58,.055,.23);
-  for(const j of [-1,1])cyl(props,0x48484b,px+j*.1,.85,z,.022,1.28);
+  for(const j of [-1,1])cyl(props,0x48484b,px+j*.1,.81,z-.036,.022,1.32);
   const vent=x-2.27;
   cyl(props,metal,vent,h+.36,.26,.17,1.13);
   cyl(props,dark,vent,h+.86,.26,.21,.073);
@@ -566,15 +591,42 @@ function oppositeGarages(){
   if(uv)for(let k=0;k<uv.count;k++)uv.setXY(k,u+du*uv.getX(k),v+dv*uv.getY(k));
   const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);mesh.rotation.y=angle;mesh.receiveShadow=true;a.add(mesh)
  }
- const entry=group(row,13.4,0,16.04);entry.rotation.y=Math.PI;
- surface(entry,bricks[2],0,1.9,0,3.8,3.8,0,0,0,.63);
- obj(entry,iron,0,3.81,-.22,3.84,.12,1.07);
- obj(entry,snow,0,3.93,-.22,3.87,.15,1.09);
- obj(entry,iron,0,.94,.04,1.38,1.88,.08);
- obj(entry,0x446565,0,.93,.1,1.24,1.81,.06);
- for(let k=0;k<6;k++)obj(entry,dark,0,1.42+.049*k,.14,.67,.028,.03);
- obj(entry,iron,.45,1,.16,.21,.057,.06);
- for(const d of [-1,1])soft(entry,snow,d*1.52,0,.09,.43,.21,.41);
+ // A recessed newsstand, facing the crossing. Its back and sides form a solid building.
+ const kiosk=group(row,12,0,15.79);kiosk.rotation.y=Math.PI;
+ const tealFrame=0x23575b;
+ const part=(...args)=>obj(kiosk,...args);
+ part(0x653f33,0,1.88,-2.14,5.98,3.8,3.42);
+ part(iron,0,3.85,-1.62,6,.22,4.83);
+ part(snow,0,4.03,-1.62,5.99,.16,4.89);
+ for(const side of [-1,1]){
+  part(0x825944,side*2.67,1.88,-.25,.65,3.76,1);
+  surface(kiosk,bricks[0],side*2.67,1.88,.261,.65,3.76,0,0,0,.105);
+  part(iron,side*2.37,1.6,.28,.09,3.2,.1);
+  soft(kiosk,snow,side*2.61,.02,.51,.44,.28,.48)
+ }
+ part(tealFrame,0,.47,.03,4.7,.98,.58);
+ for(let i=-14;i<=14;i++)part(0x33716d,i*.16,.47,.33,.06,.86,.04);
+ part(iron,0,.98,.27,4.86,.11,.58);
+ part(tealFrame,0,3.355,.252,4.75,.743,1.35);
+ sign(kiosk,'ПРЕССА  /  12',0,3.36,.94,4.12,.59,'#173e42','#ffe3aa');
+ part(iron,0,2.84,.46,5.09,.12,.89);
+ part(snow,0,2.94,.64,5.11,.095,.64);
+ part(white,0,2.755,.54,4.56,.045,.089).material=lamp;
+ part(0x603824,0,1.89,-.39,4.69,1.81,.16);
+ const covers=[0xab5334,0x86a8a2,0xf2ba51,0xefdeba,0x59748e,0x9d4248];
+ for(let k=0;k<3;k++){
+  const y=1.1+k*.54;
+  part(0xbf8157,0,y,-.02,4.68,.06,.54);
+  for(let n=0;n<11;n++){
+   const x=(n-5)*.406;
+   part(covers[(k*7+n)%6],x,y+.25,-.035,.373,.45,.082);
+   part(white,x,y+.419,.015,.301,.041,.018);
+   part(0x343d52,x-.06,y+.224,.015,.155,.216,.018);
+   for(let j=0;j<3;j++)part(white,x+.092,y+.17+j*.063,.015,.1,.019,.016)
+  }
+ }
+ for(const x of [-1.4,0,1.4])part(tealFrame,x,1.9,.26,.058,1.73,.074);
+ part(0x788087,0,.002,.32,5.97,.044,1.58);
  for(let j=-4;j<8;j++){
   if(j===0||j===2)continue;
   const n=j+21,open=j===3,back=j===1||j===4;
@@ -589,7 +641,7 @@ function oppositeGarages(){
   for(const d of [-1,1]){
    box(0x815b48,d*2.7,h/2,-2,.6,h,4);
    surface(a,brick,d*2.7,h/2,.006,.6,h,0,d<0?0:.9,0,.1,1);
-   if(back||[3,5,-1].includes(j))surface(a,brick,d*2.999,h/2,-2,4,h,d*1.571,0,0,.68);
+   if(back||[3,5,-1].includes(j))surface(a,brick,d*3.008,h/2,-2,4,h,d*Math.PI/2,0,0,.68);
    box(iron,2.38*d,top/2,0,.12,top,.16);
    box(0x57534f,d*2.7,.19,.015,.59,.38,.07);
    if(!back){

@@ -66,10 +66,15 @@ function clockTick(dt){
 let needsFrame=true;
 function resize(){
  needsFrame=true;camera.aspect=innerWidth/innerHeight;camera.fov=Math.max(72,Math.min(110,2*Math.atan(.60/camera.aspect)*180/Math.PI));camera.updateProjectionMatrix();
+ if(s.quality==="ultra"){
+  renderer.setPixelRatio(ultra.pixelRatio());
+  renderer.setSize(innerWidth,innerHeight,false);
+  return
+ }
  const pixels={low:1100000,medium:2300000,high:4700000}[s.quality]||2300000;
  renderer.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt(pixels/Math.max(1,innerWidth*innerHeight)),{low:.84,medium:1.2,high:1.8}[s.quality]||1));renderer.setSize(innerWidth,innerHeight,false)
 }
-resize();onresize=resize;
+onresize=resize;
 const cube=new T.BoxGeometry(),round=new T.CylinderGeometry(1,1,1,16),mats=new Map();
 function group(p,x=0,y=0,z=0){let a=new T.Group();p.add(a);a.position.set(x,y,z);return a}
 function obj(p,c,x,y,z,w,h,d,g=cube){
@@ -130,10 +135,11 @@ const regularCars=[
         const names=['Детейлинг','Пикми-зал','Джампинг 40+'],colors=[teal,0xca5581,0xd9752f],rooms=[];
 function room(i){
  let x=i*8,a=group(scene,x,0,0),c=colors[i],inside=group(a),door=group(a),roof=group(a);
- rooms.push({a,inside,door,roof});
- obj(a,0xb8b6a9,0,-.08,-2,8,.18,8);
- obj(a,0xcac5af,0,2.2,-5.9,8,4.4,.2);
- obj(a,c,0,.71,-5.76,8,1.42,.09);
+ const floor=obj(a,0xb8b6a9,0,-.08,-2,8,.18,8);
+ const lights=[];
+ rooms.push({a,inside,door,roof,floor,lights});
+ obj(a,0xcac5af,0,2.2,-5.9,7.64,4.4,.2);
+ obj(a,c,0,.71,-5.76,7.64,1.42,.09);
  for(let j of [-1,1]){
  obj(a,metal,j*3.91,2.2,-2,.18,4.4,8);
  obj(a,c,j*3.57,2.15,1.88,.84,4.3,.32);
@@ -151,7 +157,7 @@ function room(i){
  obj(door,0x657785,0,2,1.81,6.4,4,.21);
  for(let j=0;j<14;j++)obj(door,metal,0,.1+j*.29,1.94,6.32,.055,.06);
  sign(door,i?'АРЕНДА  •  ОБЪЯВЫ':'СДАЮ  •  ДЯДЯ МИША',0,2.18,1.99,3.8,.66,'#ffb337','#17293c');
- for(let k of [-2,2])obj(a,0xfff8d3,k,4.18,-2,.27,.11,4);
+ for(let k of [-2,2])lights.push(obj(a,0xfff8d3,k,4.18,-2,.27,.11,4));
  if(i)return;
  obj(inside,metal,0,.5,-5,6.4,1,.94);obj(inside,0xd99050,0,1.07,-5,6.6,.15,1.1);
  for(let j=0;j<8;j++){
@@ -460,6 +466,11 @@ function valid(x,z){
  if(s.sofa&&x>2.36&&x<3.65&&z<1.17&&z> -1.5)return false;
  if(s.stage>=6&&Math.abs(x-6.13)<1.57&&Math.abs(z+1.6)<.47)return false;
  if(s.stage>=7&&Math.hypot(x-10.81,z+2.09)<.46)return false;
+ if(z>2.43&&z<2.8){
+  for(const x0 of [-3.61,4.29,11.51,12.29,19.51,20.7,31.56]){
+   if(Math.abs(x-x0)<.42)return false
+  }
+ }
  if(z>2.43)return true;
  if(Math.abs(x)<2.78)return s.stage<4||z> -1.99||Math.abs(x)<2.05;
  if(s.stage>=8&&Math.abs(x-16)<2.78)return z>(s.emptyGym?-3.8:-1.05);
@@ -588,5 +599,5 @@ function frame(now){
  updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
- updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();renderer.render(scene,camera);finishExposure()
+ updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();ultra.draw(camera);finishExposure()
 }
