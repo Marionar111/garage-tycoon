@@ -61,11 +61,23 @@ function sit(g,yes,height=.12){
   g.limbs[i].knee.rotation.x=yes?1.49:0;g.limbs[i].knee.scale.y=yes?1.265:1
  }
 }
+// The entrance is centred on the zebra crossing. A turn behind the
+// east wall hides arrivals and departures from both pavements.
+const passage={x:12,front:15.16,back:19.1,turn:20.08,exit:15.8};
 function enterStreet(g,x,z,lane){
- const cross=12+lane;
- g.hero.position.set(14.55,0,18.05);g.hero.visible=true;
- g.walk=[[10.65,18.05],[10.65,15.1],[cross,12.25],[cross,5.04],[x,4.14],[x,z]];
- g.outPath=[[x,4.14],[cross,5.04],[cross,12.25],[10.65,15.1],[10.65,18.05],[14.55,18.05]]
+ const cross=passage.x+lane;
+ const offset=lane*.38;
+ const path=[
+  [passage.exit,passage.turn+offset],
+  [passage.x+offset,passage.turn+offset],
+  [passage.x+offset,passage.front],
+  [cross,12.25],[cross,5.04],[x,4.14],[x,z]
+ ];
+ g.hero.position.set(path[0][0],0,path[0][1]);
+ g.hero.rotation.y=-Math.PI/2;
+ g.hero.visible=true;
+ g.walk=path.slice(1);
+ g.outPath=path.slice(0,-1).reverse()
 }
 function leaveStreet(g){
  sit(g,false);g.state='out';g.walk=g.outPath.map(p=>p.slice())

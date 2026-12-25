@@ -61,7 +61,8 @@ function clockTick(dt){
  hudTime();
  scene.background.copy(night).lerp(day,light).lerp(dusk,3*light*(1-light));
  scene.background.lerp(new T.Color(0x8296ae),.42*snowfall);scene.fog.density=.009+.022*snowfall;scene.fog.color.copy(scene.background);sun.intensity=.12+(2.1-1.15*snowfall)*light;skyLight.intensity=.41+.88*light;
- bulbs.forEach(l=>l.intensity=19-10*light)
+ bulbs.forEach(l=>l.intensity=19-10*light);
+ updateCourtLights()
 }
 let needsFrame=true;
 function resize(){

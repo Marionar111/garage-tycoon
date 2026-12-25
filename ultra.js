@@ -48,7 +48,7 @@ const ultra = (() => {
   const rig=group(scene);
   const emitters=[];
   const materials=[];
-  const amber=0xffac5c,ice=0x65ceff,rose=0xff6694;
+  const amber=0xffac5c,ice=0x65ceff;
   function light(x,y,z,color,energy,reach){
    const source=new T.PointLight(color,0,reach);
    source.position.set(x,y,z);
@@ -84,19 +84,16 @@ const ultra = (() => {
   }
   halo(-4.38,3.12,-7.12,1.85,frost);
   pool(-5.65,.046,-6.62,3.3,2.8,glowMaterial(ice,.27,false));
-  light(-4.72,2.94,-6.9,ice,16,6.3);
-  light(12,2.38,14.91,amber,9,5.6);
   light(-5,4.06,6.8,amber,33,8.4);
-  pool(12,.024,13.69,6.5,3.7,goldPool);
-  for(const x of [10.26,12,13.74])halo(x,2.68,15.14,1.5,warm);
-  for(const [x,color] of [[0,ice],[8,rose],[16,amber],[26.25,0x8972ff]]){
-   const tint=glowMaterial(color,.27,false);
-   pool(x,.049,3.16,7.5,3.6,tint);
-   pool(x,.003,6.9,3.1,2.1,tint)
-  }
+  pool(passage.x,.018,passage.front+1.6,3,4.1,goldPool);
+  halo(passage.x,2.7,passage.front+.24,1.35,warm);
   return {rig,emitters,materials}
  }
  function nightLighting(){
+  if(skyLight.intensity>=1.16){
+   if(nightRig)nightRig.rig.visible=false;
+   return;
+  }
   nightRig??=makeNightRig();
   const amount=1-T.MathUtils.smoothstep(skyLight.intensity,.41,1.16);
   for(const {source,energy} of nightRig.emitters)source.intensity=energy*amount;

@@ -154,13 +154,14 @@ for(let [z,r] of [[-.055,1.64],[-3.72,4.56]]){
 }
 obj(court,white,0,.027,-.06,4.26,.014,.068);
 obj(court,metal,0,1.87,-4.64,.168,3.75,.168);
-obj(court,white,0,3.53,-4.14,1.84,1.14,.097);
+obj(court,0x28384a,0,3.53,-4.17,1.92,1.22,.086);
+obj(court,0xc0c7ca,0,3.53,-4.14,1.84,1.14,.097);
 for(const j of [-1,1]){
  obj(court,red,.344*j,3.36,-4.076,.042,.472,.022);
  obj(court,red,0,3.36+.227*j,-4.076,.729,.042,.022)
 }
 obj(court,red,0,3.05,-4.031,.15,.045,.184);
-obj(court,0xff5620,0,3.05,-3.77,1,1,1,new T.TorusGeometry(.243,.024,8,36)).rotation.x=Math.PI/2;
+obj(court,0xff5620,0,3.05,-3.77,1,1,1,new T.TorusGeometry(.243,.028,8,36)).rotation.x=Math.PI/2;
 const net=group(court,0,3.05,-3.77);
 for(let i=0;i<14;i++){
  const a=i*Math.PI/7;
@@ -189,7 +190,7 @@ for(let j=0;j<3;j++){
 mergeFixed(annex,[],true);
 for(let k=0;k<10;k++)obj(court,metal,0,k*.34+.13,-5.216,11.5,.02,.02);
 sign(court,'BOLT  /  STREETBALL',-3.31,2.23,-5.135,3.22,.55);
-mergeFixed(net);mergeFixed(court,[net]);
+mergeFixed(net);mergeFixed(court,[net],true);
 const ball=group(scene),shot={mode:'idle',time:0,v:new T.Vector3(),score:false,flash:0};
 obj(ball,0xdd632b,0,0,0,.121,.121,.121,new T.SphereGeometry(1,24,16));
 for(let i of [0,1,2])obj(ball,0x271f23,0,0,0,1,1,1,new T.TorusGeometry(.121,.0038,4,36)).rotation.set(i===1?1.57:0,i===2?1.57:0,0);
@@ -325,10 +326,16 @@ function winterTick(dt,now){
  globe.rotation.y=now*.001;
 }
 // One point buffer for all flakes. Keep snow outside the roof lines.
-const snowGeo=new T.BufferGeometry(),flakes=new T.BufferAttribute(new Float32Array(3200*3),3);
+const maxFlakes=3200;
+const snowGeo=new T.BufferGeometry(),flakes=new T.BufferAttribute(new Float32Array(maxFlakes*3),3);
 const flurry=new T.Points(snowGeo,new T.PointsMaterial({color:0xffffff,size:.059,transparent:true,opacity:.73,depthWrite:false}));
 snowGeo.setAttribute('position',flakes);flurry.frustumCulled=false;scene.add(flurry);
+// Separate the fixed phase of each flake from the shared wind phase.
+const driftPhase=new Float32Array(maxFlakes*2);
 for(let i=0;i<flakes.array?.length;i+=3){
+ const n=i/3;
+ driftPhase[n*2]=Math.cos(i);
+ driftPhase[n*2+1]=Math.sin(i);
  flakes.array[i]=i%15===0?-14+Math.random()*8:Math.random()*46-16;flakes.array[i+1]=Math.random()*12;
  flakes.array[i+2]=i%15===0?-5+Math.random()*7.4:2.4+Math.random()*14
 }
@@ -340,14 +347,19 @@ function snowTick(dt,t){
  if(!flakes.array)return;
  const count=Math.round((s.quality==='low'?340:s.quality==='ultra'?1600:s.quality==='high'?1150:720)*(1+snowfall));
  snowGeo.setDrawRange(0,count);
- for(let i=0;i<count*3;i+=3){
-  flakes.array[i]+=dt*((.55+snowfall)*Math.cos(i+t*.0015)+gust*(6+2*Math.sin(t*.003)));
+ const phase=t*.0015, breeze=dt*(.55+snowfall);
+ const cosWind=breeze*Math.cos(phase),sinWind=breeze*Math.sin(phase);
+ const wind=dt*gust*(6+2*Math.sin(t*.003));
+ for(let i=0,j=0;i<count*3;i+=3,j+=2){
+  flakes.array[i]+=cosWind*driftPhase[j]-sinWind*driftPhase[j+1]+wind;
   if(flakes.array[i+2]<2.4){
    if(flakes.array[i]>-5.3)flakes.array[i]=-14.9;
    if(flakes.array[i]<-15.1)flakes.array[i]=-5.5
   }else if(flakes.array[i]>36)flakes.array[i]-=55;
   flakes.array[i+1]=(flakes.array[i+1]+12-dt*(.86+.5*snowfall+(i%7)*.105))%12
  }
+ flakes.clearUpdateRanges();
+ flakes.addUpdateRange(0,count*3);
  flakes.needsUpdate=true
 }
 
@@ -391,7 +403,6 @@ function streetSurfaces(){
  }
  for(const x of [-14,-5,21,30])pool(x,6.81,5.4,6.1,nightPool);
  for(const x of [0,8,16]){
-  pool(x,2.32,7.4,4.7,nightPool,.043);
   for(const j of [-1,1])pool(x+j*3.54,2.17,2,1.82,shade,.032)
  }
  pool(0,17.7,6.8,5.4,nightPool,.064);
@@ -416,6 +427,61 @@ function streetSurfaces(){
  asphalt.material=new T.MeshStandardMaterial({map,roughness:.72})
 }
 streetSurfaces();
+// Fixed fixtures are batched. One shadowless fill light covers the ball,
+// the backboard and moving players on all graphics presets.
+function makeCourtLights(){
+ const towers=group(scene);
+ const steel=0x41586b;
+ const off=new T.Color(0x899aa6),whiteLight=new T.Color(0xf4fcff);
+ const lenses=new T.MeshBasicMaterial({color:off});
+ const lights=[];
+ for(const side of [-1,1]){
+  const mast=group(towers,-10+4.83*side,0,-8.04);
+  obj(mast,0x263646,0,.32,0,.36,.78,.36);
+  cyl(mast,steel,0,3.27,0,.085,6.65);
+  for(const height of [.74,4.76,6.23])cyl(mast,dark,0,height,0,.106,.12);
+  const gantry=group(mast,0,6.3,0);
+  gantry.rotation.y=-side*.76;
+  obj(gantry,steel,0,0,0,1.98,.11,.14);
+  for(const x of [-.68,0,.68]){
+   const head=group(gantry,x,.03,.17);
+   head.rotation.x=.71;
+   obj(head,0x192837,0,0,0,.62,.75,.19);
+   for(const y of [-.17,.17]){
+    obj(head,white,0,y,.102,.53,.299,.022).material=lenses
+   }
+   obj(head,steel,0,.38,.055,.635,.048,.29);
+   obj(head,0xe2ebf5,0,.422,.038,.62,.039,.24)
+  }
+  lights.push(mast.position.x)
+ }
+ mergeFixed(towers,[],true);
+ const fill=new T.PointLight(0xe4f3ff,0,12.4);
+ fill.position.set(-10,6.6,-2.36);
+ fill.visible=false;
+ scene.add(fill);
+ const bloom=new T.SpriteMaterial({map:nightPool.map,color:0xc2e6ff,transparent:true,
+  blending:T.AdditiveBlending,depthWrite:false,opacity:0});
+ for(const x of lights){
+  const halo=new T.Sprite(bloom);
+  halo.position.set(x+Math.sign(-10-x)*.35,6.16,-7.62);
+  halo.scale.set(3.35,1.84,1);
+  towers.add(halo)
+ }
+ let previous=-1;
+ return function update(){
+  const dusk=T.MathUtils.clamp((1.14-skyLight.intensity)/.73,0,1);
+  if(previous===dusk)return;
+  previous=dusk;
+  const power=dusk*dusk*(3-2*dusk);
+  fill.visible=power>.001;
+  fill.intensity=power*86;
+  lenses.color.copy(off).lerp(whiteLight,power);
+  bloom.opacity=power*.46
+ }
+}
+const updateCourtLights=makeCourtLights();
+
 // Fixed sky directions, irregular brightness and colour. A single batch follows the camera.
 function winterStars(){
  const xyz=[],light=[];
@@ -591,42 +657,51 @@ function oppositeGarages(){
   if(uv)for(let k=0;k<uv.count;k++)uv.setXY(k,u+du*uv.getX(k),v+dv*uv.getY(k));
   const mesh=new T.Mesh(geo,m);mesh.position.set(x,y,z);mesh.rotation.y=angle;mesh.receiveShadow=true;a.add(mesh)
  }
- // A recessed newsstand, facing the crossing. Its back and sides form a solid building.
- const kiosk=group(row,12,0,15.79);kiosk.rotation.y=Math.PI;
- const tealFrame=0x23575b;
- const part=(...args)=>obj(kiosk,...args);
- part(0x653f33,0,1.88,-2.14,5.98,3.8,3.42);
- part(iron,0,3.85,-1.62,6,.22,4.83);
- part(snow,0,4.03,-1.62,5.99,.16,4.89);
+ // Covered pedestrian passage. The eastern pier ends before the turn.
+ const tunnel=group(row,passage.x,0,passage.front);
+ const depth=passage.back-passage.front;
+ const arch=(...args)=>obj(tunnel,...args);
+ const width=1.56;
  for(const side of [-1,1]){
-  part(0x825944,side*2.67,1.88,-.25,.65,3.76,1);
-  surface(kiosk,bricks[0],side*2.67,1.88,.261,.65,3.76,0,0,0,.105);
-  part(iron,side*2.37,1.6,.28,.09,3.2,.1);
-  soft(kiosk,snow,side*2.61,.02,.51,.44,.28,.48)
- }
- part(tealFrame,0,.47,.03,4.7,.98,.58);
- for(let i=-14;i<=14;i++)part(0x33716d,i*.16,.47,.33,.06,.86,.04);
- part(iron,0,.98,.27,4.86,.11,.58);
- part(tealFrame,0,3.355,.252,4.75,.743,1.35);
- sign(kiosk,'ПРЕССА  /  12',0,3.36,.94,4.12,.59,'#173e42','#ffe3aa');
- part(iron,0,2.84,.46,5.09,.12,.89);
- part(snow,0,2.94,.64,5.11,.095,.64);
- part(white,0,2.755,.54,4.56,.045,.089).material=lamp;
- part(0x603824,0,1.89,-.39,4.69,1.81,.16);
- const covers=[0xab5334,0x86a8a2,0xf2ba51,0xefdeba,0x59748e,0x9d4248];
- for(let k=0;k<3;k++){
-  const y=1.1+k*.54;
-  part(0xbf8157,0,y,-.02,4.68,.06,.54);
-  for(let n=0;n<11;n++){
-   const x=(n-5)*.406;
-   part(covers[(k*7+n)%6],x,y+.25,-.035,.373,.45,.082);
-   part(white,x,y+.419,.015,.301,.041,.018);
-   part(0x343d52,x-.06,y+.224,.015,.155,.216,.018);
-   for(let j=0;j<3;j++)part(white,x+.092,y+.17+j*.063,.015,.1,.019,.016)
+  const mid=side*(3+width)/2;
+  arch(0x714939,mid,1.88,depth/2,3-width,3.76,depth);
+  surface(tunnel,bricks[0],mid,1.88,-.012,3-width,3.76,Math.PI,0,0,.24);
+  surface(tunnel,bricks[2],side*(width-.012),1.45,depth/2,depth,2.9,-side*Math.PI/2,0,0,.65,.76);
+  arch(iron,side*width,1.41,-.061,.12,2.82,.14);
+  arch(0x354956,side*(width-.065),.22,depth/2,.11,.44,depth);
+  for(const z of [.58,2.94]){
+   arch(iron,side*1.46,2.22,z,.17,.48,.25);
+   arch(white,side*1.36,2.22,z,.054,.36,.19).material=lamp
   }
+  soft(tunnel,snow,side*2.35,.025,-.18,.59,.22,.47)
  }
- for(const x of [-1.4,0,1.4])part(tealFrame,x,1.9,.26,.058,1.73,.074);
- part(0x788087,0,.002,.32,5.97,.044,1.58);
+ arch(0x634436,0,3.33,depth/2,3.12,.92,depth);
+ surface(tunnel,bricks[0],0,3.33,-.012,3.12,.92,Math.PI,0,0,.52,.24);
+ arch(iron,0,2.84,-.06,3.34,.16,.22);
+ arch(iron,0,3.84,depth/2-.16,6,.16,depth+.72);
+ arch(snow,0,4,depth/2-.16,6,.17,depth+.75);
+ arch(0x707781,0,-.076,3.19,6,.16,7.19);
+ for(const z of [.34,1.98,3.62]){
+  arch(iron,0,2.82,z,3.12,.095,.15);
+  arch(white,0,2.75,z,1.28,.05,.12).material=lamp
+ }
+ // The short return masks the end of the NPC route from oblique views.
+ arch(0x5d453d,1.29,1.45,depth-.14,.59,2.9,.28);
+ arch(iron,.995,1.45,depth-.14,.065,2.9,.31);
+ // Snow-capped return wall and a rail leading around the corner.
+ arch(0x574e49,0,1.66,6.83,6,3.52,.25);
+ surface(tunnel,bricks[1],0,1.68,6.69,6,3.42,Math.PI);
+ arch(snow,0,3.51,6.83,6,.18,.38);
+ arch(0x704737,-2.87,1.66,5.29,.26,3.48,2.82);
+ // The return continues behind the workshop, wide enough for a group.
+ arch(0x707781,4.65,-.076,5.33,3.3,.16,2.91);
+ arch(0x574e49,4.65,1.66,6.83,3.3,3.52,.25);
+ arch(snow,4.65,3.51,6.83,3.3,.18,.38);
+ arch(0x433b35,6.2,1.66,5.29,.2,3.48,2.82);
+ for(let i=0;i<6;i++)cyl(tunnel,iron,i-2.5,.51,6.33,.038,1.02);
+ arch(iron,0,1.02,6.33,5.12,.07,.07);
+ arch(snow,0,1.08,6.33,5.12,.055,.08);
+ sign(tunnel,'←  ДВОР  12',0,1.86,6.655,2.32,.56,'#244553','#f9e8be').rotation.y=Math.PI;
  for(let j=-4;j<8;j++){
   if(j===0||j===2)continue;
   const n=j+21,open=j===3,back=j===1||j===4;

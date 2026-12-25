@@ -1,5 +1,5 @@
 'use strict';
-const version='27.3';
+const version='27.4';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,8 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('У перехода появился киоск прессы. Достроили угол у площадки, исправили стены и крепления щитков.','A newsstand opened by the crosswalk. We finished the corner by the court and fixed walls and electrical cabinets.'),
- words('В режиме «Ультра» ночью свет от фонарей и витрин ложится на снег и асфальт.','In Ultra mode, street lamps and shop windows now light up the snow and asphalt at night.'),
- words('В настройках телефона появился режим «Ультра» с мягким свечением, отражениями на плитке и более чёткими тенями. Для него нужен мощный графический процессор.','Ultra graphics in phone settings add bloom, reflections on floor tiles and sharper shadows. This mode requires a powerful GPU.')
+ words('Напротив зебры теперь сквозной проход. Видно, как посетители выходят из двора и возвращаются за угол.','Guests now walk through the passage across the street and return around the corner.'),
+ words('После заката на баскетбольной площадке загораются прожекторы. Убрали цветные отражения гирлянд и снизили нагрузку во время снегопада.','Floodlights come on at dusk on the basketball court. We removed coloured reflections from the string lights and reduced the cost of snowfall.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

@@ -143,8 +143,8 @@ const lexicon=`
 Тёплый север|Warm north
 Слева на площадке, у ТЭЦ|Left side of the court by the plant
 Закат у ПВЗ|Sunset mural
-Через переход, между ПВЗ и киоском прессы|Across the road between pickup and the newsstand
-ПРЕССА  /  12|PRESS  /  12
+Через переход, между ПВЗ и аркой|Across the street between pickup and the passage
+←  ДВОР  12|←  YARD  12
 Ёлка на районе|Holiday tree
 Рядом с залом 03, лицом к ёлке|By gym 03 facing the tree
 Двенадцатый|Number twelve
