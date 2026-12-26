@@ -19,13 +19,18 @@ function portrait(card){
  return '<svg class="faceD" viewBox="0 0 72 72" aria-hidden="true"><rect width="72" height="72" fill="'+card.color+'"/><path d="M11 53V28a24 20 0 0 1 48 0v25Z" fill="'+hair+'"/><path fill="'+card.base+'" d="M4 75q0-22 32-22t32 22Z"/><rect x="29" y="44" width="15" height="16" rx="6" fill="'+skin+'"/><circle cx="18" cy="36" r="6" fill="'+skin+'"/><rect x="18" y="15" width="39" height="40" rx="18" fill="'+skin+'"/><path d="M35 44q4 5 9 0" fill="none" stroke="#642e35" stroke-width="2" stroke-linecap="round"/><path d="m39 35 3 6h-5" fill="#b94d39"/><path stroke="#321e26" stroke-width="1.9" d="m26 31 7-1m11 0 6 1"/><path stroke="#221928" stroke-width="3" stroke-linecap="round" d="M30 35v2m17-2v2"/>'+style+'<path d="m22 56 19 14 10-13" fill="none" stroke="'+card.color+'" stroke-width="3"/></svg>'
 }
 
+function panelIcon30(path){
+ return '<span class="icon30" aria-hidden="true"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.35" stroke-linecap="round" stroke-linejoin="round"><path d="'+path+'"/></svg></span>'
+}
+function orderHead30(kind,stamp,title,icon,request){
+ return '<header>'+kind+'<i>'+stamp+'</i></header><h2>'+title+'</h2><div class="request30">'+panelIcon30(icon)+'<p>'+request+'</p></div>'
+}
 function firstJobPanel(){
- return '<div class="garagePaper"><span class="paperKicker">01　/　ДЕТЕЙЛИНГ ОТКРЫТ</span><h2>Первый клиент</h2><div class="paperChat">'+portrait(storyCards[0])+'<div><strong>Дядя Миша</strong><p>Фары тряпкой протёр. Теперь у меня два матовых солнца. Спасай!</p></div></div>'+
- '<div class="carSlip"><span>ВАЗ-2106</span><b>А 006 МР　16</b></div>'+
- '<p>'+words('Выбери один заказ. За полную мойку Миша заплатит больше.','Pick one job. Misha will pay more for a full wash.')+'</p>'+
- btn(words('Отполировать фары','Polish headlights')+'<strong>'+rub(introPrice(true))+'</strong>',()=>chooseFirstJob(true),'paperStart')+
- btn(words('Помыть всю машину','Full car wash')+'<strong>'+rub(introPrice(false))+'</strong>',()=>chooseFirstJob(false),'paperStart')+
- '<p>'+words('Фары — полировка. Мойка — пена и вода по всему кузову.','Polish both lamps or foam and rinse the whole car.')+'</p></div>'
+ const car='M6 17 10 8h20l4 9 2 4v9H4v-9Zm0 0h28M7 30v4h5v-4m16 0v4h5v-4M9 23h5m12 0h5';
+ const choice=(n,label,quick)=>btn('<kbd>'+n+'</kbd>'+label+'<b>'+rub(introPrice(quick))+'</b>',()=>chooseFirstJob(quick),quick?'paperStart primary':'paperStart');
+ return orderHead30(words('ДЕТЕЙЛИНГ','DETAILING')+'　/　01',words('ВАЗ–2106','VAZ–2106'),words('Заказ дяди Миши','Uncle Misha’s order'),car,
+  words('Фары тряпкой протёр. Теперь у меня два матовых солнца. Спасай!','I wiped the headlights with a rag. Now I’ve got two foggy suns. Help!'))+
+  choice(1,words('Полировка фар','Polish headlights'),true)+choice(2,words('Полная мойка','Full car wash'),false)
 }
 function giftSign(c,i=0){
  return '<div class="miniSign" style="--metal:'+c.base+';--ink:'+c.color+'">'+emblem(c.id)+'<strong>'+tr(c.theme)+'</strong><span>0'+(i+1)+'</span></div>'

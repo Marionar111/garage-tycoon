@@ -203,8 +203,6 @@ for(let [p,c,title] of [[nails,pink,'МАНИКЮР'],[lounge,violet,'КАЛЬЯ
 obj(basicDesk,white,-.89,1.43,0,.76,.62,.56);obj(basicDesk,violet,-.89,1.31,.29,.61,.32,.04);
 for(let j=0;j<5;j++){cyl(basicDesk,[red,teal,gold,pink,violet][j],.12+j*.23,1.24,0,.09,.22);cyl(basicDesk,dark,.12+j*.23,1.4,0,.05,.13)}
 const bowl=group(lounge,.91,-.56,-.49);
-cyl(bowl,metal,0,.83,0,.18,.55);cyl(bowl,white,0,1.06,0,.6,.11);
-cyl(bowl,teal,0,1.34,0,.26,.45);cyl(bowl,gold,0,1.88,0,.062,.76);cyl(bowl,dark,0,2.19,0,.31,.05);cyl(bowl,red,0,2.3,0,.14,.17);
 let sofa=group(scene,3.12,0,-.16),neon=group(scene);
 obj(sofa,teal,0,.25,0,.95,.45,2.26);obj(sofa,teal,.39,.8,0,.2,.91,2.26);
 for(let side of [-1,1]){
@@ -496,13 +494,19 @@ onkeydown=e=>{
  if(sequence)return;
  if(page==='release'){if(['Escape','Enter'].includes(e.code))dismissUpdate();return}
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
+ if(!play()&&page==='ready'&&s.firstOffer&&/^(Digit|Numpad)[12]$/.test(e.code)){
+  e.preventDefault();chooseFirstJob(e.code.endsWith('1'));return
+ }
  if(play()&&photoMode&&['KeyT','Escape'].includes(e.code)){endPhotoMode(e.code==='KeyT');return}
  if(!play()&&page==='courtTalk'){
   if(e.code==='Escape'||e.code==='Digit2')answerCourt(false);
   else if(e.code==='Digit1')answerCourt(true);
   return
  }
- if(!play()&&page==='desktop'){
+ if(!play()&&page==='plan30')return planKeyboard(e)
+ if(play()&&s.atHome&&e.code==='KeyH')return beginPlan()
+ if(!play()&&page==='browser30'&&e.code==='Escape')return openPage('desktop')
+ if(!play()&&(page==='desktop'||page==='browser30')){
   if(['Escape','KeyE','KeyT'].includes(e.code))closePage();
   return
  }

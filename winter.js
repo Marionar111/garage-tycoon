@@ -364,12 +364,17 @@ function snowTick(dt,t){
 }
 
 // A single dome shades the horizon. Light pools share one small falloff texture.
-const skyUniforms={horizon:{value:scene.background},daylight:{value:1},haze:{value:0}};
+const skyUniforms={ultraSky:{value:0},horizon:{value:scene.background},daylight:{value:1},haze:{value:0}};
 const dome=new T.Mesh(new T.SphereGeometry(76,32,18),new T.ShaderMaterial({
  side:T.BackSide,depthWrite:false,uniforms:skyUniforms,
  vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`
- uniform vec3 horizon;uniform float daylight,haze;varying vec3 ray;
+ uniform vec3 horizon;uniform float daylight,haze,ultraSky;varying vec3 ray;
+ float hash30(vec2 p){return fract(sin(dot(mod(p,127.),vec2(27.5,53.1)))*17413.);}
+ float layer30(vec2 p){
+  vec2 i=floor(p),a=fract(p);a=a*a*(3.-2.*a);
+  return mix(mix(hash30(i),hash30(i+vec2(1,0)),a.x),mix(hash30(i+vec2(0,1)),hash30(i+1.),a.x),a.y);
+ }
  void main(){
   vec3 d=normalize(ray);
   float altitude=max(0.,d.y);
@@ -378,6 +383,18 @@ const dome=new T.Mesh(new T.SphereGeometry(76,32,18),new T.ShaderMaterial({
   vec3 sunDir=normalize(vec3(-.69,.13+.38*daylight,.72));
   float glow=max(0.,dot(d,sunDir));
   c+=vec3(1.,.72,.41)*daylight*(1.-haze)*(.38*pow(glow,12.)+1.6*pow(glow,480.));
+  if(ultraSky>.5){
+   vec2 v=d.xz/(altitude+.1)*vec2(1.7,3.8);
+   float cover=smoothstep(.48,.78,layer30(v)*.6+layer30(v*2.7)*.29+layer30(v*6.8)*.11);
+   float sunset=4.*daylight*(1.-daylight);
+   float veil=smoothstep(.02,.29,altitude)*(1.-haze*.7);
+   c=mix(c,c*vec3(.66,.8,1.17),veil);
+   c+=vec3(.79,.24,.13)*sunset*exp(-altitude*4.)*(.25+.75*glow);
+   vec3 tint=mix(vec3(.055,.078,.152),vec3(.95,.86,.75),daylight);
+   c=mix(c,tint,cover*veil*(.38+.34*glow));
+   float moon=max(0.,dot(d,normalize(vec3(.53,.46,-.72))));
+   c+=vec3(.78,.87,1.)*(1.-daylight)*(1.-haze)*(.17*pow(moon,80.)+.9*smoothstep(.99942,.99959,moon));
+  }
   gl_FragColor=vec4(c,1.);
   #include <colorspace_fragment>
  }`
@@ -815,3 +832,74 @@ function fitWorkshop28(a,lamp,iron){
  box(white,0,2.36,-1.74,3.36,.072,.28).material=lamp;
  const glow=new T.PointLight(0xffad59,15,5.6);glow.position.set(0,2.26,-1.84);a.add(glow)
 }
+
+// Small street props stay out of both walking routes and out of swinging gates.
+function winterDetails30(){
+ const yard30=group(scene),steel=0x323d49,red=0xc75138,wood30=0x9d6948,snow=0xeaf3ff
+ function line(p,c,x1,y1,x2,y2,z,r=.018){
+  const m=cyl(p,c,(x1+x2)/2,(y1+y2)/2,z,r,Math.hypot(x1-x2,y1-y2))
+  m.rotation.z=Math.atan2(x1-x2,y2-y1)
+ }
+ const bike=group(yard30,-7.11,0,14.68);bike.rotation.x=.114
+ for(const x of [-.54,.54]){
+  obj(bike,0x1d2128,x,.348,0,1,1,1,new T.TorusGeometry(.322,.029,7,32))
+  obj(bike,0x969da4,x,.348,0,1,1,1,new T.TorusGeometry(.292,.012,6,32))
+  for(let i=0;i<9;i++){
+   const a=i*Math.PI/9
+   line(bike,metal,x-.29*Math.cos(a),.348-.29*Math.sin(a),x+.29*Math.cos(a),.348+.29*Math.sin(a),0,.0055)
+  }
+  cyl(bike,steel,x,.348,0,.048,.138).rotation.x=1.57
+ }
+ for(const [a,b,c,d] of [[-.54,.35,-.19,.816],[-.54,.35,-.053,.327],[-.053,.327,-.21,.911],[-.053,.327,.377,.786],[-.19,.793,.35,.793],[.54,.35,.285,1.027]])line(bike,red,a,b,c,d,-.052,.024)
+ cyl(bike,steel,-.053,.327,-.086,.096,.028).rotation.x=1.57
+ line(bike,steel,-.059,.337,.064,.209,-.111)
+ obj(bike,steel,.067,.2,-.18,.096,.034,.18)
+ obj(bike,steel,.296,1.026,0,.061,.053,.51)
+ soft(bike,0x492c1d,-.198,.927,0,.163,.043,.115)
+ soft(bike,snow,-.206,.96,0,.149,.032,.112)
+ for(const x of [-12.18,-1.7,6.45,17.4,26.52]){
+  for(const z of [5.66,11.86]){
+   obj(yard30,steel,x,.006,z,.74,.012,.241)
+   for(let i=0;i<12;i++)obj(yard30,0x69717d,x-.33+i*.06,.014,z,.023,.009,.222)
+  }
+ }
+ for(const x of [-14,-5,21,30]){
+  for(let i=0;i<4;i++){
+   const note=group(yard30,x,.96+i*.171,5.47);note.rotation.y=i*1.787+.22*x
+   obj(note,i===2?0xf9cf71:0xe9e5d7,0,0,.076,.133,.16,.008)
+   for(let k=0;k<4;k++)obj(note,k?steel:red,0,.047-.026*k,.082,.107,k?.006:.025,.004)
+  }
+ }
+ const stop=group(yard30,24,0,14.58)
+ for(let i=0;i<3;i++){
+  const x=i*1.42-1.42
+  obj(stop,0x162634,x,1.36,.337,1.24,.879,.052)
+  obj(stop,0xe4ddca,x,1.36,.303,1.188,.828,.022)
+  sign(stop,['ОБЪЯВЛЕНИЯ','МАРШРУТ  12','РАСПИСАНИЕ'][i],x,1.64,.286,1.078,.164,'#253847','#ffdea0').rotation.y=Math.PI
+  for(let k=0;k<6;k++){
+   const u=x-.451+k*.18
+   if(i===1){
+    obj(stop,red,u,1.29,.284,.182,.025,.01)
+    cyl(stop,0x12625d,u,1.29,.263,.052,.041).rotation.x=1.57
+    obj(stop,steel,u,1.116+.336*(k%2),.283,.017,.127,.01)
+   }else for(let j=0;j<4;j++)obj(stop,(k+j)%5?metal:red,u,1.45-j*.117,.28,.126,.024,.01)
+  }
+ }
+ cyl(stop,red,-1.38,.675,-.12,.061,.197)
+ cyl(stop,white,-1.38,.775,-.12,.071,.027)
+ cyl(stop,white,-1.38,.696,-.12,.065,.063)
+ const bench=group(rooms[0].inside)
+ for(const side of [-1,1]){
+  const rack=group(bench,side*2.675,1.94,-5.56)
+  obj(rack,0x292f39,0,0,0,1.31,1.03,.095)
+  for(let n=0;n<6;n++){
+   const x=n*.197-.492
+   obj(rack,0x85939b,x,.108,.086,.038,.47,.045)
+   cyl(rack,n%2?gold:red,x,-.18,.086,.052,.19)
+   obj(rack,0xa7adb3,x,.35,.085,.081,.064,.027)
+  }
+  obj(rack,wood30,0,-.477,.116,1.43,.068,.333)
+ }
+ mergeFixed(bench,[],true);mergeFixed(yard30,[],true)
+}
+

@@ -117,7 +117,12 @@ function install(item){
  if(id.startsWith('furn'))s.furn[id.slice(4)]=true;
  else if(['neon','sofa'].includes(id))s[id]=true;
  else s.extras[id]=true;
- s.shipments.splice(s.shipments.indexOf(item),1);note('Установлено · '+title);sync();checkVictory()
+ s.shipments.splice(s.shipments.indexOf(item),1)
+ if(room===4&&id==='flatPlant'&&!placed(id)){
+  const plan={...s.flat.plan,[id]:initialPlace(houseBy[id])}
+  if(!layoutIssue(plan)){s.flat.plan=plan;solid30=houseBounds(plan)}
+ }
+ note((room===4&&id!=='flatBath'&&!placed(id)?words('В запасе HouseShop · ','In HouseShop storage · '):'Установлено · ')+title);sync();checkVictory()
 }
 function checkVictory(){
  if(s.failed||s.won||!clubReady()||s.stage!==8||s.stats.count[3]<3||missingGoods())return;

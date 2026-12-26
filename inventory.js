@@ -219,10 +219,14 @@ function strangerDialog(){
  return demo+'<article><strong>'+words('Виктор','Victor')+'</strong><p>'+line+'</p><footer>'+actions+btn(talkPreview?words('В админку','Admin'):words('Уйти','Leave'),endTalk,'exit')+'</footer></article>'
 }
 function lootPanel(){
- return '<header><small>'+words('ТАЙНИК　/　01','LOCKBOX　/　01')+'</small><h2>'+words('Награда получена','Rewards collected')+'</h2></header>'+
- '<section><div class="cash27"><svg viewBox="0 0 96 60" fill="none" stroke="#90eed1" stroke-width="2"><path d="M5 17v38h75M10 12v38h76"/><rect x="15" y="5" width="76" height="40" rx="5" fill="#215748"/><circle cx="53" cy="25" r="15"/><path d="M22 25h8m46 0h8M49 35V15h6a6 6 0 010 12H45m0 4h12"/></svg><div><b>+5 000 ₽</b><span>'+words('Зачислено на счёт','Added to balance')+'</span></div></div>'+
- giftSign(megaSign)+'<b>+1 500 ₽ '+words('за каждый заказ','per job')+'</b><span>'+words('Вывеска установлена в детейлинге. Перенести её можно в приложении «Склад» → «Вывески».','Installed at Detailing. Move it in Warehouse → Signs.')+'</span></section>'+
- btn(words('Забрал','Done'),endTalk,'primary')
+ const cash='M6 11h30v19H6zM2 16v18h27M16 20a5 5 0 1 1 10 0 5 5 0 1 1-10 0M10 20h1m20 0h1';
+ const crown='M4 13l9 6 7-11 7 11 9-6-4 16H8zM10 34h20';
+ const reward=(icon,title,detail)=>'<div class="prize30">'+panelIcon30(icon)+'<div><b>'+title+'</b><span>'+detail+'</span></div></div>';
+ return '<header>'+words('ТАЙНИК','LOCKBOX')+'　/　01<i>'+words('ОТКРЫТ','OPEN')+'</i></header><h2>'+words('Вот что внутри','What’s inside')+'</h2>'+
+ reward(cash,'+5 000 ₽',words('Уже на счёте','Added to your balance'))+
+ reward(crown,words('Вывеска «Супер Мега»','Super Mega sign'),'+1 500 ₽ '+words('за каждый заказ','per job'))+
+ '<p>'+words('Вывеска уже в детейлинге. Перенести её можно в «Складе» → «Вывески».','Installed at Detailing. Move it in Warehouse → Signs.')+'</p>'+
+ btn(words('Забрать','Collect'),endTalk,'primary')
 }
 const heldKey=group(camera);
 heldKey.visible=false;

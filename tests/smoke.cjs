@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','arrival.js','ultra.js','flat.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','arrival.js','ultra.js','flat.js','house.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Гаражи и бабки/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -650,7 +650,10 @@ vm.runInContext(`
  goToGarages();sequenceFrame(8);
  const full=introPrice(false);
  if(s.atHome||s.stage!==4||full<=introPrice(true))throw Error('Trip or pricing');
- chooseFirstJob(false);
+ openPage('ready');
+ if(!sheet.className.includes('order30')||![full,introPrice(true)].every(price=>sheet.innerHTML.includes(rub(price))))throw Error('Missing order prices');
+ onkeydown({target:{tagName:'BODY'},code:'Digit2',preventDefault(){}});
+ if(s.firstOffer||s.firstLamps||s.firstQuote!==full)throw Error('Order shortcut');
  const finish=()=>{
   guests[0].state='ready';
   for(let n=0;n<4&&s.pending;n++)targets.forEach((v,i)=>workAt(i,1))
@@ -665,3 +668,42 @@ vm.runInContext(`
 }
 `,release28);
 console.log('Home, achievements, first quote, rare car schedule, saved order and payout passed.');
+
+const studio30=vm.createContext({...one,location:{search:''}});
+for(const f of scripts.slice(1))vm.runInContext(src(f),studio30,{filename:f});
+vm.runInContext(`{
+ Object.assign(s,{stage:4,cash:72000,atHome:true});closePage();
+ if(layoutIssue(s.flat.plan))throw Error('Initial furniture layout');
+ const set=(id,x,z,r=0)=>({...s.flat.plan,[id]:{x,z,r}});
+ for(const [x,z] of [[.65,2.4],[-3,1],[-3,-1.23],[-1.2,-2.36],[3.3,1.3]]){
+  if(!layoutIssue(set('flatLight',x,z)))throw Error('Overlap allowed at '+x+' '+z)
+ }
+ const prev=s.cash;openPage('house');houseBuy(houseBy.cloud);houseBuy(houseBy.cloud);
+ if(s.cash!==prev-2900||placed('cloud'))throw Error('Duplicate furniture sale or unexpected placement');
+ applyPaper(2);applyPaper(0);applyPaper(2);
+ if(s.flat.paper!==2||s.cash!==prev-5000)throw Error('Wallpaper charged twice');
+ beginPlan('cloud');decorating.plan.cloud={x:1.55,z:.26,r:0};adjustPlan('rotate');adjustPlan('undo');
+ if(decorating.plan.cloud.r)throw Error('Rotation undo');
+ adjustPlan('rotate');finishPlan(true);
+ if(roomClear(1.55,.26)||placed('cloud')?.r!==1)throw Error('Chair placement');
+ beginPlan('cloud');adjustPlan('store');finishPlan(false);
+ if(roomClear(1.55,.26))throw Error('Cancelled changes affected collision');
+ beginPlan('cloud');adjustPlan('store');finishPlan(true);
+ if(!roomClear(1.55,.26)||!s.extras.cloud)throw Error('Stored item lost or still blocking');
+ beginPlan('flatBath');if(decorating)throw Error('Bath is fixed');
+ s.extras.flatPC=true;beginPlan('flatPC');decorating.plan.flatPC={x:2,z:0,r:1};finishPlan(true);
+ Object.assign(s.flat,{x:.92,z:.13});flatAction()[2]();
+ if(page!=='desktop')throw Error('Moved desk unusable');
+ openPage('browser30');if(!sheet.innerHTML.includes('houseshop.local'))throw Error('Shop not available on PC');
+ const g=neighbours[0];
+ for(const a of neighbours)a.hero.visible=false;
+ for(let i=0;i<42;i++)reserveNeighbour(g);
+ const counts=Object.values(s.walks30.counts);
+ if(counts.length!==18||counts.some(n=>n!==2)||reserveNeighbour(g))throw Error('Repeat walk limit');
+ s.clock+=1440;if(!reserveNeighbour(g)||Object.values(s.walks30.counts).length!==1)throw Error('No new walks on the next day');
+ const pages=[0,1].map(n=>{turnHome(n);return sheet.innerHTML});
+ if(!apps.every(([k,name])=>pages.some(x=>x.includes(name))))throw Error('Missing app');
+ openPage('guide');if(!sheet.innerHTML.includes('guide/2.jpg'))throw Error('Help photos');
+}`,studio30)
+console.log('HouseShop, planner constraints, undo, wallpaper, moved PC, daily pedestrian quota and Duo pages passed.');
+

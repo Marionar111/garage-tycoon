@@ -1,18 +1,5 @@
 /* Local stories, the photo finder and optional skill hints */
 .faceD{display:block;width:52px;flex:none;border-radius:50%}
-#sheet.firstJob{background:#fffaef;color:#162739;border:0;border-radius:24px}
-.garagePaper .paperKicker{font-size:11px;color:#18655c;font-weight:800;letter-spacing:1px}
-.garagePaper h2{font-size:30px;letter-spacing:-1px}
-.garagePaper p{font-size:14px;color:#42505b;line-height:1.45}
-.paperChat,.carSlip,.paperStart{display:flex;align-items:center;gap:12px}
-.paperChat{background:#e2eee8;padding:15px;border-radius:18px}
-.paperChat p{margin:4px 0 0;color:#153a38}
-.carSlip{margin:17px 0;justify-content:space-between}
-.carSlip b{color:#172130;border:2px solid;padding:2px 6px;border-radius:6px;white-space:nowrap;font-size:13px}
-.paperStart,.paperOther{width:100%;font-size:14px;border:0}
-.paperStart{background:#143c3f;color:white;justify-content:space-between}
-.paperStart strong{color:#8bf9cf;white-space:nowrap}
-.paperOther{color:#18655c;background:none;padding-bottom:2px}
 #coachDot{position:absolute;top:0;left:0;pointer-events:none}
 #coachDot:after{content:'';position:absolute;inset:-14px;border:2px dashed #fff7b2;box-shadow:0 0 0 1px #533b1e,0 0 12px #f4cb70;border-radius:50%}
 .miniSign{display:flex;align-items:center;justify-content:space-between;border:3px solid var(--metal);box-shadow:inset 0 0 0 2px;padding:7px;gap:6px;text-transform:uppercase;background:var(--metal);color:var(--ink);font-weight:900}

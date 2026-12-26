@@ -85,15 +85,30 @@ function guide(){
  'После трёх заказов можно нанять мойщика. После семи арендуй второй бокс в Объявах. Сначала открой маникюр, затем кальянную.',
  'После 30 заказов арендуй зал и открой запись. На жёлтом батуте прыгай в такт. Нужно 4 попадания из 16.',
  'После джампинга арендуй бокс №4 в Объявах. Купи ПК и запускай сеансы в приложении клуба или найми администратора.',
- 'Домой можно уехать с остановки напротив ПК-клуба. У двери квартиры нажми E, чтобы вернуться. Вещи для дома ищи в ZonZon, награды — в Достижениях.',
+ words('У остановки напротив ПК-клуба нажми E, чтобы сесть в автобус. Для обратной поездки нажми E у двери квартиры.','Press E at the stop opposite the PC club to go home. Press E at your front door to return.'),
  'Саня предлагает 3–10 л пены в чатах. Ответь ему, чтобы получить доставку.',
  'ЗОНЗОН · заказы идут 25 секунд игрового времени. Дождись уведомления. Забери коробку в ПВЗ 05 или закажи доставку внизу ЗОНЗОН.',
  'На Складе доступны три набора отделки. Для финала полностью оснасти ПК-клуб, установи все 14 улучшений и проведи три оплаченных занятия. После награды игра продолжается.',
  'Баскетбол слева от мойки. Возьми мяч, зажми E или кнопку броска и отпусти в зелёной зоне.',
- 'В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.'
+ 'В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.',
+ words('В HouseShop выбери модель и подтверди покупку нажатием на цену. Новые вещи попадают в запас. На вкладке «Обои» можно сразу поменять отделку.','In HouseShop, tap a price and confirm. New pieces go into storage. The Walls tab applies wallpaper instantly.'),
+ words('Дома нажми H или «Расставить» в HouseShop. Перетаскивай мебель, поворачивай на 90° кнопкой или клавишей R. Синяя точка — ты. Оставь путь к двери и ванной.','At home press H or tap Arrange in HouseShop. Drag items and rotate using R or the rotate button. The blue dot is you. Keep a path to the exit and bathroom.')
  ];
- return '<article class="duo-person"><small>Текущая цель</small><h3>'+goalText()+'</h3><p>WASD · ходить · E · действие · T · телефон · Esc · курсор · Пробел · прыжок</p><p>На телефоне веди пальцем слева для движения, справа для обзора.</p></article><ol class="guide">'+pages.map(x=>'<li>'+x+'</li>').join('')+'</ol>'
+ const groups=[
+  ['ads','Первые шаги','First steps',0,[0,1,2]],
+  ['store','Как помыть машину','Washing cars',2,[3,4,5]],
+  ['hh','Новые гаражи','Expansion',6,[6,7,8]],
+  ['house','Квартира и мебель','Home and furniture',22,[9,15,16]],
+  ['shop','Покупки и посылки','Orders and parcels',14,[10,11,12]],
+  ['tax','Отдых и счета','Leisure and bills',15,[13,14]]
+ ]
+ const controls=words('Ходить|Действие|Телефон|Инвентарь|Прыжок|Расстановка дома','Move|Interact|Phone|Inventory|Jump|Arrange furniture').split('|')
+ const keys=['WASD','E','T','I','Space','H'].map((k,i)=>'<div><kbd>'+k+'</kbd>'+controls[i]+'</div>').join('')
+ return '<div class="guide30"><header><small>DUO　/　'+words('Помощь','Help')+'</small><h2>'+words('С чего начать?','Where to start?')+'</h2><strong>'+goalText()+'</strong></header>'+
+ '<details><summary>'+duoIcon('M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M7 15h10')+words('Управление','Controls')+'</summary><section>'+keys+'</section><p>'+words('Слева на экране — движение, справа — обзор. Для действий нажимай подсказку. Свайп вбок на главном экране Duo листает приложения.','Move on the left, look around on the right. Tap the prompt to interact. Swipe across Duo’s home screen to switch pages.')+'</p></details>'+
+ groups.map(([id,ru,en,img,steps])=>'<details name="help30"><summary>'+appIcon([id,words(ru,en)])+'</summary><img loading="lazy" src="guide/'+img+'.jpg" alt=""><ol>'+steps.map(i=>'<li>'+pages[i]+'</li>').join('')+'</ol></details>').join('')+'</div>'
 }
+
 function accountCard(){
  return '<section class="account"><div><b>BOLT / BUSINESS</b><span>•• 2040</span></div><small>Доступный баланс</small><strong>'+rub(s.cash)+'</strong><div><span data-player>'+escapeHTML(s.name)+'</span><b>DUO</b></div></section>'
 }

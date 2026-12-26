@@ -75,21 +75,31 @@ const ultra = (() => {
    patch.scale.set(w,h,1);
    rig.add(patch)
   }
-  const warm=glowMaterial(amber,.39,true);
+  const warm=glowMaterial(amber,.56,true);
   const frost=glowMaterial(ice,.32,true);
   const goldPool=glowMaterial(amber,.31,false);
   for(const x of [-14,-5,21,30]){
-   halo(x,4.35,6.8,2.4,warm);
+   halo(x,4.35,6.8,3.1,warm);
    pool(x,.009,7.6,1.3,3.55,goldPool)
   }
   halo(-4.38,3.12,-7.12,1.85,frost);
   pool(-5.65,.046,-6.62,3.3,2.8,glowMaterial(ice,.27,false));
-  light(-5,4.06,6.8,amber,33,8.4);
+  light(-5,4.06,6.8,amber,44,8.4);
+  light(21,3.92,6.8,amber,38,8.6);
+  light(0,2.45,16.9,0x9271ff,9,5.6);
+  const cyanPool=glowMaterial(0x788aff,.51,false)
+  pool(0,.044,16.03,6.4,4.1,cyanPool)
+  for(const x of [0,8,16]){
+   const neonTint=x===0?0x68fae8:x===8?0xff6aab:0xffaa61
+   pool(x,.045,2.08,6.65,2.8,glowMaterial(neonTint,.32,false))
+   halo(x,4.09,2.35,2.86,glowMaterial(neonTint,.21,true))
+  }
   pool(passage.x,.018,passage.front+1.6,3,4.1,goldPool);
   halo(passage.x,2.7,passage.front+.24,1.35,warm);
   return {rig,emitters,materials}
  }
  function nightLighting(){
+  wetness.value=1-T.MathUtils.smoothstep(skyLight.intensity,.43,1.23)
   if(skyLight.intensity>=1.16){
    if(nightRig)nightRig.rig.visible=false;
    return;
@@ -101,9 +111,42 @@ const ultra = (() => {
   nightRig.rig.visible=amount>.005
  }
 
+ const dryRoad=asphalt.material,wetness={value:0}
+ let winterRoad=null
+ function winterGrade(on){
+  if(on&&!winterRoad&&dryRoad.clone){
+   winterRoad=dryRoad.clone()
+   winterRoad.roughness=.54
+   winterRoad.onBeforeCompile=shader=>{
+    shader.uniforms.streetNight=wetness
+    shader.vertexShader='varying vec3 streetAt;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nstreetAt=(modelMatrix*vec4(position,1.)).xyz;')
+    shader.fragmentShader='varying vec3 streetAt;\nuniform float streetNight;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+     float grain=texture2D(map,vMapUv*1.35).r;
+     vec3 V=normalize(streetAt-cameraPosition);
+     float fres=pow(1.-abs(V.y),3.);
+     vec3 sheen=vec3(.11,.18,.27)*fres*(1.-streetNight*.72);
+     for(int i=0;i<4;i++){
+      float x=i==0?-14.:(i==1?-5.:(i==2?21.:30.));
+      vec3 lamp=vec3(x,4.46,6.8);
+      vec3 reflected=normalize(lamp-streetAt);
+      float streak=pow(max(0.,dot(reflect(V,vec3(0.,1.,0.)),reflected)),46.);
+      float falloff=1.-smoothstep(1.,9.,length(lamp.xz-streetAt.xz));
+      sheen+=vec3(1.,.51,.18)*streetNight*falloff*streak*.56;
+     }
+     outgoingLight+=sheen*clamp(grain*13.-.34,.04,1.);
+     #include <opaque_fragment>`)
+   }
+  }
+  asphalt.material=on&&winterRoad?winterRoad:dryRoad
+  skyUniforms.ultraSky.value=on?1:0
+  sun.color?.setHex?.(on?0xffd29b:0xffe1b4)
+  skyLight.color?.setHex?.(on?0xcbdfff:0xfffaff)
+  skyLight.groundColor?.setHex?.(on?0x9ca5c3:0xb5b7df)
+ }
+
  function configure(){
   const enabled = s.quality === 'ultra';
-  interiors(enabled);
+  interiors(enabled);winterGrade(enabled);
   if(nightRig && !enabled)nightRig.rig.visible=false;
   const size = enabled ? Math.min(renderer.capabilities.maxTextureSize,coarsePointer ? 2048 : 3072) : normalShadow;
   if(sun.shadow.mapSize.x !== size){
@@ -155,7 +198,7 @@ const ultra = (() => {
   const ortho = new T.OrthographicCamera(-1,1,1,-1,0,1);
   const uniforms = {
    frameMap:{value:color.texture},depthMap:{value:color.depthTexture},glowMap:{value:glow.texture},
-   pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()}
+   nightMix:{value:0},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()}
   };
   function pass(body){
    return new T.ShaderMaterial({
@@ -164,7 +207,7 @@ const ultra = (() => {
     fragmentShader:`
      varying vec2 coord;
      uniform sampler2D frameMap,depthMap,glowMap;
-     uniform vec2 pixel,clipRange;
+     uniform vec2 pixel,clipRange; uniform float nightMix;
      ${body}`
    });
   }
@@ -174,7 +217,7 @@ const ultra = (() => {
     vec3 sum=vec3(0.);
     for(int y=0;y<2;y++)for(int x=0;x<2;x++){
      vec3 c=texture2D(frameMap,coord+(vec2(float(x),float(y))*2.-1.)*pixel).rgb;
-     sum+=c*smoothstep(.64,1.,max(c.r,max(c.g,c.b)));
+     sum+=c*smoothstep(mix(.69,.49,nightMix),.98,max(c.r,max(c.g,c.b)));
     }
     gl_FragColor=vec4(sum*.25,1.);
    }`);
@@ -199,18 +242,25 @@ const ultra = (() => {
     vec2 stepUV=pixel*clamp(.035/(pixel.y*d),2.,12.);
     float shade=contact(vec2(stepUV.x,0.),d)+contact(vec2(0.,stepUV.y),d)
       +contact(stepUV*.45,d)+contact(stepUV*vec2(.45,-.45),d);
-    c*=1.-.072*shade*(1.-smoothstep(8.,26.,d));
+    c*=1.-.114*shade*(1.-smoothstep(8.,26.,d));
     vec3 halo=vec3(0.);
     for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){
      vec2 offset=vec2(float(x),float(y));
      halo+=texture2D(glowMap,coord+offset*pixel*5.5).rgb*(2.-abs(offset.x))*(2.-abs(offset.y));
     }
-    c+=halo*.012;
+    // Soft shoulder and vibrant midtones. Ease off on already saturated neon.
+    vec3 shine=halo*(.011+.012*nightMix);
     float luma=dot(c,vec3(.2126,.7152,.0722));
-    c=mix(vec3(luma),c,1.08);
-    c*=mix(vec3(.985,1.,1.055),vec3(1.045,1.012,.975),smoothstep(.035,.65,luma));
+    float chroma=max(c.r,max(c.g,c.b))-min(c.r,min(c.g,c.b));
+    c=mix(vec3(luma),c,1.35-.23*smoothstep(.13,.74,chroma));
+    c=max(c,vec3(0.));
+    float warm=smoothstep(.08,.58,luma);
+    c*=mix(vec3(.93,1.02,1.17),vec3(1.12,1.028,.93),warm);
+    c*=mix(.91,1.14,smoothstep(.014,.32,luma))+.16*nightMix;
+    c+=vec3(.003,.005,.014)*nightMix*(1.-warm);
+    c+=shine*(1.-clamp(c,0.,1.));
     vec2 edge=coord-.5;
-    c*=1.-.32*dot(edge,edge);
+    c*=1.-.46*dot(edge,edge);
     gl_FragColor=vec4(max(c,vec3(0.)),1.);
     #include <colorspace_fragment>
    }`);
@@ -222,7 +272,7 @@ const ultra = (() => {
     const {x:w,y:h} = sceneSize;
     color.setSize(w,h);
     glow.setSize(Math.ceil(w/4),Math.ceil(h/4));
-    uniforms.pixel.value.set(1/w,1/h);
+    uniforms.nightMix.value=world===scene?wetness.value:.2; uniforms.pixel.value.set(1/w,1/h);
     uniforms.clipRange.value.set(view.near,view.far);
     renderer.setRenderTarget(color);
     renderer.render(world,view);

@@ -1,5 +1,5 @@
 'use strict';
-const version='29.0';
+const version='30.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,10 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('На остановке садись в автобус №12. Дома появилась ванная, а старую мебель можно заменить через ZonZon.','Board bus 12 at the stop. Explore the new bathroom and replace your worn furniture through ZonZon.'),
- words('У домашнего ПК теперь свой рабочий стол. За окном слышны ветер и птицы, а в ванной капает вода.','The home PC has its own desktop. Listen for wind and birds outside and a dripping tap in the bathroom.'),
- words('В «33» можно отказаться от матча до ставки. Обновили первый заказ Миши и окно награды из тайника.','You can decline a game of 33 before placing a bet. We also updated Misha’s first booking and the stash reward screen.')
+ words('В HouseShop выбирай мебель и обои. Дома нажми H или «Расставить», чтобы открыть план квартиры. На домашнем ПК магазин открывается в браузере Vektor.','Choose furniture and wallpaper in HouseShop. Press H at home or tap Arrange to edit the floor plan. Browse the full-size shop on your home PC.'),
+ words('На рабочем экране Duo две страницы. Проведи пальцем вбок или нажми на точки. В «Помощи» появились подсказки с фотографиями.','Duo has two pages. Swipe sideways or tap the dots. Find illustrated tips in Help.'),
+ words('Первый заказ можно выбрать кнопками 1 и 2. Заказы оформлены как квитанции, а диалоги и награды — в стиле «Кино».','Choose your first job with 1 or 2. Orders now look like job tickets, with cinematic dialogue and reward panels.'),
+ words('На «Ультра» появились облака и блики фонарей на дороге. В лаунже обновился кальян. Каждый прохожий появляется не больше двух раз в день.','Ultra adds clouds and streetlamp reflections. See the new hookah in the lounge. Each passerby appears up to twice a day.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

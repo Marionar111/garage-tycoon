@@ -1,0 +1,181 @@
+/* HouseShop, Vektor desktop and floor plan */
+#sheet.duo-house{--duo-bg:#f8f6f1;--duo-rail:#efebe2}
+#sheet.duo-house .duo-content{padding:0}
+#sheet .hs{background:#f8f6f1;color:#242c27;container-type:inline-size;font:500 14px/1.26 system-ui}
+#sheet .hs header,#sheet .hsIntro,#sheet .hs nav,.pcShell>header,.pcWindow>nav,.planner30>header,.planner30 nav{display:flex;align-items:center;gap:8px}
+#sheet .hs header{padding:17px 5% 13px;font-size:clamp(15px,5.6cqw,26px);letter-spacing:-.05em}
+.hs header svg{width:1.55em}
+.hs header span{margin-left:auto;font-size:.81em;font-variant-numeric:tabular-nums;letter-spacing:0;font-weight:650}
+#sheet .hsIntro{margin:0 4%;padding:5%;border-radius:17px;color:#fffbeb;background:radial-gradient(circle at 90% 138%,#f39e65 29%,transparent 29.3%),radial-gradient(circle at 109% 110%,#da5f2d 52%,transparent 52.3%),#24483e;justify-content:space-between}
+#sheet .hsIntro small{color:#fae3c2;font:650 clamp(8px,2.4cqw,12px) system-ui;letter-spacing:.13em}
+#sheet .hsIntro h2{color:inherit;font:620 clamp(17px,5.4cqw,43px)/1.07 system-ui;margin:6px 0 0;letter-spacing:-.045em}
+#sheet .hsIntro span{font-size:clamp(11px,3cqw,16px);text-align:right;width:30%}
+#sheet .hs button,#sheet.pc30 button,#sheet.planner30 button{border:0;font:650 13px/1.16 system-ui;margin:0;padding:10px;border-radius:12px;min-height:0;width:auto;background:#fff;color:#2d372e;text-align:center;display:inline-block}
+#sheet .hs button.hsPlan{background:#fff7e2;font-size:clamp(10px,3.35cqw,16px)}
+#sheet .hs nav{position:sticky;top:0;background:#f8f6f1;z-index:2;padding:12px 4% 8px;gap:3px}
+#sheet .hs nav button{border-radius:22px;background:#ebe8df;white-space:nowrap;flex:1;padding:10px 2px;font-size:clamp(9px,3.32cqw,15px)}
+#sheet .hs nav .hsCurrent{background:#264a3b;color:white}
+#sheet .hs p{color:#59645b;font:500 clamp(11px,3.65cqw,15px)/1.34 system-ui;padding:0 5%;margin:2px 0 10px}
+.hsGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:0 4% 20px;gap:10px}
+.hsGrid article{background:#fff;display:flex;flex-direction:column;gap:5px;border-radius:15px;overflow:hidden;padding:7px;box-shadow:0 2px 5px #2425150c}
+#sheet .hsGrid b{font-size:clamp(12px,4cqw,17px);letter-spacing:-.02em;color:#283429;margin:3px 4px 0}
+#sheet .hsGrid small{font-size:12px;letter-spacing:0;color:#6b756c;margin:0 4px 4px}
+#sheet .hsGrid button{margin-top:auto;background:#fee5cd;color:#793a19;font-size:clamp(11px,3.76cqw,16px);padding:10px 2px}
+#sheet .hsGrid .hsPay{background:#cb4e1b;color:white}
+#sheet .hsGrid .hsOwned{background:#e2eee8;color:#255744}
+.hsPhoto,.hsPaper{background:radial-gradient(ellipse at 50% 87%,#c5b9ab,transparent 39%),#f1ede5;border-radius:10px;aspect-ratio:1.45;display:grid;place-items:center}
+.hsPhoto img{width:100%;height:auto;max-height:100%}
+.hs img:not([src]),#sheet.planner30 img:not([src]){visibility:hidden}
+.hsPaper{background-color:var(--base);background-size:30px 30px;background-image:linear-gradient(90deg,transparent 47%,var(--ink) 47% 54%,transparent 54%)}
+.paper1{background-image:radial-gradient(ellipse at 33% 50%,var(--ink) 16%,transparent 18%),radial-gradient(ellipse at 66% 45%,var(--ink) 16%,transparent 18%)}
+.paper2{background-image:repeating-radial-gradient(circle at 50% 100%,transparent 0 6px,var(--ink) 6px 7px)}
+.paper3{background-image:linear-gradient(90deg,var(--ink) 0 11%,transparent 11% 18%,var(--ink) 18% 21%,transparent 21%)}
+.paper4{background-image:linear-gradient(45deg,transparent 48%,var(--ink) 48% 51%,transparent 51%),linear-gradient(-45deg,transparent 48%,var(--ink) 48% 51%,transparent 51%)}
+.paper5{background-image:repeating-linear-gradient(45deg,transparent 0 6px,var(--ink) 6px 7px)}
+@container(min-width:570px){.hsGrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}}
+@container(min-width:880px){.hsGrid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+#sheet.pc30:not(.phone),#sheet.planner30:not(.phone){width:min(1140px,96vw);height:min(780px,94dvh);max-height:94dvh;overflow:hidden;padding:0;border:1px solid #fff4;border-radius:18px;background:#152d32}
+.pcShell{height:100%;display:grid;grid-template-rows:46px minmax(0,1fr);background:#173439;color:#fffbeb}
+.pcShell>header{font-weight:550;padding:0 14px}
+.pcShell>header svg{width:27px}
+.pcShell time{margin-left:auto;font-size:13px;font-variant-numeric:tabular-nums}
+#sheet.pc30 .pcPower{background:#ffffff17;color:#fff;padding:7px 12px}
+.pcDesk{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:23px;background:radial-gradient(circle at 72% 45%,#ffedb9 0 10%,#ffb370 10.1%,#eb7956 47%,#5f4b65)}
+.pcArt,.pcArt:after,.pcArt:before{content:'';position:absolute;inset:0;z-index:-1;background:#993e38;clip-path:polygon(0 26%,35% 52%,52% 42%,76% 57%,100% 34%,100% 100%,0 100%)}
+.pcArt:before{background:#37575b;clip-path:polygon(0 47%,24% 72%,48% 58%,65% 69%,100% 44%,100% 100%,0 100%)}
+.pcArt:after{background:#143439;clip-path:polygon(0 64%,31% 83%,67% 71%,100% 79%,100% 100%,0 100%)}
+#sheet .pcDesk h2{color:#fff7e2;font:700 clamp(38px,6vw,80px)/1 system-ui;letter-spacing:-.055em;margin:0;text-shadow:0 3px 14px #4d271b33}
+#sheet.pc30 .pcOpen{display:flex;align-items:center;gap:12px;text-align:left;background:#142e33f0;color:white;font-size:18px;padding:12px 25px 12px 14px}
+.pcOpen svg{width:42px}
+#sheet .pcOpen small{display:block;color:#ffcca2;font-size:12px;margin:3px 0}
+.pcWindow{margin:0 1.5% 1.5%;display:grid;grid-template-rows:auto minmax(0,1fr);background:#e0e5dd;border-radius:12px;overflow:hidden}
+.pcWindow>nav{padding:7px 12px;color:#2e4539;font-size:13px}
+.pcWindow nav span{background:#ffffffe3;flex:1;border-radius:10px;padding:7px 10px}
+.pcWindow .hs{overflow:auto;touch-action:pan-y}
+#sheet.pc30 .pcBack{padding:8px}
+#sheet.planner30:not(.phone){display:grid;grid-template-rows:auto minmax(0,1fr);background:#f6f4eb;color:#213b35}
+.planner30>header{padding:11px 16px;border-bottom:1px solid #d5dacd;justify-content:end}
+.planner30>header b{margin-right:auto;line-height:1.14}
+#sheet.planner30 button.planApply{background:#1b6252;color:white}
+#sheet.planner30 button:disabled{opacity:.34}
+.planner30>section{min-height:0;display:grid;grid-template-columns:1fr minmax(282px,30%);padding:12px;gap:14px}
+.planCanvas{border-radius:14px;min-height:0;min-width:0;background:#cfded4;display:grid;place-items:center;container-type:size}
+#planMap{display:block;width:min(99cqw,112cqh);aspect-ratio:700/620;touch-action:none;cursor:crosshair;font:700 16px system-ui;text-anchor:middle;overflow:hidden}
+#planMap g{cursor:grab}
+#planMap:active{cursor:grabbing}
+.planner30 aside{display:grid;grid-template-rows:auto auto 1fr auto;min-height:0;gap:10px}
+.planner30 aside strong{font-size:20px}
+#sheet.planner30 p{font-size:13px;color:#346754;line-height:1.25;margin:4px 0}
+#sheet.planner30 p.warn{color:#bb3527}
+#sheet.planner30 nav button{flex:1;white-space:nowrap;padding:10px 3px}
+.planStock{min-height:0;overflow:auto;touch-action:pan-y;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:max-content;gap:7px;align-content:start}
+#sheet.planner30 .planTile{position:relative;min-height:99px;font-size:12px;display:grid;gap:4px;align-content:start;padding:5px 5px 10px;border:2px solid transparent}
+#sheet.planner30 .planTile.selected{border-color:#228577;background:#e1f3eb}
+.planTile img{height:58px;width:100%;object-fit:contain}
+.planTile.placed:before{content:'✓';position:absolute;top:6px;right:6px;line-height:17px;width:17px;border-radius:50%;background:#286d57;color:white}
+#sheet.planner30 .planReset{background:none;text-decoration:underline;color:#44665b;font-size:12px;padding:5px}
+@media (max-aspect-ratio:4/5),(max-width:620px) and (orientation:portrait){
+ .planner30>section{grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto;gap:8px}
+ .planner30 aside{grid-template-rows:auto auto auto auto;gap:4px}
+ .planner30>header{font-size:13px;padding:8px}
+ .planStock{display:flex;overflow-x:auto;touch-action:pan-x}
+ #sheet.planner30 .planTile{min-width:103px;min-height:88px;padding:4px}
+ .planTile img{height:48px}
+}
+@media(max-height:500px){
+ .planner30>section{gap:7px;padding:6px;grid-template-columns:1fr 252px}
+ .planner30>header{padding:4px 8px}
+ .planner30 aside{gap:4px}
+ .planner30 aside strong{font-size:15px}
+ #sheet.planner30 .planStock .planTile{min-height:77px;padding:3px}
+ .planStock .planTile img{height:36px}
+ .pcShell{grid-template-rows:35px minmax(0,1fr)}
+}
+
+
+#sheet.planner30>header b{color:#254639}
+#sheet.pc30 .hs nav button{flex:1}
+#sheet.pc30 .hsGrid button{margin-top:auto}
+#sheet.pc30 .hsGrid button.hsPrice{background:#fee5cd;color:#793a19}
+#sheet.pc30 .hsGrid button.hsPay{color:white;background:#b8491b}
+#sheet.pc30 .hs nav button.hsCurrent{background:#234d42;color:white}
+#sheet.pc30 .pcWindow>nav .pcBack{width:auto;flex:none}
+#sheet.duo-home .start30{display:flex;flex-direction:column;justify-content:space-between;gap:12px;touch-action:pan-y}
+#sheet.duo-home .start30 .widgets button{min-height:100px;gap:5px}
+.start30 .widgets :is(small,strong){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.start30 .weather span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+#sheet.duo-home .start30 .duo-launcher{min-height:140px;gap:14px 0;grid-template-rows:repeat(2,minmax(0,1fr))}
+#sheet.duo-home .start30 .dock{width:100%;margin:0}
+#sheet.duo-home button.pagination30,#sheet.duo-home .quick30 button{background:#10203791;display:flex;align-items:center;justify-content:center;gap:4px;align-self:center;font-size:12px;padding:8px 11px;min-height:32px;width:auto;border-radius:20px}
+#sheet.duo-home .quick30 button{flex:auto;font-size:clamp(10px,2.95cqw,12px);padding:9px 5px}
+.quick30{display:flex;gap:5px}
+.pagination30 i{width:6px;height:6px;border-radius:50%;background:#fff6}
+.pagination30.p0 i:first-child,.pagination30.p1 i+i{background:white}
+.pagination30 span{margin-left:5px}
+.notes30{background:#14263fbd;border-radius:17px;padding:12px}
+#sheet.duo-home .notes30 p+p{border-top:1px solid #fff3;padding-top:7px;margin-top:7px}
+#sheet.duo-home .start30 .duo-app{min-width:0}
+#sheet.duo-home .start30 .duo-app>span:last-child{font-size:clamp(9px,2.74cqw,12px)}
+@media(max-height:600px){
+ #sheet.duo-home .start30{gap:7px}
+ #sheet.duo-home .start30 .widgets button{min-height:62px;padding:7px 10px;font-size:11px}
+ #sheet.duo-home .start30 .duo-icon{width:36px}
+ #sheet.duo-home .start30 .duo-launcher{min-height:110px;gap:6px 0}
+ #sheet.duo-home .duo-content{padding:10px}
+}
+@media(min-width:660px) and (max-height:490px),(min-width:720px){
+ #sheet.duo-home.wide .start30{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto;gap:10px 24px}
+ #sheet.duo-home.wide .widgets{align-self:center}
+ #sheet.duo-home.wide .start30 .duo-launcher{grid-row:1;align-self:center}
+ #sheet.duo-home.wide .quick30{grid-column:1;grid-row:2}
+ #sheet.duo-home.wide .pagination30{grid-column:2;grid-row:2;justify-self:center}
+ #sheet.duo-home.wide .notes30{grid-column:1/-1}
+ #sheet.duo-home.wide .start30 .dock{width:min(380px,100%);grid-column:1/-1;grid-row:auto}
+}
+@media(max-height:445px){
+ #sheet.duo-home:not(.wide) .start30{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto auto;gap:5px 3px}
+ #sheet.duo-home:not(.wide) .start30 .widgets,#sheet.duo-home:not(.wide) .start30 .duo-launcher,#sheet.duo-home:not(.wide) .start30 .dock,#sheet.duo-home:not(.wide) .notes30{grid-column:1/-1;grid-row:auto}
+ #sheet.duo-home:not(.wide) .start30 .widgets button{min-height:32px;border-radius:11px;display:block;padding:6px}
+ .start30 .widgets small,.start30 .wallet span{display:none}
+ #sheet.duo-home .start30 .weather span{-webkit-line-clamp:1;font-size:10px}
+ #sheet.duo-home .start30 .duo-icon{width:clamp(26px,9dvh,38px)}
+ #sheet.duo-home:not(.wide) .start30 .duo-launcher{align-content:center;min-height:90px}
+ #sheet.duo-home:not(.wide) .start30 .pagination30 span{font-size:0}
+ #sheet.duo-home:not(.wide) .start30 .pagination30 span:after{content:'›';font-size:14px}
+ #sheet.duo-home:not(.wide) .start30 .p1 span:after{content:'‹'}
+ #sheet.duo-home:not(.wide) .pagination30{grid-row:3;grid-column:2}
+ #sheet.duo-home:not(.wide) .quick30{grid-row:3;grid-column:1}
+ #sheet.duo-home .start30 .dock{padding:6px 1px}
+ #sheet.duo-home .quick30 button{padding:6px 2px;font-size:10px}
+}
+#sheet.duo-guide{--duo-bg:#f3f4f1;--duo-rail:#e4e9e5}
+#sheet.duo-guide .duo-content{padding:13px}
+.guide30 header{border-radius:20px;background:linear-gradient(0deg,#092222ed,#16352c66),url('guide/0.jpg') center/cover;color:#fff;padding:22px 18px}
+#sheet .guide30 header small{font-weight:750;color:#c7fcdb;letter-spacing:.13em}
+#sheet .guide30 h2{color:white;font-size:clamp(22px,6cqw,32px);line-height:1.04;letter-spacing:-.04em;margin:28px 0 6px}
+.guide30 strong{font:500 14px/1.35 system-ui}
+.guide30 details{background:white;border-radius:16px;margin-top:10px;overflow:hidden}
+.guide30 summary{display:flex;gap:12px;align-items:center;cursor:pointer;list-style:none;padding:12px;color:#213932;font-size:15px;font-weight:650}
+.guide30 summary::-webkit-details-marker{display:none}
+.guide30 summary:after{content:'+';font-size:20px;font-weight:400;margin-left:auto}
+.guide30 [open] summary:after{content:'−'}
+#sheet .guide30 summary :is(.duo-icon,svg){width:34px;height:34px;border-radius:11px;flex-shrink:0}
+.guide30 img{width:100%;height:auto;aspect-ratio:16/9;object-fit:cover}
+#sheet .guide30 ol,#sheet .guide30 p{font-size:14px;line-height:1.45;color:#354b47;padding:0 16px 0 32px}
+#sheet .guide30 p{padding:12px 16px}
+.guide30 li+li{margin-top:9px}
+.guide30 li::marker{font-weight:bold;color:#1e8465}
+.guide30 section{display:grid;gap:6px;padding:0 13px}
+.guide30 kbd{display:inline-block;text-align:center;background:#e4eee7;padding:4px;width:62px;border-radius:6px;color:#235343;margin-right:8px}
+
+
+.planCanvas{grid-template-rows:minmax(0,1fr) 43px}
+#planMap{width:min(99cqw,calc(112cqh - 50px))}
+.lookControls{display:flex;gap:8px;align-self:start}
+#sheet.planner30 .lookPlan{color:white;background:#163e38;padding:9px 16px}
+#sheet.planner30 .planCanvas:not(.inspecting) .backPlan,.planCanvas:not(.inspecting) #planImage,.planCanvas.inspecting #planMap{display:none}
+#planImage{width:100%;height:100%;object-fit:contain;min-height:0;border-radius:12px}
+.planCanvas.inspecting{background:#1b2926}
+#sheet.planner30 .inspecting .lookPlan{background:#37655a}
+@media (max-width:370px){#sheet.planner30>header b{font-size:11px}}
+

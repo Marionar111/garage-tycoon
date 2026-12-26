@@ -231,7 +231,38 @@ function dressNeighbour(g){
  g.hero.rotation.y=g.dir*Math.PI/2;
  g.pace=child?1.49+k*.06:1.13+(k*3+i)%6*.065
 }
-neighbours.forEach(dressNeighbour);
+// Reserve each walk once. Customers, staff and quest actors use independent routes.
+function rollWalks30(){
+ const day=dayNumber()
+ if(s.walks30?.day===day)return
+ const counts={}
+ // A walk still in progress at midnight uses one of today's two appearances.
+ for(const g of neighbours)if(g.hero.visible&&g.persona)counts[g.slot+'-'+g.look]=1
+ s.walks30={day,counts}
+}
+function reserveNeighbour(g,initial=false){
+ rollWalks30()
+ const counts=s.walks30.counts
+ const candidates=[]
+ for(let i=0;i<locals.length;i++)for(let k=0;k<locals[i].length;k++){
+  const id=i+'-'+k
+  if(counts[id]>=2||neighbours.some(o=>o!==g&&o.hero.visible&&o.slot===i&&o.look===k))continue
+  const priority=(initial&&i===g.slot&&k===g.look?-10:0)+(k===g.look&&!initial?3:0)+(counts[id]||0)+(i===g.slot?.1:0)+Math.random()*.5
+  candidates.push({id,i,k,priority})
+ }
+ if(!candidates.length)return false
+ const {i,k,id}=candidates.sort((a,b)=>a.priority-b.priority)[0]
+ counts[id]=(counts[id]||0)+1;g.slot=i;g.look=k
+ dressNeighbour(g)
+ return true
+}
+function startNeighbours(){
+ for(const g of neighbours){
+  if(g.hero.visible&&!reserveNeighbour(g,true)){g.hero.visible=false;g.wait=4}
+ }
+}
+
+startNeighbours()
 dancers.forEach((g,i)=>dress(g,{female:true,style:['bun','bob','ponytail'][i%3],
  hair:[0xbab9af,0x863e2e,0xd7d1c5,0x8e8279,0x5c4337,0xc69762][i],
  glasses:i%2===0,fit:3,wide:1.08+i%3*.065,height:.793+i%2*.049}));
@@ -281,10 +312,74 @@ function animatePeople(dt,t){
   g.moving=false
  }
  mimeConversation(t);
- if(smoker)placeHose();
+ restingHose.visible=!hose.visible;if(smoker)placeHose();
 }
 
 // The grip follows the wrist. The hanging portion follows a sagging curve to the bowl.
+// Lathed glass, copper hardware and a small tea service. The hose port
+// coincides with the first articulated segment in placeHose().
+function finishLounge(){
+ const bronze=new T.MeshStandardMaterial({color:0xe6a24f,metalness:.48,roughness:.27})
+ const blue=new T.MeshStandardMaterial({color:0x14847e,metalness:.19,roughness:.14})
+ const glass30=new T.MeshStandardMaterial({color:0x9dfcf9,transparent:true,opacity:.32,depthWrite:false,roughness:.1})
+ const ring=(y,r,m=bronze,h=.022)=>cyl(bowl,white,0,y,0,r,h).material=m
+ function turn(points,material){
+  const geo=new T.LatheGeometry(points.map(v=>new T.Vector2(...v)),36)
+  obj(bowl,white,0,0,0,1,1,1,geo).material=material
+ }
+ cyl(bowl,0x382a34,0,.597,0,.342,.065);cyl(bowl,0x42343c,0,.84,0,.097,.475)
+ ring(.645,.143);ring(1.02,.16)
+ cyl(bowl,0x6a3b36,0,1.076,0,.6,.078)
+ ring(1.046,.604,bronze,.013)
+ cyl(bowl,0x222334,0,1.117,0,.581,.009)
+ turn([[0,1.124],[.169,1.124],[.209,1.15],[.217,1.188],[.187,1.293],[.131,1.373],[.101,1.439],[.079,1.526],[0,1.53]],blue)
+ turn([[.164,1.124],[.215,1.148],[.223,1.19],[.193,1.305],[.104,1.45],[.086,1.51]],glass30)
+ for(const [h,r] of [[1.14,.212],[1.181,.223],[1.332,.178],[1.467,.105],[1.526,.13],[1.562,.122],[1.63,.081],[1.925,.073],[2.012,.107]])ring(h,r,bronze,.014)
+ for(let i=0;i<16;i++){
+  const a=i*Math.PI/8
+  const leaf=soft(bowl,white,.201*Math.sin(a),1.25,.201*Math.cos(a),.019,.063,.008)
+  leaf.rotation.set(-.3,a,0,'YXZ');leaf.material=bronze
+ }
+ turn([[.122,1.502],[.13,1.545],[.081,1.59],[.04,1.676],[.041,2.025],[.155,2.063],[.26,2.088],[.262,2.112],[0,2.08]],bronze)
+ for(let i=0;i<5;i++)cyl(bowl,0x292635,0,1.69+i*.043,0,.049,.037)
+ for(const d of [-1,1]){
+  const port=cyl(bowl,white,d*.13,1.579,0,.042,.154);port.rotation.z=1.28*d;port.material=bronze
+  soft(bowl,d<0?0x15141c:0xedb34f,d*.199,1.558,0,.039,.037,.039)
+ }
+ ring(2.111,.264);ring(2.128,.065)
+ turn([[.061,2.114],[.056,2.204],[.115,2.251],[.114,2.287],[0,2.287]],blue)
+ ring(2.295,.113,bronze,.021)
+ const ember=new T.MeshStandardMaterial({color:0xd43b15,emissive:0xff491b,emissiveIntensity:1.55})
+ for(let i=0;i<3;i++){
+  const x=.061*Math.cos(i*2.094),z=.061*Math.sin(i*2.094)
+  for(const [y,h] of [[2.329,.046],[2.359,.013],[2.376,.019]]){
+   const cube=obj(bowl,0x43383b,x,y,z,.073,h,.073);cube.rotation.y=i*2.094
+   if(h===.013)cube.material=ember
+  }
+  for(let n=0;n<3;n++)obj(bowl,0x9f9491,x+.018*(n-1),2.387,z+.014*(n%2),.017,.006,.02)
+ }
+ for(const i of [-1,1]){
+  const x=i*.337,z=.19
+  cyl(bowl,white,x,1.13,z,.096,.014)
+  cyl(bowl,0x955725,x,1.197,z,.058,.127)
+  cyl(bowl,0xffcb74,x,1.26,z,.063,.009)
+  cyl(bowl,0x71442b,x,1.266,z,.054,.005)
+  obj(bowl,white,x+i*.058,1.201,z,1,1,1,new T.TorusGeometry(.028,.008,6,12))
+  obj(bowl,white,-.356+i*.018,1.136,-.159,.013,.012,.27).rotation.y=.11*i
+ }
+ // A resting hose is hidden while a visitor holds the mouthpiece.
+ const rest=group(lounge,.91,-.56,-.49)
+ if(T.CatmullRomCurve3&&T.TubeGeometry&&rest.updateMatrix){
+  const path=new T.CatmullRomCurve3([[-.194,1.56,0],[-.35,1.51,-.14],[-.56,1.17,-.22],[-.54,1.144,.063],[-.34,1.144,.413],[.039,1.144,.485]].map(v=>new T.Vector3(...v)))
+  obj(rest,0x45323e,0,0,0,1,1,1,new T.TubeGeometry(path,34,.016,8,false))
+  cyl(rest,0x996543,.158,1.146,.484,.024,.249).rotation.z=1.57
+  mergeFixed(rest,[],true)
+ }
+ mergeFixed(bowl,[],true)
+ return rest
+}
+const restingHose=finishLounge()
+
 const hose=group(scene),hoseLinks=[],hoseHand=new T.Vector3(),hoseMouth=new T.Vector3();
 for(let i=0;i<10;i++){
  const section=cyl(hose,i===9?0xd4a652:0x222033,0,0,0,i===9?.024:.017,1);
@@ -308,10 +403,10 @@ function placeHose(){
  g.head.localToWorld(hoseMouth.set(0,-.11,.209));
  vapor.position.copy(hoseMouth);
  hoseEnd.copy(hoseMouth).sub(hoseHand).normalize().multiplyScalar(.194).add(hoseHand);
- hosePoint.set(10.81,1.06,-2.09);
+ hosePoint.set(10.61,1,-2.09);
  for(let i=0;i<10;i++){
   const u=(i+1)/9,link=hoseLinks[i];
-  const next=hoseDelta.set(10.81+(hoseHand.x-10.81)*u,1.06+(hoseHand.y-1.06)*u-.46*Math.sin(u*Math.PI),-2.09+(hoseHand.z+2.09)*u+.27*Math.sin(u*Math.PI));
+  const next=hoseDelta.set(10.61+(hoseHand.x-10.61)*u,1+(hoseHand.y-1)*u-.28*Math.sin(u*Math.PI),-2.09+(hoseHand.z+2.09)*u+.27*Math.sin(u*Math.PI));
   if(i===9)next.copy(hoseEnd);
   link.position.copy(hosePoint).lerp(next,.5);
   link.scale.y=hosePoint.distanceTo(next)+.016;
@@ -319,3 +414,4 @@ function placeHose(){
   hosePoint.copy(next)
  }
 }
+winterDetails30()

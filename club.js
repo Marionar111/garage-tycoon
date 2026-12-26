@@ -399,6 +399,7 @@ function pedestrianLane(g){
  return g.lane+(center-g.dir*.34-g.lane)*u*u*(3-2*u)
 }
 function streetLife(dt,t){
+ rollWalks30()
  if(!admin24.hidePeople)for(const [i,g] of neighbours.entries()){
   const h=g.hero,p=h.position;
   if(!h.visible){
@@ -406,8 +407,8 @@ function streetLife(dt,t){
    if(g.wait>0)continue;
    p.x=g.dir>0?-22.45:38.45;p.z=pedestrianLane(g);
    if(neighbours.some(a=>a!==g&&a.hero.visible&&a.lane===g.lane&&Math.abs(a.hero.position.x-p.x)<4))continue;
-   g.look=(g.look+1+Math.floor(Math.random()*2))%3;
-   g.slot=(g.slot+3)%6;g.social=Math.random()<.3;dressNeighbour(g);h.visible=true
+   if(!reserveNeighbour(g)){g.wait=6;continue}
+   g.social=Math.random()<.3;h.visible=true
   }
   if(yieldToPlayer(g,g.dir,0,dt,t))continue;
   const lane=pedestrianLane(g),dx=g.dir*dt*g.pace;
