@@ -1,5 +1,5 @@
 'use strict';
-const version='28.0';
+const version='29.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('После смены · подойди к остановке напротив ПК-клуба. Автобус №12 отвезёт домой. Обратно — через входную дверь.','After hours · head to the bus stop across from the PC club and take the 12 home. Return via your front door.'),
- words('В ZonZon появился раздел «Квартира». А в «Достижениях» тебя ждут 11 целей с наградами.','Find furniture in ZonZon’s Apartment tab and claim rewards for 11 achievements.'),
- words('Встречай редкую AE86 Trueno за 14 000 ₽, новые сообщения Сани и две цены на первый заказ Миши.','Look out for the rare ₽14,000 AE86 Trueno job, new messages from Sanya and two quotes for Misha’s first booking.')
+ words('На остановке садись в автобус №12. Дома появилась ванная, а старую мебель можно заменить через ZonZon.','Board bus 12 at the stop. Explore the new bathroom and replace your worn furniture through ZonZon.'),
+ words('У домашнего ПК теперь свой рабочий стол. За окном слышны ветер и птицы, а в ванной капает вода.','The home PC has its own desktop. Listen for wind and birds outside and a dripping tap in the bathroom.'),
+ words('В «33» можно отказаться от матча до ставки. Обновили первый заказ Миши и окно награды из тайника.','You can decline a game of 33 before placing a bet. We also updated Misha’s first booking and the stash reward screen.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

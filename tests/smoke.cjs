@@ -395,7 +395,9 @@ run(`
  installGym();if(!gym.visible||!onMat(16,1))throw Error('Gym missing');
  s.x=-10;s.z=.86;s.cash=3000;district.round=null;audioCtx=null;
  for(const [me,them,delta] of [[0,2,-1000],[1,1,0],[3,0,1000]]){
-  const before=s.cash;placeRival(0);rival.id=0;rival.state='offer';shot.mode='idle';acceptMatch();acceptMatch();
+  const before=s.cash;placeRival(0);rival.id=0;rival.state='offer';shot.mode='idle';openPage('courtTalk');answerCourt(false);
+  if(rival.state!=='leaving'||s.cash!==before||s.duel)throw Error('Declined match charged');
+  placeRival(0);rival.state='offer';openPage('courtTalk');answerCourt(true);acceptMatch();
   if(s.cash!==before-1000)throw Error('Stake');
   for(let i=0;i<3;i++){
    shot.score=i<me;nextTurn();s.duel.aim=i<them?0:.66;
@@ -634,9 +636,15 @@ vm.runInContext(`
 {
  Object.assign(s,{stage:4,x:24,z:13.12,orders:0,firstOffer:true,raining:false,foam:24});
  if(context()[2]!==goHome)throw Error('Missing stop');
- goHome();
+ goHome();if(sequence?.kind!=='board')throw Error('Missing boarding');sequenceFrame(6);
  if(!s.atHome||flatAction()[2]!==goToGarages)throw Error('Missing home route');
  const cash=s.cash;
+ if(!roomClear(-3.39,-1.3)||roomClear(-3.4,-2)||!roomClear(-4.3,-1.39))throw Error('Bathroom access');
+ Object.assign(s.flat,{x:1.55,z:-.95});
+ if(flatAction()?.[1]==='Включить ПК')throw Error('PC before purchase');
+ s.extras.flatPC=true;flatAction()[2]();
+ if(page!=='desktop')throw Error('Missing desktop');
+ closePage();Object.assign(s.flat,{x:.65,z:2.17});
  collectAward(awards28[1]);collectAward(awards28[1]);
  if(s.cash!==cash+700)throw Error('Double claim');
  goToGarages();sequenceFrame(8);

@@ -146,7 +146,7 @@ function scoreLine(){
 }
 function challengerAction(){
  if(rival.state==='offer'&&!district.round&&shot.mode==='idle'&&Math.hypot(s.x-rival.hero.position.x,s.z-rival.hero.position.z)<2.9)
-  return [rival.persona.name+' · по 3 броска · 1 000 ₽',s.cash>=1000?'Играть в 33':'Недостаточно денег',s.cash>=1000?acceptMatch:undefined]
+  return [rival.persona.name+' · 33',words('Поговорить','Talk'),()=>openPage('courtTalk')]
 }
 function rivalTick(dt,t){
  const d=s.duel;
@@ -163,7 +163,7 @@ function rivalTick(dt,t){
   if(rival.state==='leaving'){rival.hero.visible=false;return}
   if(d){rival.hero.rotation.y=2.66;return}
   if(district.round||shot.mode!=='idle')return sendHome();
-  rival.state='offer';rival.wait=22;say(rival,s.lang==='en'?'Three shots for ₽1,000?':'В 33 на тысячу? По три броска!')
+  rival.state='offer';rival.wait=22;say(rival,s.lang==='en'?'Got a minute?':'Есть минутка?')
  }
  if(rival.state==='offer'){
   const p=rival.hero.position;rival.hero.rotation.y=Math.atan2(s.x-p.x,s.z-p.z);
@@ -211,4 +211,20 @@ function rivalThrow(dt){
   note('33 · '+d.me+' – '+d.them+' · '+(pay===1000?'Ничья · ставка возвращена':pay?'Победа +1 000 ₽':'Поражение −1 000 ₽'));
   s.duel=null;sendHome();sync()
  }else save()
+}
+
+function courtDialog(){
+ const yes=btn(words('1   Играем · 1 000 ₽','1   Play · ₽1,000'),()=>answerCourt(true),'active');
+ return '<article><strong>'+escapeHTML(rival.persona.name)+' · 33</strong><p>'+
+ words('Сыграем на тысячу? У каждого по три броска. Кто больше забьёт, тот и забирает банк.','A thousand each? Three shots apiece. Most baskets wins the pot.')+
+ '</p><footer>'+(s.cash>=1000?yes:'<span>'+words('Для ставки нужна 1 000 ₽','You need ₽1,000 to play')+'</span>')+
+ btn(words('2   Нет, в другой раз','2   Maybe later'),()=>answerCourt(false),'decline')+'</footer></article>'
+}
+function answerCourt(yes){
+ if(page!=='courtTalk'||play())return;
+ if(rival.state!=='offer')return closePage();
+ if(yes&&s.cash<1000)return;
+ closePage();
+ if(yes)acceptMatch();
+ else{sendHome();say(rival,words('Ладно, до встречи!','Okay, see you!'))}
 }

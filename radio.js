@@ -21,6 +21,7 @@ function toggleMusic(){setVolume(s.music?0:35);toast(s.music?'Музыка вк�
 function radioBeat(){
  const t=audioCtx.currentTime,volume=document.hidden||lesson.mode==='live'?0:s.music/100;
  roadAudio(audioCtx,volume);
+ districtSounds(audioCtx,t,volume);
  if(s.station===2)rainSound(audioCtx);
  rainBus?.gain.setTargetAtTime(s.station===2?volume*.53:0,t,.17);
  master.gain.setTargetAtTime(s.station===2?0:volume,t,.18);
@@ -70,7 +71,7 @@ function roadAudio(ctx,volume){
    const source=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),pan=ctx.createStereoPanner(),gain=ctx.createGain();
    source.buffer=buffer;source.loop=true;filter.type='lowpass';gain.gain.value=0;
    source.connect(filter);filter.connect(gain);gain.connect(pan);pan.connect(ctx.destination);
-   source.start(0,Math.random()*2);roadVoices.push({car,filter,gain,pan})
+   source.start(0,Math.random()*2);roadVoices.push({sourceBuffer:buffer,car,filter,gain,pan})
   }
  }
  for(const {car,filter,gain,pan} of roadVoices){
@@ -136,4 +137,38 @@ function walkSound(distance){
   gain.connect(pan);pan.connect(ctx.destination)
  }else gain.connect(ctx.destination);
  source.start();footSide*=-1
+}
+
+// Short spatial cues on the existing audio clock. Reuse the traffic noise buffer.
+let nextAmbience=0,lastRoom='',heardCoach=null;
+function districtSounds(ctx,t,volume){
+ if(!volume||!ctx.createBiquadFilter||!s.stage)return;
+ const room=s.atHome?(s.flat.x< -3.48?'bath':'home'):'street';
+ function cue(f,end,duration,level,delay=0,noise=false){
+  const at=t+delay,g=ctx.createGain(),src=noise?ctx.createBufferSource():ctx.createOscillator();
+  const voice=noise?ctx.createBiquadFilter():src;
+  if(noise){
+   if(!roadVoices.length)return;
+   src.buffer=roadVoices[0].sourceBuffer;src.loop=true;
+   voice.type='bandpass';voice.Q.value=.82;src.connect(voice)
+  }
+  voice.frequency.setValueAtTime(f,at);voice.frequency.exponentialRampToValueAtTime(end,at+duration);
+  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(volume*level,at+duration*.15);
+  g.gain.exponentialRampToValueAtTime(.00001,at+duration);
+  voice.connect(g);g.connect(ctx.destination);src.start(at);src.stop(at+duration+.01)
+ }
+ if(sequence?.bus){
+  if(heardCoach!==sequence){heardCoach=sequence;cue(83,46,2.1,.09);cue(2200,430,.64,.18,1.34,true);cue(1280,380,.45,.16,3.98,true)}
+  return
+ }
+ heardCoach=null;
+ if(!play())return;
+ if(lastRoom!==room){lastRoom=room;nextAmbience=t+1.3}
+ if(t<nextAmbience)return;
+ nextAmbience=t+8+Math.random()*12;
+ if(room==='bath'){cue(530,1150,.14,.048);cue(900,1580,.11,.015,.1);nextAmbience=t+3+Math.random()*4}
+ else if(room==='home'){cue(310,279,.17,.025);cue(343,334,.14,.017,.24)}
+ else if(s.clock%1440>400&&s.clock%1440<1100&&Math.random()<.45){
+  cue(2130,3410,.13,.017);cue(2430,1700,.23,.012,.16)
+ }else cue(365,690,3.3,.14,0,true)
 }

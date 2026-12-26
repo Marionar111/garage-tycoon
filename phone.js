@@ -318,6 +318,13 @@ function openPage(id){
 function drawPage(id){
  $('veil').classList.toggle('search26',s.stage===1);
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
+ if(id==='desktop'){
+  sheet.className='desktop29';
+  sheet.innerHTML='<div class="wall29"><h2>'+words('Скоро…','Coming soon…')+'</h2></div><footer>'+
+    btn('⏻ &nbsp;'+words('Выключить','Shut down'),closePage,'power29')+'<i></i><time>'+msgTime(s.clock)+'</time></footer>';
+  return
+ }
+ if(id==='courtTalk'){sheet.className='scene25 style'+(s.dialogStyle||0);sheet.innerHTML=courtDialog();needsFrame=true;return}
  if(id==='loot'){sheet.className='reward27';sheet.innerHTML=lootPanel();needsFrame=true;return}
  if(id==='stranger'){
   sheet.className='scene25 style'+(s.dialogStyle||0);sheet.innerHTML=strangerDialog();

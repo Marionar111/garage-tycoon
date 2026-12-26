@@ -497,6 +497,15 @@ onkeydown=e=>{
  if(page==='release'){if(['Escape','Enter'].includes(e.code))dismissUpdate();return}
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
  if(play()&&photoMode&&['KeyT','Escape'].includes(e.code)){endPhotoMode(e.code==='KeyT');return}
+ if(!play()&&page==='courtTalk'){
+  if(e.code==='Escape'||e.code==='Digit2')answerCourt(false);
+  else if(e.code==='Digit1')answerCourt(true);
+  return
+ }
+ if(!play()&&page==='desktop'){
+  if(['Escape','KeyE','KeyT'].includes(e.code))closePage();
+  return
+ }
  if(!play()&&['stranger','loot'].includes(page)){
   if(e.code==='Escape')endTalk();
   else if(['KeyE','Space','Enter'].includes(e.code)){e.preventDefault();advanceTalk()}

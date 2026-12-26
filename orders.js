@@ -21,6 +21,7 @@ const homeItems=[
  ['flatPC','Домашний ПК','Desktop PC',21500,'Стол, кресло и компьютер','Desk, chair and PC'],
  ['flatShelf','Книжный шкаф','Bookcase',3600,'Книги и винил','Books and records'],
  ['flatPlant','Фикус','Ficus',1250,'Керамическое кашпо','Ceramic pot'],
+ ['flatBath','Тумба с раковиной','Bathroom vanity',4600,'Зеркало с подсветкой','Lighted mirror'],
  ['flatLight','Торшер','Floor lamp',2400,'Тёплый свет','Warm reading light']
 ].map(([id,ru,en,cost,desc,descEn])=>({id,cost,room:4,get title(){return words(ru,en)},get desc(){return words(desc,descEn)}}));
 const goods=id=>products.find(p=>p.id===id)||homeItems.find(p=>p.id===id);

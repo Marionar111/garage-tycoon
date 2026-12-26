@@ -6,6 +6,13 @@ let interior=null;
 const flatDoor=()=>Math.hypot(s.flat.x-.65,s.flat.z-2.94)<1.45;
 function goHome(){
  if(sequence||s.atHome||s.failed)return;
+ const from={x:s.x,z:s.z,yaw:s.yaw,pitch:s.pitch}
+ toggleBar(false);startRide(true)
+ Object.assign(sequence,{kind:'board',from,duration:5.35})
+ fade26.style.opacity='0'
+}
+function enterApartment(){
+ if(sequence||s.atHome||s.failed)return;
  if(s.stage<4&&!s.flat.visited&&s.lockedUnit===1){
   s.notes.unshift(words('Автобус №12 · обратно через входную дверь','Bus 12 · return via the front door'))
  }
@@ -27,20 +34,25 @@ function flatAction(){
  if(parcel)return [goods(parcel.id).title,words('Распаковать','Unpack'),()=>install(parcel)];
  if(flatDoor())return [words('У входной двери · маршрут №12','Front door · Route 12'),words('Поехать к гаражам','Return to the garages'),goToGarages];
  if(s.extras.flatPC&&Math.hypot(s.flat.x-1.95,s.flat.z+2.2)<1.8)
-  return [words('Домашний компьютер','Home computer'),words('Открыть отчёты','Open reports'),()=>openPage('stats')];
+  return [words('Домашний компьютер','Home computer'),words('Включить ПК','Turn on PC'),()=>openPage('desktop')];
+ if(s.flat.x< -3.48)return [s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):words('Ванная · старая тумба','Bathroom · worn vanity'),words('Мебель в ZonZon','Shop furniture'),()=>{shopRoom=4;openPage('shop')}]
  if(s.extras.flatLight&&Math.hypot(s.flat.x+2.83,s.flat.z+2.24)<1.45)
   return [words('Торшер','Floor lamp'),s.flat.dark?words('Включить','Switch on'):words('Выключить','Switch off'),()=>{s.flat.dark=!s.flat.dark;sync()}];
  return [words('Квартира · мебель в ZonZon','Apartment · furniture on ZonZon'),words('Для дома','Home catalogue'),()=>{shopRoom=4;openPage('shop')}]
 }
 function roomClear(x,z){
+ if(x< -3.14){
+  if(x> -3.76)return z> -1.653&&z< -.966
+  return x> -5.01&&z> -2.13&&z< -.281&&!(x> -4.62&&z> -.923)
+ }
  if(Math.abs(x)>3.14||Math.abs(z)>2.72)return false;
  if(x< -2.52&&z>-.54||x>2.88&&Math.abs(z)<1.7)return false;
- if(s.extras.flatCouch&&x> -2.64&&x<.37&&z< -1.65)return false;
- if(s.extras.flatPC&&x>.64&&z< -1.95)return false;
- if(s.extras.flatPC&&Math.hypot(x-1.91,z+1.6)<.62)return false;
+ if(x> -2.64&&x<.37&&z< -1.65)return false;
+ if(x>.64&&z< -1.95)return false;
+ if(Math.hypot(x-1.91,z+1.6)<.62)return false;
  if(s.extras.flatPlant&&Math.hypot(x-2.7,z-2.3)<.66)return false;
- if(s.extras.flatShelf&&x<-.76&&z>2.26)return false;
- return !s.extras.flatLight||Math.hypot(x+2.84,z+2.3)>.46
+ if(x<-.76&&z>2.26)return false;
+ return Math.hypot(x+2.84,z+2.3)>.46
 }
 function moveFlat(dx,dz){
  const p=s.flat,x=p.x,z=p.z;
@@ -128,11 +140,79 @@ function buildApartment(){
   b(0xcebea2,0,1.34,side*3.07,6.92,2.7,.14);
   b(wood,0,.068,side*2.97,6.8,.136,.054);
   b(ivory,0,2.59,side*2.953,6.8,.096,.088);
-  b(wood,side*3.37,.068,0,.062,.136,6);
+  if(side>0)b(wood,side*3.37,.068,0,.062,.136,6);
   b(ivory,side*3.35,2.59,0,.09,.094,6);
   for(let i=-20;i<=20;i++)b(0xc3b091,i*.164,1.35,side*2.995,.014,2.43,.008)
  }
- b(0xd0bea5,-3.47,1.34,0,.14,2.7,6.04);
+ // A doorway leads into the original panel-block bathroom.
+ for(const [z,len] of [[-2.45,1.14],[1.13,3.8]])b(0xd0bea5,-3.47,1.34,z,.14,2.7,len)
+ b(0xd0bea5,-3.47,2.446,-1.325,.14,.51,1.15)
+ for(const z of [-1.88,-.77])b(0x986842,-3.45,1.1,z,.23,2.2,.086)
+ b(wood,-3.45,2.2,-1.325,.23,.093,1.21)
+ b(wood,-3.45,.02,-1.325,.25,.04,1.14)
+ b(0xcfdad2,-4.88,2.72,-1.48,2.76,.12,3.25)
+ b(0x596760,-4.88,-.06,-1.48,2.76,.125,3.26)
+ b(0x799687,-6.27,1.32,-1.48,.13,2.7,3.24)
+ for(const z of [-3.04,.086])b(0x799687,-4.85,1.32,z,2.77,2.7,.1)
+ const tile=(i,j)=>j===6||j===1?0x277973:j>6?0xe1e6d5:(i+j)%3?0x85bbaf:0x9dc6b6
+ for(let i=0;i<11;i++){
+  for(let j=0;j<10;j++){
+   b(tile(i,j),-6.193,.134+j*.266,-2.855+i*.275,.024,.26,.27)
+   if(i<10)for(const z of [-2.982,.023])b(tile(i,j),-6.068+i*.267,.134+j*.266,z,.26,.26,.025)
+  }
+  for(let j=0;j<10;j++)b((i+j)%2?0xa9bfbb:0xf0f0d7,-6.071+j*.267,.006,-2.857+i*.275,.26,.01,.27)
+ }
+ light(0xfff6de,-4.84,2.25,-1.62,5.1,3.9)
+ cyl(shell,white,-4.86,2.59,-1.46,.21,.115).material=lightBox
+ // Enamel tub with raised rim, plug and a hand shower.
+ b(ivory,-5.7,.22,-1.77,.86,.43,2.13)
+ b(0xadcfc5,-5.7,.45,-1.77,.74,.042,2.04)
+ for(const d of [-1,1]){
+  b(ivory,-5.7+.4*d,.532,-1.77,.094,.22,2.13)
+  b(ivory,-5.7,.532,-1.77+d*1.03,.86,.22,.076)
+ }
+ cyl(shell,metal,-5.7,.48,-2.56,.055,.018)
+ cyl(shell,metal,-5.69,1.41,-2.86,.022,1.21)
+ b(metal,-5.69,1.99,-2.74,.043,.045,.276)
+ cyl(shell,0x646e6a,-5.69,1.961,-2.59,.138,.05).rotation.x=.34
+ b(metal,-5.69,.872,-2.864,.405,.074,.1)
+ for(let i=0;i<3;i++){
+  cyl(shell,[0xe29960,0x3882a6,0xffedb6][i],-5.715+i*.145,.734,-.739,.047,.18)
+  cyl(shell,white,-5.715+i*.145,.834,-.739,.033,.03)
+ }
+ b(0x246e70,-4.767,.025,-1.53,.61,.028,1.15)
+ for(let i=0;i<3;i++)b(ivory,-4.767,.042,-2.02+i*.054,.609,.008,.023)
+ // Toilet and towel rail on the opposite wall.
+ b(ivory,-4.122,.721,-.105,.48,.56,.218)
+ soft(shell,ivory,-4.122,.255,-.386,.226,.226,.312)
+ soft(shell,0xe3e1cf,-4.122,.436,-.385,.226,.032,.31)
+ cyl(shell,metal,-4.122,1.013,-.118,.041,.018)
+ b(metal,-4.92,1.696,-.103,.537,.033,.032)
+ b(0xc57948,-4.92,1.366,-.148,.357,.663,.058)
+ for(let i=0;i<2;i++)b(ivory,-4.92,1.1+i*.047,-.181,.353,.018,.012)
+ function vanity(old){
+  const v=piece(old?'oldBath':'flatBath',-4.414,-2.708)
+  const c=old?0x94714a:0x1e635f
+  v(c,0,.434,0,1.03,.838,.475)
+  for(const d of [-1,1]){
+   v(old?0xb5905f:0x378071,.254*d,.429,.255,.49,.764,.04).rotation.z=old?d*.035:0
+   v(old?0x534135:gold,d*.095,.665,.287,.097,.03,.046)
+  }
+  v(old?0xc0ad8b:ivory,0,.86,0,1.096,.074,.552)
+  v(old?0xdfd7bd:white,0,.961,.07,.39,.117,.23,bauble)
+  v(0x7d958f,0,1.034,.075,.32,.052,.191,bauble)
+  v(metal,0,1.057,-.156,.038,.303,.035);v(metal,0,1.208,-.069,.037,.036,.204)
+  v(c,0,1.753,-.197,.923,.951,.091)
+  v(0xacd0d1,0,1.753,-.14,.79,.836,.034)
+  if(old){
+   for(let i=0;i<17;i++)v(0x745741,-.45+(i*7%17)*.054,.155+(i%6)*.097,.281,.038+.015*(i%4),.012,.013).rotation.z=i*.65
+   for(let i=0;i<4;i++)v(0x5d7979,-.31+.048*i,1.481+i*.107,-.119,.009,.14,.007).rotation.z=i%2?.2:-.85
+  }else{
+   v(white,0,2.232,-.114,.827,.041,.077).material=lightBox
+   for(let i=0;i<3;i++)v(0x359b8c,.43,.98+i*.069,.03,.109,.055,.277)
+  }
+ }
+
  const rug=b(0x952936,-1.13,1.73,-2.963,3.32,1.55,.04);
  rug.material=rugPattern();
  for(const x of [-2.8,.54])for(let n=0;n<36;n++)b(0xeece9c,x,1+n*.042,-2.965,.066,.019,.016);
@@ -200,6 +280,34 @@ function buildApartment(){
   const node=pieces[id]=group(world,x,0,z);
   return (...args)=>obj(node,...args)
  }
+ vanity(true);vanity(false)
+ const worn=piece('oldCouch',-1.14,-2.42)
+ worn(0x644337,0,.2,0,2.39,.29,.88)
+ worn(0x89543e,0,.666,-.317,2.39,.806,.227)
+ for(let d of [-1,1]){
+  worn(0x633f32,d*1.13,.478,.02,.203,.506,.886)
+  worn(d===1?0x9e6643:0x916040,d*.514,.405,.06,1.012,.209,.741).rotation.z=d*.026
+ }
+ for(let i=-6;i<=6;i++)worn(0x734127,i*.147,.801,-.196,.021,.452,.015)
+ for(const [x,y,z] of [[.644,.741,-.181],[-.567,.496,.244]]){
+  const patch=worn(0xb18a5d,x,y,z,.237,.148,.029)
+  if(z>0)patch.rotation.x=-1.52
+  patch.rotation.z=.228
+ }
+ const oldDesk=piece('oldPC',1.91,-2.58)
+ oldDesk(0x9d6941,0,.763,0,1.79,.059,.71)
+ for(const d of [-1,1])oldDesk(walnut,d*.774,.367,0,.088,.738,.633)
+ for(let i=0;i<10;i++)oldDesk(0x754836,-.67+i*.13,.797,(i%3)*.123-.093,.208,.006,.013).rotation.y=i*.571
+ oldDesk(0x96673b,0,.463,.972,.48,.061,.455)
+ for(let i of [-1,1])for(let j of [-1,1])oldDesk(walnut,i*.181,.226,.975+j*.17,.054,.46,.046)
+ const bookcase=piece('oldShelf',-1.76,2.73)
+ for(const d of [-1,1])bookcase(walnut,.776*d,.776,0,.079,1.56,.419)
+ for(let i=0;i<5;i++)bookcase(0x885935,0,.081+i*.375,0,1.547,.05,.403).rotation.z=i%2?.031:0
+ for(let i=0;i<3;i++)bookcase(0xa28660,.413*i-.493,.232,0,.362,.246,.31)
+ const faded=piece('oldLight',-2.84,-2.32)
+ faded(0x4c4239,0,.056,0,.362,.102,.362)
+ faded(0x635441,0,.792,0,.045,1.48,.042)
+ faded(0x9a7850,0,1.52,0,1,1,1,new T.CylinderGeometry(.156,.267,.34,12)).rotation.z=.182
  const couch=piece('flatCouch',-1.14,-2.42);
  couch(walnut,0,.19,0,2.45,.28,.84);
  couch(0x29544f,0,.67,-.346,2.45,.87,.24);
@@ -214,7 +322,7 @@ function buildApartment(){
  desk(dark,-.1,.938,0,.077,.29,.086);
  desk(0x161b29,-.1,1.239,-.079,1.015,.59,.083);
  desk(white,-.1,1.239,-.03,.957,.533,.02).material=new T.MeshBasicMaterial({color:0x557cd1});
- for(let i=0;i<6;i++)desk(0xb7e6fb,-.49,1.425-i*.067,-.013,.044,.036,.01);
+ for(const x of [-.064,.064])for(const y of [-.064,.064])desk(0xb7e6fb,x-.1,1.24+y,-.013,.115,.115,.009);
  desk(dark,.651,1.08,-.09,.295,.55,.44);
  for(const y of [.962,1.19])desk(0x88eeff,.65,y,.142,.094,.094,.017,bauble);
  desk(dark,-.13,.822,.206,.568,.047,.186);
@@ -245,7 +353,7 @@ function buildApartment(){
  for(const node of [shell,...Object.values(pieces)])mergeFixed(node,[],true);
  const unlit=new T.Color(0x956447),lit=new T.Color(0xffd38c);
  function refresh(){
-  for(const [id,node] of Object.entries(pieces))node.visible=!!s.extras[id];
+  for(const [id,node] of Object.entries(pieces))node.visible=id.startsWith('old')?!s.extras['flat'+id.slice(3)]:!!s.extras[id];
   reading.intensity=s.extras.flatLight&&!s.flat.dark?3.2:0;
   shade.material.color.copy(s.flat.dark?unlit:lit)
  }
@@ -255,6 +363,7 @@ function buildApartment(){
 
 function homeArt(id){
  const art={
+  flatBath:'<rect x="35" y="13" width="90" height="43" rx="6" fill="#8bbec2"/><path fill="#206558" d="M30 64h100v38H30z"/><path stroke="#fff" stroke-width="8" d="M23 63h114M34 10h92"/><path stroke="#fac273" stroke-width="5" d="M65 76h10m10 0h10"/>',
   flatCouch:'<rect x="22" y="23" width="116" height="58" rx="10" fill="#24504c"/><rect x="10" y="50" width="140" height="38" rx="9" fill="#44857b"/><path stroke="#bce3ba" stroke-width="2" d="M25 67h110M80 49v18"/>',
   flatPC:'<path fill="#33384c" d="M16 17h92v57H16zM116 22h28v68h-28zM54 68h14v19H54zM29 86h70v5H29z"/><path fill="#5a87cf" d="M21 22h82v47H21z"/><circle fill="#8affdd" cx="130" cy="38" r="7"/>',
   flatShelf:'<path fill="#84533b" d="M32 9h96v92H32z"/><path stroke="#ffca86" stroke-width="17" stroke-dasharray="6 4" d="M41 25h78M41 53h65M41 81h70"/>',

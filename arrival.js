@@ -118,6 +118,7 @@ function run26(kind,duration,opts={}){
 function sequenceFrame(dt){
  const q=sequence;q.t+=dt;
  const u=Math.min(1,q.t/q.duration);
+ if(q.kind==='board')boardFrame(q,dt);
  if(q.kind==='ride')rideFrame(q.t,dt);
  if(q.kind==='gate'){
   const [l,r]=gates[q.room].doors;
@@ -138,6 +139,10 @@ function sequenceFrame(dt){
  ultra.draw(camera);
  if(u<1)return;
  sequence=null;fade26.hidden=true;$('hud').hidden=false;
+ if(q.kind==='board'){
+  scene.remove(q.bus);renderer.shadowMap.needsUpdate=true;$('veil').inert=false
+  enterApartment();return
+ }
  if(q.kind==='ride'){scene.remove(q.bus);renderer.shadowMap.needsUpdate=true;
   s.yaw=1.5;s.pitch=-.09;helpSeconds=12}
  if(q.kind==='gate'){renderer.shadowMap.needsUpdate=true;s.lockedUnit=null;s.yaw=0;s.pitch=-.26}
@@ -243,6 +248,7 @@ function grabFrame(q,u){
 // Route 12 stops on the far (+X) lane, with its doors facing the shelter.
 let coach12;
 function startRide(returning=false){
+ for(const item of [sack,picker,heldKey,crate,puff,pipe,tool,jet,spade])item.visible=false;
  if(!returning)s.lockedUnit=1;
  s.atHome=false;
  s.x=24;s.z=13.12;s.yaw=1.5;s.pitch=-.09;
@@ -288,6 +294,22 @@ function startRide(returning=false){
  sign(bus,'12   /   РЖАВЫЙ БОЛТ',0,2.77,.984,1.56,.225,'#1d222b','#ffca62').rotation.y=Math.PI;
  obj(bus,0x333d4b,0,.425,0,8.6,.16,2.36);
  obj(bus,0x305970,0,1.57,-1.19,8.62,2.32,.104);
+ const strip=new T.MeshBasicMaterial({color:0xffe6ae});
+ for(const i of [-3,-2,-1,0,1,2,3]){
+  obj(bus,0x203846,i*1.17,2.06,-1.124,1.13,1.14,.042);
+  obj(bus,metal,i*1.17+.54,2.06,-1.091,.033,1.14,.055);
+  obj(bus,strip,i*1.17,2.66,-.83,1.02,.04,.16);
+  if(i) {
+   obj(bus,0x37536c,i*1.17,.958,-.69,.75,.19,.68);
+   obj(bus,0x476882,i*1.17-.33,1.31,-.69,.136,.86,.68)
+  }
+ }
+ for(const i of [-1,1]){
+  cyl(bus,gold,.82*i,1.58,-.35,.032,2.22);
+  obj(bus,strip,2.43*i,2.81,1.25,2.66,.034,.014)
+ }
+ obj(bus,metal,0,1.59,-1.02,8.48,.065,.09);
+ obj(bus,strip,0,2.65,.52,1.41,.055,.23);
  obj(bus,white,0,2.87,0,8.76,.36,2.53);
  obj(bus,gold,0,.444,1.21,1.62,.12,.21);
  sign(bus,'12   ГСК',1.66,2.38,1.234,1.39,.39,'#183632','#ffba4b');
@@ -311,5 +333,21 @@ function rideFrame(t,dt){
  wheels.forEach(w=>w.rotation.z=(approach-travel)/.49);
  camera.position.set(24-approach+.04*Math.sin(exit*4*Math.PI),1.79+.31*wake-.48*ease26((exit-.59)/.35)+.054*Math.sin(exit*5*Math.PI),10.18+2.94*exit);
  camera.rotation.set(-.58+.56*wake-.15*Math.sin(Math.PI*exit),Math.PI+turn*2.83-.73*ease26((t-5.42)/1.08)+2.54*ease26((t-6.57)/1.31),-.12*(1-wake),'YXZ');
+ snowTick(dt,t*1000)
+}
+
+// Route 12, outbound. The entrance and wheels share the return trip's rig.
+function boardFrame(q,dt){
+ const {t,from,bus,wheels,panels}=q;
+ const face=ease26(t/1.26),walk=ease26((t-2.04)/1.6),turn=ease26((t-3.23)/1.27);
+ const open=ease26((t-1.29)/.71)-ease26((t-3.82)/.62);
+ const dx=-8*Math.max(0,1-t/1.48)**2+2.7*Math.max(0,t-4.49)**2;
+ bus.position.x=24+dx;
+ wheels.forEach(w=>w.rotation.z=-dx/.49);
+ panels.forEach((g,i)=>g.position.x=(i?1:-1)*(.4+.79*open));
+ const heading=Math.atan2(Math.sin(from.yaw),Math.cos(from.yaw));
+ camera.position.set(from.x+(24-from.x)*face+dx*turn,1.62+.49*ease26((walk-.34)/.44)+.038*Math.sin(walk*6*Math.PI),from.z+(13.17-from.z)*face-2.81*walk);
+ camera.rotation.set(from.pitch*(1-face)-.12*face-.18*Math.sin(Math.PI*walk),heading*(1-face)-Math.PI*turn,0,'YXZ');
+ fade26.style.opacity=String(ease26((t-4.64)/.71));
  snowTick(dt,t*1000)
 }
