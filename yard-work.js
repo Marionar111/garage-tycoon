@@ -25,20 +25,23 @@ const drifts=fronts.flatMap((x,i)=>[-1,1].map(side=>{
  const id=i*2+(side>0?1:0);
  a.depth=s.drifts.includes(id)?1:0;
  surface.frustumCulled=false;
+ // One surface for the shovel, rendered snow and footsteps.
+ a.snowHeight=(u,v)=>{
+  if(Math.abs(u)>width/2||Math.abs(v)>1.52)return 0
+  const world=a.position.x+u,edge=Math.max(0,Math.min(1,(1.52-Math.abs(v))*2,(width/2-side*u)*2))
+  const lane=T.MathUtils.clamp(Math.floor((u/width+.5)*3),0,2),stroke=a.cut*3-lane
+  const path=stroke<=0?1:stroke>=1?0:T.MathUtils.clamp((v/3.04+.5-stroke)*7+.45,0,1)
+  const h=.29+.06*Math.sin(world*2+v)+.05*Math.cos(v*4+world)+.09*v*v+.023*Math.sin(6*world-3*v)*Math.cos(5*v)
+  return a.depth*edge*edge*h*path
+ }
  a.update=(depth,cut)=>{
+  a.depth=depth;a.cut=cut;
   a.visible=depth>.002;
   if(!pos||!a.visible)return;
   for(let k=0;k<pos.count;k++){
-   const u=pos.getX(k),v=pos.getY(k),world=a.position.x+u;
-   const edge=Math.min(1,(1.52-Math.abs(v))*2,(width/2-side*u)*2);
-   const h=.29+.06*Math.sin(world*2+v)+.05*Math.cos(v*4+world)+.09*v*v;
-   const lane=Math.min(2,Math.floor((u/width+.5)*3));
-   const stroke=cut*3-lane;
-   const path=stroke<=0?1:stroke>=1?0:T.MathUtils.clamp((v/3.04+.5-stroke)*7+.45,0,1);
-   const ripple=.023*Math.sin(6*world-3*v)*Math.cos(5*v);
-   pos.setZ(k,-.014+depth*edge*edge*(h+ripple)*path)
+   pos.setZ(k,-.014+a.snowHeight(pos.getX(k),pos.getY(k)))
   }
-  pos.needsUpdate=true;mesh.computeVertexNormals()
+   pos.needsUpdate=true;mesh.computeVertexNormals()
  };
  a.update(a.depth,0);return a
 }));

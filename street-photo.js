@@ -27,6 +27,81 @@ function clearYardPhotos(){
  photoCache.clear()
 }
 const finder=$('finder');
+// Render a close portrait with its own short lens. Only the game world is photographed.
+let studio32=null,pose32=0
+function portrait32(){
+ const world=new T.Scene(),eye=new T.PerspectiveCamera(54,1,.05,6)
+ const fill=new T.HemisphereLight(0xfff5ec,0xb7b5e3,1.66)
+ const main=new T.DirectionalLight(0xffeed9,2.1),rim=new T.DirectionalLight(0xa6c8ff,3.8)
+ main.position.set(-3,4,4);rim.position.set(1,2,-3);world.add(fill,main,rim)
+ const model=buildLook({shirt:0x155565,trim:0xffae35,skin:0xea9d67,hair:0x321f26,fit:0,style:'hat',hat:0xed7032,iris:0x307367,selfie:true})
+ world.add(model.rig)
+ const {head,limbs}=model
+ const shades=group(head,0,-.015,.207)
+ for(const j of [-1,1]){
+  const lens=group(shades,j*.074,0,0);lens.rotation.y=j*.27
+  soft(lens,0x141727,0,0,0,.082,.062,.016)
+  soft(lens,0x5babc3,-.024,.018,.016,.009,.031,.003).rotation.z=-.66
+  soft(lens,0xd7faff,-.004,.029,.016,.004,.014,.003).rotation.z=-.66
+  obj(shades,0x251d31,j*.161,.009,-.092,.014,.017,.19).rotation.y=-j*.24
+ }
+ obj(shades,0x201e2e,0,.011,0,.056,.013,.012)
+ mergeFixed(shades,[],true)
+ const surprise=group(head,0,-.107,.184)
+ soft(surprise,0x401c29,0,0,.006,.046,.039,.011)
+ soft(surprise,0xe37578,0,-.022,.014,.024,.009,.004)
+ const palm=limbs[3].elbow,peace=group(palm,0,-.362,0)
+ for(const j of [-1,1])soft(peace,0xea9d67,j*.041,-.092,0,.022,.104,.024).rotation.z=j*.273
+ const beauty=group(head)
+ for(const j of [-1,1]){
+  soft(beauty,0x40202a,j*.024,-.106,.186,.035,.01,.006).rotation.z=j*.19
+  soft(beauty,white,j*.02,-.105,.191,.023,.005,.003).rotation.z=j*.17
+ }
+ return {world,eye,fill,model,shades,peace,beauty,surprise,reverse:new T.PerspectiveCamera()}
+}
+function cameraView32(view,world=scene){
+ if(photoMode!=='selfie'){ultra.draw(view,world);return}
+ const {eye,fill,model,shades,peace,beauty,surprise,reverse}=studio32??=portrait32()
+ reverse.position.copy(view.position)
+ reverse.rotation.set(-view.rotation.x,view.rotation.y+Math.PI,0,'YXZ')
+ reverse.aspect=view.aspect;reverse.fov=view.fov;reverse.far=view.far;reverse.near=view.near
+ reverse.updateProjectionMatrix();ultra.draw(reverse,world)
+ const frac=.75*cropSize()/innerHeight
+ eye.fov=Math.atan(.56/frac)*360/Math.PI;eye.aspect=innerWidth/innerHeight;eye.updateProjectionMatrix()
+ eye.position.set(0,1.70,1.2)
+ const t=sceneTime*.001,lean=Math.sin(t*2)*.012,fun=pose32===3
+ model.rig.position.set([-.13,-.145,.096,0][pose32],lean,0)
+ model.head.rotation.set(.025,[.12,.13,-.17,0][pose32],[-.11,.16,-.17,.08][pose32]+lean)
+ model.eyes.scale.y=fun?1.14:1
+ shades.visible=pose32===2;peace.visible=pose32===1;beauty.visible=!fun;surprise.visible=fun
+ const left=model.limbs[1],right=model.limbs[3]
+ left.rotation.set(fun?-.45:-1.19,0,fun?-.39:-.16);left.elbow.rotation.set(fun?-2.4:-.39,0,fun?.59:.1)
+ right.rotation.set(fun?-.45:pose32===1?-.61:-.15,0,fun?.39:pose32===1?.43:.11)
+ right.elbow.rotation.set(fun?-2.4:pose32===1?-2.32:-.24,0,fun?-.59:pose32===1?-.25:0)
+ fill.intensity=1.2+.49*skyLight.intensity
+ const clear=renderer.autoClear
+ try{renderer.autoClear=false;renderer.clearDepth();renderer.render(studio32.world,eye)}
+ finally{renderer.autoClear=clear}
+}
+function switchLens32(){
+ if(!photoMode||exposing)return
+ photoMode=photoMode==='free'?'selfie':'free';lastHint='';photoUI32()
+}
+function nextPose32(){
+ if(photoMode==='selfie'){pose32=(pose32+1)%4;photoUI32()}
+}
+function photoUI32(){
+ const self=photoMode==='selfie',pose=$('pose32')
+ $('photoName').textContent=self?words('Селфи','Selfie'):tr('Камера')
+ $('lens32').textContent='↻  '+(self?words('Основная','Rear'):words('Селфи','Selfie'))
+ pose.hidden=!self
+ pose.textContent=words(['Улыбка','Два пальца','На стиле','Вот это да!'][pose32],['Smile','Peace','Cool','Whoa!'][pose32])+'  ›'
+}
+$('lens32').onclick=switchLens32
+$('pose32').onclick=nextPose32
+$('snap32').onclick=takePicture
+
+
 function directionTo(x,z){
  const yaw=Math.atan2(s.x-x,s.z-z);
  const turn=s.yaw-yaw;
@@ -34,12 +109,12 @@ function directionTo(x,z){
 }
 function cropSize(){return Math.floor(Math.min(innerWidth*.9,innerHeight*.884)/4)*4}
 function startPhoto(id){
- if(id!=='free'||s.failed)return;
+ if(!['free','selfie'].includes(id)||s.failed)return;
  if(puffTime>0||lesson.mode==='live'||shot.mode==='flying'||shot.mode==='return')return toast('Сначала закончи текущее действие');
  closePage();photoMode=id;lastHint='';
  ball.visible=false;
  $('hud').classList.add('takingPhoto');finder.hidden=false;
- $('photoName').textContent=tr(landmarks[id]?.title||'Камера');
+ photoUI32();photoFrame();
  $('photoBack').textContent=tr('Выйти');
  $('notice').hidden=true;
  hudStatus();updateMap()
@@ -63,6 +138,7 @@ function photoFrame(){
  finder.classList.add('near','framed')
 }
 function finishExposure(){
+ if(photoMode&&s.atHome)photoFrame()
  if(!exposing)return;
  exposing=false;
  if(!photoMode||!play())return;
@@ -71,7 +147,7 @@ function finishExposure(){
 function capture25(){
  // Read immediately after WebGL draws, before its back buffer is recycled. No DOM or device camera.
  const w=fly24?canvas.width:Math.round(canvas.width*cropSize()/innerWidth),h=fly24?canvas.height:Math.round(w*.75);
- const picture=document.createElement('canvas');const scale=fly24?Math.min(1,1024/Math.max(w,h)):640/w;picture.width=Math.round(w*scale);picture.height=fly24?Math.round(h*scale):480;
+ const picture=document.createElement('canvas');const scale=fly24?Math.min(1,1024/Math.max(w,h)):Math.min(1024,Math.max(640,w))/w;picture.width=Math.round(w*scale);picture.height=Math.round(h*scale);
  const ctx=picture.getContext('2d');
  ctx.drawImage(canvas,(canvas.width-w)/2,(canvas.height-h)/2,w,h,0,0,picture.width,picture.height);
  const url=picture.toDataURL('image/jpeg',.84);

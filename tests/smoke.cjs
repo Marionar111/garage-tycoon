@@ -757,3 +757,24 @@ vm.runInContext(`{
 }`,home31);
 console.log('Home lighting, rug and window layout, legacy parcels, HouseShop and stage tutorials passed.');
 
+const duo32=vm.createContext({...one,location:{search:''}});
+for(const f of scripts.slice(1))vm.runInContext(src(f),duo32,{filename:f});
+vm.runInContext(`{
+ Object.assign(s,{stage:8,atHome:false});closePage();
+ const drift=drifts[1];
+ drift.update(1,0);
+ if(groundAt(1,4)!=='snow'||groundAt(1,6)!=='road')throw Error('Fresh snow');
+ drift.update(1,.4);
+ if(groundAt(.5,4)!=='paving'||groundAt(2,4)!=='snow')throw Error('Shovel path');
+ drift.update(0,0);
+ if(groundAt(1,4)!=='paving')throw Error('Cleared pavement');
+ for(wide of [false,true]){
+  const dock=home().split('class="bar32"')[1];
+  if(!/Чаты.*Камера.*Настройки.*Музыка/s.test(dock))throw Error('Dock order')
+ }
+ startPhoto('selfie');
+ for(let i=0;i<4;i++){if(pose32!==i)throw Error('Selfie pose');nextPose32()}
+ switchLens32();if(photoMode!=='free'||pose32!==0)throw Error('Camera switch');
+ endPhotoMode(true);if(page!=='camera'||photoMode)throw Error('Gallery')
+}`,duo32);
+console.log('Snow depth and shovel path, Duo dock, selfie poses and lens switch passed.');

@@ -140,33 +140,57 @@ function turnHome(n){
 }
 function home(){
  const appTile=a=>a[0]==='club'&&!club.open?btn(appIcon(a),()=>toast('Сначала арендуй бокс №4 в Объявах'),'duo-app clubLocked'):go(appIcon(a),a[0],((a[0]==='chat'&&(unreadFoam()||s.taxUnread||s.misha&&!s.misha.read))||(a[0]==='awards'&&unclaimedAwards())||(a[0]==='shop'&&atCounter())||(a[0]==='club'&&(waitingGuest()||club.faults.some(Boolean))))?'duo-app parcelReady':'duo-app');
- const dock=['ads','store','bank','settings'],favorites=['chat','shop','house','camera','tax','hh','guide',testBank?'admin':'maps']
- const tiles=homeScreen?apps.filter(([k])=>!dock.includes(k)&&!favorites.includes(k)):favorites.map(k=>apps.find(a=>a[0]===k))
- const notes=s.notes.slice(0,showAllNotes?6:1).map(m=>'<p>'+escapeHTML(m)+'</p>').join('')
- const pages=btn('<i></i><i></i><span>'+words(homeScreen?'‹ Главная':'Ещё приложения ›',homeScreen?'‹ Home':'More apps ›')+'</span>',()=>turnHome(1-homeScreen),'pagination30 p'+homeScreen)
- return '<div class="homescreen start30"><div class="widgets">'+
- btn('<small>BOLT • '+escapeHTML(s.name)+'</small><strong>'+rub(s.cash)+'</strong><span>★ '+s.rating.toFixed(1)+' · '+s.jobs+' заказов</span>',()=>openPage('bank'),'wallet')+
- btn('<small>'+(s.raining?'❄ Снегопад':'❄ Лёгкий снег')+' · День '+dayNumber()+'</small><span>'+goalText()+'</span>',()=>openPage('guide'),'weather')+'</div>'+
- '<div class="duo-launcher">'+tiles.map(appTile).join('')+'</div>'+pages+
- '<div class="quick30">'+btn((s.quiet?'☾ ✓ ':'☾ ')+words('Не беспокоить','Do Not Disturb'),toggleQuiet,'quiet30')+
- (atCounter()?go('ПВЗ 05 →','shop','counter30'):'')+
- (notes?btn(words('Уведомления','Alerts')+(showAllNotes?' ⌃':' ⌄'),()=>{showAllNotes=!showAllNotes;openPage('home')},'quiet30'):'')+'</div>'+
- (notes&&showAllNotes?'<div class="notes30">'+notes+'</div>':'')+
- '<div class="dock">'+dock.map(k=>appTile(apps.find(a=>a[0]===k))).join('')+'</div></div>'
+ const dock=['chat','camera','settings','music'],favorites=['ads','store','shop','bank','house','tax','hh',testBank?'admin':'maps']
+ const more=apps.filter(([k])=>!dock.includes(k)&&!favorites.includes(k))
+ const front=favorites.map(k=>apps.find(a=>a[0]===k))
+ // Admin replaces Maps on the first compact page. On the unfolded screen it lives beside the clock.
+ const grid=wide?[...front,...more].filter(([k])=>k!=='admin'):homeScreen?more:front
+ const pages=wide?'':btn('<i></i><i></i><span class="duo-sr">'+words('Другая страница','Other page')+'</span>',()=>turnHome(1-homeScreen),'dots32 p'+homeScreen)
+ const t=Math.floor(s.clock)%1440,clock=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')
+ return '<div class="homescreen home32">'+
+ '<div class="top32">'+(wide&&testBank?go(words('Админ','Admin'),'admin','topAdmin'):'')+
+ btn(duoIcon('M6 9a6 6 0 0 1 12 0v5l2 3H4l2-3zM10 20q2 2 4 0')+'<span>'+words('Уведомления','Notifications')+'</span>'+(s.notes.length?'<b>'+Math.min(12,s.notes.length)+'</b>':'')+duoIcon('M7 10l5 5 5-5'),openAlerts32,'pull32')+'</div>'+
+ '<section class="cards32">'+
+ btn('<small>BOLT BANK</small><strong>'+rub(s.cash)+'</strong><span>★ '+s.rating.toFixed(1)+'　·　'+s.jobs+' '+words('заказов','jobs')+'</span>',()=>openPage('bank'),'cash32')+
+ btn('<small>'+words('День ','Day ')+dayNumber()+'　·　'+clock+'</small><strong>'+words(s.blizzard?'Буран':s.raining?'Снегопад':'Лёгкий снег',s.blizzard?'Blizzard':s.raining?'Snowfall':'Light snow')+'</strong><span>'+escapeHTML(tr(goalText()))+'</span>',()=>openPage('guide'),'sky32')+'</section>'+
+ '<div class="grid32">'+grid.map(appTile).join('')+'</div>'+pages+
+ '<div class="bar32">'+dock.map(k=>appTile(apps.find(a=>a[0]===k))).join('')+'</div></div>'
+}
+function closeAlerts32(){
+ const panel=$('alerts32')
+ if(!panel||panel.hidden)return false
+ panel.hidden=true;showAllNotes=false;sheet.querySelector('.duo-content').inert=false;return true
+}
+function openAlerts32(){
+ const panel=$('alerts32')
+ if(!panel)return
+ showAllNotes=true;panel.hidden=false;sheet.querySelector('.duo-content').inert=true
+ panel.innerHTML='<header><strong>'+words('Уведомления','Notifications')+'</strong><button type="button" aria-label="'+words('Закрыть','Close')+'">×</button></header>'+
+ '<button class="mute32">☾　'+words('Не беспокоить','Do Not Disturb')+'<b>'+(s.quiet?words('Вкл','On'):words('Выкл','Off'))+'</b></button><section>'+
+ (s.notes.slice(0,12).map(m=>'<article><small>ГСК　/　DUO</small>'+escapeHTML(tr(m))+'</article>').join('')||'<p>'+words('Нет новых уведомлений','No new notifications')+'</p>')+'</section><button class="up32" aria-label="'+words('Свернуть','Dismiss')+'">⌃</button>'
+ panel.querySelector('header button').onclick=panel.querySelector('.up32').onclick=closeAlerts32
+ panel.querySelector('.mute32').onclick=()=>{s.quiet=!s.quiet;$('notice').hidden=true;save();openAlerts32()}
 }
 let swipe30=null,skipTap30=0
 sheet.addEventListener('pointerdown',e=>{
- swipe30=!play()&&page==='home'&&e.target.closest('.start30')?[e.clientX,e.clientY]:null
+ if(play()||!sheet.classList.contains('duo'))return
+ const alerts=e.target.closest('#alerts32'),top=e.clientY-sheet.getBoundingClientRect().top<65
+ if(alerts&&e.target.closest('section'))return
+ swipe30=[e.clientX,e.clientY,alerts?'up':top?'down':page==='home'?'pages':'']
 })
 sheet.addEventListener('pointerup',e=>{
- if(!swipe30||page!=='home')return
- const dx=e.clientX-swipe30[0],dy=e.clientY-swipe30[1];swipe30=null
- if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.6){
+ if(!swipe30)return
+ const dx=e.clientX-swipe30[0],dy=e.clientY-swipe30[1],mode=swipe30[2];swipe30=null
+ if(mode==='pages'&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.6&&!wide){
   skipTap30=performance.now()+240;turnHome(homeScreen+(dx<0?1:-1))
+ }else if(mode==='down'&&dy>30||mode==='up'&&dy< -24){
+  skipTap30=performance.now()+240
+  if(mode==='down')openAlerts32();else closeAlerts32()
  }
 })
 sheet.addEventListener('pointercancel',()=>swipe30=null)
-sheet.addEventListener('click',e=>{if(page==='home'&&performance.now()<skipTap30)e.stopImmediatePropagation()},true)
+sheet.addEventListener('click',e=>{if(sheet.classList.contains('duo')&&performance.now()<skipTap30)e.stopImmediatePropagation()},true)
+
 
 function reset(){
  if(confirm(tr('Удалить прогресс и начать заново?'))){
@@ -438,6 +462,7 @@ function renderPhone(id){
  let t=Math.floor(s.clock)%1440;
  const time=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
  const controls='<div class="duo-controls">'+
+ (id!=='home'&&s.stage>=2?duoControl(words('Уведомления','Notifications'),'M6 9a6 6 0 0 1 12 0v5l2 3H4l2-3zM10 20q2 2 4 0',openAlerts32,'alertButton32'):'')+
  (id!=='ads'&&s.stage===1?duoControl('К объявлениям','M14 6 8 12l6 6',()=>openPage('ads')):'')+
  (s.stage>=2&&id!=='home'?duoControl('Домой','M4 11l8-6 8 6v9h-5v-6H9v6H4z',()=>openPage('home')):'')+fold+flip+
  (s.stage>=2?duoControl('Убрать телефон','M6 6l12 12M18 6 6 18',closePage):'')+'</div>';
@@ -449,7 +474,7 @@ function renderPhone(id){
  '<div class="duo-status"><b>'+time+'</b><span>5G</span>'+duoIcon('M4 10a12 12 0 0 1 16 0M7 13a7 7 0 0 1 10 0M10 16a3 3 0 0 1 4 0M12 19h.01')+
  duoIcon('M4 7h15v10H4zM21 10v4M7 10h8v4H7z')+'</div>'+controls+swipe+'</aside>';
  sheet.innerHTML='<div class="duo-screen">'+'<div class="duo-content'+(split?' duo-ad-content':'')+(split&&id==='ads'?' duo-ad-index':'')+'">'+head+
- '<div class="duo-view">'+adPanel+'<main class="duo-main">'+mainContent+'</main></div></div>'+rail+'</div>';
+ '<div class="duo-view">'+adPanel+'<main class="duo-main">'+mainContent+'</main></div></div>'+rail+(s.stage>=2?'<aside id="alerts32" hidden></aside>':'')+'</div>';
 }
 function startService(i){
  service={paint:'#de367c',done:[],want:i===2?guests[2].persona.want:0,heat:0,smoke:0};

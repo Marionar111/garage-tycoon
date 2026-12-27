@@ -1,5 +1,5 @@
 'use strict';
-const version='31.0';
+const version='32.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,10 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В HouseShop появились девять предметов мебели и шесть видов обоев. Заказы для квартиры теперь оформляются только там.','HouseShop has nine more furnishings and six new wallpapers. It’s now the only shop for home goods.'),
- words('Выбери ковёр на плане, чтобы передвинуть его, положить на пол или убрать. Мебель можно придвинуть к окну.','Move the rug along the wall, lay it on the floor or store it. Furniture can now sit by the window.'),
- words('За окном новый двор. Свет в комнате включается вечером, в ванной горит постоянно. На ПК добавлены значки будущих приложений.','Enjoy a new courtyard view. The room lights up at dusk and the bathroom stays lit. Preview upcoming PC apps.'),
- words('В начале новых этапов появятся подсказки. В «Помощи» можно пройти обучение повторно или отключить его.','Illustrated tips appear at the start of each new stage. Replay or disable them in Help.')
+ words('Камера Duo теперь снимает селфи. Меняй объектив кнопкой ↻ или F, позу — кнопкой с названием позы или V. Снимай круглой кнопкой или E.','Take selfies with Duo. Switch lenses with ↻ or F, change poses with V or the pose button, and use the shutter or E.'),
+ words('Чаты, камера, настройки и музыка закреплены внизу. Для уведомлений потяни сверху вниз или нажми на колокольчик.','Chats, Camera, Settings and Music are in the Dock. Swipe down from the top or tap the bell for notifications.'),
+ words('У жителей появились новые детали лица и одежды. Под ногами хрустит снег, а после уборки снова слышны шаги по плитке.','Neighbors have new facial and clothing details. Footsteps crunch in the snow and tap on cleared paving.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -76,7 +75,7 @@ function album19(){
  const all=s.album.concat(Object.keys(landmarks).filter(readPhoto));
  const id=previewId;previewId='';
  if(id&&all.includes(id))return '<div class="film19"><img src="'+readPhoto(id)+'">'+btn(words('Скачать','Download'),()=>exportPhoto(id),'primary')+(s.album.includes(id)?btn(words('Удалить','Delete'),()=>{if(confirm(words('Удалить снимок?','Delete photo?'))){s.album=s.album.filter(k=>k!==id);localStorage.removeItem(photoKey(id));photoCache.delete(id);save();openPage('camera')}}):'')+go(words('К снимкам','Back to gallery'),'camera')+'</div>';
- return '<div class="film19">'+btn(yardCameraIcon+words('Снять фото','Take photo'),()=>startPhoto('free'),'primary')+'<h3>'+words('Галерея','Gallery')+' · '+all.length+'</h3><div>'+all.map(k=>btn('<img alt="'+words('Снимок','Photo')+'" src="'+readPhoto(k)+'">',()=>{previewId=k;openPage('camera')},'thumb')).join('')+'</div>'+(!all.length?'<p>'+words('Снимай всё, что видишь в игре.','Capture anything you see in the game.')+'</p>':'')+'</div>'
+ return '<div class="film19"><section class="lenses32">'+btn(yardCameraIcon+words('Снять фото','Take photo'),()=>startPhoto('free'),'primary')+btn('↻　'+words('Селфи','Selfie'),()=>startPhoto('selfie'),'selfieButton')+'</section><h3>'+words('Галерея','Gallery')+' · '+all.length+'</h3><div>'+all.map(k=>btn('<img alt="'+words('Снимок','Photo')+'" src="'+readPhoto(k)+'">',()=>{previewId=k;openPage('camera')},'thumb')).join('')+'</div>'+(!all.length?'<p>'+words('Снимай всё, что видишь в игре.','Capture anything you see in the game.')+'</p>':'')+'</div>'
 }
 function saveFreePhoto(url){
  const id='snap'+Date.now();

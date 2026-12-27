@@ -80,7 +80,7 @@ function renderFlat(){
  interior.hands[0].rotation.z=-s.clock*Math.PI/360;
  interior.hands[1].rotation.z=-s.clock*Math.PI/30;
  updateTrack();
- ultra.draw(view,interior.world)
+ cameraView32(view,interior.world)
 }
 function rugPattern(){
  const cv=document.createElement('canvas');cv.width=1024;cv.height=600;

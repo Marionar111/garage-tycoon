@@ -492,6 +492,7 @@ function interact(){if(!sequence&&play()&&!fly24){const fn=context()[2];if(fn!==
 $('use').onclick=interact;$('phoneBtn').onclick=()=>openPage('home');
 onkeydown=e=>{
  if(sequence)return;
+ if(!play()&&e.code==='Escape'&&closeAlerts32())return
  if(page==='learn31'&&!play()){
   if(!e.repeat&&['Escape','Enter','Space'].includes(e.code)){e.preventDefault();finishLesson31()}
   return
@@ -500,6 +501,12 @@ onkeydown=e=>{
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
  if(!play()&&page==='ready'&&s.firstOffer&&/^(Digit|Numpad)[12]$/.test(e.code)){
   e.preventDefault();chooseFirstJob(e.code.endsWith('1'));return
+ }
+ if(play()&&photoMode){
+  if(e.code==='KeyF')return switchLens32()
+  if(e.code==='KeyV')return nextPose32()
+  if(e.code==='KeyE')return takePicture()
+  if(e.code==='Escape'&&(softLook||document.pointerLockElement)){releaseMouse();return}
  }
  if(play()&&photoMode&&['KeyT','Escape'].includes(e.code)){endPhotoMode(e.code==='KeyT');return}
  if(!play()&&page==='courtTalk'){
@@ -552,6 +559,7 @@ function releaseMouse(){if(shot.mode==='aim')releaseShot(shot.input,true);touchI
 document.addEventListener('pointerlockchange',()=>{drag=false;keys.clear();$('help').textContent=tr(document.pointerLockElement?mouseHelp:keyHelp)});
 canvas.onmousedown=e=>{
  if(sequence||!play()||e.button!==0||e.sourceCapabilities?.firesTouchEvents)return;
+ if(photoMode&&(softLook||document.pointerLockElement===canvas)){takePicture();return}
  if(!fly24&&context()[2]===collectNearest27){collectNearest27();return}
  if(!softLook&&document.pointerLockElement!==canvas){
   if(!canvas.requestPointerLock)softMode();
@@ -636,5 +644,5 @@ function frame(now){
  updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
- updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();ultra.draw(camera);finishExposure()
+ updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();cameraView32(camera);finishExposure()
 }

@@ -344,7 +344,7 @@ function snowTick(dt,t){
  gust+=((s.blizzard?1:0)-gust)*(1-Math.exp(-dt/3));
  flurry.material.size=.059+.042*gust;
  updateMap();
- if(!flakes.array)return;
+ if(s.atHome||!flakes.array)return;
  const count=Math.round((s.quality==='low'?340:s.quality==='ultra'?1600:s.quality==='high'?1150:720)*(1+snowfall));
  snowGeo.setDrawRange(0,count);
  const phase=t*.0015, breeze=dt*(.55+snowfall);

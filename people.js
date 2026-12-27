@@ -1,6 +1,10 @@
 'use strict';
 // A character is a small articulated rig. Rigid parts are baked once per outfit.
 const humanRound=new T.SphereGeometry(1,10,7),smallRound=new T.SphereGeometry(1,7,5);
+const detailRound32=new T.SphereGeometry(1,6,4)
+function detail32(parent,color,x,y,z,w,h,d){
+ return obj(parent,color,x,y,z,w,h,d,detailRound32)
+}
 const looksRing=new T.TorusGeometry(1,.071,5,20);
 function soft(p,c,x,y,z,w,h,d){
  return obj(p,c,x,y,z,w,h,d,w>.095?humanRound:smallRound)
@@ -41,6 +45,15 @@ function humanHead(head,eyes,p){
   soft(eye,darkInk,0,.019,.005,.036,.004,.007).rotation.z=j*.06;
   const brow=group(head,j*.071,.036,.166);brow.rotation.y=j*.39;brow.rotation.z=j*[-.04,.08,-.13,.025][p.fit];
   soft(brow,hair,0,0,0,.044,female?.007:.011,.008);
+  // Lower eyelid, nose, cheeks and a catchlight below the iris.
+  detail32(eye,0xffddb5,.004,-.009,.016,.0027,.0025,.0016)
+  detail32(eye,0xbb6d55,0,-.021,.001,.031,.003,.004)
+  detail32(head,0x904934,.014*j,-.068,.208,.006,.003,.004)
+  detail32(head,hair,.106*j,.031,.146,.02,.005,.006).rotation.z=-j*.33
+  if(p.fit===1||p.selfie||female){
+   for(let f=0;f<3;f++)detail32(head,0xb7694f,j*(.074+f*.01),-.048+f%2*.008,.161-f*.007,.003,.003,.004)
+  }
+  if(female)for(let f=0;f<3;f++)detail32(eye,darkInk,j*(.017+.007*f),.021,.009,.002,.009,.004).rotation.z=-j*.56
   if(glasses){
    const f=group(head,j*.073,-.015,.201);f.rotation.y=j*.23;
    obj(f,0x202235,0,0,0,.058,.048,.057,looksRing);
@@ -50,6 +63,7 @@ function humanHead(head,eyes,p){
  if(glasses)obj(head,darkInk,0,-.008,.208,.04,.008,.009);
  tailor(head,skin,[[-.077,.019,.018,.187],[-.062,.028,.023,.192],[-.047,.019,.02,.19],[.013,.009,.011,.176]],9);
  for(let j of [-1,1])soft(head,lip,j*.019,-.108,.181,.024,.005,.006).rotation.z=j*.17;
+ detail32(head,lip,0,-.114,.177,.024,.004,.005)
  if(beard){
   tailor(head,hair,[[-.211,.069,.073,.093],[-.188,.117,.112,.06],[-.156,.146,.143,.036],[-.125,.154,.142,.03]],16);
   for(const j of [-1,1]){
@@ -81,9 +95,14 @@ function humanHead(head,eyes,p){
   const c=p.hat||p.shirt;
   soft(head,c,0,.15,-.02,.224,.165,.225);
   tailor(head,c,[[.067,.21,.211,-.014],[.074,.227,.221,-.014],[.146,.223,.223,-.014],[.158,.213,.212,-.014]],16);
+  for(let k=-6;k<=6;k++){
+   const a=k*.212
+   if(Math.abs(k)>0)detail32(head,c,.224*Math.sin(a),.111,-.014+.218*Math.cos(a),.009,.036,.009)
+  }
   if(style==='cap')soft(head,c,0,.088,.178,.192,.019,.15);
   else{
    obj(head,0xefe9dc,0,.116,.208,.066,.049,.008);
+   obj(head,0x213341,0,.117,.214,.031,.009,.005).rotation.z=.34
    if(p.pom)soft(head,0xffedc4,0,.315,-.027,.058,.059,.058)
   }
  }else{
@@ -127,6 +146,23 @@ function buildLook(p){
   obj(body,p.pack,0,.298,-.494,.439,.487,.056);
   obj(body,trim,0,.302,-.525,.29,.061,.012)
  }
+ // Piping, pockets and layered zip are baked into the torso with the outfit.
+ if(!p.apron){
+  for(const j of [-1,1]){
+   const tab=group(body,j*.16,.18,.116);tab.rotation.y=j*.48
+   obj(tab,legs,0,0,.008,.092,.017,.024).rotation.z=j*.78
+   obj(tab,trim,0,.007,.022,.082,.005,.006).rotation.z=j*.78
+  }
+  for(const [y,z,h,a] of [[.094,.165,.172,-.13],[.294,.169,.207,.19],[.454,.181,.116,-.12]]){
+   obj(body,legs,0,y,z,.017,h,.012).rotation.x=a
+  }
+  obj(body,0xe4b472,0,.475,.196,.016,.045,.009)
+  if(fit!==1){
+   const badge=group(body,-.14,.418,.162);badge.rotation.y=-.43
+   obj(badge,trim,0,0,0,.089,.058,.018)
+   obj(badge,shirt,0,0,.01,.054,.021,.011)
+  }
+ }
  humanHead(head,eyes,p);
  for(const j of [-1,1]){
   const thigh=group(rig,j*.126,.955,0),shin=group(thigh,0,-.442,0);
@@ -142,6 +178,12 @@ function buildLook(p){
   tailor(elbow,fit===3?trim:shirt,[[-.304,.061,.062],[-.251,.071,.072]],10);
   soft(elbow,skin,0,-.357,0,.053,.092,.062);
   soft(elbow,skin,-j*.04,-.346,.046,.026,.057,.029).rotation.x=-.25;
+  for(let n=0;n<4;n++){
+   detail32(elbow,skin,.01*j,-.404+(n===0?.01:0),-.039+n*.025,.035,.057,.015)
+  }
+  for(let n=0;n<3;n++)obj(shin,trim,0,-.385-.012*n,.147+.018*n,.088,.007,.015).rotation.x=.52
+  tailor(elbow,trim,[[-.269,.066,.07],[-.256,.068,.071]],10)
+  if(fit===3||fit===1)obj(arm,trim,j*.095,-.164,0,.018,.213,.047)
   arm.rotation.z=j*.097;elbow.rotation.x=-.16;
   mergeFixed(shin,[],true);mergeFixed(thigh,[shin],true);
   mergeFixed(elbow,[],true);mergeFixed(arm,[elbow],true)

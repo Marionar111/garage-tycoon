@@ -87,4 +87,16 @@ function batchStatic(root){
   root.add(batch)
  }
 }
-for(const root of [scene,gym,nails,lounge,...rooms.flatMap(r=>[r.a,r.door,r.roof,r.inside]),...designs.flat()])batchStatic(root)
+// Bake rigid fittings only. Separate animated, purchased and retextured parts.
+function fixtures32(root,exclude=[]){
+ if(!root.updateMatrix)return
+ const skip=root.children.filter(c=>!c.isMesh||c.material.map||c.material.transparent||c.material.emissive?.getHex()||exclude.includes(c))
+ mergeFixed(root,skip,true)
+ for(const m of root.children)if(m.isMesh&&!skip.includes(m))m.castShadow=true
+}
+fixtures32(gym);fixtures32(lounge);fixtures32(nails)
+for(const room of rooms){
+ fixtures32(room.a,[room.floor,...room.lights]);fixtures32(room.roof,[room.nameplate])
+ fixtures32(room.inside);fixtures32(room.door)
+}
+for(const root of [scene,...designs.flat()])batchStatic(root)

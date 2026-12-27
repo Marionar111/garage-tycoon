@@ -100,54 +100,6 @@
 #sheet.pc30 .hsGrid button.hsPay{color:white;background:#b8491b}
 #sheet.pc30 .hs nav button.hsCurrent{background:#234d42;color:white}
 #sheet.pc30 .pcWindow>nav .pcBack{width:auto;flex:none}
-#sheet.duo-home .start30{display:flex;flex-direction:column;justify-content:space-between;gap:12px;touch-action:pan-y}
-#sheet.duo-home .start30 .widgets button{min-height:100px;gap:5px}
-.start30 .widgets :is(small,strong){overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.start30 .weather span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-#sheet.duo-home .start30 .duo-launcher{min-height:140px;gap:14px 0;grid-template-rows:repeat(2,minmax(0,1fr))}
-#sheet.duo-home .start30 .dock{width:100%;margin:0}
-#sheet.duo-home button.pagination30,#sheet.duo-home .quick30 button{background:#10203791;display:flex;align-items:center;justify-content:center;gap:4px;align-self:center;font-size:12px;padding:8px 11px;min-height:32px;width:auto;border-radius:20px}
-#sheet.duo-home .quick30 button{flex:auto;font-size:clamp(10px,2.95cqw,12px);padding:9px 5px}
-.quick30{display:flex;gap:5px}
-.pagination30 i{width:6px;height:6px;border-radius:50%;background:#fff6}
-.pagination30.p0 i:first-child,.pagination30.p1 i+i{background:white}
-.pagination30 span{margin-left:5px}
-.notes30{background:#14263fbd;border-radius:17px;padding:12px}
-#sheet.duo-home .notes30 p+p{border-top:1px solid #fff3;padding-top:7px;margin-top:7px}
-#sheet.duo-home .start30 .duo-app{min-width:0}
-#sheet.duo-home .start30 .duo-app>span:last-child{font-size:clamp(9px,2.74cqw,12px)}
-@media(max-height:600px){
- #sheet.duo-home .start30{gap:7px}
- #sheet.duo-home .start30 .widgets button{min-height:62px;padding:7px 10px;font-size:11px}
- #sheet.duo-home .start30 .duo-icon{width:36px}
- #sheet.duo-home .start30 .duo-launcher{min-height:110px;gap:6px 0}
- #sheet.duo-home .duo-content{padding:10px}
-}
-@media(min-width:660px) and (max-height:490px),(min-width:720px){
- #sheet.duo-home.wide .start30{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr auto auto;gap:10px 24px}
- #sheet.duo-home.wide .widgets{align-self:center}
- #sheet.duo-home.wide .start30 .duo-launcher{grid-row:1;align-self:center}
- #sheet.duo-home.wide .quick30{grid-column:1;grid-row:2}
- #sheet.duo-home.wide .pagination30{grid-column:2;grid-row:2;justify-self:center}
- #sheet.duo-home.wide .notes30{grid-column:1/-1}
- #sheet.duo-home.wide .start30 .dock{width:min(380px,100%);grid-column:1/-1;grid-row:auto}
-}
-@media(max-height:445px){
- #sheet.duo-home:not(.wide) .start30{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr auto auto;gap:5px 3px}
- #sheet.duo-home:not(.wide) .start30 .widgets,#sheet.duo-home:not(.wide) .start30 .duo-launcher,#sheet.duo-home:not(.wide) .start30 .dock,#sheet.duo-home:not(.wide) .notes30{grid-column:1/-1;grid-row:auto}
- #sheet.duo-home:not(.wide) .start30 .widgets button{min-height:32px;border-radius:11px;display:block;padding:6px}
- .start30 .widgets small,.start30 .wallet span{display:none}
- #sheet.duo-home .start30 .weather span{-webkit-line-clamp:1;font-size:10px}
- #sheet.duo-home .start30 .duo-icon{width:clamp(26px,9dvh,38px)}
- #sheet.duo-home:not(.wide) .start30 .duo-launcher{align-content:center;min-height:90px}
- #sheet.duo-home:not(.wide) .start30 .pagination30 span{font-size:0}
- #sheet.duo-home:not(.wide) .start30 .pagination30 span:after{content:'›';font-size:14px}
- #sheet.duo-home:not(.wide) .start30 .p1 span:after{content:'‹'}
- #sheet.duo-home:not(.wide) .pagination30{grid-row:3;grid-column:2}
- #sheet.duo-home:not(.wide) .quick30{grid-row:3;grid-column:1}
- #sheet.duo-home .start30 .dock{padding:6px 1px}
- #sheet.duo-home .quick30 button{padding:6px 2px;font-size:10px}
-}
 #sheet.duo-guide{--duo-bg:#f3f4f1;--duo-rail:#e4e9e5}
 #sheet.duo-guide .duo-content{padding:13px}
 .guide30 header{border-radius:20px;background:linear-gradient(0deg,#092222ed,#16352c66),url('guide/0.jpg') center/cover;color:#fff;padding:22px 18px}
@@ -245,3 +197,114 @@
  @keyframes target31{50%{outline-offset:3px;box-shadow:0 0 0 6px #ee9b3233}}
 }
 #veil:not([hidden]):has(.planner30,.pc30)~#notice{visibility:hidden}
+
+/* DUO, persistent Dock and top notification shade */
+#sheet.duo .duo-screen{position:relative}
+#sheet.duo-home .duo-screen{background:linear-gradient(164deg,#153671de,#586ddd36 40%,#ef97664a 57%,#0a142ca8 88%),url(duo-wallpaper.svg) center/cover}
+#sheet.duo-home .duo-content{padding:0;container-type:size}
+#sheet.duo-home .home32{--size32:clamp(34px,min(14cqw,10cqh),62px);display:flex;flex-direction:column;justify-content:flex-start;gap:3.5cqh;align-items:stretch;width:100%;height:100%;padding:2.5cqh 4cqw 2.8cqh;touch-action:none}
+#sheet.duo-home.wide .home32{--size32:clamp(32px,min(9.8cqw,11cqh),68px);padding-inline:6cqw;gap:4cqh}
+#sheet.duo-home .top32{display:flex;align-items:center;justify-content:center;position:relative}
+#sheet.duo-home .top32 button{background:#121c3963;display:flex;justify-content:center;align-items:center;gap:6px;color:#fff;padding:6px 12px;width:auto;font-size:12px;min-height:30px;border-radius:20px;border:0}
+#sheet.duo-home .top32 .topAdmin{position:absolute;left:0;z-index:1}
+.top32 svg{width:15px;height:15px}
+#sheet.duo-home .top32 b{font:700 11px system-ui;color:white;background:#e4473e;border-radius:20px;min-width:16px;padding:1px 3px}
+#sheet.duo-home .cards32{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4cqw}
+#sheet.duo-home .cards32 button{background:linear-gradient(125deg,#1d273bdb,#0a142ad9);display:flex;flex-direction:column;justify-content:space-between;align-items:start;text-align:left;overflow:hidden;padding:clamp(9px,2.4cqh,20px) clamp(10px,3cqw,24px);width:100%;min-width:0;height:clamp(86px,21cqh,144px);color:white;box-shadow:inset 0 1px 1px #fff3,0 6px 18px #13182b1c;border-radius:clamp(14px,3.8cqh,26px);border:0}
+#sheet.duo-home .cards32 .sky32{background:radial-gradient(circle at 100% -30%,#b5eeff,#b5eeff00 45%),linear-gradient(150deg,#3069ab,#5899c5)}
+#sheet.duo-home .cards32 :is(span,strong,small){color:white;max-width:100%;overflow:hidden;margin:0;text-overflow:ellipsis;line-height:1.24}
+#sheet.duo-home .cards32 small{font-size:clamp(10px,2.8cqw,13px);letter-spacing:.02em;white-space:nowrap}
+#sheet.duo-home .cards32 span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:clamp(10px,2.7cqw,14px);font-weight:550}
+#sheet.duo-home .cash32 span{color:#ffd697}
+#sheet.duo-home .cards32 strong{font-size:clamp(14px,min(5.1cqw,4.7cqh),33px);letter-spacing:-.043em;white-space:nowrap}
+.home32 :is(.grid32,.bar32){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));justify-items:center;align-items:start}
+.home32 .grid32{row-gap:3.45cqh;margin-top:1cqh}
+.wide .grid32{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:4.5cqh}
+#sheet.duo-home .home32 .duo-app{border:0;background:none;color:white;display:flex;flex-direction:column;align-items:center;gap:6px;width:100%;min-width:0;margin:0;padding:0;position:relative}
+#sheet.duo-home .home32 .duo-icon{width:var(--size32);height:var(--size32);position:relative;box-shadow:0 3px 6px #10142b38,inset 0 1px 1px #fffa;border-radius:24%}
+.home32 .duo-icon:before{content:'';position:absolute;inset:0;border-radius:inherit;background:linear-gradient(#fff2,transparent 58%,#0001);box-shadow:inset 0 1px 1px #fffa}
+#sheet.duo-home .grid32 .duo-app>span:last-child{font-size:clamp(10px,2.85cqw,14px);font-weight:580;line-height:1.25;color:#fff;text-shadow:0 1px 4px #0f1734bc;white-space:nowrap}
+#sheet.duo-home.wide .bar32{margin-top:auto}
+#sheet.duo-home .bar32{width:min(100%,calc(var(--size32)*6.55));align-self:center;gap:0;flex-shrink:0;background:#ffffff40;box-shadow:inset 0 1px 1px #fff8,0 4px 16px #0d16312b;backdrop-filter:blur(19px);border-radius:calc(var(--size32)*.49);padding:calc(var(--size32)*.18) 1%}
+#sheet.duo-home .bar32 .duo-app>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(100%)}
+#sheet.duo-home .dots32{display:flex;gap:8px;align-items:center;align-self:center;justify-content:center;border-radius:18px;padding:10px 16px;margin:auto 0 -1cqh;background:#12203c5e;width:auto;border:0}
+.dots32 i{width:7px;height:7px;border-radius:50%;background:#fff6}
+.dots32.p0 i:first-child,.dots32.p1 i+i{background:white}
+#sheet.duo .alertButton32{touch-action:none}
+#alerts32{position:absolute;inset:0;z-index:12;display:grid;grid-template-rows:auto auto 1fr auto;gap:12px;padding:5%;color:white;background:#112240dc;backdrop-filter:blur(22px);touch-action:none}
+#sheet.duo #alerts32 :is(header,.mute32){display:flex;align-items:center;justify-content:space-between;gap:8px;color:white}
+#sheet.duo #alerts32 header strong{font-size:clamp(17px,5cqw,26px);letter-spacing:-.04em}
+#sheet.duo #alerts32 button{padding:8px 12px;border-radius:30px;background:#ffffff26;color:white;width:auto;border:0}
+#sheet.duo #alerts32 .mute32{font-size:14px;padding:12px 18px}
+#sheet.duo #alerts32 b{color:#aceacf}
+#alerts32 section{overflow:auto;touch-action:pan-y;scrollbar-width:none;overscroll-behavior:contain}
+#sheet.duo #alerts32 article{max-width:500px;background:#f4f6faeb;color:#172135;margin:0 auto 8px;padding:12px 16px;border-radius:20px;font:550 14px/1.35 system-ui}
+#sheet.duo #alerts32 small{display:block;color:#546077;font-size:10px;letter-spacing:.06em;margin-bottom:3px}
+#sheet.duo #alerts32 .up32{justify-self:center;padding:5px 25px}
+@media(prefers-reduced-motion:no-preference){#alerts32{animation:shade32 .25s ease-out}@keyframes shade32{from{transform:translateY(-100%)}}}
+@container(max-height:510px){
+ #sheet.duo-home .home32,#sheet.duo-home.wide .home32{--size32:min(10.7cqh,11.6cqw);padding:1cqh 4cqw 2cqh;gap:1.8cqh}
+ #sheet.duo-home .home32 .cards32 button{height:20cqh;min-height:0;padding:6px 10px}
+ #sheet.duo-home .home32 .cards32 span{display:none}
+ #sheet.duo-home .home32 .grid32{row-gap:2cqh;margin:0}
+ #sheet.duo-home .home32 .duo-app{gap:2px}
+ #sheet.duo-home .grid32 .duo-app>span:last-child{font-size:10px}
+ #sheet.duo-home .dots32{padding:6px 14px}
+}
+@media(max-height:486px){
+ #sheet.duo .duo-controls button{width:32px;height:32px;min-height:30px}
+ #sheet.duo .duo-controls{gap:1px}
+ #sheet.duo .swipe{min-height:30px}
+ #sheet.duo .swipe:before{height:26px}
+}
+
+#hud.takingPhoto :is(#task,#touchAct,#touchJump,#help,#bag23,#photoToast,#phoneBtn){display:none!important}
+#finder{z-index:31}
+#finder button{pointer-events:auto;background:#111720c9;color:white;border:1px solid #fff3;border-radius:22px;font:650 clamp(11px,2.4vw,14px) system-ui;padding:9px 14px;min-height:38px}
+.lensTools32{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+#finder #pose32{color:#ffd878}
+#finder #snap32{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#fff;border:4px solid #17222c;outline:3px solid white;padding:0;width:clamp(44px,8vh,70px);height:clamp(44px,8vh,70px);border-radius:50%;box-shadow:0 4px 12px #1117}
+#finder #snap32:active{background:#ffcf77}
+@media(max-width:600px){#finder .finderTop>span{display:none}.finderTop{justify-content:center}#finder button{padding:7px 10px}}
+@media(min-aspect-ratio:3/2){
+ #finder #snap32{left:auto;right:4%;bottom:46%;transform:none}
+}
+#sheet.duo .lenses32{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#sheet.duo .lenses32 button{margin:0;display:flex;align-items:center;justify-content:center;width:100%;font-size:14px;padding:12px 4px}
+#sheet.duo .lenses32 .selfieButton{background:#1b273c;color:#fff}
+#sheet.duo .lenses32 svg{max-width:21px}
+#alerts32{width:100%;max-width:none;overflow:hidden;padding:clamp(12px,4cqw,38px)}
+#alerts32 section{display:block;min-width:0}
+#sheet.duo #alerts32>button.up32{display:block;margin:0 auto;width:70px}
+#sheet.duo #alerts32>button.mute32{width:100%;margin:0;max-width:500px;justify-self:center}
+#sheet.duo #alerts32 header{margin:0 auto;width:100%;max-width:500px}
+#sheet.duo-home .cards32{flex:none}
+#sheet.duo-home .home32 .grid32{margin-top:4cqh}
+#sheet.duo-home .home32 .grid32 .duo-app>span:last-child{max-width:100%;text-overflow:ellipsis;overflow:hidden}
+#sheet.duo-home .duo-screen:after{opacity:.35}
+@container(max-width:465px) and (min-height:402px){
+ #sheet.duo-home.wide .home32 .grid32{grid-template-columns:repeat(4,minmax(0,1fr));row-gap:2.2cqh;margin-top:1cqh}
+ #sheet.duo-home.wide .home32{--size32:min(12cqw,9.5cqh);gap:2.3cqh}
+ #sheet.duo-home.wide .home32 .cards32 button{height:18cqh}
+ #sheet.duo-home.wide .home32 .top32 .topAdmin{font-size:10px;padding:4px 6px}
+ #sheet.duo-home.wide .home32 .top32{justify-content:end}
+}
+@container(max-height:510px){
+ #sheet.duo-home .home32 .grid32{margin:0}
+}
+@container(max-width:410px) and (max-height:401px){
+ #sheet.duo-home.wide .home32 .grid32 .duo-app>span:last-child{font-size:8px}
+ #sheet.duo-home.wide .home32 .top32{justify-content:end}
+}
+@media(min-width:850px) and (pointer:fine){
+ #finder #lens32:before{content:'F　';color:#ffcb67}
+ #finder #pose32:before{content:'V　';color:#fff}
+ #finder #snap32:after{content:'E';position:absolute;inset:0;display:grid;place-items:center;color:#444;font:700 16px system-ui}
+}
+@media(max-height:430px){
+ #sheet.duo .duo-status{gap:2px}
+ #sheet.duo .duo-rail .duo-controls button{min-height:26px;height:26px}
+ #sheet.duo .duo-controls{gap:0}
+}
+#sheet.duo:not(.duo-home) .duo-screen:before{content:"";position:absolute;top:0;left:35%;width:30%;height:13px;touch-action:none;z-index:3}
+#sheet.duo #alerts32 header,#sheet.duo .home32 .top32{touch-action:none}
