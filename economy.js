@@ -92,7 +92,7 @@ function guide(){
  'Баскетбол слева от мойки. Возьми мяч, зажми E или кнопку броска и отпусти в зелёной зоне.',
  'В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.',
  words('В HouseShop выбери модель и подтверди покупку нажатием на цену. Новые вещи попадают в запас. На вкладке «Обои» можно сразу поменять отделку.','In HouseShop, tap a price and confirm. New pieces go into storage. The Walls tab applies wallpaper instantly.'),
- words('Дома нажми H или «Расставить» в HouseShop. Перетаскивай мебель, поворачивай на 90° кнопкой или клавишей R. Синяя точка — ты. Оставь путь к двери и ванной.','At home press H or tap Arrange in HouseShop. Drag items and rotate using R or the rotate button. The blue dot is you. Keep a path to the exit and bathroom.')
+ words('Дома нажми H или «Расставить» в HouseShop. Перетаскивай мебель, поворачивай на 90° кнопкой или клавишей R. Синяя точка — ты. Ковёр можно убрать в запас или переложить со стены на пол. Оставь путь к двери и ванной.','At home press H or tap Arrange in HouseShop. Drag items and rotate using R or the rotate button. The blue dot is you. Store the rug or move it from the wall to the floor. Keep the exit and bathroom accessible.')
  ];
  const groups=[
   ['ads','Первые шаги','First steps',0,[0,1,2]],
@@ -105,7 +105,7 @@ function guide(){
  const controls=words('Ходить|Действие|Телефон|Инвентарь|Прыжок|Расстановка дома','Move|Interact|Phone|Inventory|Jump|Arrange furniture').split('|')
  const keys=['WASD','E','T','I','Space','H'].map((k,i)=>'<div><kbd>'+k+'</kbd>'+controls[i]+'</div>').join('')
  return '<div class="guide30"><header><small>DUO　/　'+words('Помощь','Help')+'</small><h2>'+words('С чего начать?','Where to start?')+'</h2><strong>'+goalText()+'</strong></header>'+
- '<details><summary>'+duoIcon('M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M7 15h10')+words('Управление','Controls')+'</summary><section>'+keys+'</section><p>'+words('Слева на экране — движение, справа — обзор. Для действий нажимай подсказку. Свайп вбок на главном экране Duo листает приложения.','Move on the left, look around on the right. Tap the prompt to interact. Swipe across Duo’s home screen to switch pages.')+'</p></details>'+
+ reviewLessons31()+'<details><summary>'+duoIcon('M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M7 15h10')+words('Управление','Controls')+'</summary><section>'+keys+'</section><p>'+words('Слева на экране — движение, справа — обзор. Для действий нажимай подсказку. Свайп вбок на главном экране Duo листает приложения.','Move on the left, look around on the right. Tap the prompt to interact. Swipe across Duo’s home screen to switch pages.')+'</p></details>'+
  groups.map(([id,ru,en,img,steps])=>'<details name="help30"><summary>'+appIcon([id,words(ru,en)])+'</summary><img loading="lazy" src="guide/'+img+'.jpg" alt=""><ol>'+steps.map(i=>'<li>'+pages[i]+'</li>').join('')+'</ol></details>').join('')+'</div>'
 }
 

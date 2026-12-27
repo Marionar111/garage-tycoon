@@ -15,9 +15,19 @@ const houseCatalog=[
  ['bed30','bed',1.45,2.12,0,0,'#7c85a8','Кровать «Ночь»','Midnight bed',8900],
  ['birch','chest',1.34,.53,0,0,'#d7ad75','Комод «Берёза»','Birch dresser',3600],
  ['red30','stool',.64,.64,0,0,'#bf3454','Пуф «Вишня»','Cherry pouf',1100],
- ['fern30','plant',.69,.69,0,0,'#1d7665','Пальма «Юг»','Palm',1650]
-].map(([id,kind,w,d,x,z,color,ru,en,price])=>({id,kind,w,d,x,z,color,price:price||goods(id).cost,
- basic:!price&&!!ru,fixed:kind==='bath',get title(){return price?words(ru,en):goods(id).title},
+ ['fern30','plant',.69,.69,0,0,'#1d7665','Пальма «Юг»','Palm',1650],
+ ['tv31','screen',1.62,.49,0,0,'#a46737','ТВ «Канал 12»','Channel 12 TV',11700],
+ ['closet31','wardrobe',1.34,.66,0,0,'#45655d','Шкаф «Тайга»','Taiga wardrobe',6400],
+ ['bench31','bench',1.29,.43,0,0,'#d59647','Банкетка «Охра»','Ochre bench',2400],
+ ['loft31','shelves',1,.4,0,0,'#916449','Стеллаж «Лофт»','Loft shelving',4100],
+ ['frost31','arc',.58,.58,0,0,'#558599','Торшер «Иней»','Frost lamp',1750],
+ ['reef31','aquarium',1.09,.5,0,0,'#305662','Аквариум «Риф»','Reef aquarium',7600],
+ ['plum31','sofa',1.86,.94,0,0,'#834662','Диван «Слива»','Plum sofa',6800],
+ ['moss31','bed',1.45,2.12,0,0,'#759071','Кровать «Мох»','Moss bed',8400],
+ ['latte31','stool',.64,.64,0,0,'#ba906a','Пуф «Латте»','Latte pouf',980],
+ ['rug31','rug',3.32,1.55,-1.13,-2.96,'#89232e','Бабушкин ковёр','Grandma’s rug',0]
+].map(([id,kind,w,d,x,z,color,ru,en,price])=>({id,kind,w,d,x,z,color,price:price??goods(id).cost,
+ basic:price==null&&!!ru,included:price===0,fixed:kind==='bath',get title(){return price!=null?words(ru,en):goods(id).title},
  get name(){return this.basic&&!s.extras[id]?words(ru,en):this.title}}))
 const houseBy=Object.fromEntries(houseCatalog.map(a=>[a.id,a]))
 const papers=[
@@ -26,22 +36,32 @@ const papers=[
  ['Ар-деко','Art Deco','#284457','#d2ab67',2100],
  ['Абрикос','Apricot','#e6ac8b','#f4e3c5',1400],
  ['Черника','Blueberry','#585374','#a2a3c9',1700],
- ['Жемчуг','Pearl','#e6dfd0','#c5b9a2',1100]
+ ['Жемчуг','Pearl','#e6dfd0','#c5b9a2',1100],
+ ['Север','Nordic','#f1e2c6','#628596',1550],
+ ['Терраццо','Terrazzo','#f0d7c6','#984b40',2100],
+ ['Атлас','Satin','#661e3d','#d5aa73',2600],
+ ['Песчаник','Sandstone','#c5a180','#e9d9b6',1200],
+ ['Морской бриз','Sea breeze','#244854','#68aeab',1800],
+ ['Мята','Mint','#c4dcca','#7baa90',1550]
 ]
-const hasPiece=a=>!!a&&!a.fixed&&(a.basic||s.extras[a.id])
-const initialPlace=a=>({x:a.x,z:a.z,r:0})
+const hasPiece=a=>!!a&&!a.fixed&&(a.included||a.basic||s.extras[a.id])
+const initialPlace=a=>({x:a.x,z:a.z,r:0,...(a.included?{wall:true}:{})})
 s.flat.plan??=Object.fromEntries(houseCatalog.filter(hasPiece).map(a=>[a.id,initialPlace(a)]))
+if(!s.flat.rugReady){
+ s.flat.plan.rug31=initialPlace(houseBy.rug31)
+ s.flat.rugReady=true
+}
 s.flat.paper??=0;s.flat.swatches??=[0]
 const placed=id=>s.flat.plan[id]
 const houseHits=(a,b,pad=0)=>Math.abs(a.x-b.x)<(a.w+b.w)/2+pad&&Math.abs(a.z-b.z)<(a.d+b.d)/2+pad
 const barriers=[
  {x:-3.055,z:1.15,w:.71,d:2.86},
- {x:3.22,z:0,w:.5,d:3.24},
+ {x:3.37,z:0,w:.29,d:3.25},
  {x:.65,z:2.48,w:1.5,d:1.04},
  {x:-2.89,z:-1.32,w:1.03,d:1.07}
 ]
 function houseBounds(plan){
- return houseCatalog.filter(a=>hasPiece(a)&&plan[a.id]).map(a=>{
+ return houseCatalog.filter(a=>hasPiece(a)&&!a.included&&plan[a.id]).map(a=>{
   const {x,z,r}=plan[a.id]
   return {x,z,w:r%2?a.d:a.w,d:r%2?a.w:a.d,id:a.id}
  })
@@ -49,7 +69,7 @@ function houseBounds(plan){
 let solid30=houseBounds(s.flat.plan)
 function clearRoom30(x,z,solids=solid30){
  if(Math.abs(x)>3.14||Math.abs(z)>2.72)return false
- if(x< -2.51&&z>-.5&&z<2.8||x>2.76&&Math.abs(z)<1.76)return false
+ if(x< -2.51&&z>-.5&&z<2.8||x>3.01&&Math.abs(z)<1.76)return false
  return !solids.some(b=>Math.abs(x-b.x)<b.w/2+.19&&Math.abs(z-b.z)<b.d/2+.19)
 }
 function pieceDistance(id){
@@ -78,7 +98,11 @@ function routeHouse(solids,plan){
  return false
 }
 function layoutIssue(plan,full=true){
- const list=houseBounds(plan)
+ const list=houseBounds(plan),rug=plan.rug31
+ if(rug&&!rug.wall){
+  const w=rug.r%2?1.55:3.32,d=rug.r%2?3.32:1.55
+  if(Math.abs(rug.x)+w/2>3.32||Math.abs(rug.z)+d/2>2.96||barriers.some(b=>houseHits({...rug,w,d},b)))return words('Сдвинь ковёр подальше от стен и дверей','Move the rug away from the walls and doors')
+ }
  for(let i=0;i<list.length;i++){
   const a=list[i]
   if(Math.abs(a.x)+a.w/2>3.32||Math.abs(a.z)+a.d/2>2.961)return words('За стеной','Outside the room')
@@ -92,6 +116,14 @@ function layoutIssue(plan,full=true){
 function positionHome(pieces,reading,plan=s.flat.plan){
  for(const [id,node] of Object.entries(pieces)){
   const key=id.startsWith('old')?'flat'+id.slice(3):id,p=plan[key]
+  if(key==='rug31'){
+   node.visible=!!p
+   if(p){
+    node.position.set(p.x,p.wall?1.73:.016,p.z)
+    node.rotation.set(p.wall?0:-Math.PI/2,-p.r*Math.PI/2,0,'YXZ')
+   }
+   continue
+  }
   node.visible=(key==='flatBath'||!!p)&&(key!==id?!s.extras[key]:!!s.extras[key])
   if(!node.visible||!p)continue
   const a=p.r*Math.PI/2,offset=key==='flatPC'?-.46:0
@@ -99,10 +131,10 @@ function positionHome(pieces,reading,plan=s.flat.plan){
  }
  const l=plan.flatLight
  if(l)reading.position.set(l.x,1.51,l.z)
- reading.intensity=l&&s.extras.flatLight&&!s.flat.dark?3.2:0
+
 }
 function decorateHome(world,pieces){
- for(const a of houseCatalog.filter(i=>!goods(i.id))){
+ for(const a of houseCatalog.filter(i=>!goods(i.id)&&!i.included)){
   const p=pieces[a.id]=group(world),c=parseInt(a.color.slice(1),16)
   const b=(...v)=>obj(p,...v),r=(...v)=>cyl(p,...v),plush=(...v)=>soft(p,...v)
   const wood=0x663928,cream=0xffe6bd,brass=0xcd954d,w=a.w-.03
@@ -153,6 +185,84 @@ function decorateHome(world,pieces){
     }
     break
    }
+   case 'screen':{
+    feet(.65,.176,.143);b(c,0,.316,0,w,.35,.431)
+    for(const i of [-1,1]){
+     b(wood,i*.53,.31,.22,.46,.274,.021)
+     b(cream,i*.31,.555,0,.066,.132,.24)
+    }
+    b(0x1d232c,0,.318,.22,.54,.162,.024);b(0x89ecdb,.188,.32,.239,.062,.013,.008)
+    b(0x151d27,0,.977,0,1.4,.801,.073)
+    const panel=document.createElement('canvas');panel.width=512;panel.height=288
+    const ctx=panel.getContext('2d')
+    for(let i=0;i<7;i++){
+     ctx.fillStyle=['#e6dcb1','#f7c25a','#5ec8cc','#69ad7b','#c47692','#e76541','#515c96'][i]
+     ctx.fillRect(i*74,0,75,223)
+    }
+    ctx.fillStyle='#192330';ctx.fillRect(0,218,512,70);ctx.fillRect(124,101,264,75)
+    ctx.fillStyle='#fff9e6';ctx.font='800 44px system-ui';ctx.textAlign='center';ctx.fillText('ГСК  12',256,153)
+    const map=new T.CanvasTexture(panel);map.colorSpace=T.SRGBColorSpace
+    b(0x203345,0,.977,.04,1.35,.75,.009).material=new T.MeshBasicMaterial({map})
+    break
+   }
+   case 'wardrobe':
+    feet(.52,.21,.122);b(wood,0,1.13,0,w,2.067,.555)
+    for(const d of [-1,1]){
+     b(c,d*.322,1.13,.281,.631,2.01,.04)
+     b(brass,d*.054,1.14,.32,.021,.394,.033)
+     for(const y of [.634,1.616]){
+      b(wood,.35*d,y,.304,.479,.827,.012)
+      b(c,.35*d,y,.312,.45,.8,.008)
+     }
+    }
+    b(c,0,2.17,0,w,.066,.636);break
+   case 'bench':
+    feet(.55,.131,.36);b(wood,0,.232,0,w,.065,.37)
+    b(c,0,.418,0,w,.148,.401)
+    for(const i of [-1,1])for(const s of [-1,1])plush(i>0?0x2f323f:0x9d522c,i*.259+.065*s,.097,0,.06,.062,.152)
+    for(let i=-3;i<=3;i++)plush(brass,i*.158,.49,0,.015,.013,.015)
+    break
+   case 'shelves':
+    for(const d of [-1,1])for(const j of [-1,1])b(0x32353a,d*.444,.86,j*.152,.035,1.72,.035)
+    for(let j=0;j<5;j++){
+     const y=.11+.395*j
+     b(c,0,y,0,w,.038,.368)
+     if(j===0||j===2)for(const d of [-1,1]){
+      b(0xcfaf88,d*.207,y+.154,0,.373,.267,.26)
+      b(wood,d*.207,y+.184,.132,.103,.025,.009)
+     }
+     if(j===1||j===3)for(let k=0;k<6;k++){
+      const h=.204+k%3*.033
+      b([cream,0xb44935,0x597c73][k%3],-.288+.071*k,y+h/2+.021,.015,.065,h,.2)
+     }
+    }
+    r(0x536d61,.11,1.821,0,.109,.232);r(0x536d61,.11,1.984,0,.054,.14);break
+   case 'arc':
+    r(wood,0,.063,0,.266,.113);r(brass,0,.749,0,.025,1.44)
+    r(c,0,1.544,0,.262,.312).material=new T.MeshBasicMaterial({color:c});r(cream,0,1.701,0,.265,.017);r(cream,0,1.388,0,.265,.017)
+    for(let i=0;i<20;i++)r(cream,.26*Math.cos(i*.314),1.545,.26*Math.sin(i*.314),.008,.3)
+    break
+   case 'aquarium':{
+    b(c,0,.397,0,w,.774,.438)
+    b(wood,0,.394,.224,.016,.742,.017)
+    for(const i of [-1,1])b(brass,i*.051,.641,.231,.031,.072,.019)
+    b(0x206177,0,1.083,-.173,w,.572,.044)
+    b(0x31818c,0,.82,0,w,.071,.397);b(0x212933,0,1.393,0,w,.075,.431)
+    for(const i of [-1,1])b(0x28373a,i*(w/2-.016),1.116,.189,.026,.55,.031)
+    for(let i=0;i<11;i++){
+     const x=.443*Math.cos(i*2.39)
+     plush(0xe4c49c,x,.86,.12*Math.sin(i),.097,.04,.055)
+     if(i%3===0)plush(0x58ab75,x,.981,-.102,.045,.157,.037).rotation.z=i*.069
+    }
+    for(const [x,y,z,dir] of [[-.19,1.19,.01,1],[.204,1.042,.067,-1],[.273,1.259,-.071,-1]]){
+     plush(0xff923e,x,y,z,.105,.052,.04);plush(0xfac459,x-dir*.11,y,z,.027,.059,.022)
+     plush(0x1f2929,x+dir*.062,y+.014,z+.036,.01,.01,.009)
+    }
+    b(0x76ece9,0,1.337,0,w-.048,.014,.366).material=lightBox
+    const glass=b(0x7adacb,0,1.11,0,w,.52,.396)
+    glass.material=new T.MeshBasicMaterial({color:0x6cdeff,transparent:true,opacity:.18})
+    break
+   }
    case 'plant':
     r(cream,0,.28,0,.242,.55);r(wood,0,.559,0,.226,.013)
     for(let i=0;i<16;i++){
@@ -192,6 +302,30 @@ function roomPaper(){
    }
   }else if(current===3){
    for(let i=0;i<=256;i+=64){c.fillRect(i,0,8,256);c.fillRect(i+14,0,2,256)}
+  }else if(current===6){
+   for(let x=-32;x<320;x+=64)for(let y=-32;y<320;y+=64){
+    c.beginPath();c.moveTo(x-32,y+12);c.lineTo(x,y-12);c.lineTo(x+32,y+12);c.stroke()
+   }
+  }else if(current===7){
+   for(let i=0;i<100;i++){
+    c.fillStyle=[ink,'#64978a','#d1905e','#ffefd3'][i%4]
+    const x=(i*173)%243+6,y=(i*i*73+17*i)%243+6
+    c.beginPath();c.moveTo(x,y-4);c.lineTo(x+i%6+1,y+4);c.lineTo(x-4,y);c.fill()
+   }
+  }else if(current===8){
+   for(let x=0;x<=256;x+=64)for(let y=0;y<=256;y+=64){
+    c.beginPath();c.moveTo(x,y-32);c.quadraticCurveTo(x,y,x+32,y);c.quadraticCurveTo(x,y,x,y+32);c.quadraticCurveTo(x,y,x-32,y);c.quadraticCurveTo(x,y,x,y-32);c.fill()
+   }
+  }else if(current===9){
+   for(let j=0;j<8;j++)for(let i=-1;i<4;i++)c.strokeRect(i*64+j%2*32,j*32,64,32)
+  }else if(current===10){
+   for(let y=0;y<320;y+=32){
+    c.beginPath()
+    for(let x=0;x<=256;x+=2)c.lineTo(x,y+9*Math.sin(x*Math.PI/32))
+    c.stroke()
+   }
+  }else if(current===11){
+   for(let i=0;i<256;i+=64){c.fillRect(0,i,256,2);c.fillRect(i,0,2,256);c.fillRect(i+6,0,1,256);c.fillRect(0,i+6,256,1)}
   }else if(current===5){
    c.globalAlpha=.35;for(let i=0;i<256;i+=8){c.fillRect(i,0,1,256);c.fillRect(0,i,256,1)}
   }else{
@@ -277,7 +411,7 @@ function canSpendAtHome(price){
  houseRerender();return false
 }
 function houseBuy(a){
- if(s.failed||s.stage<2||orderFor(a.id)||s.extras[a.id])return
+ if(a.included||s.failed||s.stage<2||orderFor(a.id)||s.extras[a.id])return
  if(!canSpendAtHome(a.price))return
  spend('HouseShop · '+a.title,a.price);s.extras[a.id]=true
  houseChoice='';houseMessage=a.fixed||placed(a.id)?words('Мебель заменена','Furniture updated'):words('Вещь в запасе. Открой расстановку дома.','In storage. Arrange it at home.')
@@ -308,7 +442,8 @@ function houseShop(){
    return `<article><div class="hsPaper paper${i}" style="--base:${c};--ink:${ink}"></div><b>${words(ru,en)}</b>${shopAction('paper'+i,cost,s.flat.swatches.includes(i),()=>applyPaper(i),chosen?words('✓ На стенах','✓ Applied'):words('Выбрать','Apply'))}</article>`
   }).join('')
  }else for(const a of houseCatalog){
-  const owned=!!s.extras[a.id],stock=houseTab===3
+  const owned=a.included||!!s.extras[a.id],stock=houseTab===3
+  if(a.included&&!stock)continue
   if(stock?!(owned||a.basic):houseTab!==+!['chair','sofa','bed','table','stool'].includes(a.kind))continue
   const active=a.fixed||placed(a.id),order=orderFor(a.id)
   const action=stock&&!owned||owned?btn(active?words('✓ На месте','✓ Placed'):words('В запасе','Stored'),()=>s.atHome&&!a.fixed?beginPlan(a.id):null,'hsOwned'):
@@ -321,12 +456,29 @@ function houseShop(){
  <nav>${tabbar}</nav><p>${houseMessage||(houseTab===2?words('Обои меняются сразу. Купленные можно клеить повторно бесплатно.','Switch between purchased wallpapers at no cost.'):words('Базовые вещи заменяют старые. Новые модели ждут в запасе.','Upgrades replace old pieces. New models go into storage.'))}</p>
  <div class="hsGrid">${body}</div></div>`
 }
-function desktop30(browser){
+const pcApps31=[
+ ['Браузер','Browser','#116d9b','M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18'],
+ ['Файлы','Files','#eba343','M3 7V5h7l2 3h9v12H3zM4 10h16'],
+ ['Почта','Mail','#5676ce','M3 5h18v14H3zM3 6l9 7 9-7'],
+ ['Блокнот','Notes','#308472','M5 4h14v17H5zM8 3v3m8-3v3M8 11h8m-8 4h5'],
+ ['Плеер','Player','#e06266','M9 17V6l10-2v11M9 9l10-2M9 17a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0M19 15a3 2.5 0 1 1-6 0 3 2.5 0 1 1 6 0'],
+ ['Аркада','Arcade','#8667bf','M7 6h10q3 0 4 9t-6 1H9q-7 8-6-1T7 6M6 11h4m-2-2v4m7-1h.1m2-2h.1']
+]
+function pcLaunchers31(i){
+ const icon=a=>'<i style="--pc:'+a[2]+'">'+duoIcon(a[3])+'</i>'
+ if(pcApps31[i]){
+  const a=pcApps31[i]
+  return '<article class="pcSoon">'+icon(a)+'<h2>'+words(a[0],a[1])+'</h2><p>'+words('Скоро в Vektor','Coming soon to Vektor')+'</p>'+go(words('На рабочий стол','Back to desktop'),'desktop','pcBack')+'</article>'
+ }
+ return '<div class="pcDock">'+pcApps31.map((a,j)=>go(icon(a)+'<span>'+words(a[0],a[1])+'</span>',j?'pcApp'+j:'browser30','pcTile')).join('')+'</div>'
+}
+
+function desktop30(browser,stub){
  const off=btn('⏻ &nbsp;'+words('Завершить','Shut down'),closePage,'pcPower')
  const logo='<svg viewBox="0 0 48 48"><path d="M6 38 22 8h6l14 30-19-9z" fill="#fd8645"/><path d="M14 37 25 15l-1 14z" fill="#fff6d8"/></svg>'
  return `<div class="pcShell"><header>${logo}<b>Vektor</b><time>${msgTime(s.clock)}</time>${off}</header>${browser?
  '<div class="pcWindow"><nav>'+btn('‹ '+words('Рабочий стол','Desktop'),()=>openPage('desktop'),'pcBack')+'<span>⌂　houseshop.local</span><strong>●</strong></nav>'+houseShop()+'</div>':
- '<div class="pcDesk"><div class="pcArt"></div><h2>'+words('Вечер дома','Home time')+'</h2>'+btn(logo+'<span>'+words('Браузер','Browser')+'<small>HouseShop ↗</small></span>',()=>openPage('browser30'),'pcOpen')+'</div>'}</div>`
+ '<div class="pcDesk"><div class="pcArt"></div>'+(!stub?'<h2>Vektor</h2>':'')+pcLaunchers31(stub)+'</div>'}</div>`
 }
 
 let decorating=null
@@ -337,12 +489,16 @@ function beginPlan(id='flatCouch'){
  openPage('plan30')
 }
 function planArt(a,p){
- const w=a.w*100,d=a.d*100,k=a.kind,tint=a.basic&&!s.extras[a.id]?'#946849':a.color
- const circ=['lamp','plant','stool','table'].includes(k)
+ const w=a.w*100,d=p.wall?19:a.d*100,k=a.kind,tint=a.basic&&!s.extras[a.id]?'#946849':a.color
+ const circ=['lamp','arc','plant','stool','table'].includes(k)
  let art=circ?`<circle r="${w/2}" fill="${tint}"/>`:`<rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx="7" fill="${tint}"/>`
  if(k==='sofa'||k==='chair')art+=`<path d="M${12-w/2} 31v-59h${w-24}v59" fill="none" stroke="#18181c55" stroke-width="16"/>`
  if(k==='desk')art=`<rect x="-96" y="-84" width="192" height="74" rx="4" fill="${tint}"/><rect x="-32" y="-1" width="64" height="64" rx="12" fill="#404956"/>`
  if(k==='plant'||k==='lamp'||k==='table')art+='<circle r="16" fill="#fffae5" opacity=".34"/>'
+ if(k==='rug'){
+  art=`<rect x="-166" y="${-d/2}" width="332" height="${d}" rx="4" fill="${tint}" stroke="#e1ae6e" stroke-width="4"/>`
+  if(!p.wall)art+='<path d="M-145 0L-85 -44L-33 0L0 -47L33 0L85 -44L145 0L85 44L33 0L0 47L-33 0L-85 44Z" fill="#192c40" stroke="#f8ce90" stroke-width="5"/>'
+ }
  if(k==='bed')art+='<rect x="-65" y="-98" width="130" height="47" rx="7" fill="#fff6de"/>'
  const picked=a.id===decorating.id
  const color=picked?(decorating.issue?'#ed5445':'#00e7ac'):'#fff7ed'
@@ -362,16 +518,24 @@ function drawPlan(full=true){
  <path d="M-340-188v111M6 300h118" stroke="#fdf1dd" stroke-width="12"/>
  <rect x="-340" y="-28" width="70" height="286" rx="4" fill="#5f8276"/>
  <path d="M-334 36h58m-58 72h58m-58 72h58" stroke="#3b564f" stroke-width="3"/>
- <rect x="300" y="-158" width="34" height="316" rx="3" fill="#a2c2d0"/>
+ <rect x="323" y="-158" width="13" height="316" rx="3" fill="#a2c2d0"/>
  <text transform="translate(-299 105) rotate(-90)" fill="white">${words('Кухня','Kitchen')}</text>
  <text x="-283" y="-125" fill="#596969">${words('← Ванная','← Bath')}</text>
  <text x="65" y="280" fill="#645341">${words('Вход ↓','Exit ↓')}</text>
- ${Object.keys(plan).filter(k=>k!==id&&hasPiece(houseBy[k])).map(k=>planArt(houseBy[k],plan[k])).join('')}
- ${p?planArt(a,p):''}
+ ${plan.rug31?planArt(houseBy.rug31,plan.rug31):''}
+ ${Object.keys(plan).filter(k=>k!==id&&k!=='rug31'&&hasPiece(houseBy[k])).map(k=>planArt(houseBy[k],plan[k])).join('')}
+ ${p&&id!=='rug31'?planArt(a,p):''}
  <circle cx="${s.flat.x*100}" cy="${s.flat.z*100}" r="15" stroke="#fff" stroke-width="4" fill="#266bfa" pointer-events="none"/>`
  $('planStatus').textContent=ed.issue||(p?words('Перетащи или нажми на свободное место','Drag or tap an empty spot'):words('В запасе. Нажми на план, чтобы поставить','Stored. Tap the floor to place'))
  $('planStatus').classList.toggle('warn',!!ed.issue)
+ if(a.included&&p?.wall&&!ed.issue)$('planStatus').textContent=words('Тяни вдоль стены или перенеси на пол','Slide along the wall or move to the floor')
  $('planName').textContent=a.name
+ const rugButton=sheet.querySelector('.rugSwitch')
+ if(rugButton){
+  rugButton.hidden=!a.included
+  rugButton.textContent=p?.wall?words('На пол','Floor'):words('На стену','Wall')
+  sheet.querySelector('.turn30').hidden=!!p?.wall
+ }
  sheet.querySelectorAll('[data-stock]').forEach(n=>{
   n.classList.toggle('selected',n.dataset.stock===id)
   n.classList.toggle('placed',!!plan[n.dataset.stock])
@@ -388,10 +552,12 @@ function adjustPlan(what){
  if(what==='undo'){
   if(!ed.undo.length)return
   ;[ed.id,ed.plan]=ed.undo.pop()
- }else if(what==='rotate'&&plan[id]){rememberPlan();plan[id].r=(plan[id].r+1)%4}
+ }else if(what==='hang'&&id==='rug31'){
+  rememberPlan();plan[id]=plan[id]?.wall?{x:0,z:.24,r:0}:initialPlace(houseBy[id])
+ }else if(what==='rotate'&&plan[id]&&!plan[id].wall){rememberPlan();plan[id].r=(plan[id].r+1)%4}
  else if(what==='store'&&plan[id]){rememberPlan();delete plan[id]}
  else if(what==='reset'){
-  rememberPlan();ed.plan=Object.fromEntries(houseCatalog.filter(a=>hasPiece(a)&&goods(a.id)).map(a=>[a.id,initialPlace(a)]))
+  rememberPlan();ed.plan=Object.fromEntries(houseCatalog.filter(a=>hasPiece(a)&&(a.included||goods(a.id))).map(a=>[a.id,initialPlace(a)]))
  }
  drawPlan()
 }
@@ -406,6 +572,14 @@ function finishPlan(commit){
  if(!commit&&ed.source)openPage(ed.source)
  else closePage()
 }
+function snapFurniture(id,p){
+ if(p.wall){
+  p.z=-2.96;p.x=T.MathUtils.clamp(p.x,-1.65,-.26);return
+ }
+ const a=houseBy[id],w=p.r%2?a.d:a.w,d=p.r%2?a.w:a.d
+ const edge=Math.abs(p.z)<1.625+d/2?3.22:3.32
+ p.x=Math.min(p.x,edge-w/2)
+}
 function planKeyboard(e){
  if(e.code==='Escape')return decorating.angle>=0?stopInspect():finishPlan(false)
  if(e.code==='KeyR')return adjustPlan('rotate')
@@ -418,7 +592,7 @@ function planKeyboard(e){
  rememberPlan()
  p.x=Math.round((p.x+.05*((e.code==='ArrowRight')-(e.code==='ArrowLeft')))*20)/20
  p.z=Math.round((p.z+.05*((e.code==='ArrowDown')-(e.code==='ArrowUp')))*20)/20
- drawPlan()
+ snapFurniture(decorating.id,p);drawPlan()
 }
 function planner(){
  const ed=decorating,stock=houseCatalog.filter(hasPiece).map(a=>
@@ -430,7 +604,7 @@ function planner(){
  ${btn(words('Отмена','Cancel'),()=>finishPlan(false),'planCancel')}${btn(words('Сохранить','Save'),()=>finishPlan(true),'planApply')}</header>
  <section><div class="planCanvas"><img id="planImage" alt=""><svg id="planMap" viewBox="-350 -310 700 620" xmlns="http://www.w3.org/2000/svg"></svg><div class="lookControls">${btn(words('Вид в 3D','3D view'),inspectLayout,'lookPlan').replace('<button','<button id="lookPlan"')}${btn(words('К плану','Floor plan'),stopInspect,'backPlan')}</div></div>
  <aside><div><strong id="planName"></strong><p id="planStatus"></p></div>
- <nav>${btn('↻ 90°',()=>adjustPlan('rotate'),'turn30')}${btn(words('В запас','Store'),()=>adjustPlan('store'),'store30')}${btn('↶ '+words('Назад','Undo'),()=>adjustPlan('undo'),'undo30')}</nav>
+ <nav>${btn('',()=>adjustPlan('hang'),'rugSwitch')}${btn('↻ 90°',()=>adjustPlan('rotate'),'turn30')}${btn(words('В запас','Store'),()=>adjustPlan('store'),'store30')}${btn('↶ '+words('Назад','Undo'),()=>adjustPlan('undo'),'undo30')}</nav>
  <div class="planStock">${stock}</div>
  ${btn(words('Вернуть исходную расстановку','Restore original layout'),()=>adjustPlan('reset'),'planReset')}</aside></section>`
  const map=$('planMap')
@@ -443,17 +617,18 @@ function planner(){
   if(e.pointerId!==drag?.pointer)return
   const p=point(e),q=ed.plan[ed.id]
   q.x=Math.round((p.x-drag.dx)*20)/20;q.z=Math.round((p.z-drag.dz)*20)/20
-  drawPlan(false)
+  snapFurniture(ed.id,q);drawPlan(false)
  }
  map.onpointerdown=e=>{
   if(drag||e.button!==0)return
-  const id=e.target.closest('[data-piece]')?.dataset.piece
+  let id=e.target.closest('[data-piece]')?.dataset.piece
+  if(id==='rug31'&&!ed.plan.rug31.wall&&!ed.plan[ed.id])id=null
   if(id)ed.id=id
   const p=point(e),q=ed.plan[ed.id]
   rememberPlan()
   drag={pointer:e.pointerId,dx:id?p.x-q.x:0,dz:id?p.z-q.z:0}
   map.setPointerCapture(e.pointerId)
-  if(!q)ed.plan[ed.id]=initialPlace(houseBy[ed.id])
+  if(!q)ed.plan[ed.id]=ed.id==='rug31'?{r:0}:initialPlace(houseBy[ed.id])
   if(!id)move(e);else drawPlan(false)
  }
  map.onpointermove=move
@@ -482,8 +657,7 @@ function inspectLayout(){
  let img
  try{
   interior.refresh(ed.plan)
-  interior.sky.intensity=.55+skyLight.intensity*.59
-  interior.day.intensity=skyLight.intensity*4.6
+  interior.lighting(ed.plan)
   renderer.setPixelRatio(1)
   renderer.setSize(1152,720,false)
   ultra.draw(eye,interior.world)

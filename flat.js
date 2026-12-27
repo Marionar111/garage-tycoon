@@ -36,7 +36,7 @@ function flatAction(){
  if(s.extras.flatPC&&nearPiece('flatPC',1.62)&&(!s.extras.flatLight||!nearPiece('flatLight',1.26)||pieceDistance('flatPC')<=pieceDistance('flatLight')))
   return [words('Домашний компьютер','Home computer'),words('Включить ПК','Turn on PC'),()=>openPage('desktop')];
  if(s.flat.x< -3.48)return [s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=1;openPage('house')}]
- if(s.extras.flatLight&&nearPiece('flatLight',1.26))
+ if(s.extras.flatLight&&nearPiece('flatLight',1.26)&&homeSun31()<.85)
   return [words('Торшер','Floor lamp'),s.flat.dark?words('Включить','Switch on'):words('Выключить','Switch off'),()=>{s.flat.dark=!s.flat.dark;sync()}];
  return [words('Квартира · H для расстановки','Home · H to arrange'),words('Расставить мебель','Arrange furniture'),()=>beginPlan()]
 }
@@ -65,6 +65,10 @@ function syncFlat(){
  if(!roomClear(s.flat.x,s.flat.z))Object.assign(s.flat,{x:.65,z:2.17});
  if(interior)interior.refresh()
 }
+function homeSun31(){
+ const t=(s.clock%1440-780)*Math.PI/720
+ return T.MathUtils.clamp((Math.cos(t)+.18)*2,0,1)
+}
 function renderFlat(){
  interior??=buildApartment();
  const view=interior.view;
@@ -72,8 +76,7 @@ function renderFlat(){
  view.updateProjectionMatrix();
  view.position.set(s.flat.x,1.58+Math.min(.62,freeJump.y)+.024*Math.sin(walking),s.flat.z);
  view.rotation.set(s.pitch,s.yaw,0,'YXZ');
- interior.sky.intensity=.55+skyLight.intensity*.59;
- interior.day.intensity=skyLight.intensity*4.6;
+ interior.lighting();
  interior.hands[0].rotation.z=-s.clock*Math.PI/360;
  interior.hands[1].rotation.z=-s.clock*Math.PI/30;
  updateTrack();
@@ -126,12 +129,13 @@ function buildApartment(){
  }
  world.add(sky);
  const day=light(0x9acfff,2.95,1.94,.04,4,7);
- light(0xffd095,0,2.09,.14,8.5,7);
+ const ceiling=light(0xffd095,0,2.09,.14,8.5,7);
  const reading=light(0xffab5b,-2.8,1.53,-2.24,0,4);
  b(wood,0,-.076,0,6.94,.14,6.2);
  for(let row=0;row<30;row++)for(let i=-3;i<4;i++){
   const n=(row*17+i*31+95)%5;
-  b([0xb87948,0xb87953,0xb17141,0xa26742,0xba8359][n],i*1.28+row%2*.64,0,row*.2-2.9,1.275,.012,.196)
+  const x=i*1.28+row%2*.64,left=Math.max(-3.4,x-.6375),right=Math.min(3.4,x+.6375)
+  if(right>left)b([0xb87948,0xb87953,0xb17141,0xa26742,0xba8359][n],(left+right)/2,0,row*.2-2.9,right-left,.012,.196)
  }
  b(ivory,0,2.73,0,7,.14,6.3);
  for(const side of [-1,1]){
@@ -159,7 +163,7 @@ function buildApartment(){
   }
   for(let j=0;j<10;j++)b((i+j)%2?0xa9bfbb:0xf0f0d7,-6.071+j*.267,.006,-2.857+i*.275,.26,.01,.27)
  }
- light(0xfff6de,-4.84,2.25,-1.62,5.1,3.9)
+ const bathroom=light(0xfff6de,-4.84,2.25,-1.62,5.1,3.9)
  cyl(shell,white,-4.86,2.59,-1.46,.21,.115).material=lightBox
  // Enamel tub with raised rim, plug and a hand shower.
  b(ivory,-5.7,.22,-1.77,.86,.43,2.13)
@@ -210,9 +214,10 @@ function buildApartment(){
   }
  }
 
- const rug=b(0x952936,-1.13,1.73,-2.963,3.32,1.55,.04);
+ const carpet=pieces.rug31=group(world)
+ const rug=obj(carpet,0x952936,0,0,0,3.32,1.55,.012);
  rug.material=rugPattern();
- for(const x of [-2.8,.54])for(let n=0;n<36;n++)b(0xeece9c,x,1+n*.042,-2.965,.066,.019,.016);
+ for(const x of [-1.67,1.67])for(let n=0;n<36;n++)obj(carpet,0xeece9c,x,-.73+n*.042,0,.066,.019,.008);
  // The entrance and a narrow tiled kitchenette.
  b(walnut,.65,1.1,2.94,1.17,2.2,.14);
  b(wood,.65,1.06,2.848,1.03,2.12,.068);
@@ -260,18 +265,74 @@ function buildApartment(){
  for(const side of [-1,1])b(0xd0bea5,3.47,1.34,side*2.17,.14,2.7,1.7);
  b(0xd0bea5,3.47,.412,0,.14,.83,2.72);
  b(0xd0bea5,3.47,2.53,0,.14,.32,2.72);
- b(0x465678,7.6,1,0,.12,12,16);
- for(let k=-5;k<=5;k++)for(let j=-2;j<4;j++){
-  const pane=b(0x1d3247,7.51,j*1.37,k*1.23,.055,.9,.71);
-  if((k*7+j*3+100)%5<2)pane.material=lightBox
+ // A courtyard beyond the opening. The outside has its own unlit sky and window materials.
+ const blueSky=new T.Color(0x86c9ee),nightSky=new T.Color(0x172753),sunset=new T.Color(0xf19c72)
+ world.background=new T.Color(0x86c9ee)
+ b(0xd5e8ff,16,-4.75,0,29,.26,68)
+ // A few roofs and parked cars give the view scale even at a steep angle.
+ for(let i=-8;i<=8;i++){
+  const h=5+((i*37+77)%5)*1.47
+  b(0x677e9b,29,h/2-4,i*4.77,3.8,h,4.7)
+  b(0xb8cfe1,29,h-3.98,i*4.77,4,.13,4.77)
  }
- b(ivory,3.22,.84,0,.56,.083,2.84);
+ b(0x556279,8.48,-4.61,0,3.28,.034,65)
+ for(const x of [6.8,10.15])b(0xf0f6ff,x,-4.56,0,.15,.116,65)
+ for(let i=-6;i<=6;i++)b(0xced1c8,8.48,-4.577,3.54*i,.055,.013,1.54)
+ for(const [z,color] of [[-5.3,0x813538],[.7,0x344256],[7,0x548399]]){
+  b(color,11.44,-4.056,z,1.47,.72,3.38)
+  b(0x254058,11.44,-3.49,z,1.31,.538,2.053)
+  b(0xe4f2ff,11.44,-3.194,z,1.38,.096,2.092)
+  b(0xe4f2ff,11.44,-3.701,z-1.388,1.439,.08,.644)
+  for(const d of [-1,1]){
+   cyl(shell,dark,10.723,-4.33,z+d*1.127,.29,.137).rotation.z=Math.PI/2
+   b(color,11.44+d*.674,-3.492,z,.045,.505,.11)
+   b(0xeed3a8,11.44+d*.5,-3.916,z-1.695,.32,.151,.021)
+  }
+ }
+ const panes=[0x243b59,0xffd48d,0xffe6bc,0xc0adff].map(color=>new T.MeshBasicMaterial({color}))
+ const glassDay=new T.Color(0x7094ae),paneNight=panes.map((x,i)=>new T.Color([0x243b59,0xffd48d,0xffe6bc,0xc0adff][i]))
+ function block(x,z,rows,cols,paint){
+  const high=rows*2.35
+  b(paint,x+1,high/2-5,z,2,high,cols*1.72)
+  b(0xf4f6ff,x+1,high-4.9,z,2.4,.22,cols*1.72+.25)
+  b(0x5d6576,x+.85,high-4.55,z+.32,.42,.9,.57)
+  for(let j=0;j<rows;j++){
+   const y=-3.65+j*2.35
+   b(0x8c99a3,x-.026,y+.965,z,.075,.09,cols*1.72)
+   for(let i=0;i<cols;i++){
+    const a=z+(i-(cols-1)/2)*1.72,k=(i*17+j*31+j*i+cols)%11
+    b(0xd0d5da,x-.048,y,a,.11,1.43,1.14)
+    b(0x424e6b,x-.116,y,a,.05,1.24,.963).material=panes[k<5?0:k<8?1:k===9?3:2]
+    b(0xe1e2df,x-.15,y,a+.096,.028,1.26,.052)
+    if(i%4===1){
+     b(0x677986,x-.369,y-.61,a,.758,.624,1.48)
+     b(0xf4f7ff,x-.369,y-.285,a,.78,.073,1.52)
+    }
+   }
+  }
+ }
+ block(14,-7.3,4,7,0xb7af9f);block(17.5,6.1,5,7,0x8293ae);block(24,-.26,3,7,0x9a8d84)
+ for(const [x,z,h] of [[8,-3.3,6],[9,4.6,5.1],[12,2.4,4.2],[11,-6.76,4.8]]){
+  cyl(shell,walnut,x,-3.8,z,.118,1.9)
+  for(let j=0;j<3;j++){
+   const radius=1.43-j*.34,y=-4+h*(.31+j*.215)
+   for(let t=0;t<2;t++)b(t?0xeaf0ff:0x295759,x,y+t*.22,z,1,1,1,new T.CylinderGeometry(.02,radius-t*.035,h*.45,9))
+  }
+ }
+ for(const z of [-8,-3.4,1.25,5.76]){
+  cyl(shell,0x424957,10,-2.61,z,.068,4)
+  b(0x354153,10,-.557,z,.55,.09,.55)
+  b(0xffffff,10,-.719,z,.38,.27,.39).material=panes[1]
+ }
+ // Recessed sill, radiator and narrow curtains keep the usable floor clear.
+ b(ivory,3.368,.84,0,.252,.083,2.84);
  for(const z of [-1.34,-.45,.45,1.34])b(ivory,3.4,1.61,z,.113,1.56,.078);
  for(const y of [.88,2.07,2.36])b(ivory,3.4,y,0,.1,.068,2.71);
- for(let i=-7;i<=7;i++)b(0xf6e3c9,3.17,.43,i*.153,.19,.56,.105);
- for(const side of [-1,1])for(let i=0;i<7;i++)b(i%2?0xa58661:0xc2a780,3.08+i%2*.043,1.36,side*(1.11+.081*i),.08,2.32,.11);
+ for(let i=-7;i<=7;i++)b(0xf6e3c9,3.314,.43,i*.153,.135,.56,.105);
+ for(const side of [-1,1])for(let i=0;i<7;i++)b(i%2?0xa58661:0xc2a780,3.287+i%2*.043,1.36,side*(1.11+.081*i),.08,2.32,.11);
  cyl(shell,walnut,0,2.54,.14,.013,.32);
- b(white,0,2.337,.14,.31,.14,.31,bauble).material=lightBox;
+ const diffuser=new T.MeshBasicMaterial({color:0xfff9d1})
+ b(white,0,2.337,.14,.31,.14,.31,bauble).material=diffuser
  cyl(shell,0xbc6c37,0,2.38,.14,.282,.112);
  function piece(id,x,z){
   const node=pieces[id]=group(world,x,0,z);
@@ -350,26 +411,35 @@ function buildApartment(){
  shade.material=new T.MeshBasicMaterial({color:0xffd38c});
  decorateHome(world,pieces)
  for(const node of [shell,...Object.values(pieces)])mergeFixed(node,[],true);
+ const frost=light(0xffcc88,0,1.47,0,0,3.5)
+ const frostShade=pieces.frost31.children.find(o=>o.material?.isMeshBasicMaterial)
+ const frostOff=new T.Color(0x558599),frostOn=new T.Color(0xffdc9e)
  const unlit=new T.Color(0x956447),lit=new T.Color(0xffd38c);
- function refresh(plan){
-  positionHome(pieces,reading,plan);wallpaper.update()
-  shade.material.color.copy(s.flat.dark?unlit:lit)
+ const cool=new T.Color(0xb2cafa),warm=new T.Color(0xfff6da)
+ function lighting(plan=s.flat.plan){
+  const sun=homeSun31(),twilight=4*sun*(1-sun),night=1-sun
+  const bulbs=T.MathUtils.clamp((.85-sun)/.67,0,1)
+  world.background.copy(nightSky).lerp(blueSky,sun).lerp(sunset,.64*twilight)
+  sky.intensity=.56+1.81*sun
+  sky.color.copy(cool).lerp(warm,sun)
+  day.intensity=1.3+10*sun
+  ceiling.intensity=8.5*bulbs
+  diffuser.color.copy(cool).lerp(warm,bulbs)
+  for(let i=0;i<panes.length;i++)panes[i].color.copy(glassDay).lerp(paneNight[i],night)
+  const on=plan.flatLight&&s.extras.flatLight&&!s.flat.dark?bulbs:0
+  if(plan.frost31)frost.position.set(plan.frost31.x,1.48,plan.frost31.z)
+  frost.intensity=plan.frost31?2.45*bulbs:0
+  frostShade?.material.color.copy(frostOff).lerp(frostOn,bulbs)
+  reading.intensity=3.2*on
+  shade.material.color.copy(unlit).lerp(lit,on)
+ }
+ function refresh(plan=s.flat.plan){
+  positionHome(pieces,reading,plan);wallpaper.update();lighting(plan)
  }
  refresh();
- return {world,view,sky,day,hands,refresh,pieces}
+ return {world,view,sky,day,ceiling,bathroom,lighting,hands,refresh,pieces}
 }
 
-function homeArt(id){
- const art={
-  flatBath:'<rect x="35" y="13" width="90" height="43" rx="6" fill="#8bbec2"/><path fill="#206558" d="M30 64h100v38H30z"/><path stroke="#fff" stroke-width="8" d="M23 63h114M34 10h92"/><path stroke="#fac273" stroke-width="5" d="M65 76h10m10 0h10"/>',
-  flatCouch:'<rect x="22" y="23" width="116" height="58" rx="10" fill="#24504c"/><rect x="10" y="50" width="140" height="38" rx="9" fill="#44857b"/><path stroke="#bce3ba" stroke-width="2" d="M25 67h110M80 49v18"/>',
-  flatPC:'<path fill="#33384c" d="M16 17h92v57H16zM116 22h28v68h-28zM54 68h14v19H54zM29 86h70v5H29z"/><path fill="#5a87cf" d="M21 22h82v47H21z"/><circle fill="#8affdd" cx="130" cy="38" r="7"/>',
-  flatShelf:'<path fill="#84533b" d="M32 9h96v92H32z"/><path stroke="#ffca86" stroke-width="17" stroke-dasharray="6 4" d="M41 25h78M41 53h65M41 81h70"/>',
-  flatPlant:'<path fill="#36735e" d="M82 70Q20 5 78 35Q95-25 91 40Q155 8 82 70"/><path fill="#b26446" d="M58 62h44l-7 34H65z"/>',
-  flatLight:'<path stroke="#58361d" stroke-width="6" d="M80 23v70m-19 0h38"/><path fill="#eb9c41" d="M59 13h42l13 42H46z"/>'
- };
- return artwork('#efe3d2',art[id])
-}
 icons9.awards=['#5237b6','<path fill="#ffb745" d="M10 10h13l9 23-10 4zm36 0H33l-9 23 10 4z"/><circle cx="28" cy="33" r="16" fill="#ffe588"/><path fill="#9d5017" d="m28 22 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/>'];
 const awards28=[
  ['wash','С лёгким паром','Fresh start','Обслужи одну машину','Service one car',1,()=>s.stats.count[0],0,5],
@@ -380,7 +450,7 @@ const awards28=[
  ['bounce','Бабки делают бабки','Golden years','Проведи занятия','Run classes',5,()=>s.stats.count[3],3500],
  ['matiz','Реснички','Eyelashes','Обслужи розовый Матиз','Service the pink Matiz',1,()=>+!!district.cars[12],2100],
  ['trueno','Горный серпантин','Mountain pass','Обслужи AE86 Trueno','Service the AE86 Trueno',1,()=>+!!district.cars[13],3200],
- ['flat','Новоселье','Housewarming','Установи вещи дома','Furnish your apartment',3,()=>homeItems.filter(installed).length,1800],
+ ['flat','Новоселье','Housewarming','Установи вещи дома','Furnish your apartment',3,()=>houseCatalog.filter(a=>!a.included&&s.extras[a.id]).length,1800],
  ['pc','Ночная смена','Night shift','Сеансы в ПК-клубе','PC club sessions',10,()=>s.stats.count[4],4200],
  ['million','Первый миллион','First million','Заработай на заказах','Earn from orders',1000000,()=>s.stats.sales.reduce((a,b)=>a+b,0),15000]
 ];

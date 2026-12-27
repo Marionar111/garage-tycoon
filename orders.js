@@ -43,6 +43,7 @@ for(const parcel of [...s.shipments]){
  s.shipments.splice(s.shipments.indexOf(parcel),1)
 }
 function orderGoods(p){
+ if(p.room===4)return // previously ordered home parcels remain deliverable
  if(s.sweep?.room===p.room||p.room===2&&s.emptyGym)return;
  if(p.id==='furn0'&&s.stage<6||p.id==='loungePad'&&s.stage<7)return;
  if(s.failed||s.stage<[4,5,8,0,4][p.room]||installed(p)||orderFor(p.id))return;
@@ -160,12 +161,12 @@ function orderMap(){
 }
 function catalog(){
  if(s.stage<4)return '<p>Сначала открой детейлинг.</p>';
- const tabs='<div class="pills">'+names.map((n,i)=>btn(boxNum(i)+' '+n,()=>{shopRoom=i;openPage('shop')},shopRoom===i?'chosen':'')).join('')+btn(words('Квартира','Apartment'),()=>{shopRoom=4;openPage('shop')},shopRoom===4?'chosen':'')+'</div>';
+ const tabs='<div class="pills">'+names.map((n,i)=>btn(boxNum(i)+' '+n,()=>{shopRoom=i;openPage('shop')},shopRoom===i?'chosen':'')).join('')+'</div>';
  const ship='<div class="zz-banner"><b>ZonZon</b><span>ПВЗ 05 · 25 с</span></div>'+go(s.shipments.length?'Мои заказы · '+s.shipments.length+'　→':'Самовывоз · маршрут →','maps','pickup');
  if(s.sweep?.room===shopRoom||shopRoom===2&&s.emptyGym)return ship+tabs+'<p>'+cleanupText()+'</p>'+deliveryPanel();
  if(s.stage<[4,5,8][shopRoom])return ship+tabs+'<p>Сначала арендуй этот бокс в «Объявах».</p>'+deliveryPanel();
- const card=p=>'<article class="product">'+(p.room===4?homeArt(p.id):p.id in extraArt?extraArt[p.id]:cardPic(p.id))+'<div><h3>'+p.title+'</h3><p>'+p.desc+'</p>'+orderButton(p)+'</div></article>';
- return ship+tabs+(atCounter()?'':'<p>Доставка доступна после прибытия в ПВЗ.</p>')+'<div class="duo-shop-grid">'+(shopRoom===4?homeItems:products).filter(p=>p.room===shopRoom&&!p.id.startsWith('style')).map(card).join('')+'</div>'+deliveryPanel()
+ const card=p=>'<article class="product">'+(p.id in extraArt?extraArt[p.id]:cardPic(p.id))+'<div><h3>'+p.title+'</h3><p>'+p.desc+'</p>'+orderButton(p)+'</div></article>';
+ return ship+tabs+(atCounter()?'':'<p>Доставка доступна после прибытия в ПВЗ.</p>')+'<div class="duo-shop-grid">'+products.filter(p=>p.room===shopRoom&&!p.id.startsWith('style')).map(card).join('')+'</div>'+deliveryPanel()
 }
 function artwork(bg,body){
  return '<svg class="cardpic" viewBox="0 0 160 108"><path fill="'+bg+'" d="M0 0h160v108H0z"/>'+body+'</svg>'

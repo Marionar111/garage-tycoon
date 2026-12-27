@@ -707,3 +707,53 @@ vm.runInContext(`{
 }`,studio30)
 console.log('HouseShop, planner constraints, undo, wallpaper, moved PC, daily pedestrian quota and Duo pages passed.');
 
+
+const home31=vm.createContext({...one,location:{search:''}});
+for(const f of scripts.slice(1))vm.runInContext(src(f),home31,{filename:f});
+vm.runInContext(`{
+ Object.assign(s,{cash:400000,atHome:true,stage:4,clock:760});closePage();
+ const apt=buildApartment()
+ if(apt.ceiling.intensity!==0||apt.bathroom.intensity<=0)throw Error('Day lighting');
+ s.clock=1440+90;apt.lighting()
+ if(apt.ceiling.intensity<=0||apt.bathroom.intensity<=0)throw Error('Night lighting');
+ if(!placed('rug31')?.wall)throw Error('Missing rug');
+ beginPlan('rug31');adjustPlan('hang');adjustPlan('rotate');finishPlan(true);
+ if(placed('rug31').wall||placed('rug31').r!==1||!roomClear(0,0))throw Error('Rug blocking movement');
+ beginPlan('rug31');adjustPlan('store');finishPlan(true);
+ if(placed('rug31')||!hasPiece(houseBy.rug31))throw Error('Storage');
+ beginPlan('rug31');adjustPlan('hang');finishPlan(true);
+ if(!placed('rug31').wall)throw Error('Restore from storage');
+ beginPlan('flatPC');const desk=decorating.plan.flatPC={x:3,z:0,r:1}
+ snapFurniture('flatPC',desk)
+ if(desk.x<2.35||layoutIssue(decorating.plan))throw Error('Desk at the window');
+ finishPlan(true);
+ if(catalog().includes('Квартира'))throw Error('Old ZonZon tab')
+ const cash=s.cash;orderGoods(goods('flatPC'))
+ if(s.cash!==cash||orderFor('flatPC'))throw Error('Wrong shop')
+ const pack={id:'flatPC',due:0,carried:true};s.shipments.push(pack);install(pack)
+ if(!s.extras.flatPC||orderFor('flatPC'))throw Error('Legacy shipment lost')
+ openPage('house')
+ for(const entry of houseCatalog){
+  const before=s.cash;houseBuy(entry);houseBuy(entry)
+  if(s.cash!==before-(entry.id==='flatPC'?0:entry.price))throw Error('HouseShop '+entry.id)
+ }
+ for(let n=0;n<papers.length;n++){
+  const before=s.cash;applyPaper(n);applyPaper(n);apt.refresh()
+  if(before-s.cash!==papers[n][4]||s.flat.paper!==n)throw Error('Paper '+n)
+ }
+ Object.assign(s,{stage:0,atHome:false});s.learn31=lessonsStart31()
+ for(const [stage,target,id] of [[1,'ads','lease'],[2,'world','yard'],[3,'store','tools'],[4,'world','wash'],[5,'store','salon'],[6,'store','nails'],[7,'store','lounge'],[8,'world','jump'],[8,'club','club'],[8,'world','home']]){
+  s.stage=stage;club.open=id==='club';s.atHome=id==='home';s.pending=stage===4?{}:null;s.firstOffer=false
+  if(topic31(target)!==id)throw Error('Tutorial trigger '+id)
+  startLesson31(id,target)
+  if(page!=='learn31'||!sheet.innerHTML.includes('learnArt'))throw Error('Lesson layout')
+  finishLesson31()
+  if(topic31(target))throw Error('Repeating tip '+id)
+ }
+ s.learn31.muted=true;s.learn31.done=[]
+ if(topic31('world'))throw Error('Tutorial opt-out')
+ startLesson31('wash','guide',true);finishLesson31()
+ if(page!=='guide'||s.learn31.done.length||!s.learn31.muted)throw Error('Manual replay')
+}`,home31);
+console.log('Home lighting, rug and window layout, legacy parcels, HouseShop and stage tutorials passed.');
+

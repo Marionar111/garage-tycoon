@@ -492,6 +492,10 @@ function interact(){if(!sequence&&play()&&!fly24){const fn=context()[2];if(fn!==
 $('use').onclick=interact;$('phoneBtn').onclick=()=>openPage('home');
 onkeydown=e=>{
  if(sequence)return;
+ if(page==='learn31'&&!play()){
+  if(!e.repeat&&['Escape','Enter','Space'].includes(e.code)){e.preventDefault();finishLesson31()}
+  return
+ }
  if(page==='release'){if(['Escape','Enter'].includes(e.code))dismissUpdate();return}
  if(s.failed||e.target.tagName==='INPUT'||e.repeat)return;
  if(!play()&&page==='ready'&&s.firstOffer&&/^(Digit|Numpad)[12]$/.test(e.code)){
@@ -505,8 +509,8 @@ onkeydown=e=>{
  }
  if(!play()&&page==='plan30')return planKeyboard(e)
  if(play()&&s.atHome&&e.code==='KeyH')return beginPlan()
- if(!play()&&page==='browser30'&&e.code==='Escape')return openPage('desktop')
- if(!play()&&(page==='desktop'||page==='browser30')){
+ if(!play()&&(page==='browser30'||String(page).startsWith('pcApp'))&&e.code==='Escape')return openPage('desktop')
+ if(!play()&&(page==='desktop'||page==='browser30'||String(page).startsWith('pcApp'))){
   if(['Escape','KeyE','KeyT'].includes(e.code))closePage();
   return
  }
@@ -598,6 +602,8 @@ function frame(now){
   moveTraffic(dt);streetLife(dt,now);snowTick(dt,now)
  }
  if(play()){
+ const tip=topic31('world')
+ if(tip){startLesson31(tip,'world');return}
  if(helpSeconds>0){
   helpSeconds-=dt;
   if(helpSeconds<=0)$('help').classList.add('faded')

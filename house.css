@@ -179,3 +179,69 @@
 #sheet.planner30 .inspecting .lookPlan{background:#37655a}
 @media (max-width:370px){#sheet.planner30>header b{font-size:11px}}
 
+
+/* HouseShop 31 */
+.paper6{background-image:linear-gradient(34deg,transparent 48%,var(--ink) 49% 52%,transparent 53%),linear-gradient(-34deg,transparent 48%,var(--ink) 49% 52%,transparent 53%);background-size:22px 15px}
+.paper7{background-image:radial-gradient(circle at 23% 60%,var(--ink) 0 2px,transparent 2.2px),radial-gradient(circle at 76% 34%,#609888 0 1.8px,transparent 2px),radial-gradient(circle at 14% 12%,#fff9e6 0 2px,transparent 2.3px)}
+.paper8{background-image:radial-gradient(ellipse at center,var(--ink) 0 9%,transparent 11%),linear-gradient(45deg,transparent 48%,var(--ink) 49% 51%,transparent 52%),linear-gradient(-45deg,transparent 48%,var(--ink) 49% 51%,transparent 52%)}
+.paper9{background-image:linear-gradient(0deg,var(--ink) 1px,transparent 1px),linear-gradient(90deg,transparent 49%,var(--ink) 49% 52%,transparent 52%);background-size:28px 14px}
+.paper10{background-image:radial-gradient(ellipse at top,transparent 54%,var(--ink) 55% 60%,transparent 62%);background-size:24px 12px}
+.paper11{background-image:linear-gradient(90deg,var(--ink) 1px,transparent 1px),linear-gradient(0deg,var(--ink) 1px,transparent 1px);background-size:13px 13px}
+#sheet.planner30 nav .rugSwitch{background:#e2c4a4;color:#442b1c}
+.pcDock{position:absolute;bottom:6%;display:flex;justify-content:center;gap:6px;padding:12px;background:#0e272ec9;border:1px solid #fff3;border-radius:22px;max-width:96%}
+#sheet.pc30 .pcTile{background:none;border:0;color:#fffbeb;font:550 13px system-ui;display:grid;justify-items:center;gap:6px;padding:4px;width:clamp(72px,8vw,95px)}
+.pcDesk i{display:grid;place-items:center;background:linear-gradient(150deg,#ffffff48,transparent 70%),var(--pc);color:white;width:54px;height:54px;border-radius:15px;box-shadow:inset 0 1px #fff5,0 4px 8px #081e2b40;transition:transform .18s}
+.pcDesk i svg{width:63%}
+.pcTile:hover i,.pcTile:focus-visible i{transform:translateY(-5px)}
+.pcDesk>h2{transform:translateY(-45px)}
+.pcSoon{width:min(340px,88%);background:#102830e8;color:white;border:1px solid #fff4;padding:22px;display:grid;justify-items:center;gap:11px;border-radius:20px}
+#sheet.pc30 .pcSoon h2{font-size:30px}
+#sheet.pc30 .pcSoon p{margin:0 0 7px;color:#ffe8c7}
+#sheet.pc30 .pcSoon button{color:#152633;background:#ffca89;border:0}
+@media(max-width:610px){
+ .pcDock{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;bottom:8%}
+ .pcDesk>h2{transform:translateY(-110px)}
+}
+@media(max-height:500px){
+ .pcDock{bottom:4%;display:flex;gap:2px;padding:5px}
+ .pcDesk i{width:38px;height:38px;border-radius:10px}
+ #sheet.pc30 .pcTile{font-size:11px;width:clamp(48px,12vw,80px)}
+ .pcDesk>h2{transform:translateY(-38px)}
+ .pcSoon{padding:10px;gap:5px}
+}
+/* One illustration for each task. Numbers match the action list. */
+#sheet.cinema30.learn31:not(.phone){width:min(518px,93vw);padding-block:clamp(16px,3.8vh,27px)}
+#sheet.learn31 h2{margin:10px 0 17px;font-size:clamp(24px,6.6vw,34px)}
+.learnArt{position:relative;display:flex;align-items:center;justify-content:space-around;gap:12px;background:linear-gradient(123deg,#3b474b,#213940);overflow:hidden;padding:18px 4px 24px;border:1px solid #fff1;border-radius:9px}
+.learnArt:before{content:'';position:absolute;top:48%;width:67%;border-top:2px dashed #fece8170}
+.learnArt>div{display:grid;place-items:center;position:relative;background:#264b51;border:1px solid #cbefdc66;box-shadow:0 6px 12px #081c232c;color:#ffe1a3;border-radius:19px;width:clamp(54px,14vw,76px);aspect-ratio:1}
+.learnArt svg{width:53%}
+#sheet .learnArt b{position:absolute;bottom:-10px;color:#312105;background:#ffc369;padding:3px 6px;border-radius:5px;font:800 11px Menlo,monospace}
+#sheet.learn31 ol{margin:18px 0 6px;padding:0;list-style:none;counter-reset:lesson;display:grid;gap:10px}
+#sheet.learn31 li{display:flex;gap:10px;font-size:clamp(14px,3.5vw,16px);line-height:1.35}
+#sheet.learn31 li:before{counter-increment:lesson;content:counter(lesson,decimal-leading-zero);color:var(--amber);font:700 13px/1.6 Menlo,monospace}
+#sheet.learn31 button.skip31{background:transparent;color:#cdc6b9;border:none;font-size:13px;margin:6px 0 0;padding:7px;min-height:32px}
+#sheet .review31 button{width:100%;padding:11px 16px;color:#174e45;background:#fff;margin:0;text-align:left;border-radius:0;border-top:1px solid #ebeae4;font-size:14px}
+#sheet .review31 .toggle31{color:#bd5528;background:#fff3ec}
+@media (prefers-reduced-motion:no-preference){
+ .learnArt>div{animation:lesson31 5.4s ease-in-out infinite;animation-delay:calc(1.8s * var(--step))}
+ @keyframes lesson31{0%,34%,100%{transform:none}9%,24%{transform:translateY(-4px);border-color:#ffbd66;background:#825332}}
+}
+@media(max-height:500px) and (min-width:560px){
+ #sheet.cinema30.learn31:not(.phone){display:grid;width:min(760px,94vw);grid-template-columns:30% 1fr;gap:6px 17px}
+ #sheet.learn31 header,#sheet.learn31 h2{grid-column:1/-1;margin:0}
+ #sheet.learn31 .learnArt{grid-row:3/5;justify-content:space-evenly;gap:4px;padding-inline:5px}
+ .learnArt>div{width:29%;border-radius:11px}
+ #sheet.learn31 ol{grid-column:2;margin:5px 0}
+ #sheet.learn31 li{font-size:13px}
+ #sheet.learn31 button.primary{grid-column:2;padding:8px;margin:0}
+ #sheet.learn31 .skip31{grid-column:2}
+}
+
+#veil.search26:has(#sheet.learn31){background:radial-gradient(ellipse at 42% 31%,#667aa1 0,#3f5178 42%,#252d50 100%)}
+#sheet.duo button.cue31{outline:2px solid #ee9b32;outline-offset:1px}
+@media(prefers-reduced-motion:no-preference){
+ #sheet.duo button.cue31{animation:target31 1.4s ease-in-out 4}
+ @keyframes target31{50%{outline-offset:3px;box-shadow:0 0 0 6px #ee9b3233}}
+}
+#veil:not([hidden]):has(.planner30,.pc30)~#notice{visibility:hidden}

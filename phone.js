@@ -312,6 +312,9 @@ function appBody(id){
  }
 }
 function openPage(id){
+ const tip=topic31(id)
+ if(tip)return startLesson31(tip,id)
+ if(id!=='learn31')lessonCard31=null
  if(photoMode)endPhotoMode(false);
  if(id==='store'&&(page!=='store'||play()))storeTab='open';
  if(id==='admin'&&!testBank)id='home';
@@ -324,6 +327,14 @@ function openPage(id){
  if(id!==page){houseChoice=houseMessage='';showAllNotes=false}
  if(id==='home'&&play())homeScreen=0
  drawPage(id);syncDanceAudio();
+ if(s.learn31&&!s.learn31.muted){
+  if(s.stage===1&&id==='ads'){
+   const pick=sortMode===2?'.duo-listing':'.pills button:last-child'
+   for(const node of sheet.querySelectorAll(pick))node.classList.add('cue31')
+  }else if(s.stage===1&&id===3||id==='store'&&[3,5].includes(s.stage)&&!s.sweep&&storeTab==='open'){
+   sheet.querySelector(id===3?'.duo-content button.primary':'.duo-content button.row')?.classList.add('cue31')
+  }
+ }
  if(s.lightPhone||!sheet.className.includes('duo')){
   focusDuo.active=false;canvas.classList.remove('phoneFocus')
  }else if(pocket){
@@ -341,9 +352,15 @@ function openPage(id){
 function drawPage(id){
  $('veil').classList.toggle('search26',s.stage===1);
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
+ if(id==='learn31'){
+  sheet.className='cinema30 learn31'
+  sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true')
+  sheet.setAttribute('aria-label',lessonInfo31(lessonCard31.id)[0])
+  sheet.innerHTML=lessonPanel31();needsFrame=true;return
+ }
  if(id==='plan30'){planner();return}
- if(id==='desktop'||id==='browser30'){
-  sheet.className='pc30';sheet.innerHTML=desktop30(id==='browser30')
+ if(id==='desktop'||id==='browser30'||String(id).startsWith('pcApp')){
+  sheet.className='pc30';sheet.innerHTML=desktop30(id==='browser30',Number(String(id).slice(5)))
   if(id==='browser30')loadFurniture()
   return
  }
@@ -363,7 +380,7 @@ function drawPage(id){
  }
  if(id==='intro'){
  sheet.innerHTML=welcome();
- sheet.querySelector('form').onsubmit=e=>{e.preventDefault();s.name=$('name').value.trim()||'Игрок';s.stage=1;s.seenUpdate=version;save();openPage('ads')};return
+ sheet.querySelector('form').onsubmit=e=>{e.preventDefault();s.name=$('name').value.trim()||'Игрок';s.learn31=lessonsStart31();s.stage=1;s.seenUpdate=version;save();openPage('ads')};return
  }
  if(id==='ready'&&s.firstOffer){$('notice').hidden=true;sheet.className='firstJob order30';sheet.innerHTML=firstJobPanel();return}
  if(id==='ready'){
