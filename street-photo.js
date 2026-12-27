@@ -27,15 +27,10 @@ function clearYardPhotos(){
  photoCache.clear()
 }
 const finder=$('finder');
-// Render a close portrait with its own short lens. Only the game world is photographed.
 let studio32=null,pose32=0
 function portrait32(){
- const world=new T.Scene(),eye=new T.PerspectiveCamera(54,1,.05,6)
- const fill=new T.HemisphereLight(0xfff5ec,0xb7b5e3,1.66)
- const main=new T.DirectionalLight(0xffeed9,2.1),rim=new T.DirectionalLight(0xa6c8ff,3.8)
- main.position.set(-3,4,4);rim.position.set(1,2,-3);world.add(fill,main,rim)
  const model=buildLook({shirt:0x155565,trim:0xffae35,skin:0xea9d67,hair:0x321f26,fit:0,style:'hat',hat:0xed7032,iris:0x307367,selfie:true})
- world.add(model.rig)
+
  const {head,limbs}=model
  const shades=group(head,0,-.015,.207)
  for(const j of [-1,1]){
@@ -57,32 +52,73 @@ function portrait32(){
   soft(beauty,0x40202a,j*.024,-.106,.186,.035,.01,.006).rotation.z=j*.19
   soft(beauty,white,j*.02,-.105,.191,.023,.005,.003).rotation.z=j*.17
  }
- return {world,eye,fill,model,shades,peace,beauty,surprise,reverse:new T.PerspectiveCamera()}
+ return {model,shades,peace,beauty,surprise,lens:new T.PerspectiveCamera(),target:new T.Vector3(),hand:new T.Vector3(),last:0,turn:0}
+}
+// One full-size player in the same scene as the room, cars, guests and their lights.
+// The first-person view hides the rig. The free camera and the Duo share it.
+function playerView33(view,world,self){
+ const state=studio32??=portrait32()
+ const {model,shades,peace,beauty,surprise,lens,target,hand}=state
+ const {rig,head,limbs,body}=model
+ const x=s.atHome?s.flat.x:s.x,z=s.atHome?s.flat.z:s.z
+ const t=sceneTime*.001,step=Math.sin(walking),lean=Math.sin(t*2)*.012
+ const f=1-Math.exp(-11*Math.max(0,t-state.last)),fun=self&&pose32===3
+ if(rig.parent!==world)world.add(rig)
+ rig.visible=true
+ rig.scale.setScalar(.87)
+ rig.position.set(x,s.atHome?Math.min(.62,freeJump.y):freeJump.y+bounce.y+(onMat()?.34:0),z)
+ // Turn the shoulders with the player. Aiming the phone also moves the wrist.
+ let yaw=s.yaw+Math.PI
+ const canHold=a=>{
+  for(const d of [.32,.66]){
+   const u=x+d*Math.sin(a)-.12*Math.cos(a),v=z+d*Math.cos(a)+.12*Math.sin(a)
+   if(!(s.atHome?roomClear(u,v):valid(u,v)))return false
+  }
+  return true
+ }
+ if(self&&!canHold(yaw)){
+  for(const da of [.63,-.63,1.26,-1.26,1.88,-1.88,2.52,-2.52,Math.PI]){
+   if(canHold(yaw+da)){yaw+=da;break}
+  }
+ }
+ if(!self||!state.last||t-state.last>.3)state.turn=yaw
+ const delta=Math.atan2(Math.sin(yaw-state.turn),Math.cos(yaw-state.turn))
+ state.turn=yaw-T.MathUtils.clamp(delta*(1-f),-.45,.45)
+ state.last=t
+ rig.rotation.y=state.turn
+ const arm=self?yaw-state.turn:0,tilt=self?T.MathUtils.clamp(s.pitch,-.46,.46):0
+ body.position.y=.96+lean+.024*Math.abs(step)
+ body.rotation.y=arm*.28+.032*step
+ for(const i of [0,2]){
+  limbs[i].rotation.x=(i?1:-1)*.52*step
+  limbs[i].knee.rotation.x=Math.max(0,-limbs[i].rotation.x)*.81
+ }
+ head.rotation.set(self?-.09-tilt*.62:0,self?arm*.72+[-.12,-.32,-.18,-.12][pose32]:0,(self?[-.1,.16,-.16,.06][pose32]:0)+lean)
+ model.eyes.scale.y=(fun?1.13:1)*(t%4.17<.093&&!exposing?.14:1)
+ shades.visible=self&&pose32===2;peace.visible=self&&pose32===1;beauty.visible=!fun;surprise.visible=fun
+ const left=limbs[1],right=limbs[3]
+ left.rotation.set(self?-1.87-tilt*.69:-.09,arm*.72+.16,-.06,'YXZ')
+ left.elbow.rotation.set(self?-.21:-.16,0,0)
+ right.rotation.set(fun?-.55:self&&pose32===1?-.61:-.15+.18*step,0,fun?.26:self&&pose32===1?.43:.11)
+ right.elbow.rotation.set(fun?-2.49:self&&pose32===1?-2.32:-.24,0,fun?-.62:self&&pose32===1?-.25:0)
+ try{
+  if(!self){ultra.draw(view,world);return}
+  // The lens is on the handset at the end of the forearm, above the fingers.
+  left.elbow.localToWorld(hand.set(.08,-.43,.134))
+  head.localToWorld(target.set(self&&pose32===1?.076:0,-.073,.02))
+  lens.position.copy(hand)
+  lens.near=.075;lens.far=view.far;lens.aspect=view.aspect
+  const distance=hand.distanceTo(target),frac=.75*cropSize()/innerHeight
+  lens.fov=Math.atan(.493/(frac*Math.max(.47,distance)))*360/Math.PI
+  lens.lookAt(target);lens.rotateZ(.016*step+lean);lens.updateProjectionMatrix()
+  ultra.draw(lens,world)
+ }finally{rig.visible=false}
 }
 function cameraView32(view,world=scene){
- if(photoMode!=='selfie'){ultra.draw(view,world);return}
- const {eye,fill,model,shades,peace,beauty,surprise,reverse}=studio32??=portrait32()
- reverse.position.copy(view.position)
- reverse.rotation.set(-view.rotation.x,view.rotation.y+Math.PI,0,'YXZ')
- reverse.aspect=view.aspect;reverse.fov=view.fov;reverse.far=view.far;reverse.near=view.near
- reverse.updateProjectionMatrix();ultra.draw(reverse,world)
- const frac=.75*cropSize()/innerHeight
- eye.fov=Math.atan(.56/frac)*360/Math.PI;eye.aspect=innerWidth/innerHeight;eye.updateProjectionMatrix()
- eye.position.set(0,1.70,1.2)
- const t=sceneTime*.001,lean=Math.sin(t*2)*.012,fun=pose32===3
- model.rig.position.set([-.13,-.145,.096,0][pose32],lean,0)
- model.head.rotation.set(.025,[.12,.13,-.17,0][pose32],[-.11,.16,-.17,.08][pose32]+lean)
- model.eyes.scale.y=fun?1.14:1
- shades.visible=pose32===2;peace.visible=pose32===1;beauty.visible=!fun;surprise.visible=fun
- const left=model.limbs[1],right=model.limbs[3]
- left.rotation.set(fun?-.45:-1.19,0,fun?-.39:-.16);left.elbow.rotation.set(fun?-2.4:-.39,0,fun?.59:.1)
- right.rotation.set(fun?-.45:pose32===1?-.61:-.15,0,fun?.39:pose32===1?.43:.11)
- right.elbow.rotation.set(fun?-2.4:pose32===1?-2.32:-.24,0,fun?-.59:pose32===1?-.25:0)
- fill.intensity=1.2+.49*skyLight.intensity
- const clear=renderer.autoClear
- try{renderer.autoClear=false;renderer.clearDepth();renderer.render(studio32.world,eye)}
- finally{renderer.autoClear=clear}
+ if(photoMode==='selfie')playerView33(view,world,true)
+ else ultra.draw(view,world)
 }
+
 function switchLens32(){
  if(!photoMode||exposing)return
  photoMode=photoMode==='free'?'selfie':'free';lastHint='';photoUI32()

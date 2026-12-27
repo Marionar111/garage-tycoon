@@ -49,7 +49,8 @@ run(`
 function dumpTest(room){
  if(!fullBag()||s.stage===3||!room&&store().includes('22 000'))throw Error('Early equipment');
  s.x=-5.85;s.z=-3.48;interact();sequenceFrame(.7);sequenceFrame(.7);
- if(page!=='clean'||s.sweep||fullBag())throw Error('Waste not delivered');
+ if(page!=='clean'||(room?!painting33():s.sweep)||fullBag())throw Error('Waste not delivered');
+ if(!room&&!sheet.innerHTML.includes('Открыть Склад'))throw Error('First warehouse link missing');
  closePage()
 }
 function testCleanup(room){
@@ -68,6 +69,19 @@ function testCleanup(room){
   sequenceFrame(.7);sequenceFrame(.6)
  }
  dumpTest(room)
+ if(room){
+  if(room===1&&store().includes(steps[5][0])||room===3&&clubPanel().includes('Компьютер №1'))throw Error('Equipment before paint')
+  for(const p of walls33[room]){
+   s.x=p.x;s.z=p.z
+   if(!valid(s.x,s.z))throw Error('Cannot reach wall '+room+' '+p.i)
+   interact()
+   if(sequence?.kind!=='paint')throw Error('Paint prompt '+room)
+   sequenceFrame(2)
+  }
+  if(page!=='clean'||s.sweep)throw Error('Paint did not finish')
+  if(!sheet.innerHTML.includes(room===3?'Открыть ПК-клуб':'Открыть Склад'))throw Error('Missing equipment link')
+  closePage()
+ }
 }
 sequenceFrame(8);if(s.x!==24||s.z<12)throw Error('Bus');
 testCleanup(0);
@@ -391,8 +405,10 @@ run(`
  s.stage=8;beginCleanup(2);sync();installGym();
  if(gym.visible||onMat(16,1))throw Error('Gym too early');
  testCleanup(2);
- if(gym.visible||!store().includes('Установить 7'))throw Error('Gym not empty');
- installGym();if(!gym.visible||!onMat(16,1))throw Error('Gym missing');
+ if(gym.visible||!store().includes('установить 7'))throw Error('Gym not empty');
+ s.cash=gymCost-1;installGym();if(!s.emptyGym||s.cash!==gymCost-1)throw Error('Free mats');
+ s.cash=gymCost+123;installGym();installGym();if(s.cash!==123)throw Error('Gym debit');
+ if(!gym.visible||!onMat(16,1))throw Error('Gym missing');
  s.x=-10;s.z=.86;s.cash=3000;district.round=null;audioCtx=null;
  for(const [me,them,delta] of [[0,2,-1000],[1,1,0],[3,0,1000]]){
   const before=s.cash;placeRival(0);rival.id=0;rival.state='offer';shot.mode='idle';openPage('courtTalk');answerCourt(false);
@@ -778,3 +794,19 @@ vm.runInContext(`{
  endPhotoMode(true);if(page!=='camera'||photoMode)throw Error('Gallery')
 }`,duo32);
 console.log('Snow depth and shovel path, Duo dock, selfie poses and lens switch passed.');
+
+vm.runInContext(`{
+ Object.assign(s,{stage:8,cash:80000,x:24,z:13.12,atHome:false});
+ closePage();goHome();onkeydown({code:'Space'});
+ if(!s.atHome||sequence||!skip33.hidden||$('veil').inert)throw Error('Skip boarding');
+ houseTab=4;openPage('house')
+ fitSuite33('kitchen',2);fitSuite33('bath',3);fitSuite33('kitchen',0);fitSuite33('kitchen',2);
+ if(s.cash!==61900||s.flat.finishes.kitchen!==2||s.flat.finishes.bath!==3)throw Error('Suite ownership');
+ for(const id of ['round33','oak330','oak331'])houseBuy(houseBy[id])
+ if(s.cash!==58250)throw Error('Dining purchase')
+ if(layoutIssue({...s.flat.plan,round33:{x:-1.55,z:.5,r:0},oak330:{x:-1.55,z:-.28,r:0},oak331:{x:-1.55,z:1.28,r:2}}))throw Error('Dining layout')
+ closePage();goToGarages();skip33.onclick()
+ if(sequence||s.atHome||!skip33.hidden||s.x!==24||s.z!==13.12||!play())throw Error('Skip ride')
+ if(new Set(piles.map(p=>p.name)).size!==12)throw Error('Repeated litter')
+}`,duo32)
+console.log('Route skip, kitchen and bathroom ownership, dining placement and unique salvage passed.')

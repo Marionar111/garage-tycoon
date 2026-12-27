@@ -491,7 +491,12 @@ const play=()=>$('veil').hidden&&!s.failed;
 function interact(){if(!sequence&&play()&&!fly24){const fn=context()[2];if(fn!==chargeShot)fn?.()}}
 $('use').onclick=interact;$('phoneBtn').onclick=()=>openPage('home');
 onkeydown=e=>{
- if(sequence)return;
+ if(sequence){
+  if(!e.repeat&&['Escape','Space'].includes(e.code)&&['ride','board'].includes(sequence.kind)){
+   e.preventDefault?.();skipTrip33()
+  }
+  return
+ }
  if(!play()&&e.code==='Escape'&&closeAlerts32())return
  if(page==='learn31'&&!play()){
   if(!e.repeat&&['Escape','Enter','Space'].includes(e.code)){e.preventDefault();finishLesson31()}

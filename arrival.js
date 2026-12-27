@@ -5,10 +5,15 @@ farWalk27.material=paving27(3.54)||farWalk27.material;
 streetDetails27();oppositeGarages();
 s.dialogStyle=testBank?(s.adminStyle??0):0;
 let sequence=null;
-const fade26=$('fade26');
+const fade26=$('fade26'),skip33=$('skip33');
+function skipTrip33(){
+ if(!sequence||!['ride','board'].includes(sequence.kind))return
+ sequence.t=sequence.duration;sequenceFrame(0)
+}
+skip33.onclick=skipTrip33;
 const ease26=t=>{t=Math.min(1,Math.max(0,t));return t*t*(3-2*t)};
 const workRoom=()=>s.stage===2?0:s.sweep?.room;
-const fullBag=()=>s.stage===2?s.clean.length===5:s.sweep?.left.length===0;
+const fullBag=()=>s.stage===2?s.clean.length===5:!painting33()&&s.sweep?.left.length===0;
 const gates=fronts.map((x,i)=>{
  const shell=group(scene,x,0,2.32),width=i===3?2.19:3.17;
  const tint=[0x576567,0x76504a,0x4a5b64,0x59645b][i];
@@ -63,7 +68,7 @@ function route26(){
   pts.push([-5.6,-3.15])
  }else{
   if(s.z<2.43&&s.x< -4.5)pts.push([-6.45,3.7]);
-  const next=nearestJunk();
+  const next=nextWall33()||nearestJunk();
   if(s.z>4||Math.abs(s.x-fronts[room])>3)pts.push([fronts[room],3.8]);
   pts.push(s.lockedUnit||!next?[fronts[room],2.65]:[next.x,next.z])
  }
@@ -89,6 +94,7 @@ function cleanupAction(x,z){
   if(room===0||dx<4)return [z>11.98?words('Иди к переходу по мини-карте','Follow the map to the crossing'):cleanupText()+' · '+Math.ceil(Math.hypot(dx,z-3))+' м'];
   return
  }
+ if(painting33())return dx<(room===3?5.8:3.85)&&z<4.9?paintAction33():null;
  if(fullBag()){
   if(x< -5&&Math.hypot(x+4.7,z+3.68)<2.45)return [words('Пакет заполнен','Full bag'),words('Выбросить мусор','Throw away'),()=>run26('dump',1.33,{room,index:z< -3.7?0:1})];
   return [cleanupText()+' · '+Math.ceil(Math.hypot(x+5.6,z+3.2))+' м']
@@ -100,11 +106,13 @@ function cleanupAction(x,z){
 }
 function cleanPanel(){
  const room=finished26;
+ if(painting33())return '<article><strong>'+words('Бокс №','Unit ')+(room+1)+'</strong><p>'+words('Мусор вынесен. Осталось покрасить три стены. Валик и краска уже на месте.','Trash cleared. Paint three walls with the supplied roller and paint.')+'</p><div>'+words('Вернись по мини-карте. Подойди к любой стене с номером и нажми «Покрасить».','Follow the map. Approach a numbered wall and select Paint.')+'</div><footer>'+btn(words('К гаражу','Back to the garage'),closePage,'active')+'</footer></article>'
  const target=room===3?'club':'store';
- return '<article><strong>'+words('Бокс №','Unit ')+(room+1)+'</strong><p>'+words('Мусор вынесен. Можно обустраиваться!','Trash cleared. Time to set up!')+'</p><div>'+[
+ const status=room?words('Стены покрашены. Пора за оборудованием!','Walls painted. Time to get equipment!'):words('Мусор вынесен. Можно обустраиваться!','Trash cleared. Time to set up!')
+ return '<article><strong>'+words('Бокс №','Unit ')+(room+1)+'</strong><p>'+status+'</p><div>'+[
  words('Для открытия детейлинга понадобится оборудование за 22 000 ₽.','Detailing equipment costs ₽22,000.'),
  words('Пора выбрать маникюрный стол.','Choose a manicure desk.'),
- words('Установка батутов входит в аренду.','Trampolines are included in the rent.'),
+ words('Комплект из семи батутов · ','Set of seven trampolines · ')+rub(gymCost),
  words('Купи первый компьютер в приложении клуба.','Buy your first computer in the club app.')
  ][room]+'</div><footer>'+go(room===3?words('Открыть ПК-клуб','PC Club'):words('Открыть Склад','Open Warehouse'),target,'active')+btn(words('Позже','Later'),closePage,'exit')+'</footer></article>'
 }
@@ -125,6 +133,11 @@ function sequenceFrame(dt){
   l.rotation.y=ease26(u*1.26)*1.58;r.rotation.y=-ease26((u-.17)*1.21)*1.58;
   aim26(q,fronts[q.room],1.3,1,ease26(u*3));renderer.shadowMap.needsUpdate=true
  }
+ if(q.kind==='paint'){
+  const p=q.p
+  aim26(q,p.wall.position.x,1.48,p.wall.position.z,ease26(u*5))
+  p.layer(ease26((u-.1)/.9))
+ }
  if(q.kind==='collect')grabFrame(q,u);
  if(q.kind==='dump'){
   const binZ=q.index?-2.96:-4.45,travel=ease26((u-.23)/.44),fall=ease26((u-.65)/.21);
@@ -139,12 +152,22 @@ function sequenceFrame(dt){
  ultra.draw(camera);
  if(u<1)return;
  sequence=null;fade26.hidden=true;$('hud').hidden=false;
+ if(q.kind==='ride'||q.kind==='board'){
+  skip33.hidden=true;$('veil').inert=false;fade26.style.opacity='0'
+ }
  if(q.kind==='board'){
-  scene.remove(q.bus);renderer.shadowMap.needsUpdate=true;$('veil').inert=false
+  scene.remove(q.bus);renderer.shadowMap.needsUpdate=true
   enterApartment();return
  }
  if(q.kind==='ride'){scene.remove(q.bus);renderer.shadowMap.needsUpdate=true;
   s.yaw=1.5;s.pitch=-.09;helpSeconds=12}
+ if(q.kind==='paint'){
+  s.sweep.paint.push(q.p.i)
+  s.pitch=-.1
+  if(s.sweep.paint.length===3){
+   finished26=q.room;s.sweep=null;storeTab='open';openPage('clean')
+  }
+ }
  if(q.kind==='gate'){renderer.shadowMap.needsUpdate=true;s.lockedUnit=null;s.yaw=0;s.pitch=-.26}
  if(q.kind==='collect'){
   const p=q.item;
@@ -154,7 +177,7 @@ function sequenceFrame(dt){
  }
  if(q.kind==='dump'){
   finished26=q.room;
-  if(!q.room)s.stage=3;else s.sweep=null;
+  if(!q.room)s.stage=3;else s.sweep.paint=[];
   sack.visible=picker.visible=false;openPage('clean')
  }
  sync();updateMap()
@@ -214,7 +237,7 @@ function pointPicker(x,y,z,open){
 }
 function carryTools(){
  const room=workRoom();
- const visible=play()&&room!=null&&!s.lockedUnit&&!photoMode&&!tool.visible&&!pipe.visible&&!spade.visible&&!heldKey.visible&&shot.mode==='idle'&&(fullBag()||Math.abs(s.x-fronts[room])<3.76&&s.z<3.4);
+ const visible=play()&&room!=null&&!painting33()&&!s.lockedUnit&&!photoMode&&!tool.visible&&!pipe.visible&&!spade.visible&&!heldKey.visible&&shot.mode==='idle'&&(fullBag()||Math.abs(s.x-fronts[room])<3.76&&s.z<3.4);
  sack.visible=visible;picker.visible=visible&&!fullBag();
  if(!visible)return;
  toolPose();sack.position.y+=Math.sin(walking)*.012;
@@ -253,6 +276,8 @@ function startRide(returning=false){
  s.atHome=false;
  s.x=24;s.z=13.12;s.yaw=1.5;s.pitch=-.09;
  run26('ride',7.9,{returning});
+ skip33.hidden=false;skip33.textContent=words('Пропустить','Skip')+(touchInput.active?'':'  ·  Space')+'  »'
+ $('veil').inert=true;
  if(coach12){
   Object.assign(sequence,coach12);
   scene.add(coach12.bus);
@@ -260,7 +285,6 @@ function startRide(returning=false){
   fade26.style.opacity='1';save();renderer.shadowMap.needsUpdate=true;
   return
  }
- $('veil').inert=true;
  const bus=sequence.bus=group(scene,24,0,10.48),paint=0x187883;
  const panels=sequence.panels=[];
  for(const side of [-1,1]){

@@ -1,6 +1,18 @@
 'use strict';
 // Translate visible text nodes, never HTML or player input. Longer phrases take priority.
 const lexicon=`
+Швейная машинка|Sewing machine
+Катушки|Spools
+Обрезки ткани|Fabric scraps
+Сломанный табурет|Broken stool
+Лопнувший мяч|Flat ball
+Старая гантель|Dumbbell
+Рулон мата|Rolled mat
+Фишки|Cones
+Кинескоп|CRT monitor
+Системник|PC case
+Клавиатура|Keyboard
+Бухта кабеля|Cable coil
 Снег · поток|Snow · arrivals
 Очистка|Clearing
 

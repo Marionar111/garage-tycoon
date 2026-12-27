@@ -148,7 +148,7 @@ function flightFrame(dt){
  f.x+=(a*c+b*d)*v;f.z+=(b*c-a*d)*v;
  f.y=T.MathUtils.clamp(f.y+(down('KeyE')+down('Space')-down('KeyQ')+f.lift)*v,.08,65);
  camera.position.set(f.x,f.y,f.z);camera.rotation.set(f.pitch,f.yaw,0,'YXZ');
- ultra.draw(camera);if(f.shot){f.shot=false;capture25()}
+ if(s.atHome||Math.hypot(f.x-s.x,f.z-s.z)<.35)ultra.draw(camera);else playerView33(camera,scene,false);if(f.shot){f.shot=false;capture25()}
 }
 if(testBank){
  $('return24').onclick=endFlight;

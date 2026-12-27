@@ -1,5 +1,5 @@
 'use strict';
-const version='32.0';
+const version='33.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Камера Duo теперь снимает селфи. Меняй объектив кнопкой ↻ или F, позу — кнопкой с названием позы или V. Снимай круглой кнопкой или E.','Take selfies with Duo. Switch lenses with ↻ or F, change poses with V or the pose button, and use the shutter or E.'),
- words('Чаты, камера, настройки и музыка закреплены внизу. Для уведомлений потяни сверху вниз или нажми на колокольчик.','Chats, Camera, Settings and Music are in the Dock. Swipe down from the top or tap the bell for notifications.'),
- words('У жителей появились новые детали лица и одежды. Под ногами хрустит снег, а после уборки снова слышны шаги по плитке.','Neighbors have new facial and clothing details. Footsteps crunch in the snow and tap on cleared paving.')
+ words('Фронталка снимает героя с вытянутой руки. Двигайся и меняй ракурс прямо во время съёмки.','The front camera follows your hand. Walk around and adjust your angle.'),
+ words('В HouseShop появились кухни, стили ванной, обеденные столы и стулья. В автобусе можно пропустить поездку.','HouseShop has fitted kitchens, bathroom finishes, dining tables and chairs. Bus rides can be skipped.'),
+ words('В новых боксах после уборки покрась три стены. Семь батутов покупаются на Складе за 28 000 ₽.','Clean each new unit and paint its three walls. Seven trampolines cost ₽28,000 in Storage.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -169,7 +169,7 @@ function lessonInfo31(id){
    'Когда придёт клиент, запусти сеанс на свободном месте.','When a customer arrives, start a session at a free station.',
    'Меняй сломанные устройства. Администратор поможет с сеансами.','Replace broken gear. Hire an administrator to handle sessions.'],
   home:['Ты дома','Welcome home',
-   'В HouseShop выбирай мебель и обои. Покупки ждут в разделе «Мои вещи».','Buy furniture and wallpaper in HouseShop. Find purchases in Owned.',
+   'В HouseShop выбирай мебель, обои, кухню и отделку ванной. Столы и стулья ищи в разделе «Кухня».','Find furniture, wallpaper and bathroom finishes in HouseShop. Dining tables and chairs are under Kitchen.',
    tap?'Нажми «Расставить». Потяни предмет на плане, затем сохрани.':'Нажми H. Тащи мебель мышью, R поворачивает её. Сохрани план.',tap?'Tap Arrange, drag an item on the floor plan and save.':'Press H, drag furniture and rotate with R. Save the layout.',
    'Ковёр можно снять со стены и положить на пол. К гаражам возвращайся через входную дверь.','Move the rug from wall to floor. Return to the garages via your front door.']
  }

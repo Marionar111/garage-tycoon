@@ -105,6 +105,7 @@ function clubTick(dt,t){
 function clubWalkable(x,z){
  if(!club.open||x<20.64||x>31.5||z< -8.13)return false;
  if(z>1.67)return Math.abs(x-26.25)<1.86;
+ if(s.sweep?.room===3)return true;
  if(z< -4.92){
   if(z> -5.76)return Math.abs(x-26.25)<1.12;
   if(club.vip&&z< -6.03&&Math.abs(x-26.25)>1.38)return false;
@@ -127,7 +128,7 @@ function clubAction(x,z){
 // Purchases validate the current state again before debiting, including stale phone actions.
 function clubBuy(label,cost,allowed,apply,pageId='club'){
  return btn(label+'<b>'+rub(cost)+'</b>',()=>{
-  if(s.failed||!allowed())return;
+  if(s.failed||s.sweep?.room===3||!allowed())return;
   if(s.cash<cost)return toast('Не хватает '+rub(cost-s.cash));
   spend(label,cost);apply();sync();checkVictory();openPage(pageId)
  },'clubBuy')
@@ -144,6 +145,7 @@ function adminButton(pageId='club'){
 }
 function clubPanel(){
  if(!club.open)return '';
+ if(s.sweep?.room===3&&painting33())return '<h3>'+cleanupText()+'</h3><p>'+words('Покрась стены перед покупкой компьютеров.','Paint the walls before buying PCs.')+'</p>';
  if(s.sweep?.room===3)return '<h3>'+cleanupText()+'</h3><p>Сначала убери весь хлам в гараже.</p>';
  const n=club.pcs,active=club.sessions.filter(a=>a?.phase==='playing').length;
  const stations=seats.map((p,i)=>{
@@ -366,7 +368,7 @@ for(const node of [clubHall,clubGate,clubShell,vending])mergeFixed(node,[],true)
 const clubGlow=new T.PointLight(0xc5caff,39,12);
 clubGlow.position.set(26,3.4,-2.62);scene.add(clubGlow);
 function syncClub(){
- clubGate.visible=!club.open;clubHall.visible=clubGlow.visible=club.open;
+ clubGate.visible=!club.open;clubHall.visible=club.open&&s.sweep?.room!==3;clubGlow.visible=club.open;
  vending.visible=club.snacks;host.hero.visible=club.admin;
  rigs.forEach(({rig,screen},i)=>{
   rig.visible=hasSeat(i);

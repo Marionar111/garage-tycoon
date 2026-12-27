@@ -308,3 +308,10 @@
 }
 #sheet.duo:not(.duo-home) .duo-screen:before{content:"";position:absolute;top:0;left:35%;width:30%;height:13px;touch-action:none;z-index:3}
 #sheet.duo #alerts32 header,#sheet.duo .home32 .top32{touch-action:none}
+
+#sheet .hs nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#sheet .hs nav button{min-width:0;padding:8px 2px}
+#sheet .hsGrid article>svg{width:100%;height:auto}
+@media(min-width:780px){#sheet.pc30 .hs nav,#sheet.wide .hs nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+#skip33{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:2050;border:1px solid #fff5;background:#0d1729d9;color:#fff;padding:13px 20px;font:600 14px system-ui;border-radius:26px;touch-action:manipulation;cursor:pointer}
+#skip33[hidden]{display:none}

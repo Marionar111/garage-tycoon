@@ -2,20 +2,119 @@
 // Only a new lease creates a checklist. Existing leases remain furnished.
 const fronts=[0,8,16,26.25];
 s.drifts??=[];
-const piles=[];
-for(let room=1;room<=3;room++){
- const x0=fronts[room];
- for(let k=0;k<4;k++){
-  const x=x0+(k%2?1:-1)*(room===3?1.67:1.55),z=k<2?.92:-1.55;
-  const a=group(scene,x,.03,z),name=trash[k+1].name;
-  if(!k){obj(a,red,0,.32,0,.44,.62,.34);cyl(a,dark,.1,.67,0,.08,.08)}
-  if(k===1)for(let i=0;i<4;i++)obj(a,0x96643a,0,.11+i*.19,0,.72,.21,.53).rotation.y=i*.4;
-  if(k===2)tire(a,0,.16,0,.48);
-  if(k===3)for(let j=-1;j<2;j++)cyl(a,j?metal:red,.23*j,.17,.1*j,.106,.34);
-  sign(a,'✦ '+name,0,1.08,0,1.36,.26,'#ffb331','#1e2639');
-  piles.push({a,x,z,room,k,name})
+// Salvage left by the former tenants. The original slot IDs survive a saved cleanup.
+const piles=[]
+const finds33=[
+ [],
+ [['Швейная машинка','Sewing machine'],['Катушки','Spools'],['Обрезки ткани','Fabric scraps'],['Сломанный табурет','Broken stool']],
+ [['Лопнувший мяч','Flat ball'],['Старая гантель','Dumbbell'],['Рулон мата','Rolled mat'],['Фишки','Cones']],
+ [['Кинескоп','CRT monitor'],['Системник','PC case'],['Клавиатура','Keyboard'],['Бухта кабеля','Cable coil']]
+]
+for(let room=1;room<=3;room++)for(let k=0;k<4;k++){
+ const [u,z]=[[],[[-1.95,.86],[1.18,.45],[-1.17,-2.36],[2.28,-1.37]],
+ [[1.52,1.18],[-1.83,-.4],[1.69,-2.72],[-.65,-2.18]],
+ [[-.89,.91],[2.34,-2.2],[-2.8,-1.82],[.42,-3.85]]][room][k]
+ const x=fronts[room]+u,a=group(scene,x,.03,z),g=group(a)
+ const b=(...v)=>obj(g,...v),r=(...v)=>cyl(g,...v),oak=0x8c5338,cream=0xe0cda0
+ g.rotation.y=[-.43,.49,-.29,.21][k]
+ switch(room*4+k){
+  case 4:
+   b(oak,0,.048,0,.81,.09,.38);b(dark,.23,.27,0,.172,.4,.18);b(dark,0,.46,0,.63,.142,.19)
+   r(metal,-.23,.282,0,.016,.26);r(gold,.35,.459,0,.135,.05).rotation.z=1.57;break
+  case 5:
+   for(let j=0;j<4;j++){
+    const dx=j%2*.29-.14,dz=j<2?.13:-.13
+    r([teal,red,gold,white][j],dx,.19,dz,.11,.31)
+    for(const y of [.04,.35])r(oak,dx,y,dz,.132,.04)
+   }break
+  case 6:
+   for(let j=0;j<6;j++)b([0x954259,0x296577,cream][j%3],.08*Math.sin(j),.038+.062*j,0,.65,.065,.49).rotation.y=j*.63;break
+  case 7:
+   b(oak,0,.053,0,.52,.094,.52)
+   for(let j=0;j<3;j++)b(oak,j===1?.19:-.19,.28,j===2?.19:-.19,.059,.4,.059).rotation.z=j===1?-.3:.06;break
+  case 8:
+   soft(g,0xcd551c,0,.152,0,.333,.155,.29)
+   for(const v of [-1,0,1])soft(g,dark,v*.15,.15,0,.013,.162,.298-.031*Math.abs(v));break
+  case 9:
+   r(metal,0,.162,0,.04,.89).rotation.z=1.57
+   for(const d of [-1,1])for(let n=0;n<2;n++)r(n?dark:teal,d*(.253+n*.098),.162,0,.164,.094).rotation.z=1.57;break
+  case 10:
+   r(0x50559a,0,.19,0,.19,1.14).rotation.z=1.57
+   r(dark,0,.19,0,.068,1.15).rotation.z=1.57
+   for(const d of [-1,1])r(cream,.31*d,.19,0,.198,.064).rotation.z=1.57;break
+  case 11:
+   for(let n=0;n<3;n++){b(red,0,n*.08+.03,0,.35,.06,.35);r(red,0,n*.08+.13,0,.127,.2)}
+   r(white,0,.405,0,.096,.091);r(red,0,.494,0,.062,.1);break
+  case 12:
+   b(cream,0,.335,0,.73,.604,.59);b(0x233440,0,.36,.299,.62,.44,.038);b(metal,0,.083,0,.43,.15,.37)
+   for(let j=0;j<4;j++)b(dark,.102+.052*j,.091,.301,.036,.023,.02);break
+  case 13:
+   b(metal,0,.359,0,.363,.71,.64);b(cream,0,.36,.324,.351,.69,.04)
+   for(let j=0;j<6;j++)b(dark,0,.18+j*.069,.347,.268,.027,.014);break
+  case 14:
+   b(dark,0,.044,0,.87,.078,.36)
+   for(let i=0;i<11;i++)for(let j=0;j<4;j++)if((i+j)%6)b(cream,.073*i-.365,.092,.073*j-.11,.065,.03,.063);break
+  case 15:
+   for(let j=0;j<5;j++)obj(g,dark,0,.031+j*.053,0,1,1,1,new T.TorusGeometry(.292,.028,5,21)).rotation.x=1.57
+   b(gold,.28,.15,.026,.13,.29,.066)
+ }
+ mergeFixed(g,[],true)
+ const title=finds33[room][k]
+ sign(a,'✦ '+title[0],0,1.08,0,1.62,.26,'#ffb331','#1e2639')
+ piles.push({a,x,z,room,k,get name(){return words(...title)}})
+}
+
+const gymCost=28000
+const painting33=()=>Array.isArray(s.sweep?.paint)
+const walls33=fronts.map((x,room)=>{
+ if(!room)return []
+ const pc=room===3,half=pc?5.76:3.765,back=pc?-8.316:-5.68,h=pc?4.7:4.2
+ return [-1,0,1].map((side,i)=>{
+  const length=side?1.72-back:2*half,wall=group(scene,x+half*side,0,side?(1.72+back)/2:back)
+  wall.rotation.y=-side*Math.PI/2
+  // Local +Z points into the room. Keep the two high windows clear.
+  const height=!pc&&!side?2.54:h
+  const primer=obj(wall,0x8e9295,0,height/2,0,length,height,.03)
+  const color=[0,0xce7393,0xde7b36,0x424869][room]
+  const coat=obj(wall,color,0,height/2,.02,length,height,.023)
+  const band=obj(wall,[0,0x853454,0x92401d,0x282e4c][room],0,.43,.036,length,.86,.011)
+  const mark=sign(wall,'0'+(i+1),0,1.55,.064,.63,.47,'#303a42','#ffc859')
+  const roller=group(wall)
+  cyl(roller,color,0,0,.16,.12,length/6+.04).rotation.z=Math.PI/2
+  obj(roller,metal,0,-.17,.23,.038,.44,.045)
+  obj(roller,0xd78c2f,0,-.64,.52,.076,1.13,.073).rotation.x=-.69
+  const px=x+side*(half-1.42),pz=side?-1:pc?-6.65:-3.24
+  function layer(u){
+   const f=Math.min(1,Math.max(0,u))
+   for(const m of [coat,band]){
+    m.visible=f>0;m.scale.x=length*f;m.position.x=-length*(1-f)/2
+   }
+   roller.visible=f>0&&f<1
+   roller.position.set((f-.5)*length,.22+(height-.44)*(.5-.5*Math.cos(f*6*Math.PI)),0)
+   mark.visible=painting33()&&f===0
+  }
+  wall.visible=false
+  return {wall,layer,x:px,z:pz,i}
+ })
+})
+function nextWall33(){
+ if(!painting33())return
+ return walls33[s.sweep.room].filter(p=>!s.sweep.paint.includes(p.i)).sort((a,b)=>Math.hypot(s.x-a.x,s.z-a.z)-Math.hypot(s.x-b.x,s.z-b.z))[0]
+}
+function syncWalls33(){
+ for(let i=1;i<4;i++)for(const p of walls33[i]){
+  p.wall.visible=ownsFront(i*2)&&(!s.decor[i]||s.sweep?.room===i)
+  if(p.wall.visible)p.layer(s.sweep?.room!==i||s.sweep.paint?.includes(p.i)?1:0)
  }
 }
+function paintAction33(){
+ const p=nextWall33()
+ if(!p)return
+ const d=Math.hypot(s.x-p.x,s.z-p.z),label=cleanupText()+' · '+words(['левая','дальняя','правая'][p.i],['left','back','right'][p.i])
+ if(d>1.8||s.z>1.44)return [label+' · '+Math.ceil(d)+' м']
+ return [label,words('Покрасить стену','Paint wall'),()=>run26('paint',1.72,{p,room:s.sweep.room})]
+}
+
 const drifts=fronts.flatMap((x,i)=>[-1,1].map(side=>{
  const width=i===3?4.7:3.38,a=group(scene,x+side*width/2,0,4);
  const mesh=new T.PlaneGeometry(width,3.04,22,12);
@@ -86,24 +185,27 @@ function beginCleanup(room){
 function syncYardWork(){
  for(const p of piles)p.a.visible=!s.lockedUnit&&s.sweep?.room===p.room&&s.sweep.left.includes(p.k);
 
- gym.visible=!s.emptyGym
+ syncWalls33();gym.visible=!s.emptyGym
 }
 function cleanupText(){
  if(s.lockedUnit)return words('Открой бокс №','Open unit ')+s.lockedUnit;
  if(fullBag())return words('Баки слева от бокса №1','Bins left of unit 1');
  if(s.stage===2)return words('В пакете ','Bag ')+s.clean.length+'/5';
+ if(painting33())return words('Покраска · бокс №','Paint unit ')+(s.sweep.room+1)+' · '+s.sweep.paint.length+'/3'
  if(s.sweep)return 'Бокс №'+(s.sweep.room+1)+' · уборка '+(4-s.sweep.left.length)+'/4';
- if(s.emptyGym)return 'Склад → установить батуты';
+ if(s.emptyGym)return words('Склад → 7 батутов · ','Storage → 7 trampolines · ')+rub(gymCost);
  if(s.drifts.length)return 'Сугробы · '+s.drifts.length+' · Бокс №'+(1+Math.floor(s.drifts[0]/2));
  return ''
 }
 function installGym(){
- if(!s.emptyGym||s.sweep)return;
+ if(s.failed||s.stage!==8||!s.emptyGym||s.sweep)return;
+ if(s.cash<gymCost)return toast(words('Не хватает ','Short by ')+rub(gymCost-s.cash));
+ spend(words('Зал · 7 батутов','Studio · 7 trampolines'),gymCost);
  s.emptyGym=false;sync();closePage();note('Зал готов · открой запись на занятие')
 }
 function yardWorkAction(x,z){
 
- if(s.emptyGym&&!s.sweep&&Math.abs(x-16)<3.8&&z<3)return [cleanupText(),'Склад',()=>openPage('store')];
+ if(s.emptyGym&&!s.sweep&&Math.abs(x-16)<3.8&&z<3)return [cleanupText(),'Склад',()=>showStore('open')];
  if(z>2.65&&z<5.55){
   const i=s.drifts.find(k=>Math.abs(drifts[k].position.x-x)<(k>=6?2.55:1.94));
   if(dig)return ['Очистка · '+Math.floor(100*dig.time/2.1)+'%'];

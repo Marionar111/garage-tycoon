@@ -245,7 +245,7 @@ const steps={
 };
 function rentals(){
  let out='<div class="leaseList">';
- const descriptions=['Детейлинг · 35 м²','Две зоны · под салон и лаунж','Спортивный зал · 7 батутов'];
+ const descriptions=['Детейлинг · 35 м²','Две зоны · под салон и лаунж',words('Пустой зал · 7 батутов отдельно за ','Empty studio · 7 trampolines sold separately for ')+rub(gymCost)];
  for(let i=0;i<3;i++){
   const stage=[1,4,7][i],price=prices.rent[i];
   const status=s.stage>stage?'Арендовано':s.stage===stage&&hasRep(i)?'Свободно':'Позже';
@@ -263,7 +263,7 @@ function store(){
  if(s.stage===2)return '<p>'+cleanupText()+'</p>';
  let v=steps[s.stage],out='';
  if(s.sweep?.room===1){v=null;out='<p>'+cleanupText()+'</p>'}
- else if(s.emptyGym)out=s.sweep?'<p>'+cleanupText()+'</p>':btn('Установить 7 батутов<small>Включено в аренду</small>',installGym,'primary');
+ else if(s.emptyGym)out=s.sweep?'<p>'+cleanupText()+'</p>':btn(words('Купить и установить 7 батутов','Buy and install 7 trampolines')+'<small>'+rub(gymCost)+'</small>',installGym,'primary');
  if(v)out+=cardPic(({3:'wash',5:'nail',6:'bowl'})[s.stage])+buy(v[0],v[1],()=>{s.stage++;if(s.stage===4){s.firstOffer=s.orders===0;if(!s.atHome)Object.assign(s,{x:0,z:4.7,yaw:0,pitch:-.08})}if(s.stage!==4)note(v[2])},s.stage===3?'ready':'store');
  else if(!out)out+=!club.open?go('Аренда гаражей → Объявы','ads'):'<p>Всё открыто!</p>';
  let stock='';

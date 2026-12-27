@@ -35,7 +35,7 @@ function flatAction(){
  if(flatDoor())return [words('У входной двери · маршрут №12','Front door · Route 12'),words('Поехать к гаражам','Return to the garages'),goToGarages];
  if(s.extras.flatPC&&nearPiece('flatPC',1.62)&&(!s.extras.flatLight||!nearPiece('flatLight',1.26)||pieceDistance('flatPC')<=pieceDistance('flatLight')))
   return [words('Домашний компьютер','Home computer'),words('Включить ПК','Turn on PC'),()=>openPage('desktop')];
- if(s.flat.x< -3.48)return [s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=1;openPage('house')}]
+ if(s.flat.x< -3.48)return [s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=5;openPage('house')}]
  if(s.extras.flatLight&&nearPiece('flatLight',1.26)&&homeSun31()<.85)
   return [words('Торшер','Floor lamp'),s.flat.dark?words('Включить','Switch on'):words('Выключить','Switch off'),()=>{s.flat.dark=!s.flat.dark;sync()}];
  return [words('Квартира · H для расстановки','Home · H to arrange'),words('Расставить мебель','Arrange furniture'),()=>beginPlan()]
@@ -155,14 +155,7 @@ function buildApartment(){
  b(0x596760,-4.88,-.06,-1.48,2.76,.125,3.26)
  b(0x799687,-6.27,1.32,-1.48,.13,2.7,3.24)
  for(const z of [-3.04,.086])b(0x799687,-4.85,1.32,z,2.77,2.7,.1)
- const tile=(i,j)=>j===6||j===1?0x277973:j>6?0xe1e6d5:(i+j)%3?0x85bbaf:0x9dc6b6
- for(let i=0;i<11;i++){
-  for(let j=0;j<10;j++){
-   b(tile(i,j),-6.193,.134+j*.266,-2.855+i*.275,.024,.26,.27)
-   if(i<10)for(const z of [-2.982,.023])b(tile(i,j),-6.068+i*.267,.134+j*.266,z,.26,.26,.025)
-  }
-  for(let j=0;j<10;j++)b((i+j)%2?0xa9bfbb:0xf0f0d7,-6.071+j*.267,.006,-2.857+i*.275,.26,.01,.27)
- }
+ const finishes=finishRoom33(world)
  const bathroom=light(0xfff6de,-4.84,2.25,-1.62,5.1,3.9)
  cyl(shell,white,-4.86,2.59,-1.46,.21,.115).material=lightBox
  // Enamel tub with raised rim, plug and a hand shower.
@@ -181,7 +174,7 @@ function buildApartment(){
   cyl(shell,[0xe29960,0x3882a6,0xffedb6][i],-5.715+i*.145,.734,-.739,.047,.18)
   cyl(shell,white,-5.715+i*.145,.834,-.739,.033,.03)
  }
- b(0x246e70,-4.767,.025,-1.53,.61,.028,1.15)
+
  for(let i=0;i<3;i++)b(ivory,-4.767,.042,-2.02+i*.054,.609,.008,.023)
  // Toilet and towel rail on the opposite wall.
  b(ivory,-4.122,.721,-.105,.48,.56,.218)
@@ -189,7 +182,7 @@ function buildApartment(){
  soft(shell,0xe3e1cf,-4.122,.436,-.385,.226,.032,.31)
  cyl(shell,metal,-4.122,1.013,-.118,.041,.018)
  b(metal,-4.92,1.696,-.103,.537,.033,.032)
- b(0xc57948,-4.92,1.366,-.148,.357,.663,.058)
+
  for(let i=0;i<2;i++)b(ivory,-4.92,1.1+i*.047,-.181,.353,.018,.012)
  function vanity(old){
   const v=piece(old?'oldBath':'flatBath',-4.414,-2.708)
@@ -224,23 +217,10 @@ function buildApartment(){
  for(const y of [.56,1.59])b(0x855036,.65,y,2.805,.8,.82,.025);
  b(0xdeae57,.99,1,2.75,.22,.043,.081);
  b(0x33231f,.65,.018,2.53,1.19,.022,.54);
- for(let i=0;i<4;i++){
-  const z=.14+i*.685;
-  b(0x617669,-3.095,.44,z,.61,.87,.681);
-  b(0x88a594,-2.78,.44,z,.033,.78,.644);
-  b(walnut,-2.75,.74,z,.042,.032,.17);
-  for(let n=0;n<3;n++)for(let k=0;k<4;k++)b((i+n+k)%6?ivory:0x9ebfb9,-3.382,1.02+k*.19,z+(n-1)*.228,.024,.185,.223)
- }
- b(ivory,-3.065,.895,1.15,.694,.06,2.83);
  b(0x41494b,-3.04,.93,.34,.52,.021,.72);
  for(const z of [.16,.53])cyl(shell,0x13181b,-3.04,.96,z,.127,.03);
  soft(shell,0xc85336,-3.04,1.107,.54,.162,.148,.16);
  cyl(shell,dark,-3.04,1.24,.54,.086,.036);
- b(0x547168,-3.19,2.07,1.14,.42,.75,2.71);
- for(let i=0;i<4;i++){
-  b(0x93aa94,-2.97,2.08,.14+i*.677,.05,.704,.65);
-  b(walnut,-2.93,1.86,.36+i*.677,.04,.146,.039)
- }
  // A little enamel sink, a faucet and the old wall clock.
  b(0xa6aba5,-3.04,.935,1.93,.48,.036,.69);
  b(0x535f5b,-3.04,.958,1.93,.397,.022,.59);
@@ -434,7 +414,7 @@ function buildApartment(){
   shade.material.color.copy(unlit).lerp(lit,on)
  }
  function refresh(plan=s.flat.plan){
-  positionHome(pieces,reading,plan);wallpaper.update();lighting(plan)
+  finishes();positionHome(pieces,reading,plan);wallpaper.update();lighting(plan)
  }
  refresh();
  return {world,view,sky,day,ceiling,bathroom,lighting,hands,refresh,pieces}
