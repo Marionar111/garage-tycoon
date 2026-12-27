@@ -257,15 +257,18 @@ function hudStatus(){
  }
  hudTime()
 }
-function toast(msg){
- if(s.quiet)return;
- const el=$('notice');
- const [id,title]=/^(Саня|Sanya|Дядя Миша|Uncle Misha) · /.test(msg)?['chat',words('Чаты','Chats')]:
+function noticeSource34(msg){
+ return /^(Саня|Sanya|Дядя Миша|Uncle Misha) · /.test(msg)?['chat',words('Чаты','Chats')]:
  /ЗОНЗОН|ПВЗ|Установлено|Курьер · установка/.test(msg)?['shop','ZonZon']:
  /ПК-клуб|VIP|^PC |PS5/.test(msg)?['club','Night Shift']:
  /пен[уаы]|доставк|Склад/i.test(msg)?['store','Склад']:
  /налог/i.test(msg)?['tax','Налог']:/₽|банк|кредит/i.test(msg)?['bank','Банк']:
  /Объявы|аренд/i.test(msg)?['ads','Объявы']:['guide','Гаражи и бабки'];
+}
+function toast(msg){
+ if(s.quiet)return;
+ const el=$('notice');
+ const [id,title]=noticeSource34(msg);
  const [bg,svg]=icons9[id];
  $('noticeIcon').style.backgroundColor=bg;
  $('noticeIcon').innerHTML='<svg viewBox="0 0 56 56">'+svg+'</svg>';

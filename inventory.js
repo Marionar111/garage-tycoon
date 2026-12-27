@@ -25,7 +25,7 @@ const itemArt={
  box:'<path fill="#f3c28c" d="M2 5h20v16H2z"/><path fill="#ffe2b6" d="M2 5h2V3h16v2h2v4H2z"/><path fill="#ae6b43" d="M2 8h20v2H2zm0 12h20v2H2z"/><path fill="#ae6bed" d="M10 3h4v12h-4z"/><path fill="#8845bf" d="M2 11h20v3H2z"/><path fill="#fff6de" d="M4 15h6v4H4z"/>'
 };
 function slots(){
- return [{kind:'phone',label:'iPhone Duo'},...(secret.state==='key'?[{kind:'key',label:words('Секретный ключ','Secret key')}]:[]),
+ return [{kind:'phone',label:words('Телефон','Phone')},...(secret.state==='key'?[{kind:'key',label:words('Секретный ключ','Secret key')}]:[]),
   ...packed().map(item=>({kind:'box',label:tr(goods(item.id).title),item}))]
 }
 function toggleBar(on=!barOpen){

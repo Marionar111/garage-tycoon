@@ -7,6 +7,12 @@ const houseCatalog=[
  ['flatLight','lamp',.62,.62,-2.84,-2.32,'#f1ae4c','Потёртый торшер','Faded lamp'],
  ['flatPlant','plant',.65,.65,2.62,2.17,'#498e48'],
  ['flatBath','bath',1.1,.55,0,0,'#378071'],
+ ['shell34','shell34',1.14,1.02,0,0,'#be627c','Кресло «Пион»','Peony chair',4800],
+ ['arch34','arch34',1.02,.46,0,0,'#be835a','Столик «Грим»','Vanity mirror',5450],
+ ['reed34','reed34',1.49,.55,0,0,'#d7ad79','Буфет «Ротанг»','Rattan sideboard',6700],
+ ['stone34','stone34',.96,.96,0,0,'#f1deb3','Столик «Травертин»','Travertine table',3150],
+ ['vinyl34','vinyl34',1.13,.6,0,0,'#366460','Тумба «Винил»','Vinyl console',5950],
+ ['lemon34','lemon34',.84,.84,0,0,'#64914b','Лимонное дерево','Lemon tree',2250],
  ['terra','sofa',2.19,.96,0,0,'#c86445','Терракота','Terracotta',7700],
  ['cloud','chair',.99,.91,0,0,'#eebf79','Кресло «Облако»','Cloud chair',2900],
  ['blue','chair',.99,.91,0,0,'#537cb7','Кресло «Волна»','Wave chair',3100],
@@ -296,6 +302,79 @@ function decorateHome(world,pieces){
     glass.material=new T.MeshBasicMaterial({color:0x6cdeff,transparent:true,opacity:.18})
     break
    }
+   case 'shell34':{
+    r(brass,0,.048,0,.35,.066);r(wood,0,.19,0,.11,.26)
+    plush(c,0,.347,0,.49,.155,.455)
+    for(let i=-5;i<=5;i++){
+     const a=i*.303,h=.376-.032*Math.abs(i)
+     plush(c,Math.sin(a)*.42,.482+h*.62,-Math.cos(a)*.37,.124,h,.126).rotation.z=-a*.105
+    }
+    plush(0xffd5a5,0,.49,-.13,.263,.173,.11).rotation.x=-.28
+    break
+   }
+   case 'arch34':{
+    feet(.425,.146,.74)
+    b(wood,0,.76,0,w,.093,.423)
+    b(c,0,.65,0,w-.08,.15,.37)
+    for(const i of [-1,1])r(brass,.206*i,.656,.205,.026,.045).rotation.x=1.57
+    for(const [color,z,rad] of [[brass,-.161,.427],[0xa4becc,-.143,.399]]){
+     b(color,0,1.08,z,rad*2,.55,.031)
+     r(color,0,1.354,z,rad,.031).rotation.x=Math.PI/2
+    }
+    for(const i of [-1,1])for(let j=0;j<4;j++)plush(cream,i*.409,.91+.19*j,-.124,.043,.043,.041).material=lightBox
+    for(let i=0;i<3;i++){r([c,0xa34f50,0x538588][i],i*.084-.35,.86,.044,.035,.109);r(brass,i*.084-.35,.944,.044,.028,.05)}
+    break
+   }
+   case 'reed34':{
+    feet(.626,.139,.256)
+    b(wood,0,.486,0,w,.586,.42)
+    for(let i=-1;i<=1;i++){
+     b(c,i*.47,.49,.217,.453,.52,.025)
+     for(let j=-9;j<=9;j++)b(0x98603f,i*.47+j*.021,.49,.233,.009,.477,.014)
+     r(brass,i*.47+.15,.565,.257,.027,.039).rotation.x=1.57
+    }
+    for(let i=0;i<3;i++)b([0x795859,cream,0x4c766d][i],.38,.808+i*.044,0,.357,.043,.243).rotation.y=i*.139
+    plush(0x47756d,-.42,.917,0,.127,.17,.127);r(0x47756d,-.42,1.079,0,.053,.132)
+    for(let i=-2;i<=2;i++){r(wood,-.42+i*.043,1.236,0,.006,.265).rotation.z=-i*.335;plush(cream,-.42+i*.086,1.353-Math.abs(i)*.033,0,.031,.088,.035).rotation.z=-i*.335}
+    break
+   }
+   case 'stone34':{
+    for(let i=0;i<3;i++){
+     const phi=i*2.094
+     r(0x965839,.232*Math.cos(phi),.171,.232*Math.sin(phi),.118,.34)
+    }
+    r(brass,0,.342,0,.434,.02);r(c,0,.391,0,.47,.08)
+    r(0x613326,.1,.461,0,.207,.045)
+    for(let i=-1;i<=1;i++)plush(i?0xee8b3c:0xd54d38,.1+i*.11,.536,.038*i*i,.066,.059,.067)
+    break
+   }
+   case 'vinyl34':{
+    feet(.427,.174,.159);b(wood,0,.376,0,w,.509,.422)
+    b(0x34282b,0,.371,.211,w-.068,.411,.022)
+    for(let i=0;i<9;i++)b([c,cream,0xd66a31,0xc0a06a][i%4],i*.034-.14,.363,.24,.028,.351,.049)
+    for(const i of [-1,1]){
+     b(c,i*.362,.385,.24,.303,.444,.049)
+     for(const [h,rad] of [[.33,.115],[.511,.046]]){
+      r(0x201c22,i*.362,h,.271,rad,.033).rotation.x=1.57
+      r(brass,i*.362,h,.296,rad*.41,.022).rotation.x=1.57
+     }
+    }
+    b(c,0,.665,0,.604,.086,.402);r(0x151623,-.053,.725,0,.185,.022)
+    for(let n=0;n<5;n++)r(n%2?0x202126:0x16171c,-.053,.737+n*.001,0,.16-.02*n,.003)
+    r(0xf38751,-.053,.743,0,.06,.008)
+    r(brass,.22,.741,-.109,.04,.063);b(cream,.176,.78,0,.015,.022,.242).rotation.y=-.34
+    break
+   }
+   case 'lemon34':{
+    r(0xc76946,0,.179,0,.219,.354);r(0xf1ad78,0,.35,0,.239,.062);r(wood,0,.383,0,.206,.014)
+    r(0x653a21,0,.785,0,.033,.82)
+    for(let i=0;i<49;i++){
+     const a=i*2.4,y=(i%17)/17,radius=.323*Math.sin(.28+2.7*y)
+     plush(i%2?c:0x427b37,radius*Math.sin(a),.84+y*.798,radius*Math.cos(a),.077,.166,.062).rotation.set(.6,a,i*.34)
+     if(i%5===1)plush(0xffc42a,radius*1.13*Math.sin(a),.797+y*.798,radius*1.13*Math.cos(a),.067,.084,.067)
+    }
+    break
+   }
    case 'plant':
     r(cream,0,.28,0,.242,.55);r(wood,0,.559,0,.226,.013)
     for(let i=0;i<16;i++){
@@ -466,7 +545,7 @@ function samples33(key){
  return suites33[key].map(([ru,en,cost,a,b,c,d],i)=>{
   const chosen=s.flat.finishes[key]===i
   const scene=key==='kitchen'?
-   `<rect x="8" y="13" width="144" height="34" fill="${color(b)}"/><rect x="8" y="69" width="144" height="32" fill="${color(a)}"/><path d="M44 13v34m36 0V13m36 0v34M44 70v31m36 0V70m36 0v31M8 67h144" stroke="${color(d)}"/><path d="M15 75h14m22 0h14m22 0h14m22 0h14M16 41h12m23 0h12m24 0h12m24 0h12" stroke="${color(d)}" stroke-width="2"/><path d="M112 66v-8q0-9 7-5" fill="none" stroke="#647177" stroke-width="3"/>`:
+   `<rect x="8" y="13" width="144" height="34" fill="${color(b)}"/><rect x="8" y="69" width="144" height="32" fill="${color(a)}"/><path d="M44 13v34m36 0V13m36 0v34M44 70v31m36 0V70m36 0v31M8 67h144" stroke="${color(d)}"/><path d="M15 75h14m22 0h14m22 0h14m22 0h14M16 41h12m23 0h12m24 0h12m24 0h12" stroke="${color(d)}" stroke-width="2"/><path d="M112 66v-8q0-9 7-5" fill="none" stroke="#647177" stroke-width="3"/><rect x="7" y="11" width="38" height="90" rx="3" fill="${color(b)}"/><path d="M7 72h38M45 11v90M38 43v14m0 21v11" stroke="${color(d)}" stroke-width="2"/><rect x="17" y="29" width="12" height="15" fill="#fff3cd"/><circle cx="23" cy="29" r="3" fill="#cc5442"/>`:
    `<rect width="160" height="70" fill="${color(b)}"/><rect y="56" width="160" height="43" fill="${color(a)}"/><path d="M0 56h160" stroke="${color(c)}" stroke-width="8"/><path d="M0 100h160" stroke="${color(d)}" stroke-width="21"/><path d="M31 73V29q0-14 16-9l7 6" fill="none" stroke="#4d5966" stroke-width="3"/><path d="M18 68h124l-10 26H28z" fill="#fffdf3"/><rect x="15" y="65" width="130" height="7" rx="3" fill="#d9e7ea"/>`
   return `<article><svg viewBox="0 0 160 110" style="border-radius:9px;background:${color(c)}">${scene}</svg><b>${words(ru,en)}</b>${shopAction(key+i,cost,s.flat.purchased[key].includes(i),()=>fitSuite33(key,i),chosen?words('✓ Установлено','✓ Installed'):words('Установить','Install'))}</article>`
  }).join('')
@@ -496,9 +575,9 @@ function finishRoom33(world){
     for(let i=0;i<3;i++)cyl(g,[top,base,accent][i],-6.064,1.464,-1.97+i*.21,.066,.213)
    }
   }else{
-   b(accent,-3.065,.895,1.15,.694,.06,2.83)
-   b(base,-3.19,2.07,1.14,.42,.75,2.71)
-   for(let i=0;i<4;i++){
+   b(accent,-3.065,.895,.807,.694,.06,2.14)
+   b(base,-3.19,2.07,.797,.42,.75,2.025)
+   for(let i=0;i<3;i++){
     const z=.14+i*.685
     b(n?base:0x617669,-3.095,.44,z,.61,.87,.681)
     const drawers=n&&i===1?3:1
@@ -520,7 +599,23 @@ function finishRoom33(world){
      b(trim,-2.91,1.86,z+.22,.04,.146,.039)
     }
    }
-   if(n)b(0xffe6ba,-3.024,1.693,1.14,.045,.02,2.67).material=lightBox
+   // Fridge stays inside the old cabinet footprint, including the handles.
+   const enamel=[0xf1dbb6,0xe8ecdc,0x405665,0x96bea8][n]
+   b(0x302d28,-3.07,1.02,2.214,.57,2.014,.66)
+   for(const [y,h] of [[.366,.64],[1.365,1.323]]){
+    b(enamel,-3.071,y,2.214,.598,h,.674)
+    b(enamel,-2.759,y,2.214,.055,h-.02,.646)
+    b(trim,-2.712,y-.14,1.976,.037,.295,.035)
+   }
+   for(const [z,y,color] of [[2.28,1.64,0xf4c541],[2.143,1.58,0xdf5037],[2.39,1.22,0x5495ba]]){
+    b(color,-2.721,y,z,.021,.081,.099).rotation.x=.26
+   }
+   b(0xfff0cc,-2.725,1.458,2.298,.012,.293,.191).rotation.x=.13
+   for(let j=0;j<4;j++)b(0x935337,-2.717,1.51-j*.043,2.298,.008,.009,.112).rotation.x=.13
+   b(trim,-2.721,1.907,2.417,.014,.035,.126)
+   b(top,-3.07,2.251,2.214,.61,.397,.669)
+   b(trim,-2.753,2.15,2.214,.031,.023,.196)
+   if(n)b(0xffe6ba,-3.024,1.693,.797,.045,.02,2.023).material=lightBox
   }
   mergeFixed(g,[],true)
   return g
@@ -569,31 +664,46 @@ function shopAction(id,price,owned,fn,label){
  return btn((confirm?words('Купить за ','Buy for '):'')+rub(price),()=>{if(confirm)return fn();houseChoice=id;houseMessage='';houseRerender()},confirm?'hsPay':'hsPrice')
 }
 function houseShop(){
- const titles=[words('Гостиная','Living'),words('Для дома','Home'),words('Обои','Walls'),words('Мои вещи','Owned'),words('Кухня','Kitchen'),words('Ванная','Bath')]
- const tabbar=titles.map((n,i)=>btn(n,()=>{houseTab=i;houseChoice=houseMessage='';houseRerender();sheet.querySelector('.duo-content,.pcWindow .hs')?.scrollTo(0,0)},i===houseTab?'hsCurrent':'hsOther')).join('')
- let body=''
- if(houseTab===4||houseTab===5)body=samples33(houseTab===4?'kitchen':'bath')
- if(houseTab===2){
-  body=papers.map(([ru,en,c,ink,cost],i)=>{
-   const chosen=i===s.flat.paper
-   return `<article><div class="hsPaper paper${i}" style="--base:${c};--ink:${ink}"></div><b>${words(ru,en)}</b>${shopAction('paper'+i,cost,s.flat.swatches.includes(i),()=>applyPaper(i),chosen?words('✓ На стенах','✓ Applied'):words('Выбрать','Apply'))}</article>`
-  }).join('')
- }else for(const a of houseCatalog){
+ const titles=[words('Мебель','Furniture'),words('Декор','Decor'),words('Обои','Wallpaper'),words('Мои вещи','My items'),words('Кухня','Kitchen'),words('Ванная','Bath')]
+ const sections=[
+  [[words('Диваны и кресла','Sofas & armchairs'),'shell34 sofa chair stool bench'],[words('Кровати','Beds'),'bed'],[words('Столы и рабочее место','Desks & tables'),'stone34 table desk arch34'],[words('Хранение','Storage'),'reed34 chest wardrobe shelf shelves rack']],
+  [[words('Музыка и видео','Music & video'),'vinyl34 radio screen'],[words('Освещение','Lights'),'arc lamp'],[words('Растения и аквариумы','Plants & aquariums'),'lemon34 plant aquarium']],
+  [[words('Коллекция обоев','Wallpaper collection'),'paper']],
+  [[words('В запасе','In storage'),'stored'],[words('В квартире','In the apartment'),'placed']],
+  [[words('Гарнитуры с холодильником','Kitchens with fridge'),'kitchen'],[words('Обеденные столы','Dining tables'),'dinner'],[words('Стулья','Chairs'),'seat']],
+  [[words('Отделка','Finishes'),'bath'],[words('Тумба','Vanity'),'vanity']]
+ ]
+ const paths=['M3 12V8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4M3 12h3v3h12v-3h3v6H3zM5 18v2m14-2v2','M12 20V9M12 13Q3 14 3 5q9 0 9 8Zm0 3q0-9 9-9 0 9-9 9ZM7 20h10','M5 19V5a3 3 0 1 1 6 0v14a3 3 0 1 1-3-3h3M10 3h10v15h-9','M3 7l9-4 9 4-9 5zM3 7v10l9 5 9-5V7m-9 5v10','M5 3h14v18H5zM5 10h14M8 6v1m0 6v3','M2 12h20m-18 0v1a6 6 0 0 0 6 6h4a6 6 0 0 0 6-6v-1M6 11V5a2 2 0 0 1 4 0M8 19v2m8-2v2']
+ const tabbar=[0,4,5,1,2,3].map(i=>btn(duoIcon(paths[i])+titles[i],()=>{
+  houseTab=i;houseChoice=houseMessage='';houseRerender();sheet.querySelector('.duo-content,.pcWindow .hs')?.scrollTo(0,0)
+ },i===houseTab?'hsCurrent':'hsOther')).join('')
+ function card(a){
   const owned=a.included||!!s.extras[a.id],stock=houseTab===3
-  if(a.included&&!stock)continue
-  const category=a.fixed?5:['seat','dinner'].includes(a.kind)?4:['chair','sofa','bed','table','stool'].includes(a.kind)?0:1
-  if(stock?!(owned||a.basic):houseTab!==category)continue
   const active=a.fixed||placed(a.id),order=orderFor(a.id)
-  const action=stock&&!owned||owned?btn(active?words('✓ На месте','✓ Placed'):words('В запасе','Stored'),()=>s.atHome&&!a.fixed?beginPlan(a.id):null,'hsOwned'):
+  const status=active?words('На месте','Placed'):words('В запасе','Stored')
+  const action=stock||owned?s.atHome&&!a.fixed?btn(active?words('Переместить','Move'):words('Разместить','Place'),()=>beginPlan(a.id),'hsOwned'):'<span class="hsStatus">✓ '+status+'</span>':
     order?'<small>'+words('Уже в пути','On order')+'</small>':shopAction(a.id,a.price,false,()=>houseBuy(a))
-  body+=`<article><div class="hsPhoto">${hsPhoto(stock&&!owned?a.id.replace('flat','old'):a.id)}</div><b>${stock?a.name:a.title}</b><small>${Math.round(a.w*100)} × ${Math.round(a.d*100)} ${words('см','cm')}</small>${action}</article>`
+  return `<article><div class="hsPhoto">${hsPhoto(stock&&!owned?a.id.replace('flat','old'):a.id)}</div><b>${stock?a.name:a.title}</b><small>${Math.round(a.w*100)} × ${Math.round(a.d*100)} ${words('см','cm')}</small>${action}</article>`
  }
+ function groupCards(key){
+  if(key==='kitchen'||key==='bath')return samples33(key)
+  if(key==='paper')return papers.map(([ru,en,c,ink,cost],i)=>{
+    const chosen=i===s.flat.paper
+    return `<article><div class="hsPaper paper${i}" style="--base:${c};--ink:${ink}"></div><b>${words(ru,en)}</b>${shopAction('paper'+i,cost,s.flat.swatches.includes(i),()=>applyPaper(i),chosen?words('✓ На стенах','✓ Applied'):words('Выбрать','Apply'))}</article>`
+  }).join('')
+  if(houseTab===3)return houseCatalog.filter(a=>(hasPiece(a)||a.fixed&&s.extras[a.id])&&!!(a.fixed||placed(a.id))===(key==='placed')).map(card).join('')
+  return key.split(' ').map(kind=>houseCatalog.filter(a=>a.kind===(kind==='vanity'?'bath':kind)).map(card).join('')).join('')
+ }
+ const body=sections[houseTab].map(([heading,key])=>{
+  const cards=groupCards(key)
+  return cards?'<div class="hsSection"><h3>'+heading+'</h3><div class="hsGrid">'+cards+'</div></div>':''
+ }).join('')
  return `<div class="hs"><header>${houseLogo}<strong>HouseShop</strong><span>${rub(s.cash)}</span></header>
- <section class="hsIntro"><div><small>${words('КВАРТИРА  /  01','FLAT  /  01')}</small><h2>${words('Всё по местам','Make it yours')}</h2></div>
- ${s.atHome?btn(words('Расставить','Arrange')+' ↗',()=>beginPlan(),'hsPlan'):'<span>'+words('Расстановка дома','Arrange at home')+'</span>'}</section>
- <nav>${tabbar}</nav><p>${houseMessage||(houseTab===4?words('Гарнитур меняется на месте. Столы и стулья расставь дома.','Cabinets are fitted in place. Arrange tables and chairs at home.'):houseTab===5?words('Отделка меняется сразу. Купленные стили можно менять бесплатно.','Switch between purchased finishes at no cost.'):houseTab===2?words('Обои меняются сразу. Купленные можно клеить повторно бесплатно.','Switch between purchased wallpapers at no cost.'):words('Базовые вещи заменяют старые. Новые модели ждут в запасе.','Upgrades replace old pieces. New models go into storage.'))}</p>
- <div class="hsGrid">${body}</div></div>`
+ <nav>${tabbar}</nav>
+ ${s.atHome?btn(words('Расстановка мебели　↗','Arrange furniture　↗'),()=>beginPlan(),'hsPlan'):''}
+ ${houseMessage?'<p role="status">'+houseMessage+'</p>':''}${body}</div>`
 }
+
 const pcApps31=[
  ['Браузер','Browser','#116d9b','M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0M3 12h18M12 3q-8 9 0 18 8-9 0-18'],
  ['Файлы','Files','#eba343','M3 7V5h7l2 3h9v12H3zM4 10h16'],
@@ -628,7 +738,7 @@ function beginPlan(id='flatCouch'){
 }
 function planArt(a,p){
  const w=a.w*100,d=p.wall?19:a.d*100,k=a.kind,tint=a.basic&&!s.extras[a.id]?'#946849':a.color
- const circ=a.id==='round33'||['lamp','arc','plant','stool','table'].includes(k)
+ const circ=a.id==='round33'||['lamp','arc','plant','stool','table','shell34','stone34','lemon34'].includes(k)
  let art=circ?`<circle r="${w/2}" fill="${tint}"/>`:`<rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx="7" fill="${tint}"/>`
  if(k==='seat')art+='<path d="M-19 -18h38" stroke="#382920" stroke-width="6"/>'
  if(k==='sofa'||k==='chair')art+=`<path d="M${12-w/2} 31v-59h${w-24}v59" fill="none" stroke="#18181c55" stroke-width="16"/>`

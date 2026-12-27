@@ -104,13 +104,13 @@ function guide(){
  ]
  const controls=words('Ходить|Действие|Телефон|Инвентарь|Прыжок|Расстановка дома','Move|Interact|Phone|Inventory|Jump|Arrange furniture').split('|')
  const keys=['WASD','E','T','I','Space','H'].map((k,i)=>'<div><kbd>'+k+'</kbd>'+controls[i]+'</div>').join('')
- return '<div class="guide30"><header><small>DUO　/　'+words('Помощь','Help')+'</small><h2>'+words('С чего начать?','Where to start?')+'</h2><strong>'+goalText()+'</strong></header>'+
- reviewLessons31()+'<details><summary>'+duoIcon('M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M7 15h10')+words('Управление','Controls')+'</summary><section>'+keys+'</section><p>'+words('Слева на экране — движение, справа — обзор. Для действий нажимай подсказку. Свайп вбок на главном экране Duo листает приложения.','Move on the left, look around on the right. Tap the prompt to interact. Swipe across Duo’s home screen to switch pages.')+'</p></details>'+
+ return '<div class="guide30"><header><small>'+words('Помощь','Help')+'</small><h2>'+words('С чего начать?','Where to start?')+'</h2><strong>'+goalText()+'</strong></header>'+
+ reviewLessons31()+'<details><summary>'+duoIcon('M2 5h20v14H2zM5 9h1m3 0h1m3 0h1m3 0h1M7 15h10')+words('Управление','Controls')+'</summary><section>'+keys+'</section><p>'+words('Слева на экране — движение, справа — обзор. Для действий нажимай подсказку. Свайп вбок на главном экране листает приложения.','Move on the left, look around on the right. Tap the prompt to interact. Swipe across the home screen to switch pages.')+'</p></details>'+
  groups.map(([id,ru,en,img,steps])=>'<details name="help30"><summary>'+appIcon([id,words(ru,en)])+'</summary><img loading="lazy" src="guide/'+img+'.jpg" alt=""><ol>'+steps.map(i=>'<li>'+pages[i]+'</li>').join('')+'</ol></details>').join('')+'</div>'
 }
 
 function accountCard(){
- return '<section class="account"><div><b>BOLT / BUSINESS</b><span>•• 2040</span></div><small>Доступный баланс</small><strong>'+rub(s.cash)+'</strong><div><span data-player>'+escapeHTML(s.name)+'</span><b>DUO</b></div></section>'
+ return '<section class="account"><div><b>BOLT / BUSINESS</b><span>•• 2040</span></div><small>Доступный баланс</small><strong>'+rub(s.cash)+'</strong><div><span data-player>'+escapeHTML(s.name)+'</span></div></section>'
 }
 function statement(){
  return '<h3>Последние операции</h3><section class="moneyRows">'+(s.stats.log.map(r=>'<div class="cashLine"><span>'+escapeHTML(r.label)+'<small>День '+r.day+'</small></span><b class="'+(r.value>0?'plus':'')+'">'+(r.value>0?'+':'')+rub(r.value)+'</b></div>').join('')||'<div class="cashLine">Нет операций</div>')+'</section>'

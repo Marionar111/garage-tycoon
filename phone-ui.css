@@ -166,7 +166,7 @@
 #sheet.duo-stats main p{border-bottom:1px solid #ffffff19;padding:6px 0;overflow:auto}
 #sheet.duo-maps .duo-map{border-radius:8px;min-height:200px}
 #sheet.duo-maps .duo-rating{margin-top:-22px;position:relative}
-#sheet.duo-beta .duo-bank:after{content:"••••   2040                DUO";white-space:pre;font:600 14px monospace}
+#sheet.duo-beta .duo-bank:after{content:"••••   2040";white-space:pre;font:600 14px monospace}
 #sheet.duo-home .duo-notes{padding:10px 0;background:none;border-radius:0}
 #sheet.duo-home .duo-notes p{border-bottom:1px solid #2d4d4536;padding:10px 0;margin:0;color:#142d37;font-size:14px}
 #sheet.duo-home .moreNotes{background:none;color:#105575;font-weight:650;padding:7px 0}

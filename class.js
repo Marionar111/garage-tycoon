@@ -182,15 +182,19 @@ const markers=Array.from({length:jumpCount},(_,i)=>{
 });
 function updateTrack(){
  const active=lesson.mode==='live'&&onMat();
- $('track').hidden=!active;if($('freeHop'))$('freeHop').hidden=active;
+ $('track').hidden=!active;
+ $('hud').classList.toggle('rhythm34',active);
  if(!active)return;
  const t=lesson.elapsed;
+ const ready=t>-.23&&t<jumpCount-.77&&Math.abs(t-Math.round(t))<.23&&lesson.lastHit!==Math.round(t);
+ $('track').classList.toggle('onBeat',ready);
+ $('freeHop')?.classList.toggle('onBeat',ready);
  markers.forEach((m,i)=>{
   const delta=i-t;
   m.hidden=delta<-.54||delta>2.42;
-  if(!m.hidden){m.style.left=(20+delta*33)+'%';m.className=i===lesson.lastHit?'hit':Math.abs(delta)<.23?'now':''}
+  if(!m.hidden){m.style.left=(80-delta*33)+'%';m.className=i===lesson.lastHit?'hit':Math.abs(delta)<.23?'now':''}
  });
- $('grade').textContent=tr(lesson.until>t?lesson.flash:t<-.3?'Готовься':touchInput.active?'Прыгай в зоне':'ПРОБЕЛ')
+ $('grade').textContent=tr(lesson.until>t?lesson.flash:t<-.3?'Готовься':touchInput.active?'Прыжок':'ПРОБЕЛ')+'   ·   '+lesson.hits+'/'+jumpCount
 }
 const furniture=[
  ['Маникюрный стол Lumi Pro',4600,1],['Стеллаж лаков',2800,1],

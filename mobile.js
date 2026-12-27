@@ -44,7 +44,7 @@
  touchInput.showAction=(fn,label)=>{
   const tool=fn===useTool;
   if(!tool)touchInput.tool=false;
-  use.hidden=!fn||tool;
+  use.hidden=!fn||tool||fn===launch;
   use.textContent=tr(label||'Действие');
   use.setAttribute('aria-label',use.textContent);
   guide.textContent=tr(tool?label.replace('Пальцем · ','Проведи пальцем · '):'Слева движение · жест по экрану для обзора');
@@ -94,7 +94,12 @@
  });
  bindThrowButton(use);
  use.addEventListener('click',()=>{if(play())interact()});
- $('freeHop').addEventListener('click',jump);
+ const hop=$('freeHop')
+ hop.addEventListener('pointerdown',e=>{
+  if(!isTouch(e))return
+  e.preventDefault();jump()
+ })
+ hop.addEventListener('click',e=>{if(!e.detail||(!isTouch(e)&&performance.now()-lastTouch>650))jump()})
  phone.addEventListener('click',()=>{if(play())openPage('home')});
  function end(e){
   if(e.pointerId===moveId)stopMove();

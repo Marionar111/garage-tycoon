@@ -62,7 +62,7 @@
 #sheet.duo .duo-head p{font-size:13px}
 #sheet.duo-bank{--duo-panel:#25374c;--duo-bg:#0d1929;--duo-muted:#bed5e7;--duo-ink:#fff;--duo-action:#187b65}
 #sheet.duo-bank .duo-bank{margin-bottom:20px;background:radial-gradient(ellipse at 87% -10%,#ffffff66,transparent 55%),linear-gradient(135deg,#83f7d8,#39bc9e)}
-#sheet.duo-bank .duo-bank:after{content:"••••    2040                                     DUO";white-space:pre;font:600 12px monospace}
+#sheet.duo-bank .duo-bank:after{content:"••••    2040";white-space:pre;font:600 12px monospace}
 #sheet.duo-bank .duo-grant p{padding:8px 0}
 #sheet.duo-bank .duo-grant .primary{margin-bottom:12px}
 #sheet.duo-settings .duo-person h3{margin-top:22px}

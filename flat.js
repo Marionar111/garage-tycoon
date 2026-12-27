@@ -76,7 +76,7 @@ function renderFlat(){
  view.updateProjectionMatrix();
  view.position.set(s.flat.x,1.58+Math.min(.62,freeJump.y)+.024*Math.sin(walking),s.flat.z);
  view.rotation.set(s.pitch,s.yaw,0,'YXZ');
- interior.lighting();
+ interior.lighting();interior.slideDoor();
  interior.hands[0].rotation.z=-s.clock*Math.PI/360;
  interior.hands[1].rotation.z=-s.clock*Math.PI/30;
  updateTrack();
@@ -155,6 +155,28 @@ function buildApartment(){
  b(0x596760,-4.88,-.06,-1.48,2.76,.125,3.26)
  b(0x799687,-6.27,1.32,-1.48,.13,2.7,3.24)
  for(const z of [-3.04,.086])b(0x799687,-4.85,1.32,z,2.77,2.7,.1)
+ const leaf=group(world,-3.469,0,-1.325)
+ const panel=(...args)=>obj(leaf,...args)
+ panel(wood,0,1.09,0,.062,2.144,1.091)
+ for(const side of [-1,1]){
+  const face=side*.035
+  panel(oak,face,1.073,0,.018,2.06,1.006)
+  panel(walnut,face*1.35,1.579,0,.016,.826,.775)
+  panel(0xa6c8c0,face*1.56,1.579,0,.016,.763,.712)
+  for(let i=-8;i<=8;i++)panel(0xc0dad2,face*1.84,1.579,i*.041,.007,.76,.009)
+  for(let i=-6;i<=6;i++)panel(wood,face*1.4,.559,i*.063,.017,.879,.019)
+  panel(walnut,face*1.63,1.034,.395,.028,.252,.051)
+  panel(0xe4b657,face*1.97,1.037,.395,.017,.218,.019)
+ }
+ leaf.scale.x=.81;mergeFixed(leaf,[],true)
+ let doorTime=performance.now(),slide=0
+ const nearDoor=(x,z)=>Math.abs(x+3.46)<1.36&&Math.abs(z+1.32)<.87
+ function slideDoor(){
+  const now=performance.now(),dt=Math.min(.1,(now-doorTime)/1000);doorTime=now
+  const open=nearDoor(s.flat.x,s.flat.z)
+  slide=T.MathUtils.clamp(slide+dt*(open?4.7:-2.2),0,1)
+  leaf.position.z=-1.325-1.11*slide*slide*(3-2*slide)
+ }
  const finishes=finishRoom33(world)
  const bathroom=light(0xfff6de,-4.84,2.25,-1.62,5.1,3.9)
  cyl(shell,white,-4.86,2.59,-1.46,.21,.115).material=lightBox
@@ -222,12 +244,12 @@ function buildApartment(){
  soft(shell,0xc85336,-3.04,1.107,.54,.162,.148,.16);
  cyl(shell,dark,-3.04,1.24,.54,.086,.036);
  // A little enamel sink, a faucet and the old wall clock.
- b(0xa6aba5,-3.04,.935,1.93,.48,.036,.69);
- b(0x535f5b,-3.04,.958,1.93,.397,.022,.59);
- cyl(shell,metal,-3.28,1.08,1.93,.024,.33);
- b(metal,-3.17,1.242,1.93,.26,.043,.046);
- cyl(shell,metal,-3.05,1.2,1.93,.026,.097);
- for(let i=0;i<2;i++)cyl(shell,i?0xf9dcbb:0x5a9073,-2.93,1.019,.94+i*.187,.069,.175);
+ b(0xa6aba5,-3.04,.935,1.5,.48,.036,.569);
+ b(0x535f5b,-3.04,.958,1.5,.397,.022,.49);
+ cyl(shell,metal,-3.28,1.08,1.5,.024,.33);
+ b(metal,-3.17,1.242,1.5,.26,.043,.046);
+ cyl(shell,metal,-3.05,1.2,1.5,.026,.097);
+ for(let i=0;i<2;i++)cyl(shell,i?0xf9dcbb:0x5a9073,-2.93,1.019,.821+i*.18,.069,.175);
  cyl(shell,walnut,1.71,2.11,-2.924,.242,.077).rotation.x=Math.PI/2;
  cyl(shell,ivory,1.71,2.11,-2.88,.216,.022).rotation.x=Math.PI/2;
  for(let i=0;i<12;i++){
@@ -417,7 +439,7 @@ function buildApartment(){
   finishes();positionHome(pieces,reading,plan);wallpaper.update();lighting(plan)
  }
  refresh();
- return {world,view,sky,day,ceiling,bathroom,lighting,hands,refresh,pieces}
+ return {world,view,sky,day,ceiling,bathroom,lighting,hands,refresh,pieces,slideDoor}
 }
 
 icons9.awards=['#5237b6','<path fill="#ffb745" d="M10 10h13l9 23-10 4zm36 0H33l-9 23 10 4z"/><circle cx="28" cy="33" r="16" fill="#ffe588"/><path fill="#9d5017" d="m28 22 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/>'];

@@ -84,3 +84,20 @@ body,body button,#veil{touch-action:manipulation}
 #hud,#paintArea,body>canvas{touch-action:none}
 #sheet.duo .duo-content{touch-action:pan-y}
 @media(pointer:coarse){#sheet input,#sheet textarea{font-size:max(16px,1em)}}
+
+/* Rhythm travels toward the jump thumb. The hit window matches launch(). */
+#hud.rhythm34 #task,#hud.rhythm34 #touchAct,#hud.rhythm34 #help{display:none!important}
+#hud.rhythm34 #track{top:auto;bottom:calc(27px + env(safe-area-inset-bottom));width:min(440px,68vw);display:flex;flex-direction:column-reverse;gap:6px;align-items:center}
+#track #beatLane{position:relative;width:100%;height:43px;border-radius:22px;border:1px solid #fff4;background:#0e1229db;box-shadow:0 6px 20px #0004}
+#track #beatLane:before{content:"";position:absolute;inset:2px auto 2px 72.41%;width:15.18%;border-radius:24px;background:#67edbd30;border:1px solid #7dffd5;box-sizing:border-box}
+#track #beatLane span{width:29px;height:29px;line-height:28px;font-size:19px;color:#213652;box-shadow:0 3px 6px #0005}
+#track #beatLane .now,#track #beatLane .hit{background:#72ffca}
+#track #grade{color:#fff;font:750 13px/1.2 system-ui;background:#0b0f23e6;border-radius:16px;padding:5px 13px;white-space:pre}
+#track.onBeat #grade{color:#93ffdf}
+.touch-mode #hud.rhythm34 #track{right:calc(101px + env(safe-area-inset-right));left:auto;transform:none;width:min(410px,calc(100vw - 218px - env(safe-area-inset-left) - env(safe-area-inset-right)));bottom:calc(33px + env(safe-area-inset-bottom))}
+.touch-mode #hud.rhythm34 #freeHop{height:70px;width:70px;bottom:calc(20px + env(safe-area-inset-bottom));right:calc(18px + env(safe-area-inset-right));background:#18223dd9;color:white;font-size:32px;touch-action:none;border:2px solid #a9ffdb}
+.touch-mode #hud.rhythm34 #freeHop.onBeat{background:#80ffcf;color:#132d31;box-shadow:0 0 0 6px #69e5b53d,0 0 30px #4bdc9388}
+@media(max-width:540px){
+ .touch-mode #hud.rhythm34 #track{width:calc(100% - 44px);bottom:calc(114px + env(safe-area-inset-bottom));right:22px}
+ .touch-mode #hud.rhythm34 #miniMap{display:none}
+}

@@ -59,7 +59,7 @@ sheet.onclick=e=>{let b=e.target.closest('button[data-n]');if(b)handlers[b.datas
 const go=(title,id,cls)=>btn(title,()=>openPage(id),cls);
 let pocketMotion=null;
 function phoneAnchor(){
- return $(document.body.classList.contains('touch-mode')?'touchPhone':'phoneBtn')?.getBoundingClientRect?.()
+ return $(touchInput.active?'touchPhone':'phoneBtn')?.getBoundingClientRect?.()
 }
 function cancelPocket(){
  pocketMotion?.cancel();pocketMotion=null;
@@ -159,15 +159,33 @@ function home(){
 function closeAlerts32(){
  const panel=$('alerts32')
  if(!panel||panel.hidden)return false
- panel.hidden=true;showAllNotes=false;sheet.querySelector('.duo-content').inert=false;return true
+ if(panel.closing)return true
+ showAllNotes=false
+ const finish=()=>{
+  panel.closing=null;panel.hidden=true
+  if(panel===$('alerts32'))sheet.querySelector('.duo-content').inert=false
+ }
+ if(!panel.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)finish()
+ else{
+  const start=getComputedStyle(panel).transform
+  const exit=panel.animate([{transform:start},{transform:'translateY(-105%)'}],{duration:245,easing:'cubic-bezier(.44,0,.7,.54)'})
+  panel.closing=exit
+  exit.onfinish=()=>{if(panel.closing===exit)finish()}
+ }
+ return true
 }
 function openAlerts32(){
  const panel=$('alerts32')
  if(!panel)return
+ if(panel.closing){panel.closing.cancel();panel.closing=null}
  showAllNotes=true;panel.hidden=false;sheet.querySelector('.duo-content').inert=true
  panel.innerHTML='<header><strong>'+words('Уведомления','Notifications')+'</strong><button type="button" aria-label="'+words('Закрыть','Close')+'">×</button></header>'+
  '<button class="mute32">☾　'+words('Не беспокоить','Do Not Disturb')+'<b>'+(s.quiet?words('Вкл','On'):words('Выкл','Off'))+'</b></button><section>'+
- (s.notes.slice(0,12).map(m=>'<article><small>ГСК　/　DUO</small>'+escapeHTML(tr(m))+'</article>').join('')||'<p>'+words('Нет новых уведомлений','No new notifications')+'</p>')+'</section><button class="up32" aria-label="'+words('Свернуть','Dismiss')+'">⌃</button>'
+ (s.notes.slice(0,12).map(m=>{
+  const [id,title]=noticeSource34(m),[bg,svg]=icons9[id]
+  const message=tr(m),label=tr(title)
+  return '<article><small><svg style="background:'+bg+'" viewBox="0 0 56 56">'+svg+'</svg>'+escapeHTML(label)+'</small>'+escapeHTML(message.startsWith(label+' · ')?message.slice(label.length+3):message)+'</article>'
+ }).join('')||'<p>'+words('Нет новых уведомлений','No new notifications')+'</p>')+'</section><button class="up32" aria-label="'+words('Свернуть','Dismiss')+'">⌃</button>'
  panel.querySelector('header button').onclick=panel.querySelector('.up32').onclick=closeAlerts32
  panel.querySelector('.mute32').onclick=()=>{s.quiet=!s.quiet;$('notice').hidden=true;save();openAlerts32()}
 }
@@ -416,16 +434,16 @@ function drawPage(id){
 }
 let wide=false,back=false;
 const duoMeta={
- awards:['DUO','Прогресс и награды'],
+ awards:['','Прогресс и награды'],
  club:['NIGHT SHIFT','Управление клубом'],
- music:['DUO FM','Фоновый звук'],
+ music:['','Фоновый звук'],
  stats:['ОТЧЁТЫ','Доходы от заказов и расходы'],
  home:['ГСК «РЖАВЫЙ БОЛТ»','Рабочий экран телефона'],
  bank:['ФИНАНСЫ','Кредиты и погашение'],
- settings:['DUO','Игра и устройство'],
+ settings:['','Игра и устройство'],
  guide:['ГСК','Как играть'],
  ads:['АРЕНДА','Гаражи и переписка'],
- admin:['DUO','Admin'],store:['ГСК　/　01','Каталог оборудования'],
+ admin:['','Admin'],store:['ГСК　/　01','Каталог оборудования'],
  hh:['КОМАНДА','Сотрудники для твоего гаража'],
  maps:['КАРТА И ОТЗЫВЫ','Как гости оценивают твой гараж'],
  shop:['МАРКЕТПЛЕЙС','Улучшения для бокса'],
@@ -458,7 +476,7 @@ function renderPhone(id){
  sheet.setAttribute('aria-label',title);
  const fold=duoControl(wide?'Сложить':'Развернуть','M3 5h18v14H3zM12 5v14',foldPhone,'duo-fold');
  const flip=!wide?duoControl(back?'К экрану':'Повернуть','M20 7v5h-5M20 12a8 8 0 1 0-2 5',flipPhone,'duo-flip'):'';
- if(back){sheet.innerHTML='<div class="duo-rear"><div class="duo-lenses"><i></i><i></i><i></i></div><b>DUO</b><div class="duo-rear-tools">'+flip+fold+'</div></div>';return}
+ if(back){sheet.innerHTML='<div class="duo-rear"><div class="duo-lenses"><i></i><i></i><i></i></div><div class="duo-rear-tools">'+flip+fold+'</div></div>';return}
  let t=Math.floor(s.clock)%1440;
  const time=String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
  const controls='<div class="duo-controls">'+
@@ -466,7 +484,7 @@ function renderPhone(id){
  (id!=='ads'&&s.stage===1?duoControl('К объявлениям','M14 6 8 12l6 6',()=>openPage('ads')):'')+
  (s.stage>=2&&id!=='home'?duoControl('Домой','M4 11l8-6 8 6v9h-5v-6H9v6H4z',()=>openPage('home')):'')+fold+flip+
  (s.stage>=2?duoControl('Убрать телефон','M6 6l12 12M18 6 6 18',closePage):'')+'</div>';
- const head=app==='house'||app==='guide'||app==='admin'||app==='chat'||id==='home'?'':'<header class="duo-head"><small>'+kicker+'</small><h2>'+title+'</h2><p>'+sub+'</p></header>';
+ const head=app==='house'||app==='guide'||app==='admin'||app==='chat'||id==='home'?'':'<header class="duo-head">'+(kicker?'<small>'+kicker+'</small>':'')+'<h2>'+title+'</h2><p>'+sub+'</p></header>';
  const adPanel=split?'<aside class="duo-listings" aria-label="Объявления">'+listings(typeof id==='number'?id:null)+'</aside>':'';
  const mainContent=split&&id==='ads'?'<p class="duo-ad-prompt">Любой вариант доступен сразу. Выбери гараж и напиши владельцу.</p>':appBody(id);
  const swipe=btn('<span class="duo-sr">Домой</span>',()=>s.stage===1?openPage('ads'):id==='home'?closePage():openPage('home'),'swipe');

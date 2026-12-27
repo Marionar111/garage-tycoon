@@ -315,3 +315,25 @@
 @media(min-width:780px){#sheet.pc30 .hs nav,#sheet.wide .hs nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
 #skip33{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom));z-index:2050;border:1px solid #fff5;background:#0d1729d9;color:#fff;padding:13px 20px;font:600 14px system-ui;border-radius:26px;touch-action:manipulation;cursor:pointer}
 #skip33[hidden]{display:none}
+
+#sheet.duo #alerts32 article small{display:flex;align-items:center;gap:8px;font-size:12px;letter-spacing:0;font-weight:650;text-transform:none}
+#sheet.duo #alerts32 article small svg{width:24px;height:24px;border-radius:7px}
+#sheet .hs header{padding:14px 4%;font-size:clamp(17px,5.5cqw,26px)}
+#sheet .hs header span{font-size:clamp(12px,3.8cqw,16px)}
+#sheet .hs nav{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;padding:5px 4% 10px;border-bottom:1px solid #e6e3d9}
+#sheet .hs nav button{display:flex;gap:5px;align-items:center;justify-content:center;letter-spacing:-.02em;border-radius:11px;padding:10px 0;font-size:clamp(11px,3.7cqw,14px)}
+#sheet .hs nav button svg{width:1.2em;height:1.2em;flex:none}
+#sheet .hs button.hsPlan{width:92%;margin:12px 4% 0;background:#fbe2cd;color:#793a19;font-size:14px}
+#sheet .hs .hsSection h3{display:flex;align-items:center;gap:10px;padding:18px 4% 10px;margin:0;color:#233c34;font:680 clamp(16px,5cqw,23px)/1.13 system-ui;letter-spacing:-.035em;text-align:left}
+#sheet .hs .hsSection h3:after{content:"";height:1px;flex:1;background:#d6d5c9}
+.hsSection .hsGrid{padding-bottom:4px;gap:clamp(8px,2.4cqw,15px)}
+.hsSection:last-child{padding-bottom:32px}
+#sheet .hs p[role=status]{background:#e2eddf;padding:10px 4%;margin:10px 4% 0;border-radius:10px;color:#23483f}
+#sheet .hsGrid .hsStatus{margin-top:auto;color:#216356;font-size:13px;font-weight:600;padding:10px}
+#sheet .hsGrid article{text-align:left;min-width:0}
+#sheet .hsGrid article b{font-size:clamp(13px,3.8cqw,16px);overflow-wrap:anywhere}
+#sheet .hsGrid .hsPrice{background:#234d42;color:white}
+#sheet .hsGrid .hsPay{background:#b8491b;color:white}
+@container(max-width:325px){#sheet .hs nav button{flex-direction:column;gap:3px;padding:6px 0}}
+@container(min-width:625px){#sheet .hs nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
+

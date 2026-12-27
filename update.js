@@ -1,5 +1,5 @@
 'use strict';
-const version='33.0';
+const version='33.1';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Фронталка снимает героя с вытянутой руки. Двигайся и меняй ракурс прямо во время съёмки.','The front camera follows your hand. Walk around and adjust your angle.'),
- words('В HouseShop появились кухни, стили ванной, обеденные столы и стулья. В автобусе можно пропустить поездку.','HouseShop has fitted kitchens, bathroom finishes, dining tables and chairs. Bus rides can be skipped.'),
- words('В новых боксах после уборки покрась три стены. Семь батутов покупаются на Складе за 28 000 ₽.','Clean each new unit and paint its three walls. Seven trampolines cost ₽28,000 in Storage.')
+ words('В HouseShop шесть новинок. В «Моих вещах» отдельно показаны запас и мебель в квартире.','HouseShop has six new pieces. My items separates stored and placed furniture.'),
+ words('На кухне появился холодильник. Дверь в ванную раздвигается при приближении.','Your kitchen now has a fridge. The bathroom door slides open as you approach.'),
+ words('В джампинге следи за дорожкой внизу. На телефоне нажимай правую кнопку прыжка, когда она загорается.','Follow the rhythm at the bottom of the screen. On touchscreens, tap the jump button on the right when it lights up.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -206,7 +206,7 @@ function lessonArt31(id){
 function lessonPanel31(){
  const {id,manual}=lessonCard31,[heading,...list]=lessonInfo31(id)
  const pos=topics31.indexOf(id)
- return '<header>'+words('Обучение','How to play')+'<i>DUO　/　'+String(pos+1).padStart(2,'0')+'</i></header><h2>'+heading+'</h2>'+lessonArt31(id)+'<ol>'+list.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
+ return '<header>'+words('Обучение','How to play')+'<i>'+String(pos+1).padStart(2,'0')+'</i></header><h2>'+heading+'</h2>'+lessonArt31(id)+'<ol>'+list.map(x=>'<li>'+x+'</li>').join('')+'</ol>'+
  btn(manual?words('В помощь','Back to Help'):words('Понятно','Got it'),()=>finishLesson31(),'primary')+
  (manual?'':btn(words('Отключить обучение','Turn off tutorials'),()=>finishLesson31(true),'skip31'))
 }
