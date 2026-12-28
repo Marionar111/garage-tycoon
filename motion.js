@@ -247,7 +247,15 @@ function manicurePose(g,customer,working){
 }
 // Маршрут вдоль четырёх сторон автомобиля. Мастер выходит на позицию до включения инструмента.
 const circuit=[[-1.88,2.03],[1.88,2.03],[1.88,-3.47],[-1.88,-3.47]];
-const nozzle=obj(scene,gold,0,0,0,.095,.095,.42);
+const nozzle=group(scene),gun35=group(nozzle),blade35=group(nozzle);
+obj(gun35,dark,0,-.045,0,.058,.17,.073).rotation.x=.22;
+obj(gun35,gold,0,.04,.055,.084,.085,.245);
+obj(gun35,metal,0,.04,.247,.031,.031,.17);
+obj(gun35,dark,0,.04,.332,.053,.054,.06);
+obj(blade35,dark,0,0,.04,.05,.06,.19);
+obj(blade35,gold,0,.023,.14,.212,.088,.028);
+obj(blade35,teal,0,.076,.14,.232,.023,.035);
+nozzle.traverse(o=>o.castShadow=false);
 const spray=obj(scene,white,0,0,0,.031,.031,1);
 nozzle.visible=spray.visible=false;nozzle.castShadow=spray.castShadow=false;
 function detailWorker(dt,t){
@@ -289,13 +297,19 @@ function detailWorker(dt,t){
  g.limbs[1].rotation.x=-1.47+swing;
  g.limbs[3].rotation.x=-1.31-swing;
  if(phase==='foam'&&s.foam<.12&&g.target.left===1)return;
- nozzle.visible=true;spray.visible=phase!=='tint';nozzle.scale.set(spray.visible?1:2.4,1,spray.visible?1:.33);
+ nozzle.visible=true;spray.visible=phase!=='tint';gun35.visible=spray.visible;blade35.visible=!spray.visible;
  const dx=x-p.x,dz=z-p.z;
  nozzle.position.set(p.x+dx*.32,1.12+swing,p.z+dz*.32);
  nozzle.rotation.y=h.rotation.y;
  const start=nozzle.position;
+ if(!spray.visible){
+  nozzle.position.y=q.y+swing;
+  nozzle.position.x+=Math.cos(h.rotation.y)*swing;
+  nozzle.position.z-=Math.sin(h.rotation.y)*swing
+ }else{
  spray.position.set((x+start.x)/2,(q.y+start.y)/2,(z+start.z)/2);
  spray.scale.z=Math.hypot(x-start.x,q.y-start.y,z-start.z);
  spray.lookAt(x,q.y,z);
+ }
  workAt(targets.indexOf(g.target),dt*(s.extras.tools?1.15:1)*(1+.25*s.skill)*(phase==='tint'?.23:polishing?.36:1.9))
 }

@@ -245,18 +245,18 @@ for(let j of [-1,1]){
 }
 let queue=[];
 function storeJob(){
- s.pending={index:s.orders-1,model:regularCars.indexOf(ticket),phase,left:targets.map(m=>m.left)}
+ s.pending={index:s.orders-1,model:regularCars.indexOf(ticket),phase,left:targets.map(m=>m.left),film:phase==='tint'?targets.map(t=>t.mesh.userData.cleared):undefined}
 }
 function restoreJob(){
  if(!s.pending||s.stage<4||s.failed)return;
- const {index,model,phase:step,left}=s.pending;
+ const {index,model,phase:step,left,film}=s.pending;
  legacyJob34=step!=="tint";s.orders=index;arrive(0,model??modelOrder[index%12]);
  legacyJob34=false;while(phase!==step&&queue.length)nextPhase();
  auto.visible=true;auto.position.set(0,0,-.67);auto.rotation.y=0;
  const g=guests[0];g.state='ready';g.exit=1;g.hero.visible=true;g.hero.position.set(2.18,0,-.81);
  targets.forEach(({mesh},i)=>{
   const v=left[i]??1;targets[i].left=v;
-  if(step==="tint")tint34(mesh,v);else if(!polishing){refreshPanel(mesh,v);if(!v&&phase!=='foam')mesh.visible=false}
+  if(step==="tint")tint34(mesh,v,film?.[i]);else if(!polishing){refreshPanel(mesh,v);if(!v&&phase!=='foam')mesh.visible=false}
   if(polishing)mesh.material.color.set(0x837652).lerp(new T.Color(0xfff9dc),1-v)
  });
  progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);storeJob();save()
@@ -281,16 +281,20 @@ const phaseNames={tint:'Разгладь плёнку',foam:'Нанеси пен
 function detailPrompt(){
  let left=targets.filter(t=>t.left>0);
  let hint=left.find(t=>t.mesh===targets[aim]?.mesh)||left.find(t=>t.mesh===coachMesh)||left[0];
+ if(phase==='tint'&&hint){
+  const step=hint.left>.8?words('Удерживай, чтобы наклеить плёнку','Hold to lay the film'):words('Проведи по пузырькам','Swipe the bubbles')+' · '+Math.round(hint.left*10);
+  return [words('Тонировка','Tint')+' '+(3-left.length)+'/3 · '+hint.mesh.userData.area,(touchInput.active?'':words('ЛКМ · ','LMB · '))+step,useTool]
+ }
  return [ticket.name+' · '+phaseNames[phase]+' '+(targets.length-left.length)+'/'+targets.length+(s.workers?' · мастер работает':''),(touchInput.active?'Пальцем':'Зажми ЛКМ')+' · '+(hint?.mesh.userData.area||'')+(polishing?'':' · обойди авто'),useTool]
 }
-function workAt(i,amount,uv=null){
+function workAt(i,amount,uv=null,cell=null){
  const target=targets[i];if(!target?.left||guests[0].state!=='ready')return;
  if(phase==='foam'&&target.left===1){
   if(s.foam<.12)return;
   s.foam=+(s.foam-.12).toFixed(2)
  }
- target.left=Math.max(0,target.left-amount);
- if(phase==='tint')tint34(target.mesh,target.left);
+ if(phase!=='tint')target.left=Math.max(0,target.left-amount);
+ if(phase==='tint')smooth35(target,amount,cell);
  else if(polishing){
   target.mesh.material.color.set(0x837652).lerp(new T.Color(0xfff9dc),1-target.left);
   if(!target.left)target.mesh.material.emissive.setHex(0x807e6b)
@@ -304,7 +308,7 @@ function workAt(i,amount,uv=null){
   s.pending=null;depart(0);earn(Math.round((ticket.baseReward+(phase==="tint"?2700:0)+750*(job.length-2))*(.55+s.rating*.12)*(s.workers?.72:1)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!')
  }
 }
-function useTool(){if(aim>=0)workAt(aim,.04)}
+function useTool(){if(phase!=='tint'&&aim>=0)workAt(aim,.04)}
 const point=new T.Vector3(),tip=new T.Vector3(),along=new T.Vector3();
 function aimTool(dt,now){
  tool.visible=play()&&action===useTool;jet.visible=false;aim=-1;
@@ -314,6 +318,7 @@ function aimTool(dt,now){
  camera.updateMatrixWorld();auto.updateMatrixWorld();
  const ndc=touchInput.tool?{x:touchInput.u,y:touchInput.v}:{x:0,y:0};
  ray.setFromCamera(ndc,camera);
+ if(phase==='tint')return aimFilm35(dt,ndc);
  const slope=Math.tan(camera.fov*Math.PI/360);
  tool.position.set(.24+ndc.x*slope*camera.aspect*.56,-.24+ndc.y*slope*.56,-.42);
  let distance=Infinity;
@@ -327,8 +332,7 @@ function aimTool(dt,now){
  });
  if(aim>=0)$('dot').classList.add('target');
  if(!(drag||down('KeyE')||touchInput.tool))return;
- if(phase==='tint'){tool.position.x+=Math.sin(now*.018)*.043;tool.position.y+=.04}
- else if(polishing){disc.rotation.y=now*.03;
+ if(polishing){disc.rotation.y=now*.03;
  if(touchInput.tool)tool.position.set(ndc.x*slope*camera.aspect*.69,ndc.y*slope*.69,-.42)}
  else{
   sprayFan(ndc,slope,now)
@@ -341,11 +345,12 @@ function aimTool(dt,now){
    ray.ray.closestPointToPoint(point,tip);uv=m.worldToLocal(tip);
    uv.x=T.MathUtils.clamp(uv.x,-.4,.4);uv.y=T.MathUtils.clamp(uv.y,-.4,.4)
   }
-  workAt(aim,dt*(phase==='tint'?.53:polishing?.85:phase==='foam'?2.36:2.91),uv)
+  workAt(aim,dt*(polishing?.85:phase==='foam'?2.36:2.91),uv)
  }
 }
 
 const squeegee34=group(tool);
+squeegee34.scale.setScalar(.54);
 obj(squeegee34,dark,0,0,-.05,.05,.06,.24);
 obj(squeegee34,gold,0,.032,-.19,.23,.09,.028);
 obj(squeegee34,teal,0,.09,-.19,.245,.034,.031);
@@ -356,14 +361,88 @@ function panes34(){
   const mid=rows.flat().reduce((a,p)=>a.map((v,i)=>v+p[i]/rows.flat().length),[0,0,0]);
   const material=new T.MeshBasicMaterial({color:0x071325,side:T.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const m=meshStrip(car.root,material,rows.map(row=>row.map(p=>p.map((x,i)=>x-mid[i]))));
+  filmSurface35(m,rows,side);
   m.position.set(mid[0]+side*.004,mid[1]+.002,mid[2]-(side?0:.004));
   Object.assign(m.userData,{normal:new T.Vector3(side,.15,side?0:-1),radius:side?.39:.57,area:side?words(side<0?'левое заднее стекло':'правое заднее стекло',side<0?'left rear window':'right rear window'):words('заднее стекло','rear window')});
   return m
  });
  car.film.forEach(m=>tint34(m,1));return car.film
 }
-function tint34(m,left){
- m.visible=true;m.material.opacity=.24+.66*(1-left);
- m.material.color.set(left?0x77d6e9:0x050d20);
- if(left)m.material.color.lerp(new T.Color(0x050d20),1-left)
+
+// Texture coordinates follow each model's glazing, including curved rear glass.
+const air35=[[.22,.28],[.43,.36],[.62,.24],[.82,.34],[.24,.71],[.41,.76],[.64,.66],[.82,.74]];
+function filmSurface35(m,rows,side){
+ const texture=document.createElement('canvas');
+ texture.width=side?256:512;texture.height=160;
+ const uv=[];
+ rows.forEach((row,j)=>row.forEach((p,i)=>uv.push(i/(row.length-1),j/(rows.length-1))));
+ m.geometry.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+ const map=new T.CanvasTexture(texture);
+ map.colorSpace=T.SRGBColorSpace;map.generateMipmaps=false;map.minFilter=T.LinearFilter;
+ m.material.map=map;m.material.color.set(0xffffff);
+ m.userData.paper=texture
+}
+function tint34(m,left,cleared){
+ const d=m.userData;
+ d.cleared=cleared??((1<<Math.max(0,Math.round((.8-left)*10)))-1);
+ const paper=d.paper,c=paper.getContext('2d'),w=paper.width,h=paper.height;
+ const roll=Math.min(1,Math.max(0,5*(1-left)));
+ m.visible=true;c.clearRect(0,0,w,h);
+ c.fillStyle='rgba(132,193,206,.38)';c.fillRect(0,0,w,h);
+ const shade=c.createLinearGradient(0,0,0,h);
+ if(shade){
+  shade.addColorStop(0,'#2b4157');shade.addColorStop(.52,'#101e31');shade.addColorStop(1,'#060c16');
+  c.fillStyle=shade;c.fillRect(0,0,w,h*roll);
+  c.save();c.beginPath();c.rect(0,0,w,h*roll);c.clip();
+  c.fillStyle='rgba(186,226,255,.07)';c.transform(1,0,-.52,1,0,0);
+  c.fillRect(w*.56,-1,w*.15,h+2);c.fillRect(w*.73,-1,w*.035,h+2);c.restore();
+  if(roll<.999){
+   c.fillStyle='#13222d';c.fillRect(0,h*roll,w,12);
+   c.fillStyle='#b9e8ea';c.fillRect(0,h*roll+2,w,3)
+  }else air35.forEach(([u,v],i)=>{
+   if(d.cleared&(1<<i))return;
+   const x=u*w,y=(1-v)*h,r=11+i%3*1.5;
+   const gloss=c.createRadialGradient(x-4,y-5,0,x,y,r);
+   gloss.addColorStop(0,'#dafbffd9');gloss.addColorStop(.42,'#71aec479');gloss.addColorStop(.88,'#789dae2b');gloss.addColorStop(1,'#bfe7ffd6');
+   c.fillStyle=gloss;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()
+  })
+ }
+ m.material.map.needsUpdate=true
+}
+function smooth35(target,amount,cell){
+ const m=target.mesh,d=m.userData;
+ if(target.left>.8){
+  target.left=Math.max(.8,target.left-amount);
+ }else{
+  if(cell==null){
+   target.stroke=(target.stroke||0)+amount;
+   if(target.stroke<.1)return;
+   target.stroke-=.1;cell=air35.findIndex((_,i)=>!(d.cleared&(1<<i)))
+  }
+  if(!(cell>=0&&cell<8)||d.cleared&(1<<cell))return;
+  d.cleared|=1<<cell;
+  target.left=air35.filter((_,i)=>!(d.cleared&(1<<i))).length/10
+ }
+ tint34(m,target.left,d.cleared)
+}
+function aimFilm35(dt,ndc){
+ const hit=ray.intersectObjects(targets.map(t=>t.mesh),false).find(h=>
+  h.uv&&ray.ray.direction.dot(h.object.userData.normal)<-.08&&targets.some(t=>t.left&&t.mesh===h.object));
+ squeegee34.rotation.z=-.42;
+ if(!hit)return;
+ aim=targets.findIndex(t=>t.mesh===hit.object);$('dot').classList.add('target');
+ const active=drag||down('KeyE')||touchInput.tool;
+ const slope=Math.tan(camera.fov*Math.PI/360);
+ tool.position.set(ndc.x*slope*camera.aspect*.513+.017,ndc.y*slope*.513-.082,-.41);
+ squeegee34.rotation.z=active?-.16:-.31;
+ if(!active)return;
+ const {x,y}=hit.uv;
+ let cell=-1,best=1;
+ air35.forEach(([u,v],i)=>{
+  if(hit.object.userData.cleared&(1<<i))return;
+  const gap=((x-u)/.171)**2+((y-v)/.265)**2;
+  if(gap<best){best=gap;cell=i}
+ });
+ if(targets[aim].left>.8)workAt(aim,dt*.34,null,-1);
+ else if(cell>=0)workAt(aim,.1,null,cell)
 }

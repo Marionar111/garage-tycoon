@@ -143,7 +143,7 @@ function coachFrame(dt){
  }
  const busy=aim>=0&&(drag||touchInput.tool||down('KeyE'));
  coachDelay=busy?0:coachDelay+dt;
- if(busy||coachDelay<(s.stats.count[0]===0?.12:.87)){
+ if(busy||phase==='tint'&&aim>=0||coachDelay<(s.stats.count[0]===0?.12:.87)){
   if(!dot.hidden)dot.hidden=true;
   return
  }

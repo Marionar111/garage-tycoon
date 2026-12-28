@@ -1,5 +1,5 @@
 'use strict';
-const version='34.0';
+const version='34.1';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,8 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В детейлинге появилась тонировка, а в ПК-клубе можно менять видеокарты и периферию.','Tint windows at the shop and upgrade GPUs and gear in the PC club.'),
- words('Дома можно спать до утра за половину ночного дохода. На ПК работают браузер, музыка и две игры.','Sleep until morning at half earnings. Try the desktop browser, music and two games.'),
- words('Настрой сенсорное управление, скачай сохранение и поищи во дворе кота и пса.','Adjust touch controls, export your save and spot the neighborhood cat and dog.')
+ words('Тонировка в два этапа. Удерживай на стекле, чтобы раскатать плёнку, затем проведи по пузырькам.','Hold on the glass to lay tint film, then swipe away the bubbles.'),
+ words('Исправлен инструмент мастера. Из двора убраны животные и фотощит рядом с ПВЗ.','Fixed the worker’s tools and removed the animals and the photo billboard.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

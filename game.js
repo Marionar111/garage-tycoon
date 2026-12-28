@@ -425,7 +425,7 @@ function context(){
  }
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
  if(ticket&&guests[0].blocked==='player')return [words('Отойди в сторону, чтобы машина проехала','Step aside to let the car pass')];
- const extra=photoPrompt()||cleanupAction(x,z)||secretAction(x,z)||yardWorkAction(x,z)||challengerAction()||boardPrompt(x,z)||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
+ const extra=photoPrompt()||cleanupAction(x,z)||secretAction(x,z)||yardWorkAction(x,z)||challengerAction()||clubAction(x,z)||districtAction(x,z);if(extra)return extra;
  if(s.stage>=4&&x>12.3&&x<20&&z<6){
   if(s.stage<8)return ['Бокс №3 · Джампинг 40+','Объявы',()=>openPage('ads')];
   if(s.emptyGym)return [cleanupText()];return classPrompt();
@@ -659,52 +659,6 @@ function frame(now){
  updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
- yardAnimals34(now);updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();cameraView32(camera);finishExposure()
-}
-
-// Two small, shared routes parallel to the pavement, away from moving cars.
-let pets34,animalTime34=-1;
-function animal34(dog){
- const a=group(scene),body=group(a),head=group(body,0,.395,.27),tail=group(body,0,.31,-.27);
- const fur=dog?0x935942:0xe69639,cream=0xffead1,ink=0x291e22;
- const ball=(p,c,x,y,z,w,h,d)=>obj(p,c,x,y,z,w,h,d,bauble);
- ball(body,fur,0,.278,0,.153,.151,.338);
- ball(body,cream,0,.245,.21,.128,.139,.129);
- ball(head,fur,0,0,0,.17,.148,.156);
- ball(head,cream,0,-.041,.124,.11,.08,dog?.132:.061);
- ball(head,ink,0,-.004,dog?.248:.18,.035,.026,.02);
- for(const j of [-1,1]){
-  const ear=dog?ball(head,ink,j*.145,-.013,-.012,.05,.134,.075):obj(head,fur,j*.102,.148,-.032,.073,.12,.083,new T.ConeGeometry(1,1,5));
-  ear.rotation.z=j*(dog?.24:-.27);
-  ball(head,ink,j*.073,.031,.13,.021,.027,.02);
-  ball(head,white,j*.07,.04,.148,.007,.008,.006)
- }
- cyl(head,dog?red:teal,0,-.112,0,.136,.045);
- ball(head,gold,0,-.14,.135,.026,.027,.015);
- ball(tail,fur,0,.115,-.074,.039,.174,.039).rotation.x=-.58;
- ball(tail,cream,0,.269,-.146,.041,.086,.041).rotation.x=-.18;
- const legs=[];
- for(const x of [-.086,.086])for(const z of [-.19,.19]){
-  const p=group(a,x,.23,z);legs.push(p);
-  ball(p,fur,0,-.078,0,.043,.124,.049);ball(p,cream,0,-.186,.01,.049,.043,.072);mergeFixed(p,[],true)
- }
- mergeFixed(head,[],true);mergeFixed(tail,[],true);mergeFixed(body,[head,tail],true);
- a.traverse(o=>o.castShadow=false);a.scale.setScalar(dog?1.18:.82);
- return {a,head,tail,legs,body}
-}
-function yardAnimals34(t){
- if(t-animalTime34<(touchInput.active?48:30)&&animalTime34<=t)return;
- animalTime34=t;
- pets34??=[animal34(false),animal34(true)];
- pets34.forEach(({a,head,tail,legs,body},i)=>{
-  const n=s.clock*.041+i*1.7,x=(i?18:2.4)+Math.sin(n)*(i?5.2:3.85),z=(i?4.7:3.97)+.23*Math.cos(n);
-  a.visible=(s.x-x)**2+(s.z-z)**2<324;
-  if(!a.visible)return;
-  a.position.set(x,.03,z);a.rotation.y=Math.atan2(Math.cos(n),-.1*Math.sin(n));
-  const stride=Math.cos(n)*Math.sin(35*Math.sin(n));
-  legs.forEach((p,k)=>p.rotation.x=(k===0||k===3?1:-1)*stride*.57);
-  body.position.y=Math.abs(stride)*.024;tail.rotation.z=.51*Math.sin(n*(i?58:19));
-  head.rotation.x=.14+.46*Math.sin(n*6)**6;head.rotation.y=.27*Math.sin(n*8)
- })
+ updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();cameraView32(camera);finishExposure()
 }
 

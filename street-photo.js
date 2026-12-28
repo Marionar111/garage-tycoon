@@ -196,11 +196,6 @@ function exportPhoto(id){
  link.download='bolt-'+id+'.jpg';link.href=data;
  document.body.append(link);link.click();link.remove()
 }
-function boardPrompt(x,z){
- if(s.stage>=4&&z>=12.02&&Math.abs(x+6)<2.78&&district.featured)return ['Фото со двора · '+landmarks[district.featured].title,'Фотоальбом',()=>{previewId=district.featured;openPage('camera')}]
-}
-
-// A favourite becomes a billboard on the garage opposite the court.
 function photoPlane(parent,x,y,z,width,height,resolution){
  const paper=document.createElement('canvas');
  paper.width=resolution;paper.height=Math.round(resolution*height/width);
@@ -208,40 +203,6 @@ function photoPlane(parent,x,y,z,width,height,resolution){
  const plane=new T.Mesh(new T.PlaneGeometry(width,height),new T.MeshBasicMaterial({map}));
  plane.position.set(x,y,z);parent.add(plane);
  return {ctx:paper.getContext('2d'),plane,map}
-}
-const photoBoard=group(scene,-6,1.717,14.73);
-photoBoard.rotation.y=Math.PI;photoBoard.visible=false;
-obj(photoBoard,0x293f51,0,0,-.068,4.87,2.94,.104);
-obj(photoBoard,0xddebeb,0,1.525,0,5.08,.12,.34);
-strip(photoBoard,0xffd49f,0,1.447,.122,4.68,.041,.067);
-const boardPanel=photoPlane(photoBoard,0,0,.002,4.72,2.8,944);
-let lastPhoto,lastBoardLang,boardVersion=0;
-function refreshPhotoBoard(){
- const id=district.featured,url=id?readPhoto(id):'';
- if(lastPhoto===url&&lastBoardLang===s.lang)return;
- lastPhoto=url;lastBoardLang=s.lang;
- const serial=++boardVersion;
- photoBoard.visible=false;
- if(!url||typeof Image==='undefined')return;
- const still=new Image();
- still.onload=()=>{
-  if(serial!==boardVersion)return;
-  const {ctx:c,map}=boardPanel;
-  c.fillStyle='#ffcb6b';c.fillRect(0,0,944,560);
-  c.fillStyle='#102239';c.fillRect(0,0,674,560);
-  c.drawImage(still,16,16,642,482);
-  c.fillStyle='#fff9e7';c.font='800 30px Arial';c.fillText(tr(landmarks[id].title).toUpperCase(),24,539,461);
-  c.font='700 23px Arial';c.fillText(tr('День')+' '+district.photos[id].day,506,538,141);
-  c.fillStyle='#182437';
-  c.font='900 72px Arial';
-  c.fillText(tr('Наш').toUpperCase(),694,97,225);
-  c.fillText(tr('Гараж').toUpperCase(),694,168,224);
-  c.font='700 25px Arial';c.fillText('GSK / 01',702,524);
-  c.beginPath();c.arc(810,333,94,0,Math.PI*2);c.fill();
-  c.fillStyle='#ffcb6b';c.font='900 139px Arial';c.fillText('✦',751,379);
-  map.needsUpdate=true;photoBoard.visible=needsFrame=true
- };
- still.src=url
 }
 // The sign and its preview share the same six emblems, lettering and colours.
 const emblems={
@@ -314,7 +275,7 @@ function repaintName(){
  map.needsUpdate=true
  })
 }
-function syncDistrictArt(){repaintName();refreshPhotoBoard()}
+function syncDistrictArt(){repaintName()}
 function nightSign(now){
  if(!signLights.visible)return;
  // Available to everyone who finished the whole set. Keep the tubes steady in reduced motion.

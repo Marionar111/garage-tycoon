@@ -842,3 +842,19 @@ vm.runInContext(`{
 }`,features34);
 console.log('Sleep, rounding, saved tint and legacy jobs, PC upgrades and desktop apps passed.')
 
+
+vm.runInContext(`{
+ s.pending={index:3,model:1,phase:'tint',left:[1,1,1]};
+ restoreJob();workAt(0,.3,null,-1);workAt(0,.1,null,6);workAt(0,.1,null,6);
+ storeJob();restoreJob();
+ if(targets[0].left!==.7||targets[0].mesh.userData.cleared!==64)throw Error('Film surface restore');
+ const n=s.jobs;
+ for(let i=0;i<3;i++){
+  workAt(i,.3,null,-1);
+  for(let cell=0;cell<8;cell++)workAt(i,.1,null,cell)
+ }
+ if(s.jobs!==n+1||s.pending)throw Error('Film award');
+ if(typeof photoBoard!=='undefined'||typeof pets34!=='undefined'||nozzle.geometry)throw Error('Removed meshes');
+}`,features34);
+console.log('Tint film, individual bubbles, reload and payout passed.')
+
