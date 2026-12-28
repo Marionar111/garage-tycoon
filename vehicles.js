@@ -95,6 +95,29 @@ function roadWheel(root,side,front,profile,sport,lite){
 const wheelCylinder=new T.CylinderGeometry(1,1,1,36);
 // Bake immobile trim into one indexed buffer per material. Movable assemblies stay separate.
 // Combine flat, opaque paints with matching lighting into a single draw.
+// Rigid street batches can span an entire block. Their default bounding
+// spheres extend behind the camera. Cache tight world boxes once instead.
+// Only register permanent scenery, never interactive doors or shadow casters.
+const scenery38=[],viewCone38=new T.Frustum(),projection38=new T.Matrix4()
+function registerScenery38(root){
+ if(!root.updateMatrix)return
+ root.updateWorldMatrix(true,true)
+ root.traverse(m=>{
+  if(!m.isMesh||m.castShadow||!m.visible||m.isInstancedMesh)return
+  const geo=m.geometry
+  if(!geo.boundingBox)geo.computeBoundingBox()
+  scenery38.push([m,geo.boundingBox.clone().applyMatrix4(m.matrixWorld).expandByScalar(.04)])
+  m.matrixAutoUpdate=false
+ })
+}
+function cullScenery38(view){
+ if(!scenery38.length)return
+ view.updateWorldMatrix(true,false)
+ projection38.multiplyMatrices(view.projectionMatrix,view.matrixWorldInverse)
+ viewCone38.setFromProjectionMatrix(projection38)
+ for(const [mesh,box] of scenery38)mesh.visible=viewCone38.intersectsBox(box)
+}
+
 const paintedBatch=new T.MeshStandardMaterial({vertexColors:true,roughness:.78});
 function mergeFixed(root,skip=[],painted=false){
  if(!root.updateMatrix)return;

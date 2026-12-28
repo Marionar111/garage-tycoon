@@ -141,7 +141,7 @@ obj(pickup,0xeaf5ff,0,3.94,-.34,6.16,.15,5.65);
 for(const o of [winterTree,yard,pickup,...extraPieces]){
  o.traverse(m=>m.castShadow=false)
 }
-mergeFixed(yard,[]);
+mergeFixed(yard,[]);registerScenery38(yard);
 // A half-court with a physical ball, rim and backboard.
 const court=group(scene,-10,0,-2.54),basket={x:-10,z:-6.31,y:3.05,r:.243};
 obj(court,0x255867,0,-.056,0,11.6,.124,10.66);
@@ -632,7 +632,7 @@ function streetDetails27(){
   }
  }
  mergeFixed(props,[],true);
- props.traverse(mesh=>mesh.castShadow=false)
+ props.traverse(mesh=>mesh.castShadow=false);registerScenery38(props)
 }
 
 // The co-op across the road. Keep the two passages and the recessed mural intact.
@@ -799,7 +799,7 @@ function oppositeGarages(){
    box(white,0,h-.125,.2,.44,.079,.157).material=lamp
   }
  }
- mergeFixed(row,[],true)
+ mergeFixed(row,[],true);registerScenery38(row)
 }
 function fitWorkshop28(a,lamp,iron){
  const box=(...args)=>obj(a,...args);
@@ -906,7 +906,7 @@ function winterDetails30(){
   }
   obj(rack,wood30,0,-.477,.116,1.43,.068,.333)
  }
- mergeFixed(bench,[],true);mergeFixed(yard30,[],true)
+ mergeFixed(bench,[],true);mergeFixed(yard30,[],true);registerScenery38(bench);registerScenery38(yard30)
 }
 
 
@@ -944,6 +944,6 @@ function buildRink36(){
  }
  const ring=new T.Mesh(new T.RingGeometry(1.09,1.14,40),new T.MeshBasicMaterial({color:red}))
  ring.rotation.x=-Math.PI/2;ring.position.y=.019;rink36.add(ring)
- mergeFixed(rink36,[],true)
+ mergeFixed(rink36,[],true);registerScenery38(rink36)
  buildPark37()
 }

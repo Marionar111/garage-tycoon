@@ -297,6 +297,7 @@ const ultra = (() => {
  }
  function draw(view,world=scene){
   fpsMeter?.sample();
+  if(world===scene)cullScenery38(view);
   if(s.quality !== 'ultra'){
    if(touchInput.active&&play()&&!s.atHome)adapt();
    renderer.render(world,view);

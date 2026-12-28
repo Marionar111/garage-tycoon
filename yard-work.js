@@ -1,7 +1,9 @@
 'use strict';
 // Only a new lease creates a checklist. Existing leases remain furnished.
 const fronts=[0,8,16,26.25];
-s.drifts??=[];
+// Do not let stale slots from an old save block new snowstorms.
+s.drifts=[...new Set(Array.isArray(s.drifts)?s.drifts:[])].filter(i=>Number.isInteger(i)&&i>=0&&i<fronts.length*2&&ownsFront(i));
+s.cover=s.blizzard&&Number.isFinite(s.cover)?T.MathUtils.clamp(s.cover,0,1):0;
 // Salvage left by the former tenants. The original slot IDs survive a saved cleanup.
 const piles=[]
 const finds33=[
@@ -115,68 +117,104 @@ function paintAction33(){
  return [label,words('Покрасить стену','Paint wall'),()=>run26('paint',1.72,{p,room:s.sweep.room})]
 }
 
+// The two panels share a border. At the join both use the lower of the
+// two heights, then ease back to the untouched surface over one shovel width.
+const snowMat38=new T.MeshStandardMaterial({color:0xe4efff,roughness:.96})
 const drifts=fronts.flatMap((x,i)=>[-1,1].map(side=>{
- const width=i===3?4.7:3.38,a=group(scene,x+side*width/2,0,4);
- const mesh=new T.PlaneGeometry(width,3.04,22,12);
- const surface=new T.Mesh(mesh,new T.MeshStandardMaterial({color:0xe4efff,roughness:.96}));
- a.add(surface);surface.rotation.x=-Math.PI/2;surface.receiveShadow=true;
- const pos=mesh.attributes?.position;
- const id=i*2+(side>0?1:0);
- a.depth=s.drifts.includes(id)?1:0;
- surface.frustumCulled=false;
- // One surface for the shovel, rendered snow and footsteps.
- a.snowHeight=(u,v)=>{
-  if(Math.abs(u)>width/2||Math.abs(v)>1.52)return 0
-  const world=a.position.x+u,edge=Math.max(0,Math.min(1,(1.52-Math.abs(v))*2,(width/2-side*u)*2))
-  const lane=T.MathUtils.clamp(Math.floor((u/width+.5)*3),0,2),stroke=a.cut*3-lane
-  const path=stroke<=0?1:stroke>=1?0:T.MathUtils.clamp((v/3.04+.5-stroke)*7+.45,0,1)
-  const h=.29+.06*Math.sin(world*2+v)+.05*Math.cos(v*4+world)+.09*v*v+.023*Math.sin(6*world-3*v)*Math.cos(5*v)
-  return a.depth*edge*edge*h*path
+ const width=i===3?4.7:3.38,a=group(scene,x+side*width/2,0,4)
+ const passes=i===3?6:4,cols=passes*6,rows=16,half=width/2
+ const mesh=new T.PlaneGeometry(width,3.04,cols,rows)
+ const surface=new T.Mesh(mesh,snowMat38)
+ a.add(surface);surface.rotation.x=-Math.PI/2;surface.receiveShadow=true
+ const pos=mesh.attributes?.position,id=i*2+(side>0?1:0)
+ a.depth=s.drifts.includes(id)?1:ownsFront(id)&&s.blizzard?(s.cover||0):0
+ a.cut=0;a.passes=passes;a.width=width
+ function profile(u,v){
+  const world=a.position.x+u
+  const edge=T.MathUtils.clamp(Math.min(1.52-Math.abs(v),half-side*u)*2,0,1)
+  return edge*edge*(.29+.06*Math.sin(world*2+v)+.05*Math.cos(v*4+world)+.09*v*v+.023*Math.sin(6*world-3*v)*Math.cos(5*v))
+ }
+ function cover(u,v){
+  const lane=T.MathUtils.clamp(Math.floor((u/width+.5)*passes),0,passes-1)
+  const stroke=a.cut*passes-lane
+  if(stroke<=0)return a.depth
+  if(stroke>=1)return 0
+  return a.depth*T.MathUtils.clamp((v/3.04+.5-stroke)*7+.45,0,1)
+ }
+ a.inner=v=>cover(-side*half,v)
+ function level(u,v){
+  const d=cover(u,v),distance=half+side*u
+  if(!d||distance>=.54)return d
+  const shared=Math.min(d,drifts[id^1].inner(v)),t=T.MathUtils.clamp(distance/.54,0,1)
+  return shared+(d-shared)*t*t*(3-2*t)
+ }
+ a.snowHeight=(u,v)=>Math.abs(u)>half+.00001||Math.abs(v)>1.52001?0:profile(u,v)*level(u,v)
+ const base=pos&&new Float32Array(pos.count)
+ if(pos){
+  for(let k=0;k<pos.count;k++)base[k]=profile(pos.getX(k),pos.getY(k))
+  mesh.boundingSphere=new T.Sphere(new T.Vector3(0,0,.26),Math.hypot(half,1.52,.38))
+  pos.setUsage(T.DynamicDrawUsage)
+ }
+ a.refresh=()=>{
+  a.visible=a.depth>.002&&a.cut<1
+  if(!pos||!a.visible)return
+  for(let k=0;k<pos.count;k++)pos.setZ(k,-.014+base[k]*level(pos.getX(k),pos.getY(k)))
+  pos.needsUpdate=true;mesh.computeVertexNormals()
  }
  a.update=(depth,cut)=>{
-  a.depth=depth;a.cut=cut;
-  a.visible=depth>.002;
-  if(!pos||!a.visible)return;
-  for(let k=0;k<pos.count;k++){
-   pos.setZ(k,-.014+a.snowHeight(pos.getX(k),pos.getY(k)))
-  }
-   pos.needsUpdate=true;mesh.computeVertexNormals()
- };
- a.update(a.depth,0);return a
-}));
+  a.depth=depth;a.cut=cut;a.refresh();drifts[id^1].refresh()
+ }
+ return a
+}))
+for(const drift of drifts)drift.refresh()
+
 const spade=group(scene);spade.visible=false;
 obj(spade,0x317592,0,.03,0,.57,.07,.53);
 obj(spade,metal,0,.06,-.261,.57,.066,.034);
 obj(spade,0xb47c48,0,.49,.24,.046,1.02,.046).rotation.x=.46;
 obj(spade,dark,0,.95,.48,.26,.049,.048);
 let dig=null;
-function ownsFront(i){return [s.stage>=2,s.stage>=5,s.stage>=8,club.open][Math.floor(i/2)]}
+function ownsFront(i){return i<2?s.stage>=2:i<4?s.stage>=5:i<6?s.stage>=8:club.open}
 function flow(room){
  return 1-.22*(Number(s.drifts.includes(room*2))+Number(s.drifts.includes(room*2+1)))
 }
+let snowClock38=0
 function shovelTick(dt){
- const next=s.blizzard?Math.min(1,(s.cover||0)+dt/30):0;
- if(s.blizzard)s.cover=next;
- drifts.forEach((a,i)=>{
-  const target=s.drifts.includes(i)?1:ownsFront(i)?next:0;
-  if(a.depth===target)return;
-  a.depth+=Math.sign(target-a.depth)*Math.min(Math.abs(target-a.depth),dt*.23);
-  a.update(a.depth,0)
- });
- if(!dig)return;
- const {i}=dig,a=drifts[i],d=Math.hypot(s.x-a.position.x,s.z-4);
- if(d>3.1){a.update(a.depth,0);dig=null;spade.visible=false;return}
- dig.time+=dt;
- const u=Math.min(1,dig.time/2.1),f=u*3%1;
- a.update(a.depth,u);spade.visible=true;
- spade.position.set(a.position.x+(Math.floor(u*3)-1)*(i>=6?4.7:3.38)/3,.06+.32*f*f,5.25-f*2.52);
- spade.rotation.x=-.44*Math.sin(f*Math.PI);
- if(u===1){
-  a.depth=0;a.visible=spade.visible=false;dig=null;
-  s.drifts=s.drifts.filter(k=>k!==i);sync();
-  if(!s.drifts.length)note('Тротуар расчищен')
+ const next=s.blizzard?Math.min(1,(s.cover||0)+dt/30):0
+ if(s.blizzard)s.cover=next
+ snowClock38+=dt
+ // Accumulation takes 30 seconds. Only the moving shovel needs per-frame updates.
+ if(snowClock38>=1/20){
+  for(let j=0;j<drifts.length;j+=2){
+   let changed=false
+   for(let i=j;i<j+2;i++){
+    const a=drifts[i],target=s.drifts.includes(i)?1:ownsFront(i)?next:0
+    if(a.depth===target)continue
+    a.depth+=Math.sign(target-a.depth)*Math.min(Math.abs(target-a.depth),snowClock38*.23)
+    changed=true
+   }
+   if(changed){drifts[j].refresh();drifts[j+1].refresh()}
+  }
+  snowClock38=0
  }
+ if(!dig)return
+ const {i}=dig,a=drifts[i],d=Math.hypot(s.x-a.position.x,s.z-4)
+ if(s.atHome||s.z<2.43||s.z>5.65||d>3.1||!s.drifts.includes(i)){a.update(a.depth,0);dig=null;spade.visible=false;return}
+ dig.time+=dt
+ const u=Math.min(1,dig.time/2.1),stroke=u*a.passes,lane=Math.min(a.passes-1,Math.floor(stroke)),f=stroke-lane
+ if(u===1){
+  a.update(0,0);spade.visible=false;dig=null
+  s.drifts=s.drifts.filter(k=>k!==i);sync()
+  if(!s.drifts.length)note('Тротуар расчищен')
+  return
+ }
+ a.update(a.depth,u);spade.visible=true
+ const span=a.width/a.passes
+ spade.scale.x=span/.57
+ spade.position.set(a.position.x+(lane+.5-a.passes/2)*span,.048+.19*f*f,5.48-f*2.96)
+ spade.rotation.x=-.44*Math.sin(f*Math.PI)
 }
+
 function beginCleanup(room){
  s.lockedUnit=room+1;s.sweep={room,left:[0,1,2,3]};
  if(room===2)s.emptyGym=true;
@@ -204,13 +242,20 @@ function installGym(){
  s.emptyGym=false;sync();closePage();note('Зал готов · открой запись на занятие')
 }
 function yardWorkAction(x,z){
+ if(dig)return ['Очистка · '+Math.floor(100*dig.time/2.1)+'%'];
 
  if(s.emptyGym&&!s.sweep&&Math.abs(x-16)<3.8&&z<3)return [cleanupText(),'Склад',()=>showStore('open')];
  if(z>2.65&&z<5.55){
-  const i=s.drifts.find(k=>Math.abs(drifts[k].position.x-x)<(k>=6?2.55:1.94));
-  if(dig)return ['Очистка · '+Math.floor(100*dig.time/2.1)+'%'];
+  let i,nearest=Infinity
+  for(const k of s.drifts){
+   const a=drifts[k],dist=Math.abs(a.position.x-x)
+   if(dist<nearest&&dist<a.width/2+.18){i=k;nearest=dist}
+  }
+
   if(i!=null)return ['Снег · поток −'+Math.round(100*(1-flow(Math.floor(i/2))))+'%','Очистить снег',()=>{
-   dig={i,time:0};s.yaw=Math.atan2(s.x-drifts[i].position.x,s.z-4);s.pitch=-Math.atan2(1.48,Math.max(.35,Math.hypot(s.x-drifts[i].position.x,s.z-4)))
+   dig={i,time:0};const dx=s.x-drifts[i].position.x,dz=s.z-4,d=Math.hypot(dx,dz)
+   if(d>.15)s.yaw=Math.atan2(dx,dz)
+   s.pitch=-Math.min(1.31,Math.atan2(1.48,Math.max(.35,d)))
   }]
  }
 }

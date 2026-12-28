@@ -84,6 +84,10 @@ function togglePeople(){
  const a=admin24;
  if(!a.hidePeople)a.savedPeople=neighbours.map(g=>g.hero.visible);
  a.hidePeople=!a.hidePeople;
+ for(const g of parkPeople37){
+  if(a.hidePeople){g.resume38=g.hero.visible;g.hero.visible=false}
+  else g.hero.visible=!!g.resume38
+ }
  neighbours.forEach((g,i)=>{
   g.hero.visible=!a.hidePeople&&a.savedPeople[i];
   if(a.hidePeople){if(talking.delete(g))g.bubble.sprite.visible=false;g.pauseFor=0;g.met=false}

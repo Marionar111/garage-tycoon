@@ -1,5 +1,5 @@
 'use strict';
-const version='37.0';
+const version='37.1';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Парк справа от ПВЗ · выходи на лёд, разгоняйся и прыгай для трюков.','Park to the right of ZonZon · skate, gain speed and jump to perform tricks.'),
- words('На катке включается вид от третьего лица. Слышно скольжение и торможение.','Third-person skating with blade and braking sounds.'),
- words('Новая мини-карта · проложи маршрут в МКартах.','New minimap · set your route in Maps.')
+ words('Снег у гаражей плавно сходит до плитки. Исправлены пустоты между участками у ПК-клуба.','Snow now slopes down to the pavement. Fixed gaps between sections at the PC club.'),
+ words('Снизили нагрузку при отрисовке улицы и парка.','Reduced rendering work in the street and park.'),
+ words('Исправили отображение предметов на катке и восстановление сугробов после загрузки.','Fixed held items at the rink and snow cover when loading a game.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

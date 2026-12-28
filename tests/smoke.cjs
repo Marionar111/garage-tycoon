@@ -907,3 +907,32 @@ vm.runInContext(`{
  s.z=21;parkFrame37(.05,120000);if(player37.hero.visible)throw Error('Ice camera did not reset')
 }`,features34)
 console.log('Park paths, skating, benches, third-person camera and hidden exits passed.')
+vm.runInContext(`{
+ s.stage=8;club.open=true;s.blizzard=false;s.atHome=false
+ for(const room of [0,1,2,3]){
+  const left=room*2,right=left+1,L=drifts[left],R=drifts[right]
+  for(const first of [left,right]){
+   s.drifts=[left,right];L.update(1,0);R.update(1,0)
+   s.x=fronts[room]+(first===left?-.03:.03);s.z=4
+   yardWorkAction(s.x,s.z)[2]()
+   if(dig.i!==first)throw Error('Incorrect side at seam')
+   for(let j=0;j<24;j++){
+    shovelTick(.09)
+    for(const v of [-1.12,-.33,0,.68,1.14]){
+     if(Math.abs(L.snowHeight(L.width/2,v)-R.snowHeight(-R.width/2,v))>.00001)throw Error('Snow seam')
+    }
+   }
+   if(dig||s.drifts.length!==1||flow(room)!==.78||spade.visible)throw Error('Shovel completion')
+   const other=drifts[first^1]
+   if(groundAt(other.position.x,4)!=='snow'||groundAt(drifts[first].position.x,4)!=='paving')throw Error('Snow step mismatch')
+   s.x=other.position.x;yardWorkAction(s.x,4)[2]();shovelTick(.7);s.z=5.8;shovelTick(.1)
+   if(dig||spade.visible||other.cut!==0)throw Error('Shovel cancellation')
+   other.update(0,0)
+  }
+ }
+ s.drifts=[];s.z=25;s.x=-10;heldKey.visible=sack.visible=true;parkFrame37(.3,0)
+ if(sack.visible||heldKey.visible)throw Error('First person objects on ice')
+ glide36.x=4;s.z=21;parkFrame37(.02,25)
+ if(glide36.x||player37.hero.visible)throw Error('Stale skating velocity')
+}`,features34)
+console.log('Snow boundaries, both shovel orders, snow footsteps, cancellation and skating reset passed.')

@@ -574,6 +574,7 @@ function validate36(data,online=false){
  check(['orders','jobs','rating','foam','coals','tax','polish'].every(k=>Number.isFinite(v[k])));
  check(['clean','shipments','notes','reviews','drifts'].every(k=>Array.isArray(v[k]))&&v.shipments.every(item=>goods(item.id)));
  check(v.extras&&v.district&&v.secret&&v.furn&&v.club?.sessions?.length===7&&v.club.faults?.length===7&&v.stats?.sales?.length===5&&v.stats.count?.length===5);
+ if(!online)check(v.drifts.every(i=>Number.isInteger(i)&&i>=0&&i<fronts.length*2));
  const flat=online?v.apartment:v.flat;
  check(flat?.plan&&flat.purchased&&flat.finishes&&Object.keys(flat.plan).every(id=>Object.hasOwn(houseBy,id)));
  check(Array.isArray(v.club.gear)&&v.club.gear.length===6&&v.club.gear.every(a=>Array.isArray(a)&&a.length===2&&a.every(n=>[0,1,2].includes(n))));

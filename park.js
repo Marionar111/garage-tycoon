@@ -2,7 +2,7 @@
 // World space. The street is at z=13, the kiosk and the ice have separate entrances.
 const park37=group(scene),parkPeople37=[],obstacles37=[]
 const glide36={x:0,z:0,brake:0,phase:0},spin37={active:false,theta:0,blend:0}
-let player37,parkGlow37
+let player37,parkGlow37,parkDelta38=0
 function ice36(x,z){return Math.abs(x+10)<5.76&&Math.abs(z-25.5)<2.79}
 function courtyard36(x,z){
  if(z<19.56)return x> -8.37&&x< -4.25
@@ -14,6 +14,7 @@ function courtyard36(x,z){
 function buildPark37(){
  const steel=0x284152,oak=0xab6742,snow=0xf8fbff
  const box=(...a)=>obj(park37,...a),pole=(...a)=>cyl(park37,...a)
+ const shrub=(c,x,y,z,w,h,d)=>obj(park37,c,x,y,z,w,h,d,smallRound)
  const lit=new T.MeshBasicMaterial({color:0xffe6a3})
  const edge=(x,z,w,d)=>obstacles37.push([x,z,w/2+.24,d/2+.24])
  box(0xc9d2d6,-6.28,-.057,17.8,5.42,.118,5.75)
@@ -65,8 +66,8 @@ function buildPark37(){
  for(const z of [31.82,33.13]){
   for(let i=0;i<25;i++){if(i<4)continue
    const x=-19+i*.825
-   soft(park37,0x345750,x,.28,z,.62,.48,.483)
-   soft(park37,snow,x,.54,z,.64,.317,.52)
+   shrub(0x345750,x,.28,z,.62,.48,.483)
+   shrub(snow,x,.54,z,.64,.317,.52)
   }
  }
  // Winter birches, hedge edge and a timber screen beside the seating.
@@ -76,8 +77,8 @@ function buildPark37(){
  }
  for(let k=0;k<24;k++){
   const z=22.52+.47*k
-  soft(park37,0x354e45,2.41,.7,z,.68,.94,.52)
-  soft(park37,snow,2.41,1.31,z,.67,.42,.55)
+  shrub(0x354e45,2.41,.7,z,.68,.94,.52)
+  shrub(snow,2.41,1.31,z,.67,.42,.55)
  }
  for(const x of [-18.95,-.75]){
   for(const z of [23.38,27.61]){
@@ -132,7 +133,7 @@ function buildPark37(){
   }
   for(const off of [-10.91,1.18,10.91])pole(0x747d81,cx+off,8,35.805,.091,16)
  }
- mergeFixed(park37,[],true)
+ mergeFixed(park37,[],true);registerScenery38(park37)
  parkGlow37=new T.PointLight(0xffefd7,0,13);parkGlow37.position.set(-10,6,25.5);scene.add(parkGlow37)
  if(!s.atHome&&s.z>14.45&&!valid(s.x,s.z)){s.x=12;s.z=13}
 }
@@ -250,11 +251,14 @@ function parkLife37(dt,t){
 }
 function parkFrame37(dt,t){
  const near=s.z>7&&s.x<10
- if(!parkPeople37.length){
+ if(!admin24.hidePeople&&!parkPeople37.length){
   for(let i=0;i<5;i++)parkPeople37.push(winterVisitor37(i))
   for(let n=0;n<175;n++)parkLife37(.16,t-28000+n*160)
  }
- if(parkPeople37.length&&play())parkLife37(dt,t)
+ if(play()&&!admin24.hidePeople){
+  parkDelta38+=dt
+  if(near||photoMode||parkDelta38>=.1){parkLife37(parkDelta38,t);parkDelta38=0}
+ }
  parkGlow37.visible=near&&skyLight.intensity<1.02
  if(parkGlow37.visible)parkGlow37.intensity=(1.03-skyLight.intensity)*104
  const skating=ice36(s.x,s.z)&&!photoMode
@@ -264,9 +268,12 @@ function parkFrame37(dt,t){
  }
  if(!skating){
   if(player37)player37.hero.visible=false
-  spin37.blend=0
+  if(!photoMode){glide36.x=glide36.z=glide36.brake=0;spin37.active=false}
+  spin37.blend=spin37.lift=0
   return
  }
+ // First-person items must not float in front of the follow camera.
+ heldKey.visible=sack.visible=picker.visible=false
  const g=player37??=winterVisitor37(5),v=glide36,speed=Math.hypot(v.x,v.z)
  if(!spin37.blend)spin37.theta=s.yaw+Math.PI
  g.hero.visible=true;g.hero.position.set(s.x,0,s.z)
