@@ -875,3 +875,15 @@ vm.runInContext(`{
  if(!rejected)throw Error('Save validation')
 }`,features34)
 console.log('Manual aim, two tint prices, six panes and save validation passed.')
+vm.runInContext(`{
+ Object.assign(s,{x:12,z:13,yaw:0,atHome:false});
+ for(let z=13;z<=27;z+=.1)if(!valid(12,z))throw Error('Arch blocked '+z)
+ if(valid(6,26)||valid(14,23.5)||valid(14,16))throw Error('Rink rail or arch')
+ if(!path36(7).endsWith('229 265')||places36.length!==8)throw Error('Rink navigation')
+ s.z=26;skate36(12.05,26,.016)
+ if(skate36(12,26,.016)[0]<=12)throw Error('No glide')
+ s.flat.plan.tv31={x:0,z:0,r:0};Object.assign(s.flat,{channel36:0,x:0,z:1.2})
+ for(const ch of [1,2,3,0]){tvAction36()[2]();if(s.flat.channel36!==ch)throw Error('TV cycle')}
+ if(!settings().includes('120 FPS'))throw Error('Missing frame rate')
+}`,features34)
+console.log('Arch, ice, navigation, TV and frame rate controls passed.')

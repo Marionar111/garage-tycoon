@@ -234,15 +234,9 @@ function decorateHome(world,pieces){
     }
     b(0x1d232c,0,.318,.22,.54,.162,.024);b(0x89ecdb,.188,.32,.239,.062,.013,.008)
     b(0x151d27,0,.977,0,1.4,.801,.073)
-    const panel=document.createElement('canvas');panel.width=512;panel.height=288
-    const ctx=panel.getContext('2d')
-    for(let i=0;i<7;i++){
-     ctx.fillStyle=['#e6dcb1','#f7c25a','#5ec8cc','#69ad7b','#c47692','#e76541','#515c96'][i]
-     ctx.fillRect(i*74,0,75,223)
-    }
-    ctx.fillStyle='#192330';ctx.fillRect(0,218,512,70);ctx.fillRect(124,101,264,75)
-    ctx.fillStyle='#fff9e6';ctx.font='800 44px system-ui';ctx.textAlign='center';ctx.fillText('ГСК  12',256,153)
+    const panel=document.createElement("canvas");panel.width=640;panel.height=360
     const map=new T.CanvasTexture(panel);map.colorSpace=T.SRGBColorSpace
+    tvScreen36={ctx:panel.getContext("2d"),map,stamp:""}
     b(0x203345,0,.977,.04,1.35,.75,.009).material=new T.MeshBasicMaterial({map})
     break
    }
@@ -995,3 +989,60 @@ function districtPage34(){
  '<h3>'+words('В планах','To do')+'</h3><p>'+escapeHTML(goalText())+'</p><h3>'+words('Отзывы','Reviews')+'</h3>'+s.reviews.map(v=>'<p>'+escapeHTML(v)+'</p>').join('')
 }
 
+
+let tvScreen36
+function tvAction36(){
+ if(!nearPiece('tv31',1.85))return
+ const p=placed('tv31'),dx=p.x-s.flat.x,dz=p.z-s.flat.z
+ if(-dx*Math.sin(s.yaw)-dz*Math.cos(s.yaw)<.58*pieceDistance('tv31'))return
+ const channels=[words('ТВ · Канал 12','TV · Channel 12'),words('12 · Местные новости','12 · Local news'),words('Север · Погода','North · Weather'),words('Пит-стоп · Гонки','Pit Stop · Racing')]
+ const ch=s.flat.channel36||0
+ return [channels[ch],ch===3?words('Выключить ТВ','Turn TV off'):ch?channels[ch+1]:words('Включить ТВ','Turn TV on'),()=>{
+  s.flat.channel36=(ch+1)%4;save();broadcast36()
+ }]
+}
+function broadcast36(){
+ if(!tvScreen36||!placed('tv31'))return
+ const ch=s.flat.channel36||0,t=s.clock/4,stamp=ch+'-'+s.lang+'-'+(ch?Math.floor(t*(ch===1?2:10)):0)
+ if(stamp===tvScreen36.stamp)return
+ tvScreen36.stamp=stamp
+ const {ctx:c,map}=tvScreen36
+ const rect=(color,...args)=>{c.fillStyle=color;c.fillRect(...args)}
+ const disc=(color,x,y,r)=>{c.fillStyle=color;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ const text=(line,x,y,size,color='#fff')=>{c.fillStyle=color;c.font='800 '+size+'px system-ui';c.fillText(line,x,y,612-x)}
+ const time=[Math.floor(s.clock/60)%24,Math.floor(s.clock)%60].map(n=>String(n).padStart(2,'0')).join(':')
+ rect('#101824',0,0,640,360)
+ if(ch===1||ch===2){
+  const dark=night34()
+  rect(dark?'#182855':'#549fcc',0,0,640,360)
+  disc('#ffe9a8',527,94,49)
+  if(dark)disc('#182855',511,83,44)
+  for(let i=0;i<9;i++){
+   const h=103+i*43%110
+   rect(i%2?'#324577':'#475681',i*76,310-h,75,h)
+   for(let j=0;j<12;j++)rect(dark&&(i+j)%3?'#ffc579':'#8395ac',i*76+9+j%3*21,323-h+Math.floor(j/3)*22,11,14)
+  }
+  for(let k=0;k<(s.raining?110:22);k++)disc('#fff',k*91%640,(67*k+t*(25+k%30))%346,2+k%3)
+  rect('#101a39',0,228,640,132)
+  if(ch===1){
+   const list=[words('Во дворе 12 открыли каток','Courtyard 12 opens its rink'),words('ГСК • выполнено заказов: ','Local jobs completed: ')+s.jobs,words('Рейтинг гаражей: ','Garage rating: ')+s.rating.toFixed(1)+' / 5',words('ЗОНЗОН • к выдаче: ','ZonZon • ready for pickup: ')+readyOrders().length]
+   rect('#dd4239',25,198,231,53);text(words('НОВОСТИ 12','NEWS 12'),42,235,29)
+   text(list[Math.floor(t/6)%list.length],27,303,36)
+  }else{
+   text(s.raining?words('Сильный снег','Heavy snow'):words('Слабый снег','Light snow'),30,297,44)
+   text(words('СЕВЕР','NORTH'),28,53,30)
+   text(dark?words('Ночь','Night'):words('День','Day'),28,118,46)
+  }
+  text(words('День ','Day ')+dayNumber()+'   /   '+time,29,341,23,'#9cc8ff')
+ }else if(ch===3){
+  rect('#273657',0,71,640,290)
+  for(let i=0;i<12;i++)rect('#91a9d8',i*68-(t*320)%68,217,40,6)
+  for(let i=0;i<2;i++){
+   const x=224+Math.sin(t*(i+1))*146,y=133+148*i,hue=i?'#ffa72b':'#00e7ba'
+   rect(hue,x,y,149,36);rect(hue,x+32,y-23,72,29);rect('#0b2649',x+38,y-17,58,14)
+   for(const j of [27,117]){disc('#10131b',x+j,y+35,18);disc('#ccc',x+j,y+35,8)}
+  }
+  text(words('ПИТ-СТОП   /   Спринт','PIT STOP   /   Sprint'),25,49,32)
+ }
+ map.needsUpdate=true
+}

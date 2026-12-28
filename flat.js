@@ -33,6 +33,7 @@ function flatAction(){
  const parcel=packed().find(homeBox);
  if(parcel)return [goods(parcel.id).title,words('Распаковать','Unpack'),()=>install(parcel)];
  if(flatDoor())return [words('У входной двери · маршрут №12','Front door · Route 12'),words('Поехать к гаражам','Return to the garages'),goToGarages];
+ const tv=tvAction36();if(tv)return tv;
  const sleeper=night34()&&bed34();
  if(sleeper&&(!s.extras.flatPC||!nearPiece('flatPC',1.62)||pieceDistance(sleeper.id)<pieceDistance('flatPC')))
   return [words('Отдых · доход 50%','Rest · 50% income'),words('Спать до 07:00','Sleep until 07:00'),()=>openPage('sleep34')];
@@ -80,7 +81,7 @@ function renderFlat(){
  view.updateProjectionMatrix();
  view.position.set(s.flat.x,1.58+Math.min(.62,freeJump.y)+.024*Math.sin(walking),s.flat.z);
  view.rotation.set(s.pitch,s.yaw,0,'YXZ');
- interior.lighting();interior.slideDoor();
+ interior.lighting();interior.slideDoor();broadcast36();
  interior.hands[0].rotation.z=-s.clock*Math.PI/360;
  interior.hands[1].rotation.z=-s.clock*Math.PI/30;
  updateTrack();

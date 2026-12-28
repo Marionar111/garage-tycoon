@@ -163,15 +163,70 @@ function consignmentList(){
   return '<p class="shipment"><span>'+p.title+'</span><b>'+label+'</b></p>'
  }).join('')
 }
-function orderMap(){
- const held=carrying(),r=held?goods(held.id).room:0;
- const px=(s.x+17)*7.9,py=57+s.z*8,route=s.shipments.some(i=>!i.courier);
- const tx=r===4?324:held?134+r*63:134,ty=r===4?161:held?84:211;
- const path=r===4?'M134 211V161H324':'M'+(134+r*63)+' 84H229 V162H134V211';
- const text=held?parcelTarget(goods(held.id)):route?'От перехода иди направо во двор 05. Забери коробку и установи у ворот своего бокса.':'ПВЗ 05 · пункт выдачи ЗОНЗОН';
- return '<div>'+mapBase()+pinDrawing(yardPin())+
- (route?'<path d="'+path+'" stroke="#ffd690" stroke-width="3" stroke-dasharray="5 4" fill="none"/><circle cx="'+tx+'" cy="'+ty+'" r="6" fill="#ff9139" stroke="white" stroke-width="2"/>':'')+'<circle cx="'+px+'" cy="'+py+'" r="7" stroke="white" stroke-width="3" fill="#1559ef"/></svg><p>Синяя точка · ты здесь</p><p class="route">'+text+'</p><p>01 Детейлинг · 02 Пикми-зал · 03 Джампинг · 04 ПК-клуб · 05 ПВЗ</p>'+consignmentList()+'</div>'
+const places36=[
+ [0,3.3,'Детейлинг','Detailing','#00877f','M-12 5V-1L-8-8H8L12-1V5H-12M-11-1H11M-8 3H-6M6 3H8M-9 6V9M9 6V9'],
+ [8,3.3,'Маникюр и лаунж','Nails & lounge','#c63377','M-8 10V-2H5V10ZM-5-2V-11H2V-2M9-9V-3M6-6H12'],
+ [16,3.3,'Джампинг','Jumping','#cd610c','M-11 6Q0 11 11 6M-8 8V11M8 8V11M0 2V-10M-5-5L0-10L5-5'],
+ [26.25,3.3,'ПК-клуб','PC club','#5153c3','M-11-8H11V6H-11ZM0 6V10M-6 10H6'],
+ [0,18,'ПВЗ ЗОНЗОН','ZonZon pickup','#853eb8','M0-12L10-6V6L0 12L-10 6V-6ZM-10-6L0 0L10-6M0 0V12'],
+ [24,12.85,'Автобус домой','Bus home','#245cb5','M-9 8V-8Q0-12 9-8V8ZM-8 1H8M-6 4H-5M5 4H6M-7 9V11M7 9V11'],
+ [-10,-2,'Баскетбол','Basketball','#ad4e27','M0-11A11 11 0 1 1-.1-11M0-11V11M-11 0H11M-7-8Q0 0-7 8M7-8Q0 0 7 8'],
+ [12,26,'Каток · Двор 12','Rink · Courtyard 12','#0676aa','M-9-10H0L2-3L10 0V4H-9ZM-6 4V9M6 4V9M-11 9H8L11 7']
+]
+const projected36=(x,z)=>[Math.round((x+17)*7.9),Math.round(57+z*8)]
+let nav36=-1
+function symbol36(i){
+ const p=places36[i]
+ return `<circle cy="2" r="20" fill="#26395433"/><circle r="18" stroke="white" stroke-width="2.5" fill="${p[4]}"/><path stroke="white" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" d="${p[5]}"/>`
 }
+function mapBase(full=false){
+ const markers=[[134,35],[197,35],[261,35],[342,35],[134,216],[324,184],[55,38],[229,270]]
+ return `<svg class="localMap" viewBox="0 0 390 ${full?320:238}" xmlns="http://www.w3.org/2000/svg"><rect width="390" height="320" fill="#dbe7db"/>
+ <path d="M0 70H390V179H0ZM117 171H151V227H117ZM217 178H241V242H217Z" fill="#faf7ec"/>
+ <path d="M0 101H390V153H0Z" fill="#9ca9b6" stroke="#8395a6" stroke-width="3"/>
+ <path d="M0 127H390" stroke="#fff" stroke-dasharray="14 12" stroke-width="2"/>
+ <path d="M229 103V153" stroke="#fff" stroke-width="21" stroke-dasharray="4 4"/>
+ <g fill="#c6ced5" stroke="#a9b5bd" stroke-width="2">
+ ${[[103,9,61,61],[167,9,61,61],[231,9,61,61],[295,9,90,61],[111,210,47,38],[307,168,34,11],[9,295,123,24],[315,282,74,37],...Array.from({length:9},(_,i)=>[i*48-32,180,45,38]).filter(([x])=>x!==112&&x!==208)].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`).join('')}</g>
+ <rect x="13" y="6" width="84" height="64" rx="5" fill="#75b9ad" stroke="white" stroke-width="2"/>
+ <path d="M14 38H96M33 6V23H77V6" fill="none" stroke="#fff"/>
+ <rect x="150" y="235" width="157" height="68" rx="11" fill="#eff3ed"/>
+ <rect x="181" y="245" width="96" height="48" rx="8" fill="#a3d8ef" stroke="#fff" stroke-width="3"/>
+ <path d="M229 245V293" stroke="#df8195" stroke-width="2"/>
+ ${[20,39,58,77,339,358,377].map(x=>`<circle cx="${x}" cy="253" r="8" fill="#a3c6aa"/>`).join('')}
+ ${markers.map(([x,y],i)=>`<g transform="translate(${x} ${y})">${symbol36(i)}</g>`).join('')}`
+}
+function path36(i){
+ const [x,z]=places36[i],pts=[[s.x,s.z]]
+ if(s.z>21.6){
+  if(Math.abs(s.x-12)>6&&s.z>23)pts.push([s.x<12?5:19,22.3])
+  else if(s.z>23&&i!==7)pts.push([12,24.3])
+  if(i!==7||pts.length>1)pts.push([12,22.3])
+ }
+ if(s.z>14.45&&!(i===7&&(s.x>3||s.z>21.6))&&!(i===4&&Math.abs(s.x)<2.57&&s.z<19))pts.push([Math.abs(s.x)<2.57&&s.z<19?0:12,13])
+ if(s.z<2.5&&(i!==6||s.x> -4))pts.push([s.x< -4?-7:fronts.reduce((a,b)=>Math.abs(a-s.x)<Math.abs(b-s.x)?a:b),4])
+ if(s.z>5.65&&s.z<12&&z<5.65)pts.push([12,4])
+ if((z>=12)!==(s.z>=12)){
+  if(s.z>=12)pts.push([12,13],[12,4])
+  else {if(s.z<=5.65)pts.push([12,4]);pts.push([12,13])}
+ }
+ if(i===7&&(s.z<15||s.x<3&&s.z<19))pts.push([12,13])
+ if(i===4&&s.z<15)pts.push([0,13])
+ if(i===6&&(s.z>2.5||s.x> -4))pts.push([-10,4])
+ pts.push([x,z])
+ return 'M'+pts.map(([a,b])=>projected36(a,b).join(' ')).join('L')
+}
+function orderMap(){
+ const route=nav36>=0?nav36:carrying()?(homeBox(carrying())?5:goods(carrying().id).room):atCounter()?4:-1
+ const player=s.atHome?[24,13]:[s.x,s.z]
+ const [px,py]=projected36(...player)
+ return '<div class="atlas36">'+mapBase(true)+pinDrawing(yardPin())+
+ (route>=0&&!s.atHome?`<path d="${path36(route)}" stroke="#126afb" fill="none" stroke-linejoin="round" stroke-width="5"/>`:'')+
+ `<circle cx="${px}" cy="${py}" r="8" stroke="white" stroke-width="3" fill="#1559ef"/></svg>`+
+ '<strong>'+words('Куда идём?','Where to?')+'</strong>'+
+ places36.map(([x,z,ru,en],i)=>btn('<svg viewBox="-21 -21 42 44">'+symbol36(i)+'</svg><span>'+words(ru,en)+'</span><small>'+(nav36===i?words('Отменить','Cancel'):Math.round(Math.hypot(player[0]-x,player[1]-z))+words(' м',' m'))+'</small>',()=>{nav36=nav36===i?-1:i;mapX=null;openPage('maps')},nav36===i?'place36 on36':'place36')).join('')+consignmentList()+'</div>'
+}
+
 function catalog(){
  if(s.stage<4)return '<p>Сначала открой детейлинг.</p>';
  const tabs='<div class="pills">'+names.map((n,i)=>btn(boxNum(i)+' '+n,()=>{shopRoom=i;openPage('shop')},shopRoom===i?'chosen':'')).join('')+'</div>';
@@ -194,31 +249,30 @@ const extraArt={
  disco:artwork('#452b6f','<path stroke="white" d="M80 0v19"/><circle cx="80" cy="55" r="37" fill="#8b94f9"/>'+[0,1,2,3].map(i=>'<ellipse cx="80" cy="55" rx="37" ry="'+i*9+'" fill="none" stroke="#fff9"/><ellipse cx="80" cy="55" ry="37" rx="'+i*9+'" fill="none" stroke="#fff9"/>').join('')+'<path fill="white" d="M59 19l4 14 14 4-14 3-4 14-4-14-14-3 14-4z"/>')
 };
 
-function mapBase(){
- const tiles=[[134,47,'01','#5ee6cf'],[197,47,'02','#ff91bb'],[260,47,'03','#ffc364'],[335,47,'04','#99a6ff'],[134,221,'05','#bbabff']];
- const path='<path fill="none" stroke="#293e54" stroke-width="9" d="M0 68H380M0 170H390M17 0V250M320 0V250M134 165V222"/>';
- return '<svg class="localMap" viewBox="0 0 390 244"><rect width="390" height="244" fill="#101e30"/>'+path+
- '<path fill="#21374b" d="M0 78h390v84H0zM292 12h80v45h-80zM207 182h101v50H207zM27 180h62v50H27z"/>'+
- '<path fill="#435773" d="M0 100h390v50H0z"/><path d="M0 125h390" stroke="#b3c5db" stroke-dasharray="14 12" stroke-width="3"/><path stroke="#e4edff" stroke-width="21" stroke-dasharray="4 5" d="M229 101v48"/>'+
- '<g stroke="#ffac6d" stroke-width="3" fill="none"><rect x="30" y="12" width="62" height="59" rx="8"/><circle cx="61" cy="41" r="20" fill="#fb9951" stroke="none"/><path stroke="#482923" d="M42 41h38M61 21v40M47 27q15 14 0 28M75 27q-15 14 0 28"/></g>'+
- '<path d="M339 220l10-25 10 25-10-6z" fill="#d0dfef"/>'+
- tiles.map(([x,y,t,c])=>'<g transform="translate('+x+' '+y+')"><rect x="-27" y="-22" width="54" height="44" rx="10" fill="'+c+'"/><text text-anchor="middle" y="9" font-family="system-ui" font-size="27" font-weight="850" fill="#101d2e">'+t+'</text></g>').join('')
-}
 const pinShape='<path fill="#79ffdc" stroke="#092a39" stroke-width="4" d="M0-19 18 0 0 19-18 0Z"/><circle fill="#06253b" r="6"/>';
 function pinDrawing(pin){return pin?'<g transform="'+pinTransform(pin)+'">'+pinShape+'</g>':''}
 function pinTransform(pin){return pin?'translate('+((pin[0]+17)*7.9)+' '+Math.max(19,57+pin[1]*8)+')':'translate(-40 0)'}
-$('miniMap').innerHTML=mapBase()+'<g id="yardPin" transform="translate(-40 0)">'+pinShape+'</g>'+'<path id="route26" fill="none" stroke="#ffd277" stroke-width="7" stroke-linecap="round" stroke-dasharray="6 10"/><g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#95eeff44"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#1e9eff"/></g></svg>';
-let mapX,mapZ,mapYaw,mapTarget,currentPin;
+$('miniMap').innerHTML=mapBase()+'<g id="yardPin" transform="translate(-40 0)">'+pinShape+'</g>'+'<path id="route26" fill="none" stroke="#2165dd" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 10"/><g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#95eeff44"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#1e9eff"/></g></svg>';
+let mapX,mapZ,mapYaw,mapTarget,currentPin,fullMap36;
 function updateMap(){
  if(s.atHome)return;
  const pin=yardPin();
  if(currentPin!==pin){currentPin=pin;$('yardPin').setAttribute('transform',pinTransform(pin))}
  if(mapX!==s.x||mapZ!==s.z||mapYaw!==s.yaw){
   mapX=s.x;mapZ=s.z;mapYaw=s.yaw;
+  const showAll=s.z>15||nav36===7
+  if(fullMap36!==showAll){fullMap36=showAll;$('miniMap').firstElementChild?.setAttribute('viewBox',showAll?'0 0 390 320':'0 0 390 238')}
   const x=Math.max(15,Math.min(375,(s.x+17)*7.9)),y=Math.max(21,57+s.z*8);
   $('heading').setAttribute('transform','translate('+x+' '+y+') rotate('+(-s.yaw*180/Math.PI)+')');
  }
  const held=carrying();
- const target=route26()||(held&&homeBox(held)?'translate(324 161)':held?'translate('+(134+63*goods(held.id).room)+' 85)':atCounter()?'translate(104 203)':'translate(-40 0)');
+ let target=route26()
+ if(!target){
+  if(nav36>=0&&Math.hypot(s.x-places36[nav36][0],s.z-places36[nav36][1])<1.6)nav36=-1
+  const i=nav36>=0?nav36:held?(homeBox(held)?5:goods(held.id).room):atCounter()?4:-1
+  const line=$('route26'),d=i<0?'':path36(i)
+  if(line.nav!==d){line.setAttribute('d',d);line.nav=d}
+  target=i<0?'translate(-40 0)':'translate('+projected36(...places36[i]).join(' ')+')'
+ }else $('route26').nav=null
  if(mapTarget!==target){mapTarget=target;$('destination').setAttribute('transform',target)}
 }

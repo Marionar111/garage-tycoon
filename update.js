@@ -1,5 +1,5 @@
 'use strict';
-const version='35.0';
+const version='36.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,10 +8,10 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Тонировка по заказу · задняя полусфера или все стёкла. Цена видна до приёма машины.','Rear or full tint with an upfront price.'),
- words('Баскетбол · наведи прицел на центр кольца, зажми бросок и отпусти на зелёной отметке.','Aim at the rim, hold and release on green.'),
- words('Сохранения JSON можно загрузить в настройках.','Import JSON saves from Settings.'),
- words('Дома обновился вид из окна, появились три раковины и анимация сна.','New courtyard view, three sinks and a sleep transition.')
+ words('Пройди через арку за переходом. Во дворе 12 открылся каток.','Walk through the arch beyond the crossing to find the rink.'),
+ words('МКарты · выбери место и следуй по синей линии.','Maps · choose a destination and follow the blue line.'),
+ words('ТВ из HouseShop · новости района, погода и гонки.','HouseShop TV · local news, weather and racing.'),
+ words('В настройках доступен режим до 120 FPS.','Settings now include a 120 FPS option.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

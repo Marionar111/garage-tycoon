@@ -464,7 +464,7 @@ function context(){
 function valid(x,z){
  if(s.lockedUnit&&z<2.48&&Math.abs(x-fronts[s.lockedUnit-1])<3.9)return false;
  if(lesson.mode==='live'&&onMat()&&!onMat(x,z))return false;
- if(z>14.45)return Math.abs(x)<2.57&&z<18.98;
+ if(z>14.45)return (Math.abs(x)<2.57&&z<18.98)||courtyard36(x,z);
  if(x< -15.75||x>31.5)return false;
  if(x< -4.55&&x> -15.6&&z<=2.43)return !(x> -5.34&&z> -5.36&&z< -2.01)&&z> -7.43&&Math.hypot(x+10,z+7)>.42&&Math.hypot(x+14,z-2.31)>1&&Math.hypot(x+5,z-2.31)>1;
  if(x>20&&z<=2.43)return clubWalkable(x,z);
@@ -610,7 +610,11 @@ function focusStep(seconds){
  const u=focusDuo.amount;
  return 1-u*u*(3-2*u)
 }
+let nextDraw36=0
 function frame(now){
+ const interval=1000/(s.fpsCap===120?120:60)
+ if(now+.6<nextDraw36){requestAnimationFrame(frame);return}
+ nextDraw36=now-nextDraw36>interval?now+interval:nextDraw36+interval
  let dt=Math.min(.09,(now-prev)/1000);prev=now;
  requestAnimationFrame(frame);
  if(document.hidden)return;
@@ -640,6 +644,7 @@ function frame(now){
  if(s.atHome){
   moveFlat(x-oldX,z-oldZ)
  }else{
+ if(s.z>22)[x,z]=skate36(x,z,dt);
  if(shot.mode!=='aim'){if(valid(x,s.z)&&clearOfPeople(x,s.z))s.x=x;if(valid(s.x,z)&&clearOfPeople(s.x,z))s.z=z;}
  const moved=Math.hypot(s.x-oldX,s.z-oldZ);
  walkSound(moved);

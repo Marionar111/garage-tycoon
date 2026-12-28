@@ -222,3 +222,12 @@ body,#hud,button,input{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",A
 #hud #power{height:17px;background:linear-gradient(90deg,#ffae69,#fdd299 calc(var(--center) - var(--zone)),#39f1a5 calc(var(--center) - var(--zone)) calc(var(--center) + var(--zone)),#ffcc7b calc(var(--center) + var(--zone)),#ff685a)}
 .touch-mode #hud #power{width:min(35dvh,175px)}
 #hud #power i{transform:translateX(-50%)}
+#miniMap{border:2px solid #fff9;box-shadow:0 3px 14px #0e233f50;background:#e4ecdf}
+#sheet.duo .atlas36{background:#f8fafc;color:#142635;border-radius:20px;overflow:hidden;padding-bottom:7px;min-width:0}
+#sheet.duo .atlas36 .localMap{border-radius:0;width:100%;display:block}
+#sheet.duo .atlas36 strong{display:block;font-size:19px;padding:12px 15px 7px}
+#sheet.duo .atlas36 .place36{display:flex;align-items:center;width:100%;border:0;border-top:1px solid #dfe6ef;background:transparent;color:#132338;padding:7px 12px;font-size:14px;gap:8px;text-align:left;border-radius:0;margin:0}
+#sheet.duo .atlas36 .place36.on36{background:#dcecff}
+#sheet.duo .atlas36 .place36 svg{width:30px;flex-shrink:0}
+#sheet.duo .atlas36 .place36 small{margin-left:auto;color:#355577;white-space:nowrap}
+#sheet.duo .atlas36 p{color:#314459;padding:0 12px}

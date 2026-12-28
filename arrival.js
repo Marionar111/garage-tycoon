@@ -2,7 +2,7 @@
 // Only new rentals lock the doors. Older saves keep their current progress.
 nearWalk27.material=paving27(6)||nearWalk27.material;
 farWalk27.material=paving27(3.54)||farWalk27.material;
-streetDetails27();oppositeGarages();
+streetDetails27();oppositeGarages();buildRink36();
 s.dialogStyle=testBank?(s.adminStyle??0):0;
 let sequence=null;
 const fade26=$('fade26'),skip33=$('skip33');
@@ -59,6 +59,8 @@ function route26(){
  const room=workRoom(),bin=fullBag(),path=$('route26');
  if(room==null){if(path.active){path.setAttribute('d','');path.active=false}return ''}
  const pts=[[s.x,s.z]];
+ if(s.z>21.6){if(Math.abs(s.x-12)>6)pts.push([s.x<12?5:19,22.3]);else pts.push([12,24.3]);pts.push([12,22.3])}
+ if(Math.abs(s.x)<2.57&&s.z>14.45&&s.z<19)pts.push([0,13]);
  if(s.z>5.65){if(s.z>=12)pts.push([12,12.85]);pts.push([12,4])}
  if(bin){
   if(s.x> -4.5||s.z>2.42){

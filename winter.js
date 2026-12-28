@@ -423,6 +423,7 @@ function streetSurfaces(){
  for(const x of [0,8,16]){
   for(const j of [-1,1])pool(x+j*3.54,2.17,2,1.82,shade,.032)
  }
+ for(const x of [5,19])for(const z of [24,29])pool(x,z,9,7,nightPool,.038);
  pool(0,17.7,6.8,5.4,nightPool,.064);
 
  const road=document.createElement('canvas');road.width=512;road.height=256;
@@ -707,19 +708,18 @@ function oppositeGarages(){
  arch(0x5d453d,1.29,1.45,depth-.14,.59,2.9,.28);
  arch(iron,.995,1.45,depth-.14,.065,2.9,.31);
  // Snow-capped return wall and a rail leading around the corner.
- arch(0x574e49,0,1.66,6.83,6,3.52,.25);
- surface(tunnel,bricks[1],0,1.68,6.69,6,3.42,Math.PI);
- arch(snow,0,3.51,6.83,6,.18,.38);
+ for(const side of [-1,1]){
+  arch(0x574e49,side*2.23,1.66,6.83,1.54,3.52,.25)
+  arch(snow,side*2.23,3.51,6.83,1.54,.18,.38)
+ }
+ arch(iron,0,3.15,6.83,3,.78,.28)
  arch(0x704737,-2.87,1.66,5.29,.26,3.48,2.82);
  // The return continues behind the workshop, wide enough for a group.
  arch(0x707781,4.65,-.076,5.33,3.3,.16,2.91);
  arch(0x574e49,4.65,1.66,6.83,3.3,3.52,.25);
  arch(snow,4.65,3.51,6.83,3.3,.18,.38);
  arch(0x433b35,6.2,1.66,5.29,.2,3.48,2.82);
- for(let i=0;i<6;i++)cyl(tunnel,iron,i-2.5,.51,6.33,.038,1.02);
- arch(iron,0,1.02,6.33,5.12,.07,.07);
- arch(snow,0,1.08,6.33,5.12,.055,.08);
- sign(tunnel,'←  ДВОР  12',0,1.86,6.655,2.32,.56,'#244553','#f9e8be').rotation.y=Math.PI;
+ sign(tunnel,'КАТОК  ↑',0,3.15,6.67,2.43,.57,'#244553','#f9e8be').rotation.y=Math.PI;
  for(let j=-4;j<8;j++){
   if(j===0||j===2)continue;
   const n=j+21,open=j===3,back=j===1||j===4;
@@ -904,3 +904,71 @@ function winterDetails30(){
  mergeFixed(bench,[],true);mergeFixed(yard30,[],true)
 }
 
+
+// The rink sits between the pedestrian arch and the apartment blocks.
+const rink36=group(scene,12,0,26.5)
+function buildRink36(){
+ const ice=0x9dcada,red=0xb84b42,blue=0x367293,steel=0x335064,snow=0xf0f6ff
+ const box=(...args)=>obj(rink36,...args)
+ box(snow,0,-.091,0,22,.169,10.6)
+ const surface=box(ice,0,-.038,0,12,.1,6)
+ const cv=document.createElement('canvas'),ctx=cv.getContext('2d')
+ if(ctx.createRadialGradient){
+  cv.width=1024;cv.height=512
+  ctx.fillStyle='#b9def1';ctx.fillRect(0,0,1024,512)
+  for(let k=0;k<470;k++){
+   ctx.beginPath();ctx.strokeStyle=k%2?'#ffffff49':'#598fb71c'
+   ctx.arc((k*131)%1024,(k*349)%512,36+k%220,k,k+.64);ctx.stroke()
+  }
+  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace
+  surface.material=new T.MeshStandardMaterial({map,roughness:.36})
+ }
+ box(red,0,.015,0,.055,.003,6)
+ for(const j of [-1,1]){
+  box(blue,2*j,.015,0,.055,.003,6)
+  for(const z of [-1.4,1.4])cyl(rink36,red,j*3.71,.017,z,.109,.006)
+  box(steel,j*6,.42,0,.12,.83,6.1)
+  box(snow,j*6,.85,0,.18,.066,6.1)
+  for(const z of [-3,3]){
+   const len=z===3?6:4.7,x=j*(6-len/2)
+   box(steel,x,.421,z,len,.83,.11)
+   box(snow,x,.42,z,len,.652,.124)
+   box(red,x,.816,z,len,.074,.15)
+   for(let i=0;i<5;i++)box(steel,x+(i-2)*len/5,.411,z,.049,.794,.138)
+  }
+  for(const z of [-2.7,2.7]){
+   cyl(rink36,steel,j*8.98,2.1,z,.069,4.2)
+   for(let i=0;i<3;i++)box(white,j*8.98,4.16+i*.18,z,.12,.138,.76).material=new T.MeshBasicMaterial({color:0xffe6ba})
+   soft(rink36,snow,j*8.98,0,z,.88,.29,.71)
+  }
+  for(let i=0;i<4;i++){
+   box(0xa3673b,j*7.9,.452+(i>1?(i-1)*.142:0),0,.136,.096,2.92).position.x+=j*(i<2?(i-1)*.156:.12)
+  }
+  for(const z of [-1,1])box(steel,j*7.9,.22,z,.501,.45,.091)
+  box(steel,j*10.15,.84,0,.1,1.68,10.2)
+  box(snow,j*10.15,1.7,0,.19,.09,10.22)
+  box(0x688195,j*5,.65,4.89,10,1.3,.16)
+  box(snow,j*5,1.31,4.89,10,.1,.23)
+  for(let i=0;i<10;i++)soft(rink36,snow,j*(i+.33),.023,4.644,.85,.23+(i%3)*.14,.67)
+ }
+ const ring=new T.Mesh(new T.RingGeometry(1.09,1.14,40),new T.MeshBasicMaterial({color:red}))
+ ring.rotation.x=-Math.PI/2;ring.position.y=.019;rink36.add(ring)
+ sign(rink36,'ДВОР 12   /   КАТОК',0,1.23,4.73,3.8,.66,'#154865','#fff4d5').rotation.y=Math.PI
+ mergeFixed(rink36,[],true)
+}
+function courtyard36(x,z){
+ const dx=Math.abs(x-12),dz=Math.abs(z-26.5)
+ if(z<21.65)return dx<1.14&&(z<18.48||z>19.47||x<12.66)
+ if(dx>9.77||z>30.91)return false
+ if(dx>7.23&&dx<8.4&&dz<1.77||Math.abs(dx-8.98)<.42&&Math.abs(dz-2.7)<.42)return false
+ return !((Math.abs(dx-6)<.32&&dz<3.32)||(dx<6.32&&Math.abs(dz-3)<.32&&(dx>1||z>26.5)))
+}
+const glide36={x:0,z:0}
+function ice36(x,z){return Math.abs(x-12)<5.76&&Math.abs(z-26.5)<2.79}
+function skate36(x,z,dt){
+ if(!ice36(s.x,s.z)||dt<=0){glide36.x=glide36.z=0;return [x,z]}
+ const ease=1-Math.exp(-dt*3.9)
+ glide36.x+=((x-s.x)*1.44/dt-glide36.x)*ease
+ glide36.z+=((z-s.z)*1.44/dt-glide36.z)*ease
+ return [s.x+glide36.x*dt,s.z+glide36.z*dt]
+}

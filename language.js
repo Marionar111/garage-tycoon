@@ -561,7 +561,7 @@ const lexicon=`
 КОМАНДА|TEAM
 Сотрудники для твоего гаража|Staff for your garage
 КАРТА И ОТЗЫВЫ|MAP AND REVIEWS
-Как гости оценивают твой гараж|How customers rate your garage
+Выбери место для маршрута|Pick a destination
 МАРКЕТПЛЕЙС|MARKETPLACE
 Улучшения для бокса|Garage upgrades
 ИГРОВЫЕ ПЛАТЕЖИ|PAYMENTS

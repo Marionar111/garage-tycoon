@@ -31,6 +31,7 @@ function loungePrompt(){
  }]
 }
 function districtAction(x,z){
+ if(z>14.45&&(x>3||z>19))return [ice36(x,z)?words('Каток · на льду есть инерция','Rink · slide on the ice'):words('Двор 12 · каток','Courtyard 12 · rink'),'МКарты',()=>openPage('maps')];
  const act=shippingAction(x,z)||courtAction(x,z);if(act)return act;
  if(z>11.98)return ['ПВЗ 05 · переход 12','МКарты',()=>openPage('maps')];
  if(z>5.65)return ['Переход · иди прямо'];

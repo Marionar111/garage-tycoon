@@ -246,6 +246,8 @@ function settings(){
  const options=(labels,values,value,apply)=>'<div class="pills">'+labels.map((n,i)=>btn(n,()=>{apply(values[i]);save();openPage('settings')},value===values[i]?'chosen':'')).join('')+'</div>';
  return '<article class="duo-person">'+btn((s.quiet?'☾ ✓ ':'☾ ')+words('Не беспокоить','Do Not Disturb'),toggleQuiet)+'<h3>Язык / Language</h3>'+langPills()+
  '<h3>Графика</h3>'+options(['Низкая','Средняя','Высокая',words('Ультра','Ultra')],['low','medium','high','ultra'],s.quality,chooseGraphics)+
+ '<h3>'+words('Частота кадров','Frame rate')+'</h3>'+options(['60 FPS','120 FPS'],[60,120],s.fpsCap===120?120:60,v=>{s.fpsCap=v;nextDraw36=0})+
+ '<p>'+words('До 120 кадров/с на совместимых экранах. Расход батареи увеличится.','Up to 120 fps on compatible displays. Uses more battery.')+'</p>'+
  (testBank?'<h3>'+words('Счётчик FPS','FPS counter')+'</h3>'+options(['Выкл.','Вкл.'],[false,true],s.showFPS!==false,value=>{
   s.showFPS=value;
   fpsMeter.hide()
@@ -451,7 +453,7 @@ const duoMeta={
  ads:['АРЕНДА','Гаражи и переписка'],
  admin:['','Admin'],store:['ГСК　/　01','Каталог оборудования'],
  hh:['КОМАНДА','Сотрудники для твоего гаража'],
- maps:['КАРТА И ОТЗЫВЫ','Как гости оценивают твой гараж'],
+ maps:['КАРТА И ОТЗЫВЫ','Выбери место для маршрута'],
  shop:['МАРКЕТПЛЕЙС','Улучшения для бокса'],
  tax:['ИГРОВЫЕ ПЛАТЕЖИ','Начисления за время работы']
 };
