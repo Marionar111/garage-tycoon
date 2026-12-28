@@ -21,6 +21,7 @@ function toggleMusic(){setVolume(s.music?0:35);toast(s.music?'Музыка вк�
 function radioBeat(){
  const t=audioCtx.currentTime,volume=document.hidden||lesson.mode==='live'?0:s.music/100;
  roadAudio(audioCtx,volume);
+ bladeAudio37(audioCtx,t,volume);
  districtSounds(audioCtx,t,volume);
  if(s.station===2)rainSound(audioCtx);
  rainBus?.gain.setTargetAtTime(s.station===2?volume*.53:0,t,.17);
@@ -172,4 +173,30 @@ function districtSounds(ctx,t,volume){
  else if(s.clock%1440>400&&s.clock%1440<1100&&Math.random()<.45){
   cue(2130,3410,.13,.017);cue(2430,1700,.23,.012,.16)
  }else cue(365,690,3.3,.14,0,true)
+}
+
+// Short overlapping noise grains expire even when the game loses focus.
+let skateNoise37,lastStroke37=-1
+function bladeAudio37(ctx,t,volume){
+ if(!volume||!play()||s.atHome||!ice36(s.x,s.z)||freeJump.y||freeJump.v||!ctx.createBiquadFilter)return
+ const v=glide36,speed=Math.hypot(v.x,v.z)
+ if(speed<.16)return
+ if(!skateNoise37){
+  skateNoise37=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate)
+  const data=skateNoise37.getChannelData(0)
+  for(let n=0;n<data.length;n++)data[n]=Math.random()*2-1
+ }
+ function grain(hz,end,level,duration,q){
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),amp=ctx.createGain()
+  src.buffer=skateNoise37;filter.type='bandpass';filter.Q.value=q
+  filter.frequency.setValueAtTime(hz,t);filter.frequency.exponentialRampToValueAtTime(end,t+duration)
+  amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(level*volume,t+.022);amp.gain.linearRampToValueAtTime(0,t+duration)
+  src.connect(filter);filter.connect(amp);amp.connect(ctx.destination)
+  src.start(t,Math.random()*.6,duration)
+ }
+ const power=Math.min(1,speed/5),stroke=Math.floor(v.phase/Math.PI)
+ grain(940+power*1850,740+power*1390,power*.24,.155,1.4)
+ if(v.brake>.09)grain(4300,710,.46*v.brake*power,.121,.68)
+ else if(stroke!==lastStroke37)grain(1100,3800,.425*power,.166,1.11)
+ lastStroke37=stroke
 }

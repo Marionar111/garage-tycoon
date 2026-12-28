@@ -171,7 +171,7 @@ const places36=[
  [0,18,'ПВЗ ЗОНЗОН','ZonZon pickup','#853eb8','M0-12L10-6V6L0 12L-10 6V-6ZM-10-6L0 0L10-6M0 0V12'],
  [24,12.85,'Автобус домой','Bus home','#245cb5','M-9 8V-8Q0-12 9-8V8ZM-8 1H8M-6 4H-5M5 4H6M-7 9V11M7 9V11'],
  [-10,-2,'Баскетбол','Basketball','#ad4e27','M0-11A11 11 0 1 1-.1-11M0-11V11M-11 0H11M-7-8Q0 0-7 8M7-8Q0 0 7 8'],
- [12,26,'Каток · Двор 12','Rink · Courtyard 12','#0676aa','M-9-10H0L2-3L10 0V4H-9ZM-6 4V9M6 4V9M-11 9H8L11 7']
+ [-10,25.5,'Каток · Зимний парк','Rink · Winter park','#0676aa','M-9-10H0L2-3L10 0V4H-9ZM-6 4V9M6 4V9M-11 9H8L11 7']
 ]
 const projected36=(x,z)=>[Math.round((x+17)*7.9),Math.round(57+z*8)]
 let nav36=-1
@@ -180,38 +180,55 @@ function symbol36(i){
  return `<circle cy="2" r="20" fill="#26395433"/><circle r="18" stroke="white" stroke-width="2.5" fill="${p[4]}"/><path stroke="white" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" d="${p[5]}"/>`
 }
 function mapBase(full=false){
- const markers=[[134,35],[197,35],[261,35],[342,35],[134,216],[324,184],[55,38],[229,270]]
- return `<svg class="localMap" viewBox="0 0 390 ${full?320:238}" xmlns="http://www.w3.org/2000/svg"><rect width="390" height="320" fill="#dbe7db"/>
- <path d="M0 70H390V179H0ZM117 171H151V227H117ZM217 178H241V242H217Z" fill="#faf7ec"/>
- <path d="M0 101H390V153H0Z" fill="#9ca9b6" stroke="#8395a6" stroke-width="3"/>
- <path d="M0 127H390" stroke="#fff" stroke-dasharray="14 12" stroke-width="2"/>
- <path d="M229 103V153" stroke="#fff" stroke-width="21" stroke-dasharray="4 4"/>
- <g fill="#c6ced5" stroke="#a9b5bd" stroke-width="2">
- ${[[103,9,61,61],[167,9,61,61],[231,9,61,61],[295,9,90,61],[111,210,47,38],[307,168,34,11],[9,295,123,24],[315,282,74,37],...Array.from({length:9},(_,i)=>[i*48-32,180,45,38]).filter(([x])=>x!==112&&x!==208)].map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4"/>`).join('')}</g>
- <rect x="13" y="6" width="84" height="64" rx="5" fill="#75b9ad" stroke="white" stroke-width="2"/>
- <path d="M14 38H96M33 6V23H77V6" fill="none" stroke="#fff"/>
- <rect x="150" y="235" width="157" height="68" rx="11" fill="#eff3ed"/>
- <rect x="181" y="245" width="96" height="48" rx="8" fill="#a3d8ef" stroke="#fff" stroke-width="3"/>
- <path d="M229 245V293" stroke="#df8195" stroke-width="2"/>
- ${[20,39,58,77,339,358,377].map(x=>`<circle cx="${x}" cy="253" r="8" fill="#a3c6aa"/>`).join('')}
+ const markers=[[134,35],[197,35],[261,35],[342,35],[134,210],[324,176],[55,38],[55,262]]
+ const blocks=[[102,8,62,60],[167,8,60,60],[230,8,60,60],[293,8,91,60],[-31,178,42,30],[14,178,46,30],[111,213,46,31],[161,183,43,38],[254,178,44,32],[305,190,43,34],[352,178,45,32],[164,263,112,37],[292,263,100,37]]
+ const road=full?'#98aabb':'#c3d6e5',line=full?'#ffffff':'#eaf6ff'
+ return `<svg class="localMap" viewBox="-32 0 436 ${full?330:244}" xmlns="http://www.w3.org/2000/svg">
+ ${full?'<rect x="-32" width="436" height="330" fill="#dbe7db"/>':''}
+ <path d="M-32 72H404V175H-32ZM117 171H151V227H117ZM68 171H104V229H68Z" fill="${full?'#fff9ec':'#97aebb'}" opacity="${full?1:.4}"/>
+ <g fill="${full?'#c6ced5':'#82909f'}" stroke="${full?'#9caab5':'#d6e3f7'}" opacity="${full?1:.66}" stroke-width="1.7">
+ ${blocks.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join('')}</g>
+ <path d="M-32 103H404V150H-32Z" fill="${road}" fill-opacity=".72"/>
+ <path d="M-32 102H404M-32 151H404" stroke="${line}" opacity=".88" stroke-width="3"/>
+ <path d="M-32 127H404" stroke="${line}" stroke-dasharray="14 12" stroke-width="2"/>
+ <path d="M229 103V153" stroke="${line}" stroke-width="21" stroke-dasharray="4 4"/>
+ <rect x="10" y="6" width="84" height="64" rx="4" fill="#559187" stroke="#fff9" stroke-width="2"/>
+ <path d="M10 38H94M32 6V23H76V6" fill="none" stroke="#fff"/>
+ <rect x="-26" y="216" width="141" height="97" rx="13" fill="#478675" opacity=".7"/>
+ <path d="M87 173V222H-4V299H114V222H84M55 222V240" stroke="${line}" opacity=".79" stroke-width="5" fill="none" stroke-linejoin="round"/>
+ <rect x="8" y="237" width="94" height="48" rx="7" fill="#69afd5" stroke="#fff" stroke-width="2"/>
+ <path d="M55 237V285" stroke="#df8195" stroke-width="2"/>
  ${markers.map(([x,y],i)=>`<g transform="translate(${x} ${y})">${symbol36(i)}</g>`).join('')}`
+}
+function parkPath37(pts,toRink){
+ const inside=s.z>14.45&&(s.x< -3||s.z>19)
+ if(inside){
+  if(toRink&&ice36(s.x,s.z))return
+  if(s.z>22){
+   if(ice36(s.x,s.z))pts.push([-10,23.1])
+   else{
+    const west=s.x< -10,side=west?-17.35:-2.68
+    if(s.z>28.5)pts.push([side,30.23])
+    pts.push([side,west?20.78:23],...(west?[]:[[-3.55,22.84],[-3.51,22.04],[-3.91,20.78]]))
+   }
+  }
+  if(s.z>19.5&&!toRink)pts.push([-6,20.78])
+  if(!toRink)pts.push([-6,13])
+ }else if(toRink)pts.push([-6,13])
+ if(toRink){if(!inside||s.z<19.56)pts.push([-6,20.78]);pts.push([-10,20.78])}
 }
 function path36(i){
  const [x,z]=places36[i],pts=[[s.x,s.z]]
- if(s.z>21.6){
-  if(Math.abs(s.x-12)>6&&s.z>23)pts.push([s.x<12?5:19,22.3])
-  else if(s.z>23&&i!==7)pts.push([12,24.3])
-  if(i!==7||pts.length>1)pts.push([12,22.3])
- }
- if(s.z>14.45&&!(i===7&&(s.x>3||s.z>21.6))&&!(i===4&&Math.abs(s.x)<2.57&&s.z<19))pts.push([Math.abs(s.x)<2.57&&s.z<19?0:12,13])
+ if(i!==7)parkPath37(pts,false)
+ if(i!==4&&Math.abs(s.x)<2.57&&s.z>14.45&&s.z<19)pts.push([0,13])
  if(s.z<2.5&&(i!==6||s.x> -4))pts.push([s.x< -4?-7:fronts.reduce((a,b)=>Math.abs(a-s.x)<Math.abs(b-s.x)?a:b),4])
  if(s.z>5.65&&s.z<12&&z<5.65)pts.push([12,4])
  if((z>=12)!==(s.z>=12)){
   if(s.z>=12)pts.push([12,13],[12,4])
   else {if(s.z<=5.65)pts.push([12,4]);pts.push([12,13])}
  }
- if(i===7&&(s.z<15||s.x<3&&s.z<19))pts.push([12,13])
- if(i===4&&s.z<15)pts.push([0,13])
+ if(i===7)parkPath37(pts,true)
+ if(i===4&&(s.z<15||s.x< -3||s.z>19))pts.push([0,13])
  if(i===6&&(s.z>2.5||s.x> -4))pts.push([-10,4])
  pts.push([x,z])
  return 'M'+pts.map(([a,b])=>projected36(a,b).join(' ')).join('L')
@@ -252,7 +269,7 @@ const extraArt={
 const pinShape='<path fill="#79ffdc" stroke="#092a39" stroke-width="4" d="M0-19 18 0 0 19-18 0Z"/><circle fill="#06253b" r="6"/>';
 function pinDrawing(pin){return pin?'<g transform="'+pinTransform(pin)+'">'+pinShape+'</g>':''}
 function pinTransform(pin){return pin?'translate('+((pin[0]+17)*7.9)+' '+Math.max(19,57+pin[1]*8)+')':'translate(-40 0)'}
-$('miniMap').innerHTML=mapBase()+'<g id="yardPin" transform="translate(-40 0)">'+pinShape+'</g>'+'<path id="route26" fill="none" stroke="#2165dd" stroke-width="6" stroke-linecap="round" stroke-dasharray="6 10"/><g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#95eeff44"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#1e9eff"/></g></svg>';
+$('miniMap').innerHTML=mapBase()+'<g id="yardPin" transform="translate(-40 0)">'+pinShape+'</g>'+'<path id="route26" fill="none" stroke="#93ffdc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#b1fff56e"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#09bfa8"/></g></svg>';
 let mapX,mapZ,mapYaw,mapTarget,currentPin,fullMap36;
 function updateMap(){
  if(s.atHome)return;
@@ -260,9 +277,9 @@ function updateMap(){
  if(currentPin!==pin){currentPin=pin;$('yardPin').setAttribute('transform',pinTransform(pin))}
  if(mapX!==s.x||mapZ!==s.z||mapYaw!==s.yaw){
   mapX=s.x;mapZ=s.z;mapYaw=s.yaw;
-  const showAll=s.z>15||nav36===7
-  if(fullMap36!==showAll){fullMap36=showAll;$('miniMap').firstElementChild?.setAttribute('viewBox',showAll?'0 0 390 320':'0 0 390 238')}
-  const x=Math.max(15,Math.min(375,(s.x+17)*7.9)),y=Math.max(21,57+s.z*8);
+  const showAll=s.z>15
+  if(fullMap36!==showAll){fullMap36=showAll;$('miniMap').firstElementChild?.setAttribute('viewBox',showAll?'-32 90 436 244':'-32 0 436 244')}
+  const x=Math.max(-15,Math.min(375,(s.x+17)*7.9)),y=Math.max(21,57+s.z*8);
   $('heading').setAttribute('transform','translate('+x+' '+y+') rotate('+(-s.yaw*180/Math.PI)+')');
  }
  const held=carrying();

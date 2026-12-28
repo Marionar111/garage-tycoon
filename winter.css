@@ -231,3 +231,9 @@ body,#hud,button,input{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",A
 #sheet.duo .atlas36 .place36 svg{width:30px;flex-shrink:0}
 #sheet.duo .atlas36 .place36 small{margin-left:auto;color:#355577;white-space:nowrap}
 #sheet.duo .atlas36 p{color:#314459;padding:0 12px}
+#hud #miniMap{background:linear-gradient(142deg,#0b1722bd,#18263887);border:1px solid #ecf8ff66;border-radius:13px;box-shadow:0 6px 18px #01142640,inset 0 0 15px #172a3d50;overflow:hidden}
+#miniMap:after{content:"N";position:absolute;top:3%;left:1.6%;color:white;text-shadow:0 1px 3px #000;font:800 clamp(8px,.72vw,12px) system-ui}
+#miniMap #heading{filter:drop-shadow(0 2px 3px #052235)}
+#miniMap #route26{filter:drop-shadow(0 0 2px #074339)}
+
+#hud.onIce37 #dot{visibility:hidden}

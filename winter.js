@@ -74,7 +74,8 @@ for(let i=0;i<7;i++)obj(globe,i%2?pink:0x84f5ed,0,0,0,1,1,1,new T.TorusGeometry(
 // One texture per apartment facade instead of a mesh for every window.
 const blocks=[],facadeMaterials=[];
 for(let side of [-1,1])for(let n=0;n<5;n++){
- const h=22+((n+side+6)%3)*4,x=-38+23*n,z=side*(side>0?32:22)-Math.cos(n)*1.5;
+ const nearPark=side>0&&n<=2
+ const h=nearPark?16:22+((n+side+6)%3)*4,x=-38+23*n,z=nearPark?36:side*(side>0?32:22)-Math.cos(n)*1.5;
  const cv=document.createElement('canvas');const factor=coarsePointer?.5:.8;cv.width=720*factor;cv.height=920*factor;
  cv.getContext('2d').scale(factor,factor);
  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;
@@ -86,7 +87,8 @@ for(let side of [-1,1])for(let n=0;n<5;n++){
  blocks.push(t=>{
   const c=cv.getContext('2d'),night=t>=0;
   c.fillStyle=night?'#323b54':['#bac2c8','#c6b8ad','#adb8be'][n%3];c.fillRect(0,0,720,920);
-  for(let k=0;k<90;k++){
+  if(nearPark)c.scale(1,2);
+  for(let k=0;k<(nearPark?45:90);k++){
    const x=k%9*80,y=Math.floor(k/9)*92;
    const [threshold,hue,phase]=windows[k],lit=night&&threshold<.51+.16*Math.sin(phase*14+t*.9);
    c.strokeStyle=night?'#242c42':'#939ba4';c.strokeRect(x,y,80,92);
@@ -96,7 +98,7 @@ for(let side of [-1,1])for(let n=0;n<5;n++){
    c.fillStyle='#19294099';c.fillRect(x+43,y+19,3,48);c.fillRect(x+15,y+31,50,2);
    if(k%3===0){c.fillStyle=night?'#495067':'#e2d8ca';c.fillRect(x+3,y+57,74,25);c.fillStyle='#18223455';c.fillRect(x+3,y+82,74,6)}
   }
-  map.needsUpdate=true
+  if(nearPark)c.scale(1,.5);map.needsUpdate=true
  })
 }
 let blockTime=-2,nextBlock=0;
@@ -338,6 +340,7 @@ for(let i=0;i<flakes.array?.length;i+=3){
  driftPhase[n*2]=Math.cos(i);
  driftPhase[n*2+1]=Math.sin(i);
  flakes.array[i]=i%15===0?-14+Math.random()*8:Math.random()*46-16;flakes.array[i+1]=Math.random()*12;
+ if(i%18===3){flakes.array[i]=-19+Math.random()*21;flakes.array[i+2]=20+Math.random()*13;continue}
  flakes.array[i+2]=i%15===0?-5+Math.random()*7.4:2.4+Math.random()*14
 }
 let gust=0;
@@ -353,7 +356,8 @@ function snowTick(dt,t){
  const wind=dt*gust*(6+2*Math.sin(t*.003));
  for(let i=0,j=0;i<count*3;i+=3,j+=2){
   flakes.array[i]+=cosWind*driftPhase[j]-sinWind*driftPhase[j+1]+wind;
-  if(flakes.array[i+2]<2.4){
+  if(flakes.array[i+2]>=20){if(flakes.array[i]>2)flakes.array[i]-=21;if(flakes.array[i]<-19)flakes.array[i]+=21}
+  else if(flakes.array[i+2]<2.4){
    if(flakes.array[i]>-5.3)flakes.array[i]=-14.9;
    if(flakes.array[i]<-15.1)flakes.array[i]=-5.5
   }else if(flakes.array[i]>36)flakes.array[i]-=55;
@@ -423,7 +427,7 @@ function streetSurfaces(){
  for(const x of [0,8,16]){
   for(const j of [-1,1])pool(x+j*3.54,2.17,2,1.82,shade,.032)
  }
- for(const x of [5,19])for(const z of [24,29])pool(x,z,9,7,nightPool,.038);
+ for(const x of [-17,-3])for(const z of [22,29])pool(x,z,9,7,nightPool,.038);
  pool(0,17.7,6.8,5.4,nightPool,.064);
 
  const road=document.createElement('canvas');road.width=512;road.height=256;
@@ -708,20 +712,21 @@ function oppositeGarages(){
  arch(0x5d453d,1.29,1.45,depth-.14,.59,2.9,.28);
  arch(iron,.995,1.45,depth-.14,.065,2.9,.31);
  // Snow-capped return wall and a rail leading around the corner.
- for(const side of [-1,1]){
-  arch(0x574e49,side*2.23,1.66,6.83,1.54,3.52,.25)
-  arch(snow,side*2.23,3.51,6.83,1.54,.18,.38)
- }
- arch(iron,0,3.15,6.83,3,.78,.28)
+ arch(0x574e49,0,1.66,6.83,6,3.52,.25);
+ surface(tunnel,bricks[1],0,1.68,6.69,6,3.42,Math.PI);
+ arch(snow,0,3.51,6.83,6,.18,.38);
+ for(let i=0;i<6;i++)cyl(tunnel,iron,i-2.5,.51,6.33,.038,1.02);
+ arch(iron,0,1.02,6.33,5.12,.07,.07);
+ arch(snow,0,1.08,6.33,5.12,.055,.08);
  arch(0x704737,-2.87,1.66,5.29,.26,3.48,2.82);
  // The return continues behind the workshop, wide enough for a group.
  arch(0x707781,4.65,-.076,5.33,3.3,.16,2.91);
  arch(0x574e49,4.65,1.66,6.83,3.3,3.52,.25);
  arch(snow,4.65,3.51,6.83,3.3,.18,.38);
  arch(0x433b35,6.2,1.66,5.29,.2,3.48,2.82);
- sign(tunnel,'КАТОК  ↑',0,3.15,6.67,2.43,.57,'#244553','#f9e8be').rotation.y=Math.PI;
+ sign(tunnel,'ДВОР  12',0,1.86,6.655,2.43,.57,'#244553','#f9e8be').rotation.y=Math.PI;
  for(let j=-4;j<8;j++){
-  if(j===0||j===2)continue;
+  if(j===0||j===2||j===-1)continue;
   const n=j+21,open=j===3,back=j===1||j===4;
   const a=group(row,j*6,0,back?17.5:15);a.rotation.y=Math.PI;
   const h=back?4.1:open?4.28:3.74+.12*(n%3),top=back?3.32:open?3.33:3.04;
@@ -734,7 +739,7 @@ function oppositeGarages(){
   for(const d of [-1,1]){
    box(0x815b48,d*2.7,h/2,-2,.6,h,4);
    surface(a,brick,d*2.7,h/2,.006,.6,h,0,d<0?0:.9,0,.1,1);
-   if(back||[3,5,-1].includes(j))surface(a,brick,d*3.008,h/2,-2,4,h,d*Math.PI/2,0,0,.68);
+   if(back||[3,5,-2].includes(j))surface(a,brick,d*3.008,h/2,-2,4,h,d*Math.PI/2,0,0,.68);
    box(iron,2.38*d,top/2,0,.12,top,.16);
    box(0x57534f,d*2.7,.19,.015,.59,.38,.07);
    if(!back){
@@ -841,7 +846,7 @@ function winterDetails30(){
   const m=cyl(p,c,(x1+x2)/2,(y1+y2)/2,z,r,Math.hypot(x1-x2,y1-y2))
   m.rotation.z=Math.atan2(x1-x2,y2-y1)
  }
- const bike=group(yard30,-7.11,0,14.68);bike.rotation.x=.114
+ const bike=group(yard30,-10.51,0,14.68);bike.rotation.x=.114
  for(const x of [-.54,.54]){
   obj(bike,0x1d2128,x,.348,0,1,1,1,new T.TorusGeometry(.322,.029,7,32))
   obj(bike,0x969da4,x,.348,0,1,1,1,new T.TorusGeometry(.292,.012,6,32))
@@ -905,12 +910,12 @@ function winterDetails30(){
 }
 
 
-// The rink sits between the pedestrian arch and the apartment blocks.
-const rink36=group(scene,12,0,26.5)
+// Park entrance on the right when facing ZonZon.
+const rink36=group(scene,-10,0,25.5)
 function buildRink36(){
  const ice=0x9dcada,red=0xb84b42,blue=0x367293,steel=0x335064,snow=0xf0f6ff
  const box=(...args)=>obj(rink36,...args)
- box(snow,0,-.091,0,22,.169,10.6)
+ box(snow,-1,-.101,1,29,.17,19)
  const surface=box(ice,0,-.038,0,12,.1,6)
  const cv=document.createElement('canvas'),ctx=cv.getContext('2d')
  if(ctx.createRadialGradient){
@@ -936,39 +941,9 @@ function buildRink36(){
    box(red,x,.816,z,len,.074,.15)
    for(let i=0;i<5;i++)box(steel,x+(i-2)*len/5,.411,z,.049,.794,.138)
   }
-  for(const z of [-2.7,2.7]){
-   cyl(rink36,steel,j*8.98,2.1,z,.069,4.2)
-   for(let i=0;i<3;i++)box(white,j*8.98,4.16+i*.18,z,.12,.138,.76).material=new T.MeshBasicMaterial({color:0xffe6ba})
-   soft(rink36,snow,j*8.98,0,z,.88,.29,.71)
-  }
-  for(let i=0;i<4;i++){
-   box(0xa3673b,j*7.9,.452+(i>1?(i-1)*.142:0),0,.136,.096,2.92).position.x+=j*(i<2?(i-1)*.156:.12)
-  }
-  for(const z of [-1,1])box(steel,j*7.9,.22,z,.501,.45,.091)
-  box(steel,j*10.15,.84,0,.1,1.68,10.2)
-  box(snow,j*10.15,1.7,0,.19,.09,10.22)
-  box(0x688195,j*5,.65,4.89,10,1.3,.16)
-  box(snow,j*5,1.31,4.89,10,.1,.23)
-  for(let i=0;i<10;i++)soft(rink36,snow,j*(i+.33),.023,4.644,.85,.23+(i%3)*.14,.67)
  }
  const ring=new T.Mesh(new T.RingGeometry(1.09,1.14,40),new T.MeshBasicMaterial({color:red}))
  ring.rotation.x=-Math.PI/2;ring.position.y=.019;rink36.add(ring)
- sign(rink36,'ДВОР 12   /   КАТОК',0,1.23,4.73,3.8,.66,'#154865','#fff4d5').rotation.y=Math.PI
  mergeFixed(rink36,[],true)
-}
-function courtyard36(x,z){
- const dx=Math.abs(x-12),dz=Math.abs(z-26.5)
- if(z<21.65)return dx<1.14&&(z<18.48||z>19.47||x<12.66)
- if(dx>9.77||z>30.91)return false
- if(dx>7.23&&dx<8.4&&dz<1.77||Math.abs(dx-8.98)<.42&&Math.abs(dz-2.7)<.42)return false
- return !((Math.abs(dx-6)<.32&&dz<3.32)||(dx<6.32&&Math.abs(dz-3)<.32&&(dx>1||z>26.5)))
-}
-const glide36={x:0,z:0}
-function ice36(x,z){return Math.abs(x-12)<5.76&&Math.abs(z-26.5)<2.79}
-function skate36(x,z,dt){
- if(!ice36(s.x,s.z)||dt<=0){glide36.x=glide36.z=0;return [x,z]}
- const ease=1-Math.exp(-dt*3.9)
- glide36.x+=((x-s.x)*1.44/dt-glide36.x)*ease
- glide36.z+=((z-s.z)*1.44/dt-glide36.z)*ease
- return [s.x+glide36.x*dt,s.z+glide36.z*dt]
+ buildPark37()
 }

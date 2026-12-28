@@ -140,6 +140,7 @@ function endFlight(){
  $('hud').classList.remove('flying24');lastHint='';needsFrame=true
 }
 function flightFrame(dt){
+ if(player37)player37.hero.visible=false;
  const f=fly24;
  f.yaw+=(down('ArrowLeft')-down('ArrowRight'))*dt*2;
  f.pitch=T.MathUtils.clamp(f.pitch+(down('ArrowUp')-down('ArrowDown'))*dt*1.6,-1.55,1.55);

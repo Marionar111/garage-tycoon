@@ -156,7 +156,9 @@ const lexicon=`
 Слева на площадке, у ТЭЦ|Left side of the court by the plant
 Закат у ПВЗ|Sunset mural
 Через переход, между ПВЗ и аркой|Across the street between pickup and the passage
-←  ДВОР  12|←  YARD  12
+ДВОР  12|YARD  12
+ПАРК   /   КАТОК|PARK   /   RINK
+ПВЗ  ↖     •     УЛИЦА|PICKUP  ↖     •     STREET
 Ёлка на районе|Holiday tree
 Рядом с залом 03, лицом к ёлке|By gym 03 facing the tree
 Двенадцатый|Number twelve

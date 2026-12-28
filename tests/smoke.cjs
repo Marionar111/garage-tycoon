@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','arrival.js','ultra.js','flat.js','house.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','park.js','arrival.js','ultra.js','flat.js','house.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Гаражи и бабки/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -877,13 +877,33 @@ vm.runInContext(`{
 console.log('Manual aim, two tint prices, six panes and save validation passed.')
 vm.runInContext(`{
  Object.assign(s,{x:12,z:13,yaw:0,atHome:false});
- for(let z=13;z<=27;z+=.1)if(!valid(12,z))throw Error('Arch blocked '+z)
- if(valid(6,26)||valid(14,23.5)||valid(14,16))throw Error('Rink rail or arch')
- if(!path36(7).endsWith('229 265')||places36.length!==8)throw Error('Rink navigation')
- s.z=26;skate36(12.05,26,.016)
- if(skate36(12,26,.016)[0]<=12)throw Error('No glide')
+ if(valid(12,15)||valid(-4,26)||valid(-14,22.5))throw Error('Closed arch / rail')
+ if(!path36(7).endsWith('55 261')||places36.length!==8)throw Error('Rink navigation')
+ for(let z=13;z<=21;z+=.1)if(!valid(-6,z))throw Error('Park gate '+z)
+ for(let z=21;z<=27;z+=.1)if(!valid(-10,z))throw Error('Ice gate '+z)
+ s.x=-10;s.z=26;skate36(-9.95,26,.016)
+ if(skate36(-10,26,.016)[0]<=-10)throw Error('No glide')
  s.flat.plan.tv31={x:0,z:0,r:0};Object.assign(s.flat,{channel36:0,x:0,z:1.2})
  for(const ch of [1,2,3,0]){tvAction36()[2]();if(s.flat.channel36!==ch)throw Error('TV cycle')}
  if(!settings().includes('120 FPS'))throw Error('Missing frame rate')
 }`,features34)
 console.log('Arch, ice, navigation, TV and frame rate controls passed.')
+vm.runInContext(`{
+ Object.assign(s,{x:-10,z:25,atHome:false});
+ closePage();parkFrame37(.3,0);
+ if(!player37.hero.visible||!player37.blades.every(b=>b.visible))throw Error('Missing skates');
+ const seen=parkPeople37.map(()=>new Set())
+ for(let n=0;n<2400;n++){
+  parkLife37(.05,n*50)
+  parkPeople37.forEach((g,i)=>{
+   seen[i].add(g.mode)
+   const {x,z}=g.hero.position
+   if(!g.hero.visible&&x> -20)throw Error('Visible endpoint')
+   if(g.mode==='skate'&&!ice36(x,z))throw Error('Skater crossed boards')
+   if(g.hero.visible&&x> -19&&z<32&&x< -2&&x> -17.9&&g.mode!=='skate'&&!courtyard36(x,z))throw Error('Obstructed park walk '+i+' '+x+','+z)
+  })
+ }
+ if(!seen.every((m,i)=>m.has('away')&&m.has('exit')&&m.has(i<2?'sit':i===4?'walk':'skate')))throw Error('Incomplete park route')
+ s.z=21;parkFrame37(.05,120000);if(player37.hero.visible)throw Error('Ice camera did not reset')
+}`,features34)
+console.log('Park paths, skating, benches, third-person camera and hidden exits passed.')

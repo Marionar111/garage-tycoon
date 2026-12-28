@@ -644,10 +644,10 @@ function frame(now){
  if(s.atHome){
   moveFlat(x-oldX,z-oldZ)
  }else{
- if(s.z>22)[x,z]=skate36(x,z,dt);
+ if(s.z>21)[x,z]=skate36(x,z,dt);
  if(shot.mode!=='aim'){if(valid(x,s.z)&&clearOfPeople(x,s.z))s.x=x;if(valid(s.x,z)&&clearOfPeople(s.x,z))s.z=z;}
  const moved=Math.hypot(s.x-oldX,s.z-oldZ);
- walkSound(moved);
+ if(!ice36(s.x,s.z))walkSound(moved);
  walking=moved&&!freeJump.y&&!bounce.y?walking+moved*Math.PI/1.32:0;
  }
  clockTick(dt);if(s.failed)return;
@@ -665,6 +665,6 @@ function frame(now){
  updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
- updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();cameraView32(camera);finishExposure()
+ updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();parkFrame37(dt,now);cameraView32(camera);finishExposure()
 }
 

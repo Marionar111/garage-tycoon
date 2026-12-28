@@ -1025,7 +1025,7 @@ function broadcast36(){
   for(let k=0;k<(s.raining?110:22);k++)disc('#fff',k*91%640,(67*k+t*(25+k%30))%346,2+k%3)
   rect('#101a39',0,228,640,132)
   if(ch===1){
-   const list=[words('Во дворе 12 открыли каток','Courtyard 12 opens its rink'),words('ГСК • выполнено заказов: ','Local jobs completed: ')+s.jobs,words('Рейтинг гаражей: ','Garage rating: ')+s.rating.toFixed(1)+' / 5',words('ЗОНЗОН • к выдаче: ','ZonZon • ready for pickup: ')+readyOrders().length]
+   const list=[words('Каток в парке справа от ПВЗ','New rink beside ZonZon'),words('ГСК • выполнено заказов: ','Local jobs completed: ')+s.jobs,words('Рейтинг гаражей: ','Garage rating: ')+s.rating.toFixed(1)+' / 5',words('ЗОНЗОН • к выдаче: ','ZonZon • ready for pickup: ')+readyOrders().length]
    rect('#dd4239',25,198,231,53);text(words('НОВОСТИ 12','NEWS 12'),42,235,29)
    text(list[Math.floor(t/6)%list.length],27,303,36)
   }else{

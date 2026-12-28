@@ -1,5 +1,5 @@
 'use strict';
-const version='36.0';
+const version='37.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,10 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Пройди через арку за переходом. Во дворе 12 открылся каток.','Walk through the arch beyond the crossing to find the rink.'),
- words('МКарты · выбери место и следуй по синей линии.','Maps · choose a destination and follow the blue line.'),
- words('ТВ из HouseShop · новости района, погода и гонки.','HouseShop TV · local news, weather and racing.'),
- words('В настройках доступен режим до 120 FPS.','Settings now include a 120 FPS option.')
+ words('Парк справа от ПВЗ · выходи на лёд, разгоняйся и прыгай для трюков.','Park to the right of ZonZon · skate, gain speed and jump to perform tricks.'),
+ words('На катке включается вид от третьего лица. Слышно скольжение и торможение.','Third-person skating with blade and braking sounds.'),
+ words('Новая мини-карта · проложи маршрут в МКартах.','New minimap · set your route in Maps.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

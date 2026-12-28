@@ -170,7 +170,7 @@ const freeJump={y:0,v:0};
 function jump(){
  if(!play())return;
  if(onMat()&&lesson.mode==='live'){launch();return}
- if(!freeJump.y&&!freeJump.v)freeJump.v=admin24.moon?10.7:4.2
+ if(!freeJump.y&&!freeJump.v){jumpIce37();freeJump.v=admin24.moon?10.7:4.2}
 }
 function tickJump(dt){
  if(!freeJump.y&&!freeJump.v)return;
