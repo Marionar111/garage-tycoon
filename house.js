@@ -128,6 +128,8 @@ function layoutIssue(plan,full=true){
 function positionHome(pieces,reading,plan=s.flat.plan){
  for(const [id,node] of Object.entries(pieces)){
   const key=id.startsWith('old')?'flat'+id.slice(3):id,p=plan[key]
+  if(id.startsWith('sink36')){node.visible=id==='sink36'+s.flat.finishes.sink;continue}
+  if(key==='flatBath'&&s.flat.finishes.sink){node.visible=false;continue}
   if(key==='rug31'){
    node.visible=!!p
    if(p){
@@ -514,6 +516,12 @@ const houseLogo='<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#f37140
 icons9.house=['#f96f3c','<path fill="#fff7df" d="M9 24 28 9l19 15v20H9z"/><path fill="#ec6229" d="M17 25h6v5h10v-5h6v14h-6v-5H23v5h-6z"/>']
 // Fixed installations are separate from movable floor-plan objects.
 const suites33={
+ sink:[
+  ['Базовая','Standard',0,0x378071,0xf6f5eb,0x8ca6ac,0xe6b45e],
+  ['Рейка · дуб','Oak fluting',3900,0x946035,0xf8f2e7,0xc09871,0x373c42],
+  ['Графит · камень','Graphite stone',6100,0x343741,0x535960,0x282e36,0xcbb27c],
+  ['Лагуна · фарфор','Lagoon porcelain',8200,0x276780,0xfcf5ed,0x85bcb7,0xf5c584]
+ ],
  kitchen:[
   ['Родная','Original',0,0x88a594,0x93aa94,0xfeeacf,0x603825],
   ['Берёза','Birch',8600,0xc89055,0xffedcb,0xe3e9de,0x50342b],
@@ -529,6 +537,7 @@ const suites33={
 }
 s.flat.finishes??={kitchen:0,bath:0}
 s.flat.purchased??={kitchen:[0],bath:[0]}
+s.flat.finishes.sink??=0;s.flat.purchased.sink??=[0]
 function fitSuite33(key,i){
  const item=suites33[key]?.[i]
  if(!item||s.failed||s.stage<2)return
@@ -544,7 +553,7 @@ function samples33(key){
  const color=n=>'#'+n.toString(16).padStart(6,'0')
  return suites33[key].map(([ru,en,cost,a,b,c,d],i)=>{
   const chosen=s.flat.finishes[key]===i
-  const scene=key==='kitchen'?
+  const scene=key==='sink'?`<rect width="160" height="110" fill="#dddcd6"/><rect x="29" y="65" width="102" height="38" fill="${color(a)}"/><rect x="25" y="62" width="110" height="5" fill="${color(b)}"/><path d="M66 74h28m-28 18h28" stroke="${color(d)}" stroke-width="3"/><rect x="47" y="6" width="66" height="40" rx="${i===2?1:20}" fill="#b9d1da" stroke="${color(d)}" stroke-width="3"/><path d="M80 56V39h10" stroke="${color(d)}" stroke-width="4" fill="none"/><rect x="45" y="51" width="70" height="13" rx="${i===2?1:7}" fill="${color(b)}"/>`:key==='kitchen'?
    `<rect x="8" y="13" width="144" height="34" fill="${color(b)}"/><rect x="8" y="69" width="144" height="32" fill="${color(a)}"/><path d="M44 13v34m36 0V13m36 0v34M44 70v31m36 0V70m36 0v31M8 67h144" stroke="${color(d)}"/><path d="M15 75h14m22 0h14m22 0h14m22 0h14M16 41h12m23 0h12m24 0h12m24 0h12" stroke="${color(d)}" stroke-width="2"/><path d="M112 66v-8q0-9 7-5" fill="none" stroke="#647177" stroke-width="3"/><rect x="7" y="11" width="38" height="90" rx="3" fill="${color(b)}"/><path d="M7 72h38M45 11v90M38 43v14m0 21v11" stroke="${color(d)}" stroke-width="2"/><rect x="17" y="29" width="12" height="15" fill="#fff3cd"/><circle cx="23" cy="29" r="3" fill="#cc5442"/>`:
    `<rect width="160" height="70" fill="${color(b)}"/><rect y="56" width="160" height="43" fill="${color(a)}"/><path d="M0 56h160" stroke="${color(c)}" stroke-width="8"/><path d="M0 100h160" stroke="${color(d)}" stroke-width="21"/><path d="M31 73V29q0-14 16-9l7 6" fill="none" stroke="#4d5966" stroke-width="3"/><path d="M18 68h124l-10 26H28z" fill="#fffdf3"/><rect x="15" y="65" width="130" height="7" rx="3" fill="#d9e7ea"/>`
   return `<article><svg viewBox="0 0 160 110" style="border-radius:9px;background:${color(c)}">${scene}</svg><b>${words(ru,en)}</b>${shopAction(key+i,cost,s.flat.purchased[key].includes(i),()=>fitSuite33(key,i),chosen?words('✓ Установлено','✓ Installed'):words('Установить','Install'))}</article>`
@@ -644,6 +653,7 @@ function canSpendAtHome(price){
 function houseBuy(a){
  if(a.included||s.failed||s.stage<2||orderFor(a.id)||s.extras[a.id])return
  if(!canSpendAtHome(a.price))return
+ if(a.id==='flatBath')s.flat.finishes.sink=0;
  spend('HouseShop · '+a.title,a.price);s.extras[a.id]=true
  houseChoice='';houseMessage=a.fixed||placed(a.id)?words('Мебель заменена','Furniture updated'):words('Вещь в запасе. Открой расстановку дома.','In storage. Arrange it at home.')
  sync();houseRerender()
@@ -671,7 +681,7 @@ function houseShop(){
   [[words('Коллекция обоев','Wallpaper collection'),'paper']],
   [[words('В запасе','In storage'),'stored'],[words('В квартире','In the apartment'),'placed']],
   [[words('Гарнитуры с холодильником','Kitchens with fridge'),'kitchen'],[words('Обеденные столы','Dining tables'),'dinner'],[words('Стулья','Chairs'),'seat']],
-  [[words('Отделка','Finishes'),'bath'],[words('Тумба','Vanity'),'vanity']]
+  [[words('Отделка','Finishes'),'bath'],[words('Раковины','Sinks'),'sink'],[words('Базовая тумба','Standard vanity'),'vanity']]
  ]
  const paths=['M3 12V8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4M3 12h3v3h12v-3h3v6H3zM5 18v2m14-2v2','M12 20V9M12 13Q3 14 3 5q9 0 9 8Zm0 3q0-9 9-9 0 9-9 9ZM7 20h10','M5 19V5a3 3 0 1 1 6 0v14a3 3 0 1 1-3-3h3M10 3h10v15h-9','M3 7l9-4 9 4-9 5zM3 7v10l9 5 9-5V7m-9 5v10','M5 3h14v18H5zM5 10h14M8 6v1m0 6v3','M2 12h20m-18 0v1a6 6 0 0 0 6 6h4a6 6 0 0 0 6-6v-1M6 11V5a2 2 0 0 1 4 0M8 19v2m8-2v2']
  const tabbar=[0,4,5,1,2,3].map(i=>btn(duoIcon(paths[i])+titles[i],()=>{
@@ -686,7 +696,7 @@ function houseShop(){
   return `<article><div class="hsPhoto">${hsPhoto(stock&&!owned?a.id.replace('flat','old'):a.id)}</div><b>${stock?a.name:a.title}</b><small>${Math.round(a.w*100)} × ${Math.round(a.d*100)} ${words('см','cm')}</small>${action}</article>`
  }
  function groupCards(key){
-  if(key==='kitchen'||key==='bath')return samples33(key)
+  if(key==='kitchen'||key==='bath'||key==='sink')return samples33(key)
   if(key==='paper')return papers.map(([ru,en,c,ink,cost],i)=>{
     const chosen=i===s.flat.paper
     return `<article><div class="hsPaper paper${i}" style="--base:${c};--ink:${ink}"></div><b>${words(ru,en)}</b>${shopAction('paper'+i,cost,s.flat.swatches.includes(i),()=>applyPaper(i),chosen?words('✓ На стенах','✓ Applied'):words('Выбрать','Apply'))}</article>`

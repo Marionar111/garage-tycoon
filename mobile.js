@@ -62,7 +62,7 @@
   touchInput.x=level*x/(length||1);touchInput.z=level*z/(length||1)
  }
  function aim(e,p){
-  const scale=(s.controls34?.speed||1)*Math.min(.008,Math.max(.0045,2.4/Math.min(innerWidth,innerHeight)));
+  const scale=(typeof shot!=="undefined"&&shot.mode==="held"?.55:1)*(s.controls34?.speed||1)*Math.min(.008,Math.max(.0045,2.4/Math.min(innerWidth,innerHeight)));
   const cameraState=fly24||s;
   cameraState.yaw-=(e.clientX-p.x)*scale;
   cameraState.pitch=Math.max(-1.32,Math.min(1.32,cameraState.pitch-(e.clientY-p.y)*scale));

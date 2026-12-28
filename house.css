@@ -391,3 +391,13 @@
 #sheet .pcContent34 .song b{color:inherit}
 #sheet .pcContent34.view4 .player .pause{min-width:52px}
 
+
+.sunrise36{position:fixed;inset:0;z-index:2147483600;background:linear-gradient(#101730 0%,#273661 32%,#8aacc9 70%,#ffd1a0);background-size:100% 320%;display:grid;align-content:center;justify-items:center;gap:24px;color:#fff4e5;animation:dawn36 2.45s ease both}
+.sunrise36 div{height:92px;width:130px;text-align:center;overflow:hidden}
+.sunrise36 b,.sunrise36 i{display:block;font:74px/92px system-ui;animation:sun36 1.94s ease both}
+.sunrise36 strong{font:500 44px/1 system-ui;font-variant-numeric:tabular-nums;letter-spacing:.06em;text-shadow:0 3px 14px #26253966}
+@keyframes sun36{0%,24%{transform:translateY(0)}80%,100%{transform:translateY(-100%)}}
+@keyframes dawn36{0%{opacity:0}13%,79%{opacity:1}0%,20%{background-position:0 0}80%,100%{background-position:0 100%}100%{opacity:0}}
+
+#sheet .load36{display:block;width:100%;margin:7px auto;padding:12px;border:0;border-radius:12px;background:#d9ece7;color:#173c36;font:600 14px system-ui}
+#sheet.winterStart .load36{width:auto;padding:6px 12px;color:#fff4d8;background:#132344c9;font-size:13px}

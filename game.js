@@ -331,6 +331,7 @@ function earn(sum,review,source=0){
  const exclusive=source===0&&ticket?.special;
  if(exclusive)sum=ticket.baseReward;
  if(!exclusive&&source===0&&s.raining)sum=Math.round(sum*1.25);
+ if(!source&&phase==='tint')sum=tintBill36;
  // Equipment pays once with the completed service, including staff jobs.
  const bonus=source===0&&s.extras.tv?tvBonus:source===2&&s.extras.loungePad?padBonus*partySize():0;
  if(bonus)s.stats.equipment=(s.stats.equipment||0)+(sleeping34?Math.round(bonus/2):bonus);
@@ -597,7 +598,7 @@ bindThrowButton($('use'));
 document.onpointerlockerror=softMode;
 document.onmousemove=e=>{
  if(sequence||(!softLook&&document.pointerLockElement!==canvas)||!play())return;
- const view=fly24||s;view.yaw-=e.movementX*.0026;view.pitch-=e.movementY*.0026
+ const view=fly24||s,speed=shot.mode==="held"?.00155:.0026;view.yaw-=e.movementX*speed;view.pitch-=e.movementY*speed
 };
 const down=k=>Number(keys.has(k));
 let cameraHeight=1.62,prev=performance.now(),lastHint='';

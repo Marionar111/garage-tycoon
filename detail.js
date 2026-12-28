@@ -133,9 +133,14 @@ const services=[
  ['Мойка и фары','foam','rinse','lamps'],['Чистка стёкол','windows'],['Комплекс','foam','rinse','rims','lamps']
 ];
 // The introductory headlight job swaps the first two services only.
-let legacyJob34=false;
+let legacyJob34=false,restoreFilm36=null,full36=false,tintBill36=0;
+function tintName36(full){return full?words('Полная тонировка','Full tint'):words('Задняя полусфера','Rear tint')}
+function tintPrice36(car,full){
+ const base=car.baseReward+(full?6100:2700);
+ return Math.round(Math.round(base*(.55+s.rating*.12)*(s.workers?.72:1))*(s.raining?1.25:1))
+}
 function serviceFor(index){
- if(index%7===3&&!legacyJob34)return ['Тонировка','tint'];
+ if(index%7===3&&!legacyJob34)return [tintName36(index%14===10),'tint'];
  return services[s.firstLamps&&index<2?1-index:index%services.length]}
 function needsFoam(){return serviceFor(s.orders)[1]==='foam'}
 // The twentieth booking of each two-cycle block is the rare coupe.
@@ -149,6 +154,7 @@ function introPrice(quick){
 }
 function nextOrderLabel(){
  const next=regularCars[nextCarIndex(s.orders)];
+ if(serviceFor(s.orders)[1]==='tint')return next.name+' · '+tintName36(s.orders%14===10)+' · '+rub(tintPrice36(next,s.orders%14===10));
  return next.name+' · '+serviceFor(s.orders)[0]+(next.special?' · ★ '+rub(next.baseReward):'')
 }
 function bookingPrompt(){
@@ -245,13 +251,13 @@ for(let j of [-1,1]){
 }
 let queue=[];
 function storeJob(){
- s.pending={index:s.orders-1,model:regularCars.indexOf(ticket),phase,left:targets.map(m=>m.left),film:phase==='tint'?targets.map(t=>t.mesh.userData.cleared):undefined}
+ s.pending={index:s.orders-1,model:regularCars.indexOf(ticket),phase,...(phase==='tint'?{full36,tintBill36}:{}),left:targets.map(m=>m.left),film:phase==='tint'?targets.map(t=>t.mesh.userData.cleared):undefined}
 }
 function restoreJob(){
  if(!s.pending||s.stage<4||s.failed)return;
  const {index,model,phase:step,left,film}=s.pending;
- legacyJob34=step!=="tint";s.orders=index;arrive(0,model??modelOrder[index%12]);
- legacyJob34=false;while(phase!==step&&queue.length)nextPhase();
+ restoreFilm36=s.pending;legacyJob34=step!=="tint";s.orders=index;arrive(0,model??modelOrder[index%12]);
+ restoreFilm36=null;legacyJob34=false;while(phase!==step&&queue.length)nextPhase();
  auto.visible=true;auto.position.set(0,0,-.67);auto.rotation.y=0;
  const g=guests[0];g.state='ready';g.exit=1;g.hero.visible=true;g.hero.position.set(2.18,0,-.81);
  targets.forEach(({mesh},i)=>{
@@ -263,9 +269,14 @@ function restoreJob(){
 }
 function startDetail(){
  job=serviceFor(s.orders++);queue=job.slice(1);
+ if(job[1]==='tint'){
+  full36=restoreFilm36?!!restoreFilm36.full36:(s.orders-1)%14===10;
+  tintBill36=restoreFilm36?.tintBill36??tintPrice36(ticket,full36);
+  job=[tintName36(full36),'tint']
+ }
  selectVehicle(regularCars.indexOf(ticket));
  driverDoor.rotation.y=0;
- nextPhase();storeJob();hudStatus();if(!s.workers)toast(ticket.name+' · '+(ticket.special?'★ '+rub(ticket.baseReward):job[0]));save()
+ nextPhase();storeJob();hudStatus();if(!s.workers)toast(ticket.name+' · '+(phase==='tint'?job[0]+' · '+rub(tintBill36):ticket.special?'★ '+rub(ticket.baseReward):job[0]));save()
 }
 function nextPhase(){
  phase=queue.shift();polishing=phase==='lamps';progress=0;aim=-1;
@@ -283,7 +294,7 @@ function detailPrompt(){
  let hint=left.find(t=>t.mesh===targets[aim]?.mesh)||left.find(t=>t.mesh===coachMesh)||left[0];
  if(phase==='tint'&&hint){
   const step=hint.left>.8?words('Удерживай, чтобы наклеить плёнку','Hold to lay the film'):words('Проведи по пузырькам','Swipe the bubbles')+' · '+Math.round(hint.left*10);
-  return [words('Тонировка','Tint')+' '+(3-left.length)+'/3 · '+hint.mesh.userData.area,(touchInput.active?'':words('ЛКМ · ','LMB · '))+step,useTool]
+  return [job[0]+' '+(targets.length-left.length)+'/'+targets.length+' · '+rub(tintBill36)+' · '+hint.mesh.userData.area,(touchInput.active?'':words('ЛКМ · ','LMB · '))+step,useTool]
  }
  return [ticket.name+' · '+phaseNames[phase]+' '+(targets.length-left.length)+'/'+targets.length+(s.workers?' · мастер работает':''),(touchInput.active?'Пальцем':'Зажми ЛКМ')+' · '+(hint?.mesh.userData.area||'')+(polishing?'':' · обойди авто'),useTool]
 }
@@ -305,7 +316,7 @@ function workAt(i,amount,uv=null,cell=null){
  progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);
  if(progress>=100){
   if(queue.length){nextPhase();hudStatus();if(!s.workers)toast(phaseNames[phase]);return}
-  s.pending=null;depart(0);earn(Math.round((ticket.baseReward+(phase==="tint"?2700:0)+750*(job.length-2))*(.55+s.rating*.12)*(s.workers?.72:1)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!')
+  s.pending=null;depart(0);earn(Math.round((ticket.baseReward+750*(job.length-2))*(.55+s.rating*.12)*(s.workers?.72:1)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!')
  }
 }
 function useTool(){if(phase!=='tint'&&aim>=0)workAt(aim,.04)}
@@ -357,16 +368,17 @@ obj(squeegee34,teal,0,.09,-.19,.245,.034,.031);
 squeegee34.rotation.z=-.42;
 function panes34(){
  const car=currentCar;
- car.film??=car.root.userData.panes.map(([side,rows])=>{
+ car.film??=car.root.userData.panes.map(([side,rows,front])=>{
   const mid=rows.flat().reduce((a,p)=>a.map((v,i)=>v+p[i]/rows.flat().length),[0,0,0]);
   const material=new T.MeshBasicMaterial({color:0x071325,side:T.DoubleSide,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1});
   const m=meshStrip(car.root,material,rows.map(row=>row.map(p=>p.map((x,i)=>x-mid[i]))));
-  filmSurface35(m,rows,side);
-  m.position.set(mid[0]+side*.004,mid[1]+.002,mid[2]-(side?0:.004));
-  Object.assign(m.userData,{normal:new T.Vector3(side,.15,side?0:-1),radius:side?.39:.57,area:side?words(side<0?'левое заднее стекло':'правое заднее стекло',side<0?'left rear window':'right rear window'):words('заднее стекло','rear window')});
+  filmSurface35(m,rows,side);m.userData.front=!!front;
+  m.position.set(mid[0]+side*.004,mid[1]+.002,mid[2]+(side?0:front?.004:-.004));
+  Object.assign(m.userData,{normal:new T.Vector3(side,.15,side?0:front?1:-1),radius:side?.39:.57,area:front?(side?words(side<0?"левое переднее":"правое переднее",side<0?"front left":"front right"):words("лобовое стекло","windshield")):side?words(side<0?'левое заднее стекло':'правое заднее стекло',side<0?'left rear window':'right rear window'):words('заднее стекло','rear window')});
   return m
  });
- car.film.forEach(m=>tint34(m,1));return car.film
+ const panes=car.film.filter(m=>full36||!m.userData.front);
+ panes.forEach(m=>tint34(m,1));return panes
 }
 
 // Texture coordinates follow each model's glazing, including curved rear glass.
@@ -388,7 +400,7 @@ function tint34(m,left,cleared){
  const paper=d.paper,c=paper.getContext('2d'),w=paper.width,h=paper.height;
  const roll=Math.min(1,Math.max(0,5*(1-left)));
  m.visible=true;c.clearRect(0,0,w,h);
- c.fillStyle='rgba(132,193,206,.38)';c.fillRect(0,0,w,h);
+ if(!roll){m.material.map.needsUpdate=true;return}
  const shade=c.createLinearGradient(0,0,0,h);
  if(shade){
   shade.addColorStop(0,'#2b4157');shade.addColorStop(.52,'#101e31');shade.addColorStop(1,'#060c16');
@@ -396,7 +408,7 @@ function tint34(m,left,cleared){
   c.save();c.beginPath();c.rect(0,0,w,h*roll);c.clip();
   c.fillStyle='rgba(186,226,255,.07)';c.transform(1,0,-.52,1,0,0);
   c.fillRect(w*.56,-1,w*.15,h+2);c.fillRect(w*.73,-1,w*.035,h+2);c.restore();
-  if(roll<.999){
+  if(roll>0&&roll<.999){
    c.fillStyle='#13222d';c.fillRect(0,h*roll,w,12);
    c.fillStyle='#b9e8ea';c.fillRect(0,h*roll+2,w,3)
   }else air35.forEach(([u,v],i)=>{

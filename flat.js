@@ -39,7 +39,7 @@ function flatAction(){
  if(s.extras.flatPC&&nearPiece('flatPC',1.62)&&(!s.extras.flatLight||!nearPiece('flatLight',1.26)||pieceDistance('flatPC')<=pieceDistance('flatLight')))
   return [words('Домашний компьютер','Home computer'),words('Включить ПК','Turn on PC'),()=>openPage('desktop')];
 
- if(s.flat.x< -3.48)return [s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=5;openPage('house')}]
+ if(s.flat.x< -3.48)return [s.flat.finishes.sink?words(...suites33.sink[s.flat.finishes.sink].slice(0,2)):s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=5;openPage('house')}]
  if(s.extras.flatLight&&nearPiece('flatLight',1.26)&&homeSun31()<.85)
   return [words('Торшер','Floor lamp'),s.flat.dark?words('Включить','Switch on'):words('Выключить','Switch off'),()=>{s.flat.dark=!s.flat.dark;sync()}];
  return [words('Квартира · H для расстановки','Home · H to arrange'),words('Расставить мебель','Arrange furniture'),()=>beginPlan()]
@@ -274,7 +274,7 @@ function buildApartment(){
  // A courtyard beyond the opening. The outside has its own unlit sky and window materials.
  const blueSky=new T.Color(0x86c9ee),nightSky=new T.Color(0x172753),sunset=new T.Color(0xf19c72)
  world.background=new T.Color(0x86c9ee)
- b(0xd5e8ff,16,-4.75,0,29,.26,68)
+ b(0xd5e8ff,16,-4.75,0,120,.26,125)
  // A few roofs and parked cars give the view scale even at a steep angle.
  for(let i=-8;i<=8;i++){
   const h=5+((i*37+77)%5)*1.47
@@ -318,6 +318,26 @@ function buildApartment(){
   }
  }
  block(14,-7.3,4,7,0xb7af9f);block(17.5,6.1,5,7,0x8293ae);block(24,-.26,3,7,0x9a8d84)
+ // Return wings close both sightlines along the street.
+ for(const side of [-1,1]){
+  block(16,side*21,5,10,side>0?0xc1b59c:0x9dacc1)
+  for(let j=0;j<3;j++){
+   const x=2+j*8,z=side*(21+j*2);
+   b(0xa6a7aa,x,1,z,8,12,3);
+   b(0xe4f0ff,x,7,z,8.2,.22,3.2);
+   for(let r=0;r<5;r++)for(let k=-2;k<=2;k++){
+    const u=x+k*1.52,y=-3.48+2.32*r;
+    b(0xecdfd7,u,y,z-side*1.52,1.23,1.45,.11)
+    b(white,u,y,z-side*1.6,1.09,1.31,.06).material=panes[(k+r*3+j+6)%7<4?0:1+(r+j)%3]
+    b(0xece1cf,u+.15,y,z-side*1.64,.045,1.31,.035)
+   }
+  }
+  for(let i=0;i<7;i++){
+   const z=side*(7+i*1.7)
+   b(0x4c6471,6.1,-4,z,.073,1.22,.073)
+   b(0x627785,6.1,-3.53,z+.85*side,.06,.085,1.74)
+  }
+ }
  for(const [x,z,h] of [[8,-3.3,6],[9,4.6,5.1],[12,2.4,4.2],[11,-6.76,4.8]]){
   cyl(shell,walnut,x,-3.8,z,.118,1.9)
   for(let j=0;j<3;j++){
@@ -345,6 +365,41 @@ function buildApartment(){
   return (...args)=>obj(node,...args)
  }
  vanity(true);vanity(false)
+ // Three interchangeable vanity assemblies with distinct bowls, mirrors and hardware.
+ for(let n=1;n<=3;n++){
+  const v=piece('sink36'+n,-4.414,-2.708);
+  const [, , ,base,top,accent,trim]=suites33.sink[n];
+  v(base,0,.51,0,1.02,.58,.49);
+  v(top,0,.825,0,1.11,.056,.57);
+  for(let j=0;j<2;j++){
+   v(base,0,.37+.29*j,.26,1,.265,.043);
+   v(trim,0,.439+.29*j,.295,.33,.019,.027)
+  }
+  if(n===1)for(let i=-13;i<=13;i++)v(accent,i*.036,.51,.283,.009,.55,.014)
+  if(n===2){
+   v(accent,0,.865,.045,.78,.024,.37);
+   for(const j of [-1,1]){
+    v(top,.39*j,.916,.045,.042,.14,.407)
+    v(top,0,.916,.045+j*.195,.82,.14,.032)
+   }
+  }else{
+   const w=n===3?.24:.333;
+   v(top,0,.924,.051,w,.104,.216,bauble);
+   v(accent,0,1.001,.051,w*.84,.034,.176,bauble)
+  }
+  v(trim,0,1.039,.061,.036,.006,.034,bauble)
+  v(trim,0,1.02,-.188,.034,.335,.04);v(trim,0,1.19,-.077,.036,.033,.25)
+  v(trim,0,1.165,.046,.039,.068,.04)
+  if(n===2){
+   v(trim,0,1.775,-.207,1.015,.82,.051);v(0x9dbcce,0,1.775,-.17,.97,.78,.048)
+  }else{
+   v(trim,0,1.784,-.215,.425,.425,.045,bauble);v(0xb3cfda,0,1.784,-.19,.401,.401,.047,bauble)
+  }
+  v(white,0,2.266,-.15,.84,.026,.057).material=lightBox
+  v(accent,-.45,.951,-.08,.085,.19,.085);v(trim,-.45,1.069,-.08,.035,.063,.034)
+ }
+
+
  const worn=piece('oldCouch',-1.14,-2.42)
  worn(0x644337,0,.2,0,2.39,.29,.88)
  worn(0x89543e,0,.666,-.317,2.39,.806,.227)
@@ -515,7 +570,7 @@ function sleep34(){
  restVote34=false;
  if(sleeping34||s.failed||!night34()||!bed34())return;
  const target=morning34(),r={until:target,full:0,paid:0};
- sleeping34=r;
+ sunrise36();sleeping34=r;
  try{
   // Use the ordinary customer and payroll systems, without drawing skipped frames.
   while(s.clock<target-1e-6&&!s.failed){
@@ -530,3 +585,21 @@ function sleep34(){
  if(!s.failed){clockTick(0);openPage('morning34')}
 }
 
+
+// Decorative transition only. The simulation and loan deadlines stay authoritative.
+function sunrise36(){
+ if(!document.body.animate||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const layer=document.createElement('div');
+ layer.className='sunrise36';
+ layer.innerHTML='<div><b>☾</b><i>☀</i></div><strong></strong>';
+ document.body.appendChild(layer);
+ const time=layer.querySelector('strong'),start=s.clock,end=morning34(),now=performance.now();
+ function frame(t){
+  const u=Math.min(1,(t-now)/1950);
+  time.textContent=msgTime(start+(end-start)*u);
+  if(u<1)requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame);
+ const finish=()=>layer.remove();
+ layer.onclick=finish;setTimeout(finish,2600)
+}

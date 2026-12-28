@@ -540,7 +540,7 @@ function controls34(options){
  choose('speed',['60%','85%','100%','130%','160%'],[.6,.85,1,1.3,1.6])+
  '<p>'+words('Размер стика и прыжка','Stick and jump size')+'</p>'+choose('size',['85%','100%','120%'],[.85,1,1.2])+
  '<p>'+words('Джойстик','Joystick')+'</p>'+choose('left',[words('Слева','Left'),words('Справа','Right')],[false,true])+
- ((typeof coop==='undefined'||coop.admin)?'<h3>'+words('Сохранение','Save')+'</h3>'+btn(words('Скачать копию','Download backup')+' · JSON',export34):'')
+ ((typeof coop==='undefined'||coop.admin)?'<h3>'+words('Сохранение','Save')+'</h3>'+btn(words('Скачать копию','Download backup')+' · JSON',export34)+importButton36():'')
 }
 function layout34(){
  const c=s.controls34;
@@ -562,5 +562,88 @@ async function export34(){
   link.download=online?'room.json':'garage-'+new Date().toISOString().slice(0,10)+'-day'+dayNumber()+'.json';
   document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
  }catch(e){toast(words('Не удалось создать файл','Could not create the file'))}
+}
+
+
+function validate36(data,online=false){
+ const v=online?data.world:data.state,check=ok=>{if(!ok)throw Error('format')};
+ check(online?data.wallets&&typeof data.wallets==='object':data.game==='garage-tycoon'&&typeof v.name==='string');
+ check(Number.isInteger(v.stage)&&v.stage>=0&&v.stage<=8&&Number.isFinite(v.cash)&&Number.isFinite(v.clock)&&v.clock>=0);
+ check(['orders','jobs','rating','foam','coals','tax','polish'].every(k=>Number.isFinite(v[k])));
+ check(['clean','shipments','notes','reviews','drifts'].every(k=>Array.isArray(v[k]))&&v.shipments.every(item=>goods(item.id)));
+ check(v.extras&&v.district&&v.secret&&v.furn&&v.club?.sessions?.length===7&&v.club.faults?.length===7&&v.stats?.sales?.length===5&&v.stats.count?.length===5);
+ const flat=online?v.apartment:v.flat;
+ check(flat?.plan&&flat.purchased&&flat.finishes&&Object.keys(flat.plan).every(id=>Object.hasOwn(houseBy,id)));
+ check(Array.isArray(v.club.gear)&&v.club.gear.length===6&&v.club.gear.every(a=>Array.isArray(a)&&a.length===2&&a.every(n=>[0,1,2].includes(n))));
+ check(Array.isArray(v.stats.log)&&Array.isArray(v.stats.cost34)&&Array.isArray(v.stats.base34)&&Array.isArray(v.taxMail||[]));
+ check(!v.loan||Number.isFinite(v.loan.left)&&Number.isFinite(v.loan.due));
+ if(!online)check([v.x,v.z,v.yaw,v.pitch,flat.x,flat.z].every(Number.isFinite));
+ for(const k of ['kitchen','bath'])check(Array.isArray(flat.purchased[k])&&Number.isInteger(flat.finishes[k]));
+ for(const [k,i] of Object.entries(flat.finishes))check(Number.isInteger(i)&&suites33[k]?.[i]);
+ if(v.pending){
+  const j=v.pending;
+  check(Number.isInteger(j.index)&&regularCars[j.model]&&Object.hasOwn(phaseNames,j.phase)&&Array.isArray(j.left)&&j.left.length<=20&&j.left.every(n=>Number.isFinite(n)&&n>=0&&n<=1));
+ }
+ function walk(o,d){
+  check(d<22);
+  if(o&&typeof o==='object')for(const [k,x] of Object.entries(o)){
+   check(!['__proto__','constructor','prototype'].includes(k)&&!/[<>"']/.test(k));walk(x,d+1)
+  }else if(typeof o==='string')check(!/[<>]/.test(o));
+  else if(typeof o==='number')check(Number.isFinite(o))
+ }
+ walk(v,0);
+ if(!online){
+  check(Array.isArray(v.album)&&v.album.every(id=>/^snap\d+$/.test(id)));
+  for(const [id,url] of Object.entries(data.photos||{}))check((Object.hasOwn(landmarks,id)||v.album.includes(id))&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(url))
+ }
+ return v
+}
+function snapshot36(){
+ const data={game:'garage-tycoon',version,state:s,photos:{}};
+ for(const id of new Set([...Object.keys(landmarks),...(s.album||[])])){
+  const url=localStorage.getItem(photoKey(id));if(url)data.photos[id]=url
+ }
+ return data
+}
+function apply36(data,previous){
+ for(const id of Object.keys(previous.photos||{}))localStorage.removeItem(photoKey(id));
+ for(const [id,url] of Object.entries(data.photos||{}))localStorage.setItem(photoKey(id),url);
+ localStorage.setItem(key,JSON.stringify(data.state))
+}
+function restore36(data){
+ validate36(data);
+ save();
+ const old=snapshot36();
+ sessionStorage.setItem(key+'_undo',JSON.stringify(old));
+ resetting=true;
+ try{apply36(data,old)}
+ catch(e){resetting=false;apply36(old,data);throw e}
+ location.reload()
+}
+async function load36(file,undo=false){
+ const online=typeof coop!=='undefined';
+ try{
+  if(file?.size>12000000)throw Error();
+  const data=JSON.parse(undo?sessionStorage.getItem(key+'_undo'):await file.text());
+  const v=validate36(data,online);
+  const title=online?words('Общая комната','Shared room'):v.name;
+  if(!confirm(title+' · '+words('День ','Day ')+(1+Math.floor(v.clock/1440))+' · '+rub(v.cash)+'\n'+words('Заменить текущий прогресс?','Replace your current progress?')))return;
+  if(online){
+   const r=await requestRoom('/import',{data});
+   if(!r.ok)throw Error();sessionStorage.removeItem('boot');stopped=true;location.replace('/');return
+  }
+  restore36(data)
+ }catch(e){alert(online?words('Проверь room.json. В комнате должен остаться только администратор.','Check room.json. Only the admin can be in the room.'):words('Не удалось загрузить сохранение. Проверь файл и свободное место.','Check your save file and available storage.'))}
+}
+function importButton36(){
+ const online=typeof coop!=='undefined';
+ if(online&&!coop.admin)return '';
+ const input=btn(online?'Загрузить room.json':words('Загрузить сохранение','Load save'),()=>{
+  const picker=document.createElement('input');picker.type='file';picker.accept='.json,application/json';
+  picker.onchange=()=>{if(picker.files[0])load36(picker.files[0])};picker.click()
+ },'load36');
+ let undo=false;
+ try{undo=!online&&sessionStorage.getItem(key+'_undo')}catch{}
+ return input+(undo?btn(words('Отменить загрузку','Undo import'),()=>load36(null,true),'load36'):'')
 }
 

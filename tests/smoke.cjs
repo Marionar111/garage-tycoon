@@ -220,7 +220,7 @@ assert(run(`profiles.every((spec,i)=>{
  return wheels.every(w=>w.spin.rotation.x<0&&(w.front?w.pivot.rotation.y<0:w.pivot.rotation.y===0))
 })`));
 console.log('Sofa purchase and save recovery, normal bank, wheel travel and steering passed.');
-run("s.stage=8;s.x=-10;s.z=.86;s.yaw=0;closePage();let beforeScore=s.baskets;interact();chargeShot('key');courtTick(shot.duration);releaseShot('key');for(let n=0;n<150;n++)courtTick(.02)");
+run("s.stage=8;s.x=-10;s.z=.86;s.yaw=0;s.pitch=Math.atan2(1.43,rangeToRim());closePage();let beforeScore=s.baskets;interact();chargeShot('key');courtTick(shot.duration);releaseShot('key');for(let n=0;n<150;n++)courtTick(.02)");
 assert(run("s.baskets===beforeScore+1&&s.shots===1&&shot.mode==='held'"));
 run('s.x=2;s.z=3;s.orders=12;s.foam=20;s.raining=true;s.neon=true;s.workers=0;arrive(0);advance(520);let matizCash=s.cash;targets.forEach((v,i)=>workAt(i,1));targets.forEach((v,i)=>workAt(i,1))');
 assert(run("ticket.special&&s.cash-matizCash===10000"));
@@ -291,7 +291,7 @@ s.x=-10;s.z=.86;s.pitch=0;shot.mode='held';
 chargeShot('key');courtTick(.4);releaseShot('key',true);
 if(shot.mode!=='held')throw Error('Cancelled shot');
 for(const [x,z] of [[-13,1],[-7,-1],[-10,-4],[-14,-4]]){
- s.x=x;s.z=z;let prior=s.baskets;
+ s.x=x;s.z=z;s.yaw=Math.atan2(x-basket.x,z-basket.z);s.pitch=Math.atan2(1.43,rangeToRim());let prior=s.baskets;
  chargeShot('key');courtTick(shot.duration);releaseShot('key');
  for(let i=0;i<148;i++)courtTick(.02);
  if(s.baskets!==prior+1||shot.mode!=='held')throw Error('Missed green release '+x+' '+z)
@@ -858,3 +858,20 @@ vm.runInContext(`{
 }`,features34);
 console.log('Tint film, individual bubbles, reload and payout passed.')
 
+
+vm.runInContext(`{
+ const old=s.baskets;
+ Object.assign(s,{x:-10,z:.86,yaw:.45,pitch:.2,atHome:false});
+ closePage();shot.mode='held';chargeShot('key');courtTick(shot.duration);
+ if(s.yaw!==.45||s.pitch!==.2)throw Error('Auto target still active');
+ releaseShot('key');for(let i=0;i<148;i++)courtTick(.02);
+ if(s.baskets!==old)throw Error('Bad aim scored');
+ const rear=tintPrice36(regularCars[0],false);
+ if(tintPrice36(regularCars[0],true)<=rear)throw Error('Tint price');
+ s.pending={index:10,model:0,phase:'tint',full36:true,left:Array(6).fill(1)};
+ restoreJob();if(targets.length!==6)throw Error('Full tint');
+ const file=JSON.parse(JSON.stringify(snapshot36()));validate36(file);
+ file.state.stage=55;let rejected=false;try{validate36(file)}catch{rejected=true}
+ if(!rejected)throw Error('Save validation')
+}`,features34)
+console.log('Manual aim, two tint prices, six panes and save validation passed.')

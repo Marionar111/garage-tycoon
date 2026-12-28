@@ -37,7 +37,7 @@ function enamel(color,windowPane=false){
  mat.customProgramCacheKey=()=>windowPane?'glass8':'paint8';
  return mat
 }
-const tinted=enamel(0x10212d,true);
+const tinted=enamel(0x567482,true);
 const rubber8=0x101217,chrome8=0xc4cbd0,trim8=0x181e24;
 function meshStrip(parent,material,rows){
  const verts=[],indices=[],n=rows[0].length;
@@ -200,6 +200,7 @@ function makeVehicle(index,color,lite=false){
   const pane=[[edge(rear,0),edge(-.437,0)],[edge(aft,1),edge(-.437,1)]];
   if(!lite)(root.userData.panes??=[]).push([j,pane]);
   meshStrip(root,tinted,pane);
+  if(!lite)root.userData.panes.push([j,[[edge(-.437,0),edge(.681,0)],[edge(-.437,1),edge(fore,1)]],1]);
   gl(fixed?root:door,[edge(-.437,0),edge(.681,0),edge(-.437,1),edge(fore,1)]);
   quad(root,paint,[edge(.681,0),edge(wind,0),edge(fore,1),edge(fore+.054,1)]);
   for(let [low,high,size,mat] of [[rear,aft,suv?.117:.177,paint],[-.437,-.437,.076,black],[wind-.056,fore,.065,paint]]){
@@ -228,7 +229,7 @@ function makeVehicle(index,color,lite=false){
   const deck=Array.from({length:14},(_,i)=>{const z=base+(end-base)*i/13;return cross(z,width(z)-.094,height(z),.033,.0)});
   meshStrip(root,paint,deck);
   const windshield=[cross(base,w-.055,b,.026,signZ*.055),cross((top+base)/2,(w-.055+roofW)/2,(b+h-.045)/2,.035,signZ*.063),cross(top,roofW,h-.045,.035,0)];
-  if(!lite&&signZ<0)root.userData.panes.push([0,windshield]);
+  if(!lite)root.userData.panes.push([0,windshield,signZ>0?1:0]);
   meshStrip(root,tinted,windshield);
   meshStrip(root,paint,[cross(top,roofW,h-.045,.035,0),cross(top-signZ*.054,roofW,h-.006,.034,0)]);
   const W=width(end),y=height(end);

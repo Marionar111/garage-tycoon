@@ -1,15 +1,17 @@
 'use strict';
-const version='34.1';
+const version='35.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
  sheet.className='winterStart';
- return '<div class="nightRow"><div></div></div><div class="skySnow">'+Array.from({length:105},(_,i)=>'<i style="left:'+i*97%100+'%;animation-delay:-'+i%17+'s;animation-duration:'+(5+i%9)+'s;opacity:'+(.22+i%5*.13)+'"></i>').join('')+'</div><div class="introBody"><h1>Гаражи и бабки</h1><form><input id="name" maxlength="18" autocomplete="off" placeholder="'+words('Имя персонажа','Character name')+'" aria-label="'+words('Имя персонажа','Character name')+'"><button class="primary">'+words('Начать','Start')+'</button></form></div><div class="introLang">'+langPills()+'</div><footer>'+words('50 000 ₽ на старте. Сними гараж, открой детейлинг и построй свой бизнес.','Start with ₽50,000. Rent a garage, detail cars and grow your business.')+'</footer>'
+ return '<div class="nightRow"><div></div></div><div class="skySnow">'+Array.from({length:105},(_,i)=>'<i style="left:'+i*97%100+'%;animation-delay:-'+i%17+'s;animation-duration:'+(5+i%9)+'s;opacity:'+(.22+i%5*.13)+'"></i>').join('')+'</div><div class="introBody"><h1>Гаражи и бабки</h1><form><input id="name" maxlength="18" autocomplete="off" placeholder="'+words('Имя персонажа','Character name')+'" aria-label="'+words('Имя персонажа','Character name')+'"><button class="primary">'+words('Начать','Start')+'</button></form>'+importButton36()+'</div><div class="introLang">'+langPills()+'</div><footer>'+words('50 000 ₽ на старте. Сними гараж, открой детейлинг и построй свой бизнес.','Start with ₽50,000. Rent a garage, detail cars and grow your business.')+'</footer>'
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Тонировка в два этапа. Удерживай на стекле, чтобы раскатать плёнку, затем проведи по пузырькам.','Hold on the glass to lay tint film, then swipe away the bubbles.'),
- words('Исправлен инструмент мастера. Из двора убраны животные и фотощит рядом с ПВЗ.','Fixed the worker’s tools and removed the animals and the photo billboard.')
+ words('Тонировка по заказу · задняя полусфера или все стёкла. Цена видна до приёма машины.','Rear or full tint with an upfront price.'),
+ words('Баскетбол · наведи прицел на центр кольца, зажми бросок и отпусти на зелёной отметке.','Aim at the rim, hold and release on green.'),
+ words('Сохранения JSON можно загрузить в настройках.','Import JSON saves from Settings.'),
+ words('Дома обновился вид из окна, появились три раковины и анимация сна.','New courtyard view, three sinks and a sleep transition.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

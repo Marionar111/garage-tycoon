@@ -212,14 +212,19 @@ function courtAction(x,z){
  if(!s.duel&&!district.round&&shot.mode==='idle'&&x> -7)return null;
  if(shot.mode==='idle')return [s.duel?scoreLine():'Баскетбол · '+s.baskets+'/'+s.shots,'Взять мяч',()=>{shot.mode='held';shot.streak=0}];
  if(z<basket.z+.9||rangeToRim()<1.8)return ['Отойди от кольца'];
- const line=s.duel?scoreLine():rangeToRim().toFixed(1)+' м · '+s.baskets+'/'+s.shots+(shot.streak?' · ×'+shot.streak:'');
- if(shot.mode==='aim')return [line,'Отпусти в зелёной зоне',chargeShot];
- return [line,touchInput.active?'Удерживай для броска':'Удерживай E',chargeShot]
+ const line=s.duel?scoreLine():(touchInput.active&&shot.mode==='held'?words('Наведи на кольцо · ','Aim at rim · '):'')+rangeToRim().toFixed(1)+' м · '+s.baskets+'/'+s.shots+(shot.streak?' · ×'+shot.streak:'');
+ if(shot.mode==='aim')return [line,words('Отпусти на зелёном','Release on green'),chargeShot];
+ return [line,touchInput.active?words('Зажми для броска','Hold to shoot'):words('Наведи на кольцо · зажми ЛКМ / E','Aim at rim · hold click / E'),chargeShot]
 }
 function chargeShot(input='button'){
  if(shot.mode!=='held'||courtAction(s.x,s.z)?.[2]!==chargeShot)return;
  shot.mode='aim';shot.time=0;shot.input=input;shot.power=0;
- shot.duration=.55+rangeToRim()*.036;
+ shot.goal=.28+Math.min(10,rangeToRim())*.034+Math.random()*.23;
+ shot.duration=.37+rangeToRim()*.052+Math.random()*.31;
+ const zone=(touchInput.active?.068:.049)-Math.min(10,rangeToRim())*.0017;
+ shot.zone=zone;
+ $('power').style.setProperty('--center',shot.goal*100+'%');
+ $('power').style.setProperty('--zone',zone*100+'%');
  shot.startYaw=s.yaw;shot.startPitch=s.pitch
 }
 function releaseShot(input,cancel=false){
@@ -227,30 +232,25 @@ function releaseShot(input,cancel=false){
  if(cancel||!play()||shot.time<.12){shot.mode='held';return}
  shootBall()
 }
+function launch36(s,power,jump){
+ const yaw=s.yaw,reach=Math.max(1.8,Math.hypot(s.x-basket.x,s.z-basket.z));
+ const x=s.x-.52*Math.sin(yaw),z=s.z-.52*Math.cos(yaw);
+ const dist=reach-.52,time=.83+.076*dist,height=1.86+jump;
+ const speed=dist/time*(1+(power-.5)*.98);
+ const rise=Math.tan(Math.max(-1,Math.min(1,s.pitch)))*reach;
+ const vertical=(rise-.24-jump)/time+4.905*time;
+ return {x,z,height,time,v:[-Math.sin(yaw)*speed,vertical,-Math.cos(yaw)*speed]}
+}
 function solveShot(){
- // Release above the right hand, with the same origin for the guide and the ball.
- const yaw=Math.atan2(s.x-basket.x,s.z-basket.z);
- const x=s.x+.31*Math.cos(yaw)-.52*Math.sin(yaw);
- const z=s.z-.31*Math.sin(yaw)-.52*Math.cos(yaw);
- const dist=Math.hypot(x-basket.x,z-basket.z),time=.83+.076*dist;
- const error=shot.power-.5,miss=Math.sign(error)*Math.max(0,Math.abs(error)-.09);
- const height=1.86+freeJump.y,factor=(1+miss*.9)/time;
- shot.v.set((basket.x-x)*factor,(basket.y-height)/time+4.905*time,(basket.z-z)*factor);
- return {x,z,time,height}
+ const a=launch36({x:s.x,z:s.z,yaw:shot.startYaw,pitch:shot.startPitch},shot.force,freeJump.y);
+ shot.v.set(...a.v);return a
 }
 function updatePower(){
- shot.power=Math.min(1,shot.time/(2*shot.duration));
+ shot.power=Math.min(1,shot.time*shot.goal/shot.duration);
+ const error=shot.power-shot.goal;
+ shot.force=Math.max(0,Math.min(1,.5+Math.sign(error)*Math.max(0,Math.abs(error)-shot.zone*.90)));
  $('power').style.setProperty('--shot',shot.power*100+'%');
- const aim=Math.atan2(s.x-basket.x,s.z-basket.z),diff=aim-shot.startYaw;
- const w=Math.min(1,shot.time/.32),smooth=w*w*(3-2*w);
- s.yaw=shot.startYaw+Math.atan2(Math.sin(diff),Math.cos(diff))*smooth;
- s.pitch=shot.startPitch+(Math.atan2(2.74,rangeToRim())-shot.startPitch)*smooth;
- const {x,z,time,height}=solveShot(),v=shot.v;
- arc.forEach((dot,i)=>{
-  const t=(i+1)*time/arc.length;
-  dot.position.set(x+v.x*t,height+v.y*t-4.905*t*t,z+v.z*t);
-  dot.visible=true
- })
+ s.yaw=shot.startYaw;s.pitch=shot.startPitch
 }
 function shootBall(){
  const {x,z,height}=solveShot();
@@ -314,7 +314,7 @@ function courtTick(dt){
  }
  if(shot.time>2.25){
   if(s.duel){shot.from={x:p.x,y:p.y,z:p.z};nextTurn();return}
-  if(!shot.score){shot.streak=0;if(onCourt())toast(shot.power<.5?'Недолёт':'Перелёт')}
+  if(!shot.score){shot.streak=0;if(onCourt())toast(Math.abs(shot.force-.5)<.024?words('Мимо · проверь прицел','Miss · check aim'):shot.force<.5?'Недолёт':'Перелёт')}
   shot.from={x:p.x,y:p.y,z:p.z};shot.time=0;shot.mode=onCourt()?'return':'idle'
  }
 }
