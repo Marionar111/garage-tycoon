@@ -48,7 +48,7 @@ function orderGoods(p){
  if(p.id==='furn0'&&s.stage<6||p.id==='loungePad'&&s.stage<7)return;
  if(s.failed||s.stage<[4,5,8,0,4][p.room]||installed(p)||orderFor(p.id))return;
  if(s.cash<p.cost)return toast('Не хватает '+rub(p.cost-s.cash));
- spend(p.title,p.cost);
+ spend(p.title,p.cost,p.id==='loungePad'?2:[0,1,3,4][p.room]);
  if(p.id.startsWith('style')){
   s.styles[p.room]=true;s.decor[p.room]=1;
   note('Оформление применено · '+names[p.room]);sync();checkVictory();openPage('store');return
@@ -94,10 +94,23 @@ function shippingGoal(){
   if(waitingGuest())return 'ПК-клуб · гость ждёт запуска'
  }
  if(s.stage===8&&!club.open)return 'Объявы → бокс №4 · ПК-клуб';
- if(s.stage===8&&!s.won&&s.stats.count[3]>=3&&!missingGoods()&&!clubReady())return 'ПК-клуб · заверши оснащение';
- if(s.stage===8&&!s.won)return 'Джампинг '+Math.min(3,s.stats.count[3])+'/3 · Улучшения '+(products.length-missingGoods())+'/'+products.length;
+ if(s.stage===8&&!s.won)return finishGoal34();
  return ''
 }
+function milestones34(){
+ return [
+  [words('Гаражи','Garages'),Number(s.stage>=4)+Number(s.stage>=7)+Number(s.stage===8)+Number(club.open),4],
+  [words('Джампинг','Jumping'),Math.min(3,s.stats.count[3]),3],
+  [words('Оснащение и декор','Equipment & decor'),products.length-missingGoods(),products.length],
+  [words('ПК-клуб · 4 ПК, VIP, PS5, администратор и автомат','Club · 4 PCs, VIP, PS5, admin and vending'),club.pcs+[club.vip,club.console,club.admin,club.snacks].filter(Boolean).length,8]
+ ]
+}
+function finishGoal34(){
+ const row=milestones34().find(([,v,max])=>v<max);
+ if(!row)return words('Готово!','Complete!');
+ return (row[2]===8?words('ПК-клуб · оснащение','PC club · equipment'):row[0])+' '+row[1]+'/'+row[2]
+}
+
 function shippingAction(x,z){
  const held=carrying();
  const parcel=s.shipments.find(i=>i.carried&&!homeBox(i)&&Math.abs(x-goods(i.id).room*8)<3);
@@ -126,7 +139,7 @@ function install(item){
  note((room===4&&id!=='flatBath'&&!placed(id)?words('В запасе HouseShop · ','In HouseShop storage · '):'Установлено · ')+title);sync();checkVictory()
 }
 function checkVictory(){
- if(s.failed||s.won||!clubReady()||s.stage!==8||s.stats.count[3]<3||missingGoods())return;
+ if(s.failed||s.won||milestones34().some(([,v,max])=>v<max))return;
  s.won=true;s.showWin=true;s.cash+=100000;record('Премия за прохождение',100000);save();sync()
 }
 function orderTick(){

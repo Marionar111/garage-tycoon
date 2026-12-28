@@ -200,7 +200,7 @@ function cleanupText(){
 function installGym(){
  if(s.failed||s.stage!==8||!s.emptyGym||s.sweep)return;
  if(s.cash<gymCost)return toast(words('Не хватает ','Short by ')+rub(gymCost-s.cash));
- spend(words('Зал · 7 батутов','Studio · 7 trampolines'),gymCost);
+ spend(words('Зал · 7 батутов','Studio · 7 trampolines'),gymCost,3);
  s.emptyGym=false;sync();closePage();note('Зал готов · открой запись на занятие')
 }
 function yardWorkAction(x,z){

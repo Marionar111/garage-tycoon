@@ -331,6 +331,8 @@ function animatePeople(dt,t){
   const g=residents[i],h=g.hero;
   if(!h.visible||g===rider&&!courier.visible)continue;
   const dx=s.x-h.position.x,dz=s.z-h.position.z,d2=dx*dx+dz*dz;
+  if(d2>225&&g!==guests[2]&&g!==gamer&&t<(g.nextFace34||0)){g.moving=false;continue}
+  g.nextFace34=t+(d2>625?250:105);
   const a=time+i*2.319,near=d2<13&&g!==rider;
   const turn=Math.atan2(dx,dz)-h.rotation.y;
   const watching=near&&Math.cos(turn)>.43&&!g.seat&&!g.moving&&g.state!=='boarding'&&g.state!=='exiting'&&g.px===undefined;

@@ -810,3 +810,35 @@ vm.runInContext(`{
  if(new Set(piles.map(p=>p.name)).size!==12)throw Error('Repeated litter')
 }`,duo32)
 console.log('Route skip, kitchen and bathroom ownership, dining placement and unique salvage passed.')
+
+const features34=vm.createContext({...one,location:{search:''}});
+for(const f of scripts.slice(1))vm.runInContext(src(f),features34,{filename:f});
+vm.runInContext(`{
+ Object.assign(s,{stage:8,atHome:true,clock:1320,quiet:true,learn31:{muted:true,done:[]}});
+ s.flat.x=-1;s.flat.z=-1.52;
+ if(!bed34()||morning34()!==1860||!night34())throw Error('Bed at 22:00');
+ s.clock=1441;if(morning34()!==1860)throw Error('Midnight rollover');
+ s.clock=1860;if(night34())throw Error('Cannot sleep during daytime');
+ sleeping34={full:0,paid:0};
+ if(nightPay34(5)+nightPay34(5)!==5||sleeping34.paid!==5)throw Error('Half income');
+ sleeping34=null;
+ if(nightPay34(11)!==11)throw Error('Daytime pay');
+ if(serviceFor(3)[1]!=='tint'||serviceFor(0)[1]!=='foam')throw Error('Service rotation');
+ s.pending={index:3,model:0,phase:'tint',left:[1,.5,0]};
+ restoreJob();
+ if(phase!=='tint'||targets.length!==3||progress!==50)throw Error('Tint restore');
+ s.pending={index:3,model:0,phase:'rinse',left:Array(20).fill(1)};
+ restoreJob();
+ if(phase!=='rinse'||queue[0]!=='lamps')throw Error('Legacy job restore');
+ Object.assign(club,{open:true,pcs:2});
+ const base=rigRate34(0);club.gear[0]=[2,1];
+ if(rigRate34(0)!==base+1350||rigRate34(1)!==base||rigRate34(6)!==2100)throw Error('Independent rig upgrades');
+ restart34(1);const old=arcade34.tiles.join('');
+ flip34(arcade34.tiles,4);flip34(arcade34.tiles,4);
+ if(old!==arcade34.tiles.join('')||!arcade34.tiles.some(Boolean))throw Error('Switch game');
+ restart34(0);
+ if(new Set(arcade34.tiles).size!==6)throw Error('Memory cards');
+ if(!desktop30(false,4).includes('recordCover')||!desktop30(true).includes('houseshop.local'))throw Error('Desktop apps');
+}`,features34);
+console.log('Sleep, rounding, saved tint and legacy jobs, PC upgrades and desktop apps passed.')
+

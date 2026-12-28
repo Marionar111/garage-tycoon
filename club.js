@@ -3,6 +3,22 @@
 const club=s.club??={open:false,pcs:0,vip:false,console:false,admin:false,snacks:false,
  faults:Array(7).fill(null),sessions:Array(7).fill(null),next:4};
 s.stats.sales[4]??=0;s.stats.count[4]??=0;
+club.gear??=Array.from({length:6},()=>[0,0]);
+function rigRate34(i){
+ const [gpu,kit]=club.gear[i]||[0,0];
+ return seats[i].rate+(club.snacks?400:0)+gpu*550+kit*250
+}
+function gearPanel34(i){
+ if(i===6)return '';
+ const g=club.gear[i];
+ return '<details class="tune34"><summary>'+words('Апгрейд','Upgrade')+' · GPU '+g[0]+'/2 · '+words('Периферия','Gear')+' '+g[1]+'/2</summary>'+
+ g.map((level,k)=>{
+  const label=(k?words('Периферия','Gear'):words('Видеокарта','GPU'))+' '+(level+1);
+  if(level>=2)return '<p>✓ '+(k?words('Периферия','Gear'):'GPU')+' · MAX</p>';
+  return clubBuy(label+' · +'+rub(k?250:550),[ [10500,17500],[6400,9600] ][k][level],
+   ()=>hasSeat(i)&&club.gear[i][k]===level&&!club.faults[i],()=>club.gear[i][k]++)
+ }).join('')+'<p>'+words('Бонус за сеанс. Периферия также снижает риск поломки на треть за уровень.','Bonus per session. Gear also cuts breakdown risk by a third per level.')+'</p></details>'
+}
 const clubParts=[['Мышь',1600],['Клавиатура',2900],['Монитор',8600]];
 const clubRent=155000,pcPrice=26500;
 const seats=[
@@ -63,11 +79,11 @@ function leaveClub(i){
 function finishSession(i,roll=Math.random()){
  const a=club.sessions[i];
  if(a?.phase!=='playing')return;
- const sum=signBonus27(3)+seats[i].rate+(club.snacks?400:0);
+ const sum=nightPay34(signBonus27(3)+rigRate34(i));
  leaveClub(i);
  s.cash+=sum;s.daily+=sum;s.jobs++;s.stats.sales[4]+=sum;s.stats.count[4]++;
  record('ПК-клуб · '+seats[i].label,sum);
- if(i!==6&&roll<.012){
+ if(i!==6&&roll<.012-club.gear[i][1]*.004){
   club.faults[i]=clubParts[Math.floor(Math.random()*3)][0];
   note('ПК-клуб · '+seats[i].label+' · нужна замена · '+club.faults[i])
  }else if(!club.admin)toast(seats[i].label+' · +'+rub(sum));
@@ -121,7 +137,7 @@ function clubAction(x,z){
  if(x<20.25||z>5.6||s.stage<2)return null;
  if(!club.open)return ['Бокс №4 · ПК-клуб','Объявы',()=>openPage('ads')];
  const a=waitingGuest();
- if(a&&x>24&&x<28.4&&z>-.85&&z<2.8)return [seats[a.index].label+(a.index===6?partyLabel(a):'')+' · '+rub(seats[a.index].rate),'Начать сеанс',()=>{startSession(a);sync()}];
+ if(a&&x>24&&x<28.4&&z>-.85&&z<2.8)return [seats[a.index].label+(a.index===6?partyLabel(a):'')+' · '+rub(rigRate34(a.index)),'Начать сеанс',()=>{startSession(a);sync()}];
  if(z< -5&&!club.vip)return ['VIP · пустой зал','ПК-клуб',()=>openPage('club')];
  return ['ПК-клуб · '+club.sessions.filter(a=>a?.phase==='playing').length+'/'+seats.filter((_,i)=>hasSeat(i)).length,'Управление клубом',()=>openPage('club')]
 }
@@ -130,7 +146,7 @@ function clubBuy(label,cost,allowed,apply,pageId='club'){
  return btn(label+'<b>'+rub(cost)+'</b>',()=>{
   if(s.failed||s.sweep?.room===3||!allowed())return;
   if(s.cash<cost)return toast('Не хватает '+rub(cost-s.cash));
-  spend(label,cost);apply();sync();checkVictory();openPage(pageId)
+  spend(label,cost,4);apply();sync();checkVictory();openPage(pageId)
  },'clubBuy')
 }
 function clubListing(){
@@ -157,7 +173,7 @@ function clubPanel(){
    const cost=clubParts.find(part=>part[0]===fault)[1];
    action=clubBuy('Заменить · '+fault,cost,()=>club.faults[i]===fault,()=>club.faults[i]=null)
   }else if(session?.phase==='waiting')action=btn('Начать сеанс',()=>{startSession(session);sync();openPage('club')},'clubStart');
-  return '<article class="rig '+(fault?'fault':playing?'busy':'')+'"><div><b>'+p.label+'</b><span>'+status+'</span></div><small>'+rub(p.rate+(club.snacks?400:0))+' / сеанс</small>'+action+'</article>'
+  return '<article class="rig '+(fault?'fault':playing?'busy':'')+'"><div><b>'+p.label+'</b><span>'+status+'</span></div><small>'+rub(rigRate34(i))+' / сеанс</small>'+action+'</article>'+(fault?'':gearPanel34(i))
  }).join('');
  return '<div class="clubDash"><header><small>NIGHT SHIFT　/　04</small><strong>'+active+' / '+seats.filter((_,i)=>hasSeat(i)).length+'　·　'+rub(s.stats.sales[4])+'</strong><span>В игре · выручка клуба</span></header>'+
  '<p>В телефоне время на паузе. Закрой его, чтобы пришли гости.</p>'+stations+

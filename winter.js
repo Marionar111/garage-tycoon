@@ -319,6 +319,7 @@ function courtTick(dt){
  }
 }
 function winterTick(dt,now){
+ if(s.atHome){moodTick();return}
  cityLights();rivalTick(dt,now);courtTick(dt);snowTick(dt,now);
  clerk.hero.rotation.y=Math.PI+Math.max(-.55,Math.min(.55,-s.x*.3));
  clerk.limbs[1].rotation.z=atCounter()&&s.z>14?-2.25+.23*Math.sin(now*.006):-.18;

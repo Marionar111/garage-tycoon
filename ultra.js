@@ -159,7 +159,7 @@ const ultra = (() => {
    pipeline.dispose();
    pipeline = null;
   }
-  scale = 1;
+  mobileScale34=scale=1;
   last = elapsed = samples = 0;
  }
 
@@ -182,6 +182,12 @@ const ultra = (() => {
   samples++;
   if(elapsed < 2500) return;
   const average = elapsed / samples;
+  if(s.quality!=='ultra'){
+   // Tune only the drawing buffer. HUD and input stay at native resolution.
+   const ratio=average>39?Math.max(.78,mobileScale34-.08):average<24?Math.min(1,mobileScale34+.04):mobileScale34;
+   if(Math.abs(ratio-mobileScale34)>.01){mobileScale34=ratio;resize()}
+   elapsed=samples=0;return
+  }
   const next = average > 31 ? Math.max(.7,scale-.1) : average < 18 ? Math.min(1,scale+.05) : scale;
   samples = elapsed = 0;
   if(Math.abs(next-scale) > .01){
@@ -292,6 +298,7 @@ const ultra = (() => {
  function draw(view,world=scene){
   fpsMeter?.sample();
   if(s.quality !== 'ultra'){
+   if(touchInput.active&&play()&&!s.atHome)adapt();
    renderer.render(world,view);
    return;
   }

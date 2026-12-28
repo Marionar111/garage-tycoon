@@ -197,7 +197,9 @@ function makeVehicle(index,color,lite=false){
   const edge=(z,t)=>[j*((w-.055)*(1-t)+roofW*t),b+t*(h-b-.045),z];
   const quad=(p,mat,points)=>meshStrip(p,mat,[points.slice(0,2),points.slice(2)]);
   const gl=(p,pts)=>quad(p,tinted,p===door?pts.map(([x,y,z])=>[x-w,y,z-.681]):pts);
-  gl(root,[edge(rear,0),edge(-.437,0),edge(aft,1),edge(-.437,1)]);
+  const pane=[[edge(rear,0),edge(-.437,0)],[edge(aft,1),edge(-.437,1)]];
+  if(!lite)(root.userData.panes??=[]).push([j,pane]);
+  meshStrip(root,tinted,pane);
   gl(fixed?root:door,[edge(-.437,0),edge(.681,0),edge(-.437,1),edge(fore,1)]);
   quad(root,paint,[edge(.681,0),edge(wind,0),edge(fore,1),edge(fore+.054,1)]);
   for(let [low,high,size,mat] of [[rear,aft,suv?.117:.177,paint],[-.437,-.437,.076,black],[wind-.056,fore,.065,paint]]){
@@ -225,7 +227,9 @@ function makeVehicle(index,color,lite=false){
   const end=signZ>0?F:-R,base=signZ>0?wind:rear,top=signZ>0?fore:aft;
   const deck=Array.from({length:14},(_,i)=>{const z=base+(end-base)*i/13;return cross(z,width(z)-.094,height(z),.033,.0)});
   meshStrip(root,paint,deck);
-  meshStrip(root,tinted,[cross(base,w-.055,b,.026,signZ*.055),cross((top+base)/2,(w-.055+roofW)/2,(b+h-.045)/2,.035,signZ*.063),cross(top,roofW,h-.045,.035,0)]);
+  const windshield=[cross(base,w-.055,b,.026,signZ*.055),cross((top+base)/2,(w-.055+roofW)/2,(b+h-.045)/2,.035,signZ*.063),cross(top,roofW,h-.045,.035,0)];
+  if(!lite&&signZ<0)root.userData.panes.push([0,windshield]);
+  meshStrip(root,tinted,windshield);
   meshStrip(root,paint,[cross(top,roofW,h-.045,.035,0),cross(top-signZ*.054,roofW,h-.006,.034,0)]);
   const W=width(end),y=height(end);
   meshStrip(root,paint,[cross(end-signZ*.044,W-.012,bottom,.004,0),cross(end,W,y-.066,.027,0),cross(end,W-.095,y,.033,0)]);

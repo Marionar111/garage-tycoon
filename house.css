@@ -337,3 +337,57 @@
 @container(max-width:325px){#sheet .hs nav button{flex-direction:column;gap:3px;padding:6px 0}}
 @container(min-width:625px){#sheet .hs nav{grid-template-columns:repeat(6,minmax(0,1fr))}}
 
+
+/* Home, touch controls and the club */
+#sheet.rest34:not(.phone){width:min(410px,93vw);padding:clamp(17px,4vw,32px);max-height:91dvh;border-radius:24px;border:1px solid #fff2;background:radial-gradient(circle at 90% 0%,#404262,transparent 58%),#162334;box-shadow:0 20px 70px #080f2570;color:#fffbef;text-align:left;overflow:auto}
+#sheet.rest34 small{letter-spacing:.09em;color:#9ae3da}
+#sheet.rest34 h2{color:inherit;margin:18px 0 10px;font:700 29px/1.05 system-ui}
+#sheet.rest34 p{font-size:15px;line-height:1.55;color:#d4deed;margin:10px 0 20px}
+#sheet.rest34 button{margin:5px 0 0;border-radius:14px;width:100%;padding:14px;background:#ffffff13;color:white;border:0;text-align:center;display:block}
+#sheet.rest34 button.primary{background:#a1edd3;color:#132434}
+#sheet .tune34{background:#81949317;padding:9px 12px;border-radius:12px;margin:0 0 10px;text-align:left;width:100%}
+#sheet .tune34 summary{font-size:13px;font-weight:650;cursor:pointer;min-height:26px;line-height:26px}
+#sheet .tune34 button{margin:6px 0;white-space:normal}
+#sheet .tune34 p{font-size:13px;line-height:1.4;padding:6px 0}
+#sheet.pc30 .pcWindow>nav{overflow:auto;white-space:nowrap;gap:5px}
+#sheet.pc30 .pcWindow>nav button{flex:none;padding:8px;font-size:12px}
+#sheet.pc30 .pcWindow button.current{background:#265e54;color:#fff}
+.pcScroll34{overflow:auto;touch-action:pan-y;color:#243434;background:radial-gradient(circle at 90% 12%,#ffecd3,transparent 60%),#e4f0e9}
+.pcContent34{padding:clamp(12px,3vw,32px);max-width:660px;margin:auto}
+#sheet .pcContent34 p,#sheet .pcContent34 h3,#sheet .pcContent34 small,#sheet .pcContent34 h2{color:inherit;line-height:1.35}
+#sheet .pcContent34 p{margin:10px 0;padding:6px 0;font-size:15px}
+#sheet .pcContent34 b{float:right}
+#sheet .pcContent34.view4{max-width:418px}
+#sheet .pcContent34.view4 .player,#sheet .pcContent34.view4 .pills,.game34 nav{display:flex;justify-content:center;gap:8px;margin:10px 0}
+#sheet .pcContent34.view4 button.song{display:flex;align-items:center;width:100%;margin:7px 0;gap:12px;text-align:left}
+#sheet .pcContent34.view4 .song small{display:block;font-weight:400}
+#sheet .pcContent34.view4 button:is(.playing,.chosen,.pause){background:#285b54;color:white}
+#sheet .pcContent34.view4 .recordCover{border-radius:20px;display:grid;place-items:center;min-height:124px;background:linear-gradient(125deg,#2c4752,#926066);color:white;overflow:hidden}
+.game34{text-align:center}.tiles34{display:grid;grid-template-columns:repeat(var(--cols),1fr);gap:7px;margin:12px auto;width:min(100%,calc(var(--cols) * 78px),62vh)}
+#sheet.pc30 .tiles34 button{font-size:clamp(20px,4vh,30px);aspect-ratio:1;padding:0;box-shadow:0 4px #0001}
+#sheet.pc30 .tiles34 .lit{background:#ffcf77}
+#sheet.pc30 .tiles34 .unlit{color:#d9e7fa;background:#213e4b}
+#sheet.pc30 .tiles34 .found{background:#b4e3c9}
+@media(max-height:500px){
+ .pcContent34.view5{padding:0 10px}
+ .game34{display:grid;grid-template-columns:1fr 1fr;align-items:center}
+ .tiles34{grid-column:2;grid-row:1/4;width:min(90%,57vh)}
+ #sheet .game34 p{margin:0;padding:0;font-size:12px}
+}
+.touch-mode #hud #touchStick{width:min(29vw,calc(86px * var(--padSize,1)));height:min(29vw,calc(86px * var(--padSize,1)))}
+.touch-mode #hud:not(.rhythm34) #freeHop{height:calc(50px * var(--padSize,1));width:calc(50px * var(--padSize,1))}
+.touch-mode #hud.mirror34 #touchStick{right:max(14px,env(safe-area-inset-right));left:auto}
+.touch-mode #hud.mirror34 #freeHop{right:auto;left:max(15px,env(safe-area-inset-left))}
+.touch-mode #hud:not(.rhythm34) #miniMap{bottom:calc(28px + 86px * var(--padSize,1) + env(safe-area-inset-bottom))}
+@media(min-width:601px){.touch-mode #hud.mirror34.rhythm34 #track{right:auto;left:calc(101px + env(safe-area-inset-left))}}
+
+#sheet .pcContent34 b{color:#18594d}
+#sheet .pcContent34 .playing b{color:#b6ffe5}
+#sheet .pcContent34 .chart div{padding:7px 0;border-bottom:1px solid #183b3220}
+#sheet .pcContent34 .revenue strong{font-size:26px;display:block}
+#sheet .pcContent34 .chart{margin-bottom:20px}
+#sheet .pcContent34 .tune34 small{color:#435755}
+#sheet .pcContent34 h3{margin:20px 0 4px}
+#sheet .pcContent34 .song b{color:inherit}
+#sheet .pcContent34.view4 .player .pause{min-width:52px}
+

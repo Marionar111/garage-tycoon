@@ -1,5 +1,5 @@
 'use strict';
-const version='33.1';
+const version='34.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В HouseShop шесть новинок. В «Моих вещах» отдельно показаны запас и мебель в квартире.','HouseShop has six new pieces. My items separates stored and placed furniture.'),
- words('На кухне появился холодильник. Дверь в ванную раздвигается при приближении.','Your kitchen now has a fridge. The bathroom door slides open as you approach.'),
- words('В джампинге следи за дорожкой внизу. На телефоне нажимай правую кнопку прыжка, когда она загорается.','Follow the rhythm at the bottom of the screen. On touchscreens, tap the jump button on the right when it lights up.')
+ words('В детейлинге появилась тонировка, а в ПК-клубе можно менять видеокарты и периферию.','Tint windows at the shop and upgrade GPUs and gear in the PC club.'),
+ words('Дома можно спать до утра за половину ночного дохода. На ПК работают браузер, музыка и две игры.','Sleep until morning at half earnings. Try the desktop browser, music and two games.'),
+ words('Настрой сенсорное управление, скачай сохранение и поищи во дворе кота и пса.','Adjust touch controls, export your save and spot the neighborhood cat and dog.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

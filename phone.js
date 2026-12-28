@@ -81,6 +81,7 @@ function movePhone(anchor,opening){
  }
 }
 function closePage(){
+ restVote34=false;
  if(page==='release'&&!play())return dismissUpdate();
  if(s.stage<2||s.failed)return;if(manicure.active)leaveDesk();if(page==="victory")s.showWin=false;lastHint="";
  const stow=!s.lightPhone&&focusDuo.active&&!play();
@@ -96,12 +97,12 @@ function closePage(){
 function buy(label,cost,apply,app='store'){
  return btn(label+'<small><b>'+rub(cost)+'</b></small>',()=>{
  if(s.failed)return;if(s.cash<cost)return toast('Не хватает '+rub(cost-s.cash));
- spend(label,cost);apply();sync();openPage(app)
+ spend(label,cost,/№3/.test(label)?3:/маникюр|Лаки|№2/i.test(label)?1:/кальян|угли/i.test(label)?2:0);apply();sync();openPage(app)
  })
 }
 function rent(){
  if(s.stage!==1||!s.chats.includes(3))return;
- spend('Аренда · Ржавый Болт',15000);s.stage=2;startRide()
+ spend('Аренда · Ржавый Болт',15000,0);s.stage=2;startRide()
 }
 function chooseFirstJob(quick){
  if(s.failed||s.stage!==4||s.orders||ticket||!s.firstOffer)return;
@@ -252,7 +253,7 @@ function settings(){
  '<h3>'+words('Тени автомобилей','Vehicle shadows')+'</h3>'+options(['Выкл.','Вкл.'],[true,false],!!s.noCarShadow,v=>{s.noCarShadow=v;carShades.forEach(m=>m.visible=!v)})+
  '<h3>'+words('Открытие телефона','Phone animation')+'</h3>'+options([words('Плавное','Smooth'),words('Без анимации','Instant')],[false,true],!!s.lightPhone,v=>s.lightPhone=v)+
  '<h3>Музыка</h3>'+options(['Выкл.','15%','35%','65%'],[0,15,35,65],s.music,setVolume)+
- '<p>Горячая клавиша · M</p></article>'+go('Как играть','guide')+btn('Начать заново',reset,'duo-reset')
+ '<p>Горячая клавиша · M</p>'+controls34(options)+'</article>'+go('Как играть','guide')+btn('Начать заново',reset,'duo-reset')
 }
 const steps={
  3:['Мойка ВД, пеногенератор и пылесос',22000,'Детейлинг открыт! Принимай первую машину.'],
@@ -319,6 +320,7 @@ function report(){
  const a=s.stats,total=a.sales.reduce((x,y)=>x+y,0),n=a.count.reduce((x,y)=>x+y,0);
  return '<div class="revenue"><small>ВЫРУЧКА</small><strong>'+rub(total)+'</strong><p>Средний чек '+rub(n?Math.round(total/n):0)+'</p></div>'+
  '<div class="chart">'+['Детейлинг','Маникюр','Кальянная','Джампинг','ПК-клуб'].map((name,i)=>'<div>'+name+' × '+a.count[i]+'<b>'+rub(a.sales[i])+'</b><i style="width:'+100*a.sales[i]/Math.max(...a.sales,1)+'%"></i></div>').join('')+'</div>'+
+ net34()+
  (a.equipment?'<p>Из них за ТВ и приставку <b>'+rub(a.equipment)+'</b></p>':'')+
  (district.bonus?'<p>Премии и подарки <b>'+rub(district.bonus)+'</b></p>':'')+
  '<p>Покупки и аренда <b>'+rub(a.spent)+'</b></p><p>Налоги <b>'+rub(a.taxes)+'</b></p><p>Итого <b>'+rub(total+district.bonus-a.spent-a.taxes-(a.interest||0))+'</b></p>'+
@@ -392,6 +394,7 @@ function openPage(id){
  }
 }
 function drawPage(id){
+ if(id!=='sleep34')restVote34=false;
  $('veil').classList.toggle('search26',s.stage===1);
  releaseMouse();if($('veil').hidden)back=false;page=id;keys.clear();drag=false;handlers=[];$('veil').hidden=false;$('hud').hidden=true;sheet.className='';delete sheet.dataset.duo;sheet.removeAttribute('role');sheet.removeAttribute('aria-modal');sheet.removeAttribute('aria-label');
  if(id==='learn31'){
@@ -399,6 +402,9 @@ function drawPage(id){
   sheet.setAttribute('role','dialog');sheet.setAttribute('aria-modal','true')
   sheet.setAttribute('aria-label',lessonInfo31(lessonCard31.id)[0])
   sheet.innerHTML=lessonPanel31();needsFrame=true;return
+ }
+ if(id==='sleep34'||id==='morning34'){
+  sheet.className='rest34';sheet.innerHTML=sleepPage34(id==='morning34');needsFrame=true;return
  }
  if(id==='plan30'){planner();return}
  if(id==='desktop'||id==='browser30'||String(id).startsWith('pcApp')){
@@ -515,4 +521,46 @@ function serviceUI(){
 document.documentElement.lang=s.lang;document.title=testBank?'Гаражи и бабки · Тест':'Гаражи и бабки';restoreJob();sync();checkVictory();
 const resumePage=s.failed?'failed':secret.pendingLoot?'loot':!s.atHome&&s.firstOffer&&s.stage===4&&!ticket&&!s.orders?'ready':s.stage===1?'ads':null;
 if(returningPlayer)openPage('release');else if(s.failed)openPage("failed");else if(secret.pendingLoot)openPage('loot');else if(!s.atHome&&s.firstOffer&&s.stage===4&&!ticket&&!s.orders)openPage('ready');else if(s.stage<2)openPage(s.stage?'ads':'intro');else closePage();
+
+
+function net34(){
+ const a=s.stats,sales=a.sales.map((v,i)=>v-a.base34[i]),total=sales.reduce((x,y)=>x+y,0);
+ let cumulative=0,allocated=0;
+ return '<details class="tune34"><summary>'+words('По направлениям · с версии 34','By business · since v34')+'</summary><p>'+words('Выручка минус прямые расходы и уплаченные налоги пропорционально выручке. Общие расходы учтены только в итоге.','Revenue less direct costs and paid taxes allocated by revenue. Shared costs appear in the overall total only.')+'</p>'+
+ sales.map((v,i)=>{
+  cumulative+=v;const tax=total?Math.round((a.taxes-a.tax34)*cumulative/total)-allocated:0;allocated+=tax;
+  return '<p>'+['Детейлинг','Маникюр','Кальянная','Джампинг','ПК-клуб'][i]+' <b>'+rub(v-a.cost34[i]-tax)+'</b><br><small>'+rub(v)+' − '+rub(a.cost34[i])+' − '+rub(tax)+'</small></p>'
+ }).join('')+'</details><h3>'+words('Цели района','District goals')+'</h3>'+milestones34().map(([n,v,m])=>'<p>'+(v===m?'✓ ':'')+n+' <b>'+v+'/'+m+'</b></p>').join('')
+}
+
+function controls34(options){
+ const c=s.controls34??={speed:1,size:1,left:false};
+ const choose=(k,labels,values)=>options(labels,values,c[k],v=>{c[k]=v;layout34()});
+ return '<h3>'+words('Управление на телефоне','Touch controls')+'</h3><p>'+words('Чувствительность обзора','Look sensitivity')+'</p>'+
+ choose('speed',['60%','85%','100%','130%','160%'],[.6,.85,1,1.3,1.6])+
+ '<p>'+words('Размер стика и прыжка','Stick and jump size')+'</p>'+choose('size',['85%','100%','120%'],[.85,1,1.2])+
+ '<p>'+words('Джойстик','Joystick')+'</p>'+choose('left',[words('Слева','Left'),words('Справа','Right')],[false,true])+
+ ((typeof coop==='undefined'||coop.admin)?'<h3>'+words('Сохранение','Save')+'</h3>'+btn(words('Скачать копию','Download backup')+' · JSON',export34):'')
+}
+function layout34(){
+ const c=s.controls34;
+ if(!c)return;
+ const hud=$('hud');
+ hud.classList.toggle('mirror34',!!c.left);
+ hud.style.setProperty('--padSize',c.size||1)
+}
+async function export34(){
+ try{
+  save();
+  const online=typeof coop!=='undefined';
+  const data=online?await requestRoom('/export'):{game:'garage-tycoon',version,date:new Date().toISOString(),state:s,photos:{}};
+  if(!online)for(const id of new Set([...Object.keys(landmarks),...(s.album||[])])){
+   const photo=localStorage.getItem(photoKey(id));if(photo)data.photos[id]=photo
+  }
+  const link=document.createElement('a');
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));
+  link.download=online?'room.json':'garage-'+new Date().toISOString().slice(0,10)+'-day'+dayNumber()+'.json';
+  document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+ }catch(e){toast(words('Не удалось создать файл','Could not create the file'))}
+}
 

@@ -22,14 +22,14 @@ function rainSound(ctx){
 }
 function tune(i){
  s.station=i;barStep=0;nextTone=0;setVolume(s.music||35);
- if(master)radioBeat();openPage('music')
+ if(master)radioBeat();openPage(page==='pcApp4'?'pcApp4':'music')
 }
 function musicPanel(){
  const selected=s.station;
  return '<div class="recordCover album'+selected+'"><div class="vinyl '+(s.music?'spinning':'')+'"></div><strong>'+stations[selected]+'</strong></div>'+
- '<div class="player">'+btn('◀',()=>tune((selected+2)%3),'skip')+btn(s.music?'Ⅱ':'▶',()=>{toggleMusic();openPage('music')},'pause')+btn('▶',()=>tune((selected+1)%3),'skip')+'</div>'+
+ '<div class="player">'+btn('◀',()=>tune((selected+2)%3),'skip')+btn(s.music?'Ⅱ':'▶',()=>{toggleMusic();openPage(page==='pcApp4'?'pcApp4':'music')},'pause')+btn('▶',()=>tune((selected+1)%3),'skip')+'</div>'+
  stations.map((name,i)=>btn('<b>0'+(i+1)+'</b><span>'+name+'<small>'+stationNotes[i]+'</small></span>'+(selected===i?'♫':''),()=>tune(i),'song'+(selected===i?' playing':''))).join('')+
- '<div class="pills">'+[0,15,35,65].map(v=>btn(v?v+'%':'Выкл.',()=>{setVolume(v);openPage('music')},s.music===v?'chosen':'')).join('')+'</div>'
+ '<div class="pills">'+[0,15,35,65].map(v=>btn(v?v+'%':'Выкл.',()=>{setVolume(v);openPage(page==='pcApp4'?'pcApp4':'music')},s.music===v?'chosen':'')).join('')+'</div>'
 }
 // Hand-drawn miniatures share a rounded tile but use their own palettes and shapes.
 const icons9={

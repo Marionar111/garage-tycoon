@@ -71,7 +71,7 @@ function goalText(){
  s.jobs?'Объявы → бокс №2 · '+Math.min(s.jobs,7)+'/7 · '+rub(prices.rent[1]):'Бокс №1 · прими первую машину у ворот',
  'Склад → маникюрный стол · 21 000 ₽','Склад → кальянная · 32 000 ₽',
  'Объявы → бокс №3 · '+Math.min(s.jobs,30)+'/30 · '+rub(prices.rent[2]),
- !club.open?'Объявы → бокс №4 · ПК-клуб':s.jobs<60?'Цель района · '+s.jobs+'/60 заказов':'Все боксы открыты · побей рекорд дня'][s.stage];
+ !club.open?'Объявы → бокс №4 · ПК-клуб':!s.won?finishGoal34():'Свободная игра · побей рекорд дня'][s.stage];
  return goal
 }
 function guide(){
@@ -93,14 +93,18 @@ function guide(){
  'В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.',
  words('В HouseShop выбери модель и подтверди покупку нажатием на цену. Новые вещи попадают в запас. На вкладке «Обои» можно сразу поменять отделку.','In HouseShop, tap a price and confirm. New pieces go into storage. The Walls tab applies wallpaper instantly.'),
  words('Дома нажми H или «Расставить» в HouseShop. Перетаскивай мебель, поворачивай на 90° кнопкой или клавишей R. Синяя точка — ты. Ковёр можно убрать в запас или переложить со стены на пол. Оставь путь к двери и ванной.','At home press H or tap Arrange in HouseShop. Drag items and rotate using R or the rotate button. The blue dot is you. Store the rug or move it from the wall to the floor. Keep the exit and bathroom accessible.')
+ ,words('Для тонировки обойди авто и разгладь плёнку на двух задних боковых стёклах и заднем стекле. Пена не нужна.','For tinting, smooth the film on both rear side windows and the rear windshield. No foam needed.'),
+ words('В приложении клуба раскрой «Апгрейд» под нужным ПК. Два уровня видеокарты и периферии повышают тариф. Апгрейды для финала не обязательны.','Expand Upgrade for a PC. Two levels of GPU and gear upgrades boost rates. They are optional for completion.'),
+ words('С 22:00 до 07:00 подойди к дивану или кровати, чтобы поспать до утра. Сотрудники принесут половину выручки. На домашнем ПК открой браузер, плеер или аркаду.','From 22:00 to 07:00 use a sofa or bed to sleep until morning at half revenue. Try the browser, music or arcade on the home PC.'),
+ words('В настройках телефона меняются чувствительность камеры, размер и сторона стика. Там же можно скачать копию прогресса.','Phone settings include camera sensitivity, joystick size and side, and save export.')
  ];
  const groups=[
   ['ads','Первые шаги','First steps',0,[0,1,2]],
-  ['store','Как помыть машину','Washing cars',2,[3,4,5]],
-  ['hh','Новые гаражи','Expansion',6,[6,7,8]],
-  ['house','Квартира и мебель','Home and furniture',22,[9,15,16]],
+  ['store','Детейлинг','Detailing',2,[3,4,5,17]],
+  ['hh','Новые гаражи','Expansion',6,[6,7,8,18]],
+  ['house','Квартира и мебель','Home and furniture',22,[9,15,16,19]],
   ['shop','Покупки и посылки','Orders and parcels',14,[10,11,12]],
-  ['tax','Отдых и счета','Leisure and bills',15,[13,14]]
+  ['tax','Отдых и счета','Leisure and bills',15,[13,14,20]]
  ]
  const controls=words('Ходить|Действие|Телефон|Инвентарь|Прыжок|Расстановка дома','Move|Interact|Phone|Inventory|Jump|Arrange furniture').split('|')
  const keys=['WASD','E','T','I','Space','H'].map((k,i)=>'<div><kbd>'+k+'</kbd>'+controls[i]+'</div>').join('')
@@ -164,7 +168,7 @@ function seize27(){
  // Leases unlock in order. Removing the latest one preserves the earlier businesses.
  if(room===3){
   Object.assign(club,{open:false,admin:false,pcs:0,snacks:false,vip:false,console:false,next:4});
-  club.sessions.fill(null);club.faults.fill(null);
+  club.gear.forEach(g=>g.fill(0));club.sessions.fill(null);club.faults.fill(null);
   [...clubGuests,...companions.slice(2),host].forEach(retire27)
  }else if(room===2){
   s.stage=7;s.emptyGym=false;s.nextGroup=0;lesson.mode='idle';lesson.cue=null;

@@ -663,6 +663,10 @@ const lexicon=`
 Проведи пальцем|Swipe
 обойди авто|walk around car
 мастер работает|staff working
+Тонировка|Window tinting
+Разгладь плёнку|Smooth the tint film
+60 заказов · золотая вывеска!|60 orders · golden sign!
+Свободная игра · побей рекорд дня|Free play · beat your daily record
 Круговая мойка|Full wash
 Полировка фар|Headlight polish
 Чистка дисков|Wheel cleaning

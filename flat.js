@@ -33,8 +33,12 @@ function flatAction(){
  const parcel=packed().find(homeBox);
  if(parcel)return [goods(parcel.id).title,words('Распаковать','Unpack'),()=>install(parcel)];
  if(flatDoor())return [words('У входной двери · маршрут №12','Front door · Route 12'),words('Поехать к гаражам','Return to the garages'),goToGarages];
+ const sleeper=night34()&&bed34();
+ if(sleeper&&(!s.extras.flatPC||!nearPiece('flatPC',1.62)||pieceDistance(sleeper.id)<pieceDistance('flatPC')))
+  return [words('Отдых · доход 50%','Rest · 50% income'),words('Спать до 07:00','Sleep until 07:00'),()=>openPage('sleep34')];
  if(s.extras.flatPC&&nearPiece('flatPC',1.62)&&(!s.extras.flatLight||!nearPiece('flatLight',1.26)||pieceDistance('flatPC')<=pieceDistance('flatLight')))
   return [words('Домашний компьютер','Home computer'),words('Включить ПК','Turn on PC'),()=>openPage('desktop')];
+
  if(s.flat.x< -3.48)return [s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=5;openPage('house')}]
  if(s.extras.flatLight&&nearPiece('flatLight',1.26)&&homeSun31()<.85)
   return [words('Торшер','Floor lamp'),s.flat.dark?words('Включить','Switch on'):words('Выключить','Switch off'),()=>{s.flat.dark=!s.flat.dark;sync()}];
@@ -452,7 +456,7 @@ const awards28=[
  ['bounce','Бабки делают бабки','Golden years','Проведи занятия','Run classes',5,()=>s.stats.count[3],3500],
  ['matiz','Реснички','Eyelashes','Обслужи розовый Матиз','Service the pink Matiz',1,()=>+!!district.cars[12],2100],
  ['trueno','Горный серпантин','Mountain pass','Обслужи AE86 Trueno','Service the AE86 Trueno',1,()=>+!!district.cars[13],3200],
- ['flat','Новоселье','Housewarming','Установи вещи дома','Furnish your apartment',3,()=>houseCatalog.filter(a=>!a.included&&s.extras[a.id]).length,1800],
+ ['flat','Новоселье','Housewarming','Установи вещи дома','Furnish your apartment',3,()=>houseCatalog.filter(a=>!a.included&&s.extras[a.id]&&!!placed(a.id)).length,1800],
  ['pc','Ночная смена','Night shift','Сеансы в ПК-клубе','PC club sessions',10,()=>s.stats.count[4],4200],
  ['million','Первый миллион','First million','Заработай на заказах','Earn from orders',1000000,()=>s.stats.sales.reduce((a,b)=>a+b,0),15000]
 ];
@@ -480,3 +484,49 @@ function awardPanel(){
     (n>=target&&!claimed?btn(words('Забрать · ','Claim · ')+prizeText(a),()=>collectAward(a),'primary'):'<p>'+(claimed?'✓ ':'')+prizeText(a)+'</p>')+'</article>'
  }).join('')+'</div>'
 }
+
+function nightPay34(sum){
+ if(!sleeping34)return sum;
+ const old=sleeping34.paid;
+ sleeping34.full+=sum;sleeping34.paid=Math.round(sleeping34.full/2);
+ return sleeping34.paid-old
+}
+function bed34(){
+ if(!s.atHome||s.flat.x< -3.14)return;
+ return solid30.filter(b=>['sofa','bed'].includes(houseBy[b.id]?.kind)).find(b=>
+  Math.hypot(Math.max(0,Math.abs(b.x-s.flat.x)-b.w/2),Math.max(0,Math.abs(b.z-s.flat.z)-b.d/2))<.96)
+}
+function night34(){return s.clock%1440>=1320||s.clock%1440<420}
+function morning34(){return (Math.floor(s.clock/1440)+(s.clock%1440>=1320?1:0))*1440+420}
+function sleepPage34(done){
+ const online=typeof coop!=='undefined';
+ const r=s.lastSleep34;
+ const info=done?words('Доход за ночь','Overnight earnings')+' <b>'+rub(r.paid)+'</b><br>'+words('Без сна за эти заказы','Awake for the same orders')+' · '+rub(r.full)+'<br>'+words('Баланс','Balance')+' · '+rub(s.cash):
+ words('Пока ты спишь, сотрудники приносят 50% дохода. Налог, платежи по кредиту и расход материалов сохраняются.','Staff earn 50% while you sleep. Taxes, loan payments and supplies still apply.')+
+ (s.loan&&s.loan.due<=morning34()?'<br>⚠ '+words('Ночью платёж по кредиту','Loan due overnight')+' · '+rub(s.loan.left):'')+
+ (online?'<br>'+words('Все игроки должны лечь спать дома.','Everyone must go to bed at home.'):'');
+ return '<section><small>'+msgTime(s.clock)+'　/　'+words('Квартира','Apartment')+'</small><h2>'+ (done?words('Доброе утро!','Good morning!'):restVote34?words('Ждём друзей…','Waiting for friends…'):words('Спать до 07:00?','Sleep until 07:00?'))+'</h2><p>'+info+'</p>'+
+ (!done&&!restVote34?btn(words('Лечь спать','Go to sleep'),()=>{
+ if(!night34()||!bed34())return closePage();
+ if(online){restVote34=true;openPage('sleep34')}else sleep34()
+ },'primary'):'')+btn(done?words('Встать','Wake up'):words('Отмена','Cancel'),closePage)+'</section>'
+}
+function sleep34(){
+ restVote34=false;
+ if(sleeping34||s.failed||!night34()||!bed34())return;
+ const target=morning34(),r={until:target,full:0,paid:0};
+ sleeping34=r;
+ try{
+  // Use the ordinary customer and payroll systems, without drawing skipped frames.
+  while(s.clock<target-1e-6&&!s.failed){
+   const dt=Math.min(.09,(target-s.clock)/4);
+   sceneTime+=dt*1000;clockTick(dt);if(s.failed)break;
+   shovelTick(dt);streetTick(dt);tickGuests(dt,sceneTime);districtTick(dt,sceneTime);clubTick(dt,sceneTime);orderTick()
+  }
+  if(!s.failed){s.clock=target;s.lastSleep34=r}
+ }finally{
+  sleeping34=null;minute=-1;prev=performance.now();needsFrame=true;sync();save()
+ }
+ if(!s.failed){clockTick(0);openPage('morning34')}
+}
+

@@ -1,4 +1,5 @@
 'use strict';
+let sleeping34=null,restVote34=false;
 const $=id=>document.getElementById(id), T=THREE, key='garage3d_story2';
 // Touch input stays separate from keyboard keys so one input never releases the other.
 const touchInput={x:0,z:0,tool:false,active:false,reset:null,showAction:null};
@@ -30,9 +31,13 @@ function record(label,value){
  s.stats.log.unshift({label,value,day:1+Math.floor(s.clock/1440)});
  s.stats.log.length=Math.min(12,s.stats.log.length)
 }
-function spend(label,n){s.cash-=n;s.stats.spent+=n;record(label,-n)}
+s.stats.cost34??=[0,0,0,0,0];
+s.stats.base34??=Array.from({length:5},(_,i)=>s.stats.sales[i]||0);
+s.stats.tax34??=s.stats.taxes;
+function spend(label,n,source){
+ if(source!=null)s.stats.cost34[source]+=n;s.cash-=n;s.stats.spent+=n;record(label,-n)}
 let resetting=false;
-function save(){if(resetting)return;try{if(s.pending&&ticket&&guests[0].state==="ready")storeJob();localStorage.setItem(key,JSON.stringify(s))}catch{if(!s.saveError){s.saveError=true;toast("Сохранение недоступно")}}}
+function save(){if(sleeping34)return;if(resetting)return;try{if(s.pending&&ticket&&guests[0].state==="ready")storeJob();localStorage.setItem(key,JSON.stringify(s))}catch{if(!s.saveError){s.saveError=true;toast("Сохранение недоступно")}}}
 const renderer=new T.WebGLRenderer({antialias:true});
 document.body.prepend(renderer.domElement);
 renderer.shadowMap.enabled=s.quality!=="low";
@@ -58,6 +63,7 @@ function clockTick(dt){
  if(minute===Math.floor(s.clock))return;
  minute=Math.floor(s.clock);
  let h=Math.floor(minute/60)%24,light=T.MathUtils.clamp((Math.cos((minute%1440-780)*Math.PI/720)+.18)*2,0,1);
+ if(sleeping34)return;
  hudTime();
  scene.background.copy(night).lerp(day,light).lerp(dusk,3*light*(1-light));
  scene.background.lerp(new T.Color(0x8296ae),.42*snowfall);scene.fog.density=.009+.022*snowfall;scene.fog.color.copy(scene.background);sun.intensity=.12+(2.1-1.15*snowfall)*light;skyLight.intensity=.41+.88*light;
@@ -65,6 +71,7 @@ function clockTick(dt){
  updateCourtLights()
 }
 let needsFrame=true;
+let mobileScale34=1;
 function resize(){
  needsFrame=true;camera.aspect=innerWidth/innerHeight;camera.fov=Math.max(72,Math.min(110,2*Math.atan(.60/camera.aspect)*180/Math.PI));camera.updateProjectionMatrix();
  if(s.quality==="ultra"){
@@ -73,7 +80,7 @@ function resize(){
   return
  }
  const pixels={low:1100000,medium:2300000,high:4700000}[s.quality]||2300000;
- renderer.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt(pixels/Math.max(1,innerWidth*innerHeight)),{low:.84,medium:1.2,high:1.8}[s.quality]||1));renderer.setSize(innerWidth,innerHeight,false)
+ renderer.setPixelRatio(Math.min(devicePixelRatio,Math.sqrt(pixels/Math.max(1,innerWidth*innerHeight)),{low:.84,medium:1.2,high:1.8}[s.quality]||1)*mobileScale34);renderer.setSize(innerWidth,innerHeight,false)
 }
 onresize=resize;
 const cube=new T.BoxGeometry(),round=new T.CylinderGeometry(1,1,1,16),mats=new Map();
@@ -265,7 +272,7 @@ function noticeSource34(msg){
  /налог/i.test(msg)?['tax','Налог']:/₽|банк|кредит/i.test(msg)?['bank','Банк']:
  /Объявы|аренд/i.test(msg)?['ads','Объявы']:['guide','Гаражи и бабки'];
 }
-function toast(msg){
+function toast(msg){if(sleeping34)return;
  if(s.quiet)return;
  const el=$('notice');
  const [id,title]=noticeSource34(msg);
@@ -326,13 +333,13 @@ function earn(sum,review,source=0){
  if(!exclusive&&source===0&&s.raining)sum=Math.round(sum*1.25);
  // Equipment pays once with the completed service, including staff jobs.
  const bonus=source===0&&s.extras.tv?tvBonus:source===2&&s.extras.loungePad?padBonus*partySize():0;
- if(bonus)s.stats.equipment=(s.stats.equipment||0)+bonus;
+ if(bonus)s.stats.equipment=(s.stats.equipment||0)+(sleeping34?Math.round(bonus/2):bonus);
  sum+=(signBonus27([0,1,1,2][source]))+bonus+(s.neon&&source===0&&!exclusive?500:0);
  if(source===0&&s.firstQuote){
   if(!exclusive&&s.orders===1)sum=s.firstQuote;
   delete s.firstQuote
  }
- s.cash+=sum;s.daily+=sum;s.jobs++;
+ sum=nightPay34(sum);s.cash+=sum;s.daily+=sum;s.jobs++;
  s.stats.count[source]++;s.stats.sales[source]+=sum;record(['Детейлинг','Маникюр','Кальянная','Джампинг'][source],sum);
  let stars=source===0&&s.sofa?5:3+s.jobs%3;
  s.rating=Math.round((s.rating*3+stars)*2.5)/10;
@@ -345,7 +352,7 @@ function earn(sum,review,source=0){
  if(s.jobs===3)note('Найм · теперь доступен детейлер');
  if(s.jobs===7&&s.stage===4)note('Объявы · открыт доступ к боксу №2');
  if(s.jobs===30&&s.stage===7)note('Объявы · открыт доступ к боксу №3');
- if(s.jobs===60)note('Цель района выполнена · золотая вывеска!');
+ if(s.jobs===60)note('60 заказов · золотая вывеска!');
  sync();if(source===3)checkVictory()
 }
 function arrive(i,model){
@@ -652,5 +659,52 @@ function frame(now){
  updateTrack();
  camera.rotation.set(s.pitch,s.yaw,lesson.mode==='live'&&onMat()?.042*Math.sin(lesson.elapsed*Math.PI):0,'YXZ');
 
- updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();cameraView32(camera);finishExposure()
+ yardAnimals34(now);updateEntertainment(now);animatePeople(dt,now);aimTool(dt,now);yardFrame(dt,now);sceneEffects25(now);carryTools();cameraView32(camera);finishExposure()
 }
+
+// Two small, shared routes parallel to the pavement, away from moving cars.
+let pets34,animalTime34=-1;
+function animal34(dog){
+ const a=group(scene),body=group(a),head=group(body,0,.395,.27),tail=group(body,0,.31,-.27);
+ const fur=dog?0x935942:0xe69639,cream=0xffead1,ink=0x291e22;
+ const ball=(p,c,x,y,z,w,h,d)=>obj(p,c,x,y,z,w,h,d,bauble);
+ ball(body,fur,0,.278,0,.153,.151,.338);
+ ball(body,cream,0,.245,.21,.128,.139,.129);
+ ball(head,fur,0,0,0,.17,.148,.156);
+ ball(head,cream,0,-.041,.124,.11,.08,dog?.132:.061);
+ ball(head,ink,0,-.004,dog?.248:.18,.035,.026,.02);
+ for(const j of [-1,1]){
+  const ear=dog?ball(head,ink,j*.145,-.013,-.012,.05,.134,.075):obj(head,fur,j*.102,.148,-.032,.073,.12,.083,new T.ConeGeometry(1,1,5));
+  ear.rotation.z=j*(dog?.24:-.27);
+  ball(head,ink,j*.073,.031,.13,.021,.027,.02);
+  ball(head,white,j*.07,.04,.148,.007,.008,.006)
+ }
+ cyl(head,dog?red:teal,0,-.112,0,.136,.045);
+ ball(head,gold,0,-.14,.135,.026,.027,.015);
+ ball(tail,fur,0,.115,-.074,.039,.174,.039).rotation.x=-.58;
+ ball(tail,cream,0,.269,-.146,.041,.086,.041).rotation.x=-.18;
+ const legs=[];
+ for(const x of [-.086,.086])for(const z of [-.19,.19]){
+  const p=group(a,x,.23,z);legs.push(p);
+  ball(p,fur,0,-.078,0,.043,.124,.049);ball(p,cream,0,-.186,.01,.049,.043,.072);mergeFixed(p,[],true)
+ }
+ mergeFixed(head,[],true);mergeFixed(tail,[],true);mergeFixed(body,[head,tail],true);
+ a.traverse(o=>o.castShadow=false);a.scale.setScalar(dog?1.18:.82);
+ return {a,head,tail,legs,body}
+}
+function yardAnimals34(t){
+ if(t-animalTime34<(touchInput.active?48:30)&&animalTime34<=t)return;
+ animalTime34=t;
+ pets34??=[animal34(false),animal34(true)];
+ pets34.forEach(({a,head,tail,legs,body},i)=>{
+  const n=s.clock*.041+i*1.7,x=(i?18:2.4)+Math.sin(n)*(i?5.2:3.85),z=(i?4.7:3.97)+.23*Math.cos(n);
+  a.visible=(s.x-x)**2+(s.z-z)**2<324;
+  if(!a.visible)return;
+  a.position.set(x,.03,z);a.rotation.y=Math.atan2(Math.cos(n),-.1*Math.sin(n));
+  const stride=Math.cos(n)*Math.sin(35*Math.sin(n));
+  legs.forEach((p,k)=>p.rotation.x=(k===0||k===3?1:-1)*stride*.57);
+  body.position.y=Math.abs(stride)*.024;tail.rotation.z=.51*Math.sin(n*(i?58:19));
+  head.rotation.x=.14+.46*Math.sin(n*6)**6;head.rotation.y=.27*Math.sin(n*8)
+ })
+}
+

@@ -43,7 +43,7 @@ let snowfall=s.raining?1:0;
 s.front??=s.clock+260;
 let saveIn=8;
 function districtTick(dt,t){
- deliveryTick(dt);districtView(t);
+ deliveryTick(dt);if(!sleeping34&&!s.atHome)districtView(t);
  if(admin24.weather==='auto'&&s.clock>=s.front){
   s.raining=!s.raining;s.front=s.clock+(s.raining?145+rand()*90:340+rand()*480);
   weatherChange();minute=-1;save()

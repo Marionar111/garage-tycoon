@@ -724,8 +724,7 @@ function pcLaunchers31(i){
 function desktop30(browser,stub){
  const off=btn('⏻ &nbsp;'+words('Завершить','Shut down'),closePage,'pcPower')
  const logo='<svg viewBox="0 0 48 48"><path d="M6 38 22 8h6l14 30-19-9z" fill="#fd8645"/><path d="M14 37 25 15l-1 14z" fill="#fff6d8"/></svg>'
- return `<div class="pcShell"><header>${logo}<b>Vektor</b><time>${msgTime(s.clock)}</time>${off}</header>${browser?
- '<div class="pcWindow"><nav>'+btn('‹ '+words('Рабочий стол','Desktop'),()=>openPage('desktop'),'pcBack')+'<span>⌂　houseshop.local</span><strong>●</strong></nav>'+houseShop()+'</div>':
+ return `<div class="pcShell"><header>${logo}<b>Vektor</b><time>${msgTime(s.clock)}</time>${off}</header>${browser||[4,5,6,7].includes(stub)?pcView34(browser?0:stub):
  '<div class="pcDesk"><div class="pcArt"></div>'+(!stub?'<h2>Vektor</h2>':'')+pcLaunchers31(stub)+'</div>'}</div>`
 }
 
@@ -930,3 +929,59 @@ function stopInspect(){
  if(b)b.textContent=words('Вид в 3D','3D view')
  if(decorating)decorating.angle=-1
 }
+
+let arcade34;
+function restart34(mode){
+ const tiles=mode?Array(9).fill(0):['🚙','🪩','🛞','🧤','🛠️','🐈'];
+ if(mode){
+  for(let i=0;i<9;i++)if(Math.random()<.5)flip34(tiles,i);
+  if(!tiles.some(Boolean))flip34(tiles,4)
+ }else{
+  tiles.push(...tiles);
+  for(let i=11;i>0;i--){const j=Math.floor(Math.random()*(i+1));[tiles[i],tiles[j]]=[tiles[j],tiles[i]]}
+ }
+ arcade34={mode,tiles,open:[],moves:0,won:false}
+}
+function flip34(board,i){
+ for(let j=0;j<9;j++)if(Math.abs(j%3-i%3)+Math.abs(Math.floor(j/3)-Math.floor(i/3))<=1)board[j]^=1
+}
+function arcadeMove34(i){
+ const a=arcade34;
+ if(a.won)return;
+ if(a.mode){flip34(a.tiles,i);a.moves++}
+ else{
+  if(!a.tiles[i])return;
+  if(a.open.length===2)a.open=[];
+  if(a.open.includes(i))return;
+  a.open.push(i);
+  if(a.open.length===2){
+   a.moves++;
+   if(a.tiles[i]===a.tiles[a.open[0]]){a.tiles[i]=a.tiles[a.open[0]]=0;a.open=[]}
+  }
+ }
+ if(!a.tiles.some(Boolean)){
+  a.won=true;s.best34??=[];s.best34[a.mode]=Math.min(a.moves,s.best34[a.mode]||Infinity);save()
+ }
+ openPage('pcApp5')
+}
+function puzzle34(){
+ if(!arcade34)restart34(0);
+ const a=arcade34;
+ return '<div class="game34"><nav>'+[words('Пары','Pairs'),words('Ночная смена','Night shift')].map((n,i)=>btn(n,()=>{restart34(i);openPage('pcApp5')},i===a.mode?'current':'')).join('')+btn('↻',()=>{restart34(a.mode);openPage('pcApp5')},'again')+'</nav><p>'+
+ (a.won?words('Получилось!','You did it!'):a.mode?words('Погаси все окна. Кнопка меняет и соседей по вертикали и горизонтали.','Switch off all windows. Each tap also toggles adjacent windows except diagonals.'):words('Найди шесть пар за минимум ходов.','Match six pairs in as few turns as possible.'))+'</p><div class="tiles34" style="--cols:'+(a.mode?3:4)+'">'+
+ a.tiles.map((val,i)=>btn(a.mode?(val?'☀':'·'):!val?'✓':a.open.includes(i)?val:'?',()=>arcadeMove34(i),a.mode?(val?'lit':'unlit'):!val?'found':a.open.includes(i)?'lit':'unlit')).join('')+
+ '</div><p>'+words('Ходы','Moves')+'　'+a.moves+'　·　'+words('Рекорд','Best')+'　'+(s.best34?.[a.mode]||'—')+'</p></div>'
+}
+function pcView34(id){
+ const browser=id===0||id===6||id===7;
+ const nav=go('‹ '+words('Рабочий стол','Desktop'),'desktop','pcBack')+(browser?
+ [[0,'HouseShop'],[6,words('Бизнес','Business')],[7,words('Район','District')]].map(([i,n])=>go(n,i?'pcApp'+i:'browser30',id===i?'current':'pcTab')).join('')+'<span>⌂　'+({0:'houseshop',6:'finance',7:'district'})[id]+'.local</span>':
+ '<span>'+words(...pcApps31[id].slice(0,2))+'</span>');
+ const body=id===0?houseShop():id===4?musicPanel():id===5?puzzle34():id===6?report():districtPage34();
+ return '<div class="pcWindow"><nav>'+nav+'</nav>'+(id?'<div class="pcScroll34"><div class="pcContent34 view'+id+'">'+body+'</div></div>':body)+'</div>'
+}
+function districtPage34(){
+ return '<h2>'+words('Район сегодня','Around the block')+'</h2><p>'+words('День ','Day ')+dayNumber()+' · '+msgTime(s.clock)+' · '+(s.raining?words('Метель','Snowstorm'):words('Без осадков','Clear'))+'</p>'+
+ '<h3>'+words('В планах','To do')+'</h3><p>'+escapeHTML(goalText())+'</p><h3>'+words('Отзывы','Reviews')+'</h3>'+s.reviews.map(v=>'<p>'+escapeHTML(v)+'</p>').join('')
+}
+
