@@ -328,12 +328,6 @@
 
 
 /* Home, touch controls and the club */
-#sheet.rest34:not(.phone){width:min(410px,93vw);padding:clamp(17px,4vw,32px);max-height:91dvh;border-radius:24px;border:1px solid #fff2;background:radial-gradient(circle at 90% 0%,#404262,transparent 58%),#162334;box-shadow:0 20px 70px #080f2570;color:#fffbef;text-align:left;overflow:auto}
-#sheet.rest34 small{letter-spacing:.09em;color:#9ae3da}
-#sheet.rest34 h2{color:inherit;margin:18px 0 10px;font:700 29px/1.05 system-ui}
-#sheet.rest34 p{font-size:15px;line-height:1.55;color:#d4deed;margin:10px 0 20px}
-#sheet.rest34 button{margin:5px 0 0;border-radius:14px;width:100%;padding:14px;background:#ffffff13;color:white;border:0;text-align:center;display:block}
-#sheet.rest34 button.primary{background:#a1edd3;color:#132434}
 #sheet .tune34{background:#81949317;padding:9px 12px;border-radius:12px;margin:0 0 10px;text-align:left;width:100%}
 #sheet .tune34 summary{font-size:13px;font-weight:650;cursor:pointer;min-height:26px;line-height:26px}
 #sheet .tune34 button{margin:6px 0;white-space:normal}
@@ -390,3 +384,10 @@
 
 #sheet .load36{display:block;width:100%;margin:7px auto;padding:12px;border:0;border-radius:12px;background:#d9ece7;color:#173c36;font:600 14px system-ui}
 #sheet.winterStart .load36{width:auto;padding:6px 12px;color:#fff4d8;background:#132344c9;font-size:13px}
+
+#sheet.cinema30.rest34 p{line-height:1.55;color:#e6dfd3}
+#sheet.cinema30.rest34 .nightRows{border-block:1px solid var(--dash);padding:10px 0;margin-bottom:12px}
+#sheet.cinema30.rest34 .nightRows div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;font-size:14px;color:#ddd5c7}
+#sheet.cinema30.rest34 .nightRows b{color:var(--cream);white-space:nowrap}
+#sheet.cinema30.rest34 .nightRows div:first-child b{color:var(--amber);font-size:23px}
+#sheet.cinema30.rest34 button:not(.primary){background:transparent;color:var(--cream);width:100%;margin-top:7px;box-shadow:none}

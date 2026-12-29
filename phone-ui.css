@@ -130,8 +130,8 @@
 #sheet.duo-ads .duo-listing{display:grid;grid-template-columns:30% 1fr;gap:11px;align-items:center;border:0;border-bottom:1px solid #dfe5eb;padding:10px 0;border-radius:0;margin:0;font-size:14px;color:#0a6bc3}
 #sheet.duo-ads .duo-listing b{display:block;color:#18232c;font-size:16px;margin:3px 0}
 #sheet.duo-ads .duo-listing small{font-weight:500;letter-spacing:0}
-#sheet.duo-ads .duo-listing svg{border-radius:8px;width:100%}
-#sheet.duo-ads .listing-cover svg{width:100%;height:100px;background:#d7e5ef;border-radius:12px}
+#sheet.duo-ads .duo-listing img{border-radius:8px;width:100%}
+#sheet.duo-ads .listing-cover img{object-fit:cover;width:100%;height:100px;background:#d7e5ef;border-radius:12px}
 #sheet.duo-ads .bubble{background:#e8eef3;margin-top:16px;border-radius:16px 16px 16px 3px}
 #sheet.duo-ads .mine{background:#d6f1ff;color:#113e54;border-radius:16px 16px 3px}
 #sheet.duo .pills{display:flex;gap:5px;flex-wrap:wrap}
@@ -199,3 +199,10 @@
 #sheet.duo .prizes p{margin:6px 0;font-size:13px;color:#625775}
 #sheet.duo .prizes progress{width:100%;height:7px;accent-color:#6b45d8}
 #sheet.duo .prizes button{width:100%;background:#613aca;color:white;margin-top:8px}
+
+#sheet.duo-ads .property381{display:flex;gap:6px;margin:6px 0 15px}
+#sheet.duo-ads .property381 button{flex:1;margin:0;font-size:14px}
+#sheet.duo-ads .soon381{background:#edf4fa;padding:42px 10px;text-align:center;border-radius:16px;margin-top:12px}
+#sheet.duo-ads .soon381 svg{width:98px}
+#sheet.duo-ads .soon381 h3{margin:14px 0 7px;font-size:24px;color:#152637}
+#sheet.duo-ads .soon381 b{letter-spacing:.13em;color:#2471a5;font-size:12px}

@@ -953,3 +953,16 @@ vm.runInContext(`{
  if(dialogStyles().length!==3)throw Error('Dialog previews')
 }`,features34)
 console.log('Winter scenery, HouseShop and dialogue styles passed.')
+vm.runInContext(`{
+ Object.assign(s,{stage:4,lockedUnit:0,sweep:null,atHome:false,x:4,z:4,emptyGym:false,extras:{},coach381:false})
+ club.open=false;nav36=3;updateMap()
+ if(nav36!==-1||!mapped381(0)||mapped381(1)||mapped381(2)||mapped381(3)||orderMap().includes('ПК-клуб'))throw Error('Closed garage on map')
+ if(!rentals().includes('closed3.jpg'))throw Error('Missing shutter photo')
+ apartmentAds381=true;if(!appBody('ads').includes('СКОРО...'))throw Error('Apartment tab');apartmentAds381=false
+ s.stage=8;s.coach381=true;lesson.mode='idle';tickClass(.05);if(lesson.mode!=='joining')throw Error('Coach idle')
+ for(const g of dancers){g.outPath=[[16,8]];g.started=g.arrived=g.hero.visible=true}
+ const count=s.stats.count[3],recordBefore=district.bestDance
+ for(let n=0;n<560;n++)tickClass(.05)
+ if(s.stats.count[3]!==count+1||district.bestDance!==recordBefore||!coach381.hero.visible)throw Error('Coach session')
+}`,features34)
+console.log('Garage visibility, classifieds and coached session passed.')

@@ -349,7 +349,7 @@ function earn(sum,review,source=0){
  if(source===0&&s.stats.count[0]===1){
   s.misha={lamps:!!s.firstLamps,at:s.clock,read:false};
   note(words('Дядя Миша','Uncle Misha')+' · '+mishaText())
- }else if(![s.workers,s.nailStaff,s.barStaff][source])note('+'+rub(sum)+(bonus?' · '+(source===0?'ТВ':'Приставка')+' +'+rub(bonus)+' включено':' · Новый отзыв в МКартах'));
+ }else if(![s.workers,s.nailStaff,s.barStaff,s.coach381&&!s.coachOff381][source])note('+'+rub(sum)+(bonus?' · '+(source===0?'ТВ':'Приставка')+' +'+rub(bonus)+' включено':' · Новый отзыв в МКартах'));
  if(s.jobs===3)note('Найм · теперь доступен детейлер');
  if(s.jobs===7&&s.stage===4)note('Объявы · открыт доступ к боксу №2');
  if(s.jobs===30&&s.stage===7)note('Объявы · открыт доступ к боксу №3');

@@ -151,7 +151,7 @@ function clubBuy(label,cost,allowed,apply,pageId='club'){
 }
 function clubListing(){
  const available=s.stage>=8&&!s.emptyGym&&!club.open;
- return '<article><div><img src="club.svg" alt="Night Shift"><small>'+(club.open?'Арендовано':available?'Свободно':'Позже')+'</small></div><section><strong>'+rub(clubRent)+'</strong><h3>Бокс №4 · ПК-клуб</h3><p>Два зала · 126 м²</p>'+
+ return '<article><div><img src="closed3.jpg" alt="04"><small>'+(club.open?'Арендовано':available?'Свободно':'Позже')+'</small></div><section><strong>'+rub(clubRent)+'</strong><h3>Бокс №4 · ПК-клуб</h3><p>Два зала · 126 м²</p>'+
  (club.open?go('Управление клубом','club'):available?clubBuy('Снять бокс №4',clubRent,()=>s.stage>=8&&!s.emptyGym&&!club.open,()=>{
   club.open=true;beginCleanup(3)
  }):'<p>Сначала открой джампинг.</p>')+'</section></article>'

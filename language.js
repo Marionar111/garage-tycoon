@@ -157,6 +157,7 @@ const lexicon=`
 Закат у ПВЗ|Sunset mural
 Через переход, между ПВЗ и аркой|Across the street between pickup and the passage
 ДВОР  12|YARD  12
+За 1 час мы сжигаем 60 минут|We burn 60 minutes in 1 hour
 ПАРК   /   КАТОК|PARK   /   RINK
 ДО ВСТРЕЧИ!|SEE YOU SOON!
 КАТОК|ICE RINK

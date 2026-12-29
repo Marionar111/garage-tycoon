@@ -560,15 +560,19 @@ function morning34(){return (Math.floor(s.clock/1440)+(s.clock%1440>=1320?1:0))*
 function sleepPage34(done){
  const online=typeof coop!=='undefined';
  const r=s.lastSleep34;
- const info=done?words('Доход за ночь','Overnight earnings')+' <b>'+rub(r.paid)+'</b><br>'+words('Без сна за эти заказы','Awake for the same orders')+' · '+rub(r.full)+'<br>'+words('Баланс','Balance')+' · '+rub(s.cash):
+ const info=done?'<div class="nightRows">'+[
+  [words('Доход за ночь','Overnight earnings'),r.paid],
+  [words('Без сна за эти заказы','Awake for the same orders'),r.full],
+  [words('Баланс','Balance'),s.cash]
+ ].map(([label,n])=>'<div>'+label+'<b>'+rub(n)+'</b></div>').join('')+'</div>':
  words('Пока ты спишь, сотрудники приносят 50% дохода. Налог, платежи по кредиту и расход материалов сохраняются.','Staff earn 50% while you sleep. Taxes, loan payments and supplies still apply.')+
  (s.loan&&s.loan.due<=morning34()?'<br>⚠ '+words('Ночью платёж по кредиту','Loan due overnight')+' · '+rub(s.loan.left):'')+
  (online?'<br>'+words('Все игроки должны лечь спать дома.','Everyone must go to bed at home.'):'');
- return '<section><small>'+msgTime(s.clock)+'　/　'+words('Квартира','Apartment')+'</small><h2>'+ (done?words('Доброе утро!','Good morning!'):restVote34?words('Ждём друзей…','Waiting for friends…'):words('Спать до 07:00?','Sleep until 07:00?'))+'</h2><p>'+info+'</p>'+
+ return '<section><small>'+msgTime(s.clock)+'　/　'+(done?words('Итоги ночи','Night report'):words('Квартира','Apartment'))+'</small><h2>'+ (done?words('Доброе утро!','Good morning!'):restVote34?words('Ждём друзей…','Waiting for friends…'):words('Спать до 07:00?','Sleep until 07:00?'))+'</h2>'+(done?info:'<p>'+info+'</p>')+
  (!done&&!restVote34?btn(words('Лечь спать','Go to sleep'),()=>{
  if(!night34()||!bed34())return closePage();
  if(online){restVote34=true;openPage('sleep34')}else sleep34()
- },'primary'):'')+btn(done?words('Встать','Wake up'):words('Отмена','Cancel'),closePage)+'</section>'
+ },'primary'):'')+btn(done?words('Встать','Wake up'):words('Отмена','Cancel'),closePage,done?'primary':'')+'</section>'
 }
 function sleep34(){
  restVote34=false;

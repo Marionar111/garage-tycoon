@@ -171,7 +171,7 @@ function seize27(){
   club.gear.forEach(g=>g.fill(0));club.sessions.fill(null);club.faults.fill(null);
   [...clubGuests,...companions.slice(2),host].forEach(retire27)
  }else if(room===2){
-  s.stage=7;s.emptyGym=false;s.nextGroup=0;lesson.mode='idle';lesson.cue=null;
+  s.stage=7;s.coach381=s.coachOff381=coach381.hero.visible=false;s.emptyGym=false;s.nextGroup=0;lesson.mode='idle';lesson.cue=null;
   bounce.v=bounce.y=0;dancers.forEach(retire27);syncDanceAudio()
  }else{
   s.stage=4;s.nailStaff=s.barStaff=false;

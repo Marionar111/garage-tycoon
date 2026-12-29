@@ -179,6 +179,11 @@ function symbol36(i){
  const p=places36[i]
  return `<circle cy="2" r="20" fill="#26395433"/><circle r="18" stroke="white" stroke-width="2.5" fill="${p[4]}"/><path stroke="white" stroke-width="2.4" fill="none" stroke-linejoin="round" stroke-linecap="round" d="${p[5]}"/>`
 }
+function mapped381(i){
+ if(i>=4)return true
+ if(i<0||s.sweep?.room===i||s.lockedUnit===i+1)return false
+ return i===3?!!s.club?.open:i===2?s.stage>=8&&!s.emptyGym:s.stage>=(i===1?6:4)
+}
 function mapBase(full=false){
  const markers=[[134,35],[197,35],[261,35],[342,35],[134,210],[324,176],[55,38],[55,262]]
  const blocks=[[102,8,62,60],[167,8,60,60],[230,8,60,60],[293,8,91,60],[-31,178,42,30],[14,178,46,30],[111,213,46,31],[161,183,43,38],[254,178,44,32],[305,190,43,34],[352,178,45,32],[164,263,112,37],[292,263,100,37]]
@@ -187,7 +192,7 @@ function mapBase(full=false){
  ${full?'<rect x="-32" width="436" height="330" fill="#dbe7db"/>':''}
  <path d="M-32 72H404V175H-32ZM117 171H151V227H117ZM68 171H104V229H68Z" fill="${full?'#fff9ec':'#97aebb'}" opacity="${full?1:.4}"/>
  <g fill="${full?'#c6ced5':'#82909f'}" stroke="${full?'#9caab5':'#d6e3f7'}" opacity="${full?1:.66}" stroke-width="1.7">
- ${blocks.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join('')}</g>
+ ${blocks.map(([x,y,w,h],i)=>!mapped381(i)?'':`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join('')}</g>
  <path d="M-32 103H404V150H-32Z" fill="${road}" fill-opacity=".72"/>
  <path d="M-32 102H404M-32 151H404" stroke="${line}" opacity=".88" stroke-width="3"/>
  <path d="M-32 127H404" stroke="${line}" stroke-dasharray="14 12" stroke-width="2"/>
@@ -198,7 +203,7 @@ function mapBase(full=false){
  <path d="M87 173V222H-4V299H114V222H84M55 222V240" stroke="${line}" opacity=".79" stroke-width="5" fill="none" stroke-linejoin="round"/>
  <rect x="8" y="237" width="94" height="48" rx="7" fill="#69afd5" stroke="#fff" stroke-width="2"/>
  <path d="M55 237V285" stroke="#df8195" stroke-width="2"/>
- ${markers.map(([x,y],i)=>`<g transform="translate(${x} ${y})">${symbol36(i)}</g>`).join('')}`
+ ${markers.map(([x,y],i)=>!mapped381(i)?'':`<g transform="translate(${x} ${y})">${symbol36(i)}</g>`).join('')}`
 }
 function parkPath37(pts,toRink){
  const inside=s.z>14.45&&(s.x< -3||s.z>19)
@@ -234,14 +239,15 @@ function path36(i){
  return 'M'+pts.map(([a,b])=>projected36(a,b).join(' ')).join('L')
 }
 function orderMap(){
+ if(!mapped381(nav36))nav36=-1
  const route=nav36>=0?nav36:carrying()?(homeBox(carrying())?5:goods(carrying().id).room):atCounter()?4:-1
  const player=s.atHome?[24,13]:[s.x,s.z]
  const [px,py]=projected36(...player)
  return '<div class="atlas36">'+mapBase(true)+pinDrawing(yardPin())+
- (route>=0&&!s.atHome?`<path d="${path36(route)}" stroke="#126afb" fill="none" stroke-linejoin="round" stroke-width="5"/>`:'')+
+ (mapped381(route)&&!s.atHome?`<path d="${path36(route)}" stroke="#126afb" fill="none" stroke-linejoin="round" stroke-width="5"/>`:'')+
  `<circle cx="${px}" cy="${py}" r="8" stroke="white" stroke-width="3" fill="#1559ef"/></svg>`+
  '<strong>'+words('Куда идём?','Where to?')+'</strong>'+
- places36.map(([x,z,ru,en],i)=>btn('<svg viewBox="-21 -21 42 44">'+symbol36(i)+'</svg><span>'+words(ru,en)+'</span><small>'+(nav36===i?words('Отменить','Cancel'):Math.round(Math.hypot(player[0]-x,player[1]-z))+words(' м',' m'))+'</small>',()=>{nav36=nav36===i?-1:i;mapX=null;openPage('maps')},nav36===i?'place36 on36':'place36')).join('')+consignmentList()+'</div>'
+ places36.map(([x,z,ru,en],i)=>!mapped381(i)?'':btn('<svg viewBox="-21 -21 42 44">'+symbol36(i)+'</svg><span>'+words(i===1&&s.stage<7?'Маникюр':ru,i===1&&s.stage<7?'Nails':en)+'</span><small>'+(nav36===i?words('Отменить','Cancel'):Math.round(Math.hypot(player[0]-x,player[1]-z))+words(' м',' m'))+'</small>',()=>{nav36=nav36===i?-1:i;mapX=null;openPage('maps')},nav36===i?'place36 on36':'place36')).join('')+consignmentList()+'</div>'
 }
 
 function catalog(){
@@ -269,9 +275,18 @@ const extraArt={
 const pinShape='<path fill="#79ffdc" stroke="#092a39" stroke-width="4" d="M0-19 18 0 0 19-18 0Z"/><circle fill="#06253b" r="6"/>';
 function pinDrawing(pin){return pin?'<g transform="'+pinTransform(pin)+'">'+pinShape+'</g>':''}
 function pinTransform(pin){return pin?'translate('+((pin[0]+17)*7.9)+' '+Math.max(19,57+pin[1]*8)+')':'translate(-40 0)'}
-$('miniMap').innerHTML=mapBase()+'<g id="yardPin" transform="translate(-40 0)">'+pinShape+'</g>'+'<path id="route26" fill="none" stroke="#93ffdc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#b1fff56e"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#09bfa8"/></g></svg>';
+let mapMask381=-1
+function refreshMap381(){
+ const mask=+mapped381(0)+2*mapped381(1)+4*mapped381(2)+8*mapped381(3)
+ if(mask===mapMask381)return
+ mapMask381=mask
+ if(!mapped381(nav36))nav36=-1
+ mapX=mapTarget=currentPin=fullMap36=undefined
+ $('miniMap').innerHTML=mapBase()+'<g id="yardPin" transform="translate(-40 0)">'+pinShape+'</g>'+'<path id="route26" fill="none" stroke="#93ffdc" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><g id="destination"><circle r="19" fill="#ffb14355"/><circle r="10" fill="#ff9d32" stroke="white" stroke-width="4"/></g><g id="heading"><path d="M0 0L-32 -54Q0 -72 32 -54Z" fill="#b1fff56e"/><circle r="23" fill="#091a32c9"/><path d="M0 -20L15 14L0 8L-15 14Z" stroke="white" stroke-width="4" stroke-linejoin="round" fill="#09bfa8"/></g></svg>';
+}
 let mapX,mapZ,mapYaw,mapTarget,currentPin,fullMap36;
 function updateMap(){
+ refreshMap381()
  if(s.atHome)return;
  const pin=yardPin();
  if(currentPin!==pin){currentPin=pin;$('yardPin').setAttribute('transform',pinTransform(pin))}
@@ -286,7 +301,8 @@ function updateMap(){
  let target=route26()
  if(!target){
   if(nav36>=0&&Math.hypot(s.x-places36[nav36][0],s.z-places36[nav36][1])<1.6)nav36=-1
-  const i=nav36>=0?nav36:held?(homeBox(held)?5:goods(held.id).room):atCounter()?4:-1
+  let i=nav36>=0?nav36:held?(homeBox(held)?5:goods(held.id).room):atCounter()?4:-1
+  if(!mapped381(i))i=-1
   const line=$('route26'),d=i<0?'':path36(i)
   if(line.nav!==d){line.setAttribute('d',d);line.nav=d}
   target=i<0?'translate(-40 0)':'translate('+projected36(...places36[i]).join(' ')+')'

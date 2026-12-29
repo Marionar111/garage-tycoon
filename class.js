@@ -9,7 +9,38 @@ function trampoline(x,z,c,r){
 }
 trampoline(0,1.05,gold,.91);
 sign(gym,'ТРЕНЕР',0,.52,-.37,1.3,.28,'#feac2c','#171f24');
-sign(gym,'ДЖАМПИНГ  40+',0,3,-5.61,4,.65);
+sign(gym,'ДЖАМПИНГ  40+',0,3.54,-5.61,3.4,.51);
+sign(gym,'За 1 час мы сжигаем 60 минут',0,2.935,-5.61,6.17,.54,'#ffb647','#21172a');
+const coach381=person(18.34,0x098575)
+coach381.hero.visible=false
+Object.assign(coach381,{px:16,pz:1.05})
+const gymOpen381=()=>s.stage>=8&&!s.emptyGym&&s.sweep?.room!==2
+const auto381=()=>gymOpen381()&&s.coach381&&!s.coachOff381
+function instructor381(dt){
+ const g=coach381,h=g.hero,p=h.position
+ h.visible=!!(gymOpen381()&&s.coach381)
+ if(!h.visible)return
+ const teaching=lesson.mode==='coached'
+ const active=teaching||auto381()&&lesson.mode!=='live'&&(s.atHome||!onMat())
+ const x=active?16:18.46
+ if(!g.placed){p.set(18.46,0,1.05);g.placed=true}
+ const step=Math.min(Math.abs(p.x-x),dt*1.67)
+ p.x+=Math.sign(x-p.x)*step
+ h.rotation.set(0,step>.001?(x===16?-1:1)*Math.PI/2:Math.PI,0)
+ walkPose(g,0,step>.001,step)
+ p.y+=.33*Math.max(0,Math.min(1,(1.13-Math.abs(p.x-16))/.39))
+ p.z=1.05
+ if(teaching&&lesson.elapsed>=0&&lesson.elapsed<jumpCount){
+  dancePose(g,6,lesson.elapsed)
+  h.rotation.y+=Math.PI
+ }
+}
+function coachControl381(){
+ if(!s.coach381)return buy(words('Нанять тренера','Hire coach'),36000,()=>{s.coach381=true;s.coachOff381=false},'hh')
+ return btn(s.coachOff381?words('Включить автозанятия','Enable automatic classes'):words('Вести занятия самому','Teach classes myself'),()=>{
+  s.coachOff381=!s.coachOff381;save();openPage('hh')
+ },'primary')
+}
 const dancers=uniforms.map((c,i)=>{
  let x=1.93*(i%3-1)+(i<3?.46:-.46),z=i<3?-4.32:-2.19;
  trampoline(x,z,c,.87);
@@ -71,7 +102,7 @@ function recruit(){
  dancers.forEach((g,i)=>{
   delay+=i?1.4+Math.random()*3.2:.3;g.delay=delay/flow(2);g.arrived=g.started=false
  });
- toast('Открыта запись · ждём шесть участниц')
+ if(!auto381())toast('Открыта запись · ждём шесть участниц')
 }
 function startDance(){
  Object.assign(lesson,{mode:'live',elapsed:-leadIn/jumpTime,hits:0,lastHit:-1,cue:null,checked:-1});
@@ -94,6 +125,8 @@ function stumble(){
  const hud=$('hud');hud.classList.remove('missed19');void hud.offsetWidth;hud.classList.add('missed19')
 }
 function classPrompt(){
+ if(lesson.mode==='coached')return [words('Тренер ведёт занятие','Coach teaching')+' · '+lesson.hits+'/'+jumpCount]
+ if(auto381()&&lesson.mode==='ready')return [words('Освободи жёлтый батут для тренера','Leave the yellow trampoline for the coach')]
  if(lesson.mode==='break')return ['Следующая запись через '+Math.ceil(lesson.cool)+' с'];
  if(lesson.mode==='idle')return ['Группа 40+ · 6 мест','Открыть запись',recruit];
  if(lesson.mode==='joining')return ['Сбор группы · '+dancers.filter(d=>d.arrived).length+' из 6'];
@@ -103,17 +136,30 @@ function classPrompt(){
  return ['В такт '+lesson.hits+'/16 · '+(touchInput.active?'Нажми при совпадении':'Пробел на метке'),'Прыгнуть',launch]
 }
 function tickClass(dt){
+ instructor381(dt)
+ if(auto381()){
+  if(lesson.mode==='idle')recruit()
+  if(lesson.mode==='ready'&&coach381.hero.position.x===16&&(s.atHome||!onMat())){
+   Object.assign(lesson,{mode:'coached',elapsed:-leadIn/jumpTime,hits:0,cue:null})
+  }
+ }
  if(lesson.mode==='idle')return;
  if(lesson.mode==='break'){
   lesson.cool-=dt*flow(2);s.nextGroup=lesson.cool;
-  if(lesson.cool<=0){lesson.mode='idle';note('Джампинг · можно открыть запись')}
+  if(lesson.cool<=0){lesson.mode='idle';if(!auto381())note('Джампинг · можно открыть запись')}
   return
  }
  if(lesson.mode==='live'&&!onMat())return;
- if(lesson.mode!=='live')lesson.elapsed+=dt;
+ const coached=lesson.mode==='coached'
+ if(coached)lesson.elapsed+=dt/jumpTime
+ else if(lesson.mode!=='live')lesson.elapsed+=dt;
  else if(aero&&!aero.paused&&!aero.error)lesson.elapsed=(aero.currentTime-leadIn)/jumpTime;
  else lesson.elapsed+=dt/jumpTime;
  let t=lesson.elapsed,live=lesson.mode==='live',exit=lesson.mode==='exit';
+ if(coached&&t>=0){
+  const beat=Math.min(jumpCount-1,Math.floor(t))
+  lesson.hits=beat+1;lesson.cue={start:beat,beat}
+ }
  if(live){
   const past=Math.floor(t-.23);
   if(past>=0&&past>lesson.checked&&past<jumpCount){
@@ -142,7 +188,7 @@ function tickClass(dt){
   walkPose(g,t*1000,false);
   h.position.set(g.px,.33,g.pz);h.rotation.y=0;
   const cue=lesson.cue,u=cue?t-cue.start:1;
-  if(live&&t<jumpCount&&u>=0&&u<1&&!cue.miss)dancePose(g,i,cue.beat+u);
+  if((live||coached)&&t<jumpCount&&u>=0&&u<1&&!cue.miss)dancePose(g,i,cue.beat+u);
   else if(live&&cue?.miss&&u>=0&&u<.55){
    const f=Math.sin(u/.55*Math.PI),side=i%2?1:-1;
    h.rotation.z=.31*f*side;h.rotation.x=.22*f;h.position.y-=.09*f;
@@ -153,12 +199,16 @@ function tickClass(dt){
    g.limbs.forEach(l=>l.rotation.z=0)
   }
  });
- if(lesson.mode==='joining'&&dancers.every(g=>g.arrived)){lesson.mode='ready';note('Все шесть участниц в зале. Пора включать музыку!')}
- if(live&&t>=jumpCount){
+ if(lesson.mode==='joining'&&dancers.every(g=>g.arrived)){lesson.mode='ready';if(!auto381())note('Все шесть участниц в зале. Пора включать музыку!')}
+ if((live||coached)&&t>=jumpCount){
   let hits=Math.min(jumpCount,lesson.hits);
   lesson.mode='exit';syncDanceAudio();lesson.elapsed=0;bounce.y=bounce.v=0;
   dancers.forEach((g,i)=>{g.gone=g.leaving=false;g.delay=(5-i)*.94});
   s.nextGroup=55+Math.floor(Math.random()*51);
+  if(coached){
+   earn(4000,words('Отличное занятие с тренером!','Great class with the coach!'),3)
+   return
+  }
   district.bestDance=Math.max(district.bestDance,hits);
   if(hits>=4)earn(3200+Math.min(12,hits)*250,'Группа 40+ · '+hits+' попаданий в ритм. Ещё один трек!',3);
   else toast('В такт '+hits+'/16 · нужно хотя бы 4.')

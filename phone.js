@@ -111,14 +111,17 @@ function chooseFirstJob(quick){
  closePage();arrive(0)
 }
 let sortMode=0,shopRoom=0;
+let apartmentAds381=false
+function propertyTabs381(){
+ return '<div class="pills property381">'+[words('Гаражи','Garages'),words('Квартиры','Apartments')].map((label,i)=>btn(label,()=>{apartmentAds381=!!i;openPage('ads')},apartmentAds381===!!i?'chosen':'')).join('')+'</div>'
+}
 function garagePic(i){
- let c=['#366692','#476953','#5b6270','#9e4f2a'][i];
- return '<svg viewBox="0 0 120 94" aria-hidden="true"><rect width="120" height="94" fill="#b9daef"/><path fill="#aaa59c" d="M0 56h120v38H0z"/><path fill="#e1c49b" d="M6 31L61 9l54 15v52H6z"/><path stroke="#344051" stroke-width="5" fill="none" d="M0 31L61 9l59 16"/><rect x="17" y="33" width="86" height="43" fill="'+c+'"/><path stroke="#1119" d="'+(i===3?'M60 33v43M18 34l40 40m44-40L62 74':'M17 40h86m-86 7h86m-86 7h86m-86 7h86m-86 7h86')+'"/><text x="60" y="29" text-anchor="middle" font-size="12" font-weight="800" fill="#342719">0'+(i+1)+'</text></svg>'
+ return '<img src="closed'+[3,1,2,0][i]+'.jpg" alt="'+words('Закрытый гараж','Closed garage')+'">'
 }
 function listings(active=null){
  const ads=getListingsData();
  const filters=['Все','По цене','До 20 тыс.'].map((t,i)=>btn(t,()=>{sortMode=i;openPage('ads')},i===sortMode?'chosen':'')).join('');
- return '<div class="pills">'+filters+'</div>'+([ [0,1,2,3],[3,0,1,2],[3] ][sortMode]).map(i=>{
+ return propertyTabs381()+'<div class="pills">'+filters+'</div>'+([ [0,1,2,3],[3,0,1,2],[3] ][sortMode]).map(i=>{
  const v=ads[i],done=s.chats.includes(i);
  return btn(garagePic(i)+'<span>'+v.title+'<b>'+v.price+'</b><small>'+v.owner+' · '+(done?i===3?'Свободен':'Отказ':'Написать')+'</small></span>',()=>openPage(i),'row duo-listing'+(active===i?' active':''))
  }).join('')
@@ -270,7 +273,7 @@ function rentals(){
  for(let i=0;i<3;i++){
   const stage=[1,4,7][i],price=prices.rent[i];
   const status=s.stage>stage?'Арендовано':s.stage===stage&&hasRep(i)?'Свободно':'Позже';
-  out+='<article><div><img src="box'+i+'.jpg" alt="'+names[i]+' · пример обстановки"><small>'+status+'</small></div><section><strong>'+rub(price)+'</strong><h3>Бокс №'+(i+1)+' · '+names[i]+'</h3><p>'+descriptions[i]+'</p>';
+  out+='<article><div><img src="closed'+i+'.jpg" alt="'+names[i]+'"><small>'+status+'</small></div><section><strong>'+rub(price)+'</strong><h3>Бокс №'+(i+1)+' · '+names[i]+'</h3><p>'+descriptions[i]+'</p>';
   if(s.stage===stage&&!hasRep(i))out+='<p>Выполни заказы · '+s.jobs+'/'+repGate[i]+'</p>';
   if(s.stage===stage&&hasRep(i))out+=buy('Снять бокс №'+(i+1)+' · '+names[i],price,()=>{
    s.stage++;beginCleanup(i)
@@ -278,7 +281,7 @@ function rentals(){
   if(s.stage<stage)out+='<p>'+(i===1?'Сначала открой детейлинг':'Сначала открой кальянную')+'</p>';
   out+='</section></article>'
  }
- return '<p>ГСК «Ржавый Болт» · разовый платёж. На фото пример обстановки.</p>'+out+clubListing()+'</div>'
+ return propertyTabs381()+'<p>'+words('ГСК «Ржавый Болт» · разовый платёж','Rusty Bolt · one-time payment')+'</p>'+out+clubListing()+'</div>'
 }
 function store(){
  if(s.stage===2)return '<p>'+cleanupText()+'</p>';
@@ -307,10 +310,11 @@ function payTax(){if(!s.tax||s.cash<s.tax)return toast('Недостаточно
 function recruitment(){
  if(s.stage<4)return '<div class="duo-person"><h3>Команда гаража</h3><p>Сначала открой детейлинг.</p></div>';
  const card=(n,job,detail,action)=>'<article class="duo-person"><span class="duo-avatar">'+n+'</span><h3>'+job+'</h3><p>'+detail+'</p>'+action+'</article>';
- return '<div class="duo-crew"><small>СОТРУДНИКИ</small><strong>'+(s.workers+Number(s.nailStaff)+Number(s.barStaff)+Number(club.admin))+' в штате</strong></div><div class="duo-people">'+
+ return '<div class="duo-crew"><small>СОТРУДНИКИ</small><strong>'+(s.workers+Number(s.nailStaff)+Number(s.barStaff)+Number(!!s.coach381)+Number(club.admin))+' в штате</strong></div><div class="duo-people">'+
  card('ИП','Илья · детейлер',s.workers?'Уровень '+(1+s.skill)+'/3 · скорость '+(100+25*s.skill)+'%':'Выполняет все заказы. Доля мастера 28%.',!s.workers?s.jobs<3?'<p>Выполни заказы · '+s.jobs+'/3</p>':buy('Нанять мойщика',prices.staff[0],()=>s.workers=1,'hh'):s.skill<2?buy('Обучить · +25% скорости',14500+8500*s.skill,()=>s.skill++,'hh'):'<p>✓ Высший уровень</p>')+
  (s.stage>=6?card('ИЛ','Ирина · маникюр','За работу мастера ты получаешь '+rub(2400+nailBonus())+'.',s.nailStaff?'<p>✓ В штате</p>':buy('Нанять мастера маникюра',prices.staff[1],()=>s.nailStaff=true,'hh')):'')+
  (s.stage>=7?card('АР','Артур · кальянщик','За работу мастера ты получаешь 3 250 ₽.',s.barStaff?'<p>✓ В штате</p>':buy('Нанять кальянщика',prices.staff[2],()=>s.barStaff=true,'hh')):'')+
+ (gymOpen381()?card('ЛВ',words('Лера · тренер по джампингу','Lera · jumping coach'),words('Сама собирает группу и ведёт занятие. Твой доход — 4 000 ₽ за группу плюс бонусы. Смена режима после текущего занятия.','Recruits and coaches groups. Earn ₽4,000 plus bonuses per class. Mode changes after the current class.'),coachControl381()):'')+
  (club.open?card('АД','Администратор ПК-клуба','Сам запускает каждый сеанс.',club.admin?'<p>✓ В штате</p>':adminButton('hh')):'')+
  '</div><p class="duo-note">В телефоне игровое время на паузе.</p>'
 }
@@ -347,7 +351,7 @@ function appBody(id){
  case 'offer':return loanPanel(loanOffer);
  case 'settings':return settings();
  case 'guide':return guide();
- case 'ads':return s.stage===1?listings():rentals();
+ case 'ads':if(apartmentAds381)return propertyTabs381()+'<section class="soon381"><svg viewBox="0 0 96 76" aria-hidden="true"><path fill="#d5e5ee" d="M5 72V22h33v50zm52 0V12h34v60z"/><path fill="#4382af" d="M26 72V4h46v68Z"/><path stroke="#fff" stroke-width="8" stroke-dasharray="8 6" d="M31 17h36M31 32h36M31 47h36"/><path fill="#ffc365" d="M43 72V57h12v15z"/></svg><h3>'+words('Квартиры','Apartments')+'</h3><b>'+words('СКОРО...','COMING SOON...')+'</b></section>';return s.stage===1?listings():rentals();
  case 'store':return store();
  case 'maps':return garageMap();
  case 'hh':return recruitment();
@@ -374,8 +378,8 @@ function openPage(id){
  if(id==='home'&&play())homeScreen=0
  drawPage(id);syncDanceAudio();
  if(s.learn31&&!s.learn31.muted){
-  if(s.stage===1&&id==='ads'){
-   const pick=sortMode===2?'.duo-listing':'.pills button:last-child'
+  if(s.stage===1&&id==='ads'&&!apartmentAds381){
+   const pick=sortMode===2?'.duo-listing':'.pills:not(.property381) button:last-child'
    for(const node of sheet.querySelectorAll(pick))node.classList.add('cue31')
   }else if(s.stage===1&&id===3||id==='store'&&[3,5].includes(s.stage)&&!s.sweep&&storeTab==='open'){
    sheet.querySelector(id===3?'.duo-content button.primary':'.duo-content button.row')?.classList.add('cue31')
@@ -406,7 +410,7 @@ function drawPage(id){
   sheet.innerHTML=lessonPanel31();needsFrame=true;return
  }
  if(id==='sleep34'||id==='morning34'){
-  sheet.className='rest34';sheet.innerHTML=sleepPage34(id==='morning34');needsFrame=true;return
+  sheet.className='cinema30 rest34';sheet.innerHTML=sleepPage34(id==='morning34');needsFrame=true;return
  }
  if(id==='plan30'){planner();return}
  if(id==='desktop'||id==='browser30'||String(id).startsWith('pcApp')){
@@ -476,7 +480,8 @@ function renderPhone(id){
  const app=['misha','sanya','revenue'].includes(id)?'chat':typeof id==='number'?'ads':id==='offer'?'bank':id;
  const title=id==='bank'&&testBank?words('Банк · Тест','Bank · Test'):typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
  const [kicker,sub]=duoMeta[app]||duoMeta.home;
- const split=app==='ads'&&s.stage===1;
+ if(id!=='ads')apartmentAds381=false;
+ const split=app==='ads'&&s.stage===1&&!apartmentAds381;
  sheet.className='phone duo duo-'+app+(wide?' wide':'')+(back?' duo-back':'');
  sheet.dataset.duo=wide?'wide':'compact';
  sheet.setAttribute('role','dialog');

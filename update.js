@@ -1,5 +1,5 @@
 'use strict';
-const version='38.0';
+const version='38.1';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,10 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Парк украсили снеговики и нарядные ели. У лавочки можно заметить снегирей.','Look for snowmen, decorated firs and bullfinches near the park bench.'),
- words('На ультра свет гирлянд и фонарей ложится на объекты вокруг них.','On Ultra, fairy lights and street lamps illuminate nearby surfaces.'),
- words('В HouseShop появились шесть предметов мебели и шесть видов обоев. Образцы показывают настоящий рисунок.','HouseShop has six new pieces and six wallpapers. Swatches now show the actual patterns.'),
- words('Обновили лица, жесты на селфи и руки с предметами.','Refined faces, selfie poses and hands holding items.')
+ words('В «Найме» появился тренер по джампингу. Лера собирает группы и проводит занятия.','Hire Lera to recruit and coach jumping groups.'),
+ words('На картах видны только открытые заведения. В «Объявах» появились фото закрытых боксов и раздел «Квартиры».','Maps now show only open businesses. Listings feature closed garage doors and an Apartments tab.'),
+ words('Сон и итоги ночи получили оформление «Кино».','Sleep and overnight earnings now use the Cinema style.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
