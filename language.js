@@ -158,7 +158,9 @@ const lexicon=`
 Через переход, между ПВЗ и аркой|Across the street between pickup and the passage
 ДВОР  12|YARD  12
 ПАРК   /   КАТОК|PARK   /   RINK
-ПВЗ  ↖     •     УЛИЦА|PICKUP  ↖     •     STREET
+ДО ВСТРЕЧИ!|SEE YOU SOON!
+КАТОК|ICE RINK
+Вход свободный|Free admission
 Ёлка на районе|Holiday tree
 Рядом с залом 03, лицом к ёлке|By gym 03 facing the tree
 Двенадцатый|Number twelve

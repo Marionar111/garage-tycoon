@@ -18,15 +18,63 @@ function wakeRadio(){
 }
 function setVolume(n){s.music=n;syncDanceAudio();wakeRadio();save()}
 function toggleMusic(){setVolume(s.music?0:35);toast(s.music?'Музыка включена':'Музыка выключена')}
+// Start preloading at the crossing. Only the player passing under the arch switches the mix.
+const parkTrack37={source:null,gain:null,buffer:null,loading:false,retry:0,inside:false}
+function inPark37(x,z){
+ return !s.atHome&&z>15.46&&z<=32.2&&(z<19.56?x> -8.37&&x< -4.25:x>=-19.45&&x<=1.82)
+}
+function parkMix37(ctx,t,volume){
+ const a=parkTrack37,local=location.protocol==='file:'
+ const inside=inPark37(s.x,s.z)
+ const near=inside||(!s.atHome&&s.x< -3&&s.x> -10&&s.z>10.9&&s.z<16)
+ if(near&&volume&&!local&&!a.buffer&&!a.loading&&t>=a.retry){
+  a.loading=true
+  fetch('park-waltz.mp3').then(r=>{
+   if(!r.ok)throw Error('Park audio unavailable')
+   return r.arrayBuffer()
+  }).then(data=>ctx.decodeAudioData(data)).then(buffer=>{a.buffer=buffer})
+    .catch(()=>{a.retry=ctx.currentTime+30}).finally(()=>{a.loading=false})
+ }
+ if(inside&&volume&&!a.source&&t>=a.retry){
+  if(local){
+   // Local files cannot be fetched from file:// in most browsers.
+   const song=new Audio('park-waltz.mp3')
+   song.volume=0;song.loop=true;a.source=song
+   song.play().catch(()=>{if(a.source===song){a.source=null;a.retry=ctx.currentTime+5}})
+  }else if(a.buffer){
+   if(!a.gain){a.gain=ctx.createGain();a.gain.gain.value=0;a.gain.connect(ctx.destination)}
+   const src=ctx.createBufferSource()
+   src.buffer=a.buffer;src.loop=true;src.connect(a.gain);src.start()
+   a.source=src
+  }
+ }
+ const active=!!(inside&&volume&&a.source&&(!local||(!a.source.paused&&a.source.readyState>=2)))
+ const level=active?volume*.87:0
+ if(a.source){
+  if(local)a.source.volume+=(level-a.source.volume)*.29
+  else a.gain.gain.setTargetAtTime(level,t,.22)
+  if(active)a.fadeUntil=t+1.35
+  else if((!inside||!volume)&&t>=(a.fadeUntil||0)){
+   if(local)a.source.pause()
+   else {a.source.stop();a.source.disconnect()}
+   a.source=null
+  }
+ }
+ if(near&&volume)a.releaseAt=t+40
+ else if(!a.source&&t>a.releaseAt)a.buffer=null
+ a.inside=active
+ return active
+}
 function radioBeat(){
  const t=audioCtx.currentTime,volume=document.hidden||lesson.mode==='live'?0:s.music/100;
  roadAudio(audioCtx,volume);
  bladeAudio37(audioCtx,t,volume);
  districtSounds(audioCtx,t,volume);
- if(s.station===2)rainSound(audioCtx);
- rainBus?.gain.setTargetAtTime(s.station===2?volume*.53:0,t,.17);
- master.gain.setTargetAtTime(s.station===2?0:volume,t,.18);
- if(s.station===2)return;
+ const park=parkMix37(audioCtx,t,volume);
+ if(s.station===2&&!park)rainSound(audioCtx);
+ rainBus?.gain.setTargetAtTime(s.station===2&&!park?volume*.53:0,t,.17);
+ master.gain.setTargetAtTime(s.station===2||park?0:volume,t,.18);
+ if(s.station===2||park)return;
  if(!volume)return;
  if(nextTone<t)nextTone=t+.045;
  function noteAt(key,length,gain,delay=0,type='sine'){
@@ -57,7 +105,7 @@ function radioBeat(){
 document.addEventListener('pointerdown',wakeRadio);
 document.addEventListener('keydown',wakeRadio);
 document.addEventListener('visibilitychange',()=>{
- if(document.hidden){save();audioCtx?.suspend?.()}else{needsFrame=true;wakeRadio()}
+ if(document.hidden){if(parkTrack37.source?.pause){parkTrack37.source.pause();parkTrack37.source=null}save();audioCtx?.suspend?.()}else{needsFrame=true;wakeRadio()}
 })
 
 // A soft, filtered tyre sound follows each passing car in stereo.

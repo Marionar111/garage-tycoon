@@ -892,18 +892,21 @@ vm.runInContext(`{
  Object.assign(s,{x:-10,z:25,atHome:false});
  closePage();parkFrame37(.3,0);
  if(!player37.hero.visible||!player37.blades.every(b=>b.visible))throw Error('Missing skates');
+ if(!inPark37(-6,15.6)||inPark37(-6,15.4)||inPark37(0,17)||!inPark37(-10,26))throw Error('Park audio boundary')
  const seen=parkPeople37.map(()=>new Set())
  for(let n=0;n<2400;n++){
   parkLife37(.05,n*50)
   parkPeople37.forEach((g,i)=>{
    seen[i].add(g.mode)
    const {x,z}=g.hero.position
-   if(!g.hero.visible&&x> -20)throw Error('Visible endpoint')
+   if(!g.hero.visible&&g.door&&(z<35||x!==g.door.x))throw Error('Visible endpoint')
+   if(g.hero.visible&&z>33&&g.door.owner!==g)throw Error('Shared doorway')
+   if(g.hero.visible&&Math.abs(z-34.59)<.24&&g.door.open<.99)throw Error('Crossing a closed door')
    if(g.mode==='skate'&&!ice36(x,z))throw Error('Skater crossed boards')
    if(g.hero.visible&&x> -19&&z<32&&x< -2&&x> -17.9&&g.mode!=='skate'&&!courtyard36(x,z))throw Error('Obstructed park walk '+i+' '+x+','+z)
   })
  }
- if(!seen.every((m,i)=>m.has('away')&&m.has('exit')&&m.has(i<2?'sit':i===4?'walk':'skate')))throw Error('Incomplete park route')
+ if(!seen.every((m,i)=>m.has('away')&&m.has('opening')&&m.has('closing')&&m.has('enter')&&m.has('exit')&&m.has(i<2?'sit':i===4?'walk':'skate')))throw Error('Incomplete park route')
  s.z=21;parkFrame37(.05,120000);if(player37.hero.visible)throw Error('Ice camera did not reset')
 }`,features34)
 console.log('Park paths, skating, benches, third-person camera and hidden exits passed.')

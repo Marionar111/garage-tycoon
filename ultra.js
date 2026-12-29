@@ -96,6 +96,15 @@ const ultra = (() => {
   }
   pool(passage.x,.018,passage.front+1.6,3,4.1,goldPool);
   halo(passage.x,2.7,passage.front+.24,1.35,warm);
+  for(const x of [-10,-20]){
+   halo(x,2.65,33.96,1.52,warm);
+   pool(x,.01,33.14,3.8,3.36,goldPool);
+   pool(x,.339,34.41,2.94,1.4,goldPool)
+  }
+  for(const x of [-8.7,-3.93]){
+   halo(x,2.57,15.46,1.29,warm);
+   pool(x,.01,15.46,2.65,3.15,goldPool)
+  }
   return {rig,emitters,materials}
  }
  function nightLighting(){

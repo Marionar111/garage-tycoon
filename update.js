@@ -1,5 +1,5 @@
 'use strict';
-const version='37.1';
+const version='37.2';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Снег у гаражей плавно сходит до плитки. Исправлены пустоты между участками у ПК-клуба.','Snow now slopes down to the pavement. Fixed gaps between sections at the PC club.'),
- words('Снизили нагрузку при отрисовке улицы и парка.','Reduced rendering work in the street and park.'),
- words('Исправили отображение предметов на катке и восстановление сугробов после загрузки.','Fixed held items at the rink and snow cover when loading a game.')
+ words('В парке звучит зимний вальс. За аркой снова играет выбранная музыка.','A winter waltz plays in the park. Your music returns when you leave.'),
+ words('Жители выходят из подъездов и возвращаются домой через двор.','Residents now walk out of their apartment buildings and return home through the courtyard.'),
+ words('Обновили арку, дорожки и скамейки у катка.','Updated the gate, paths and seating area by the rink.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

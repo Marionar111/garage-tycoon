@@ -1,6 +1,6 @@
 'use strict'
 // World space. The street is at z=13, the kiosk and the ice have separate entrances.
-const park37=group(scene),parkPeople37=[],obstacles37=[]
+const park37=group(scene),parkPeople37=[],obstacles37=[],parkDoors37=[]
 const glide36={x:0,z:0,brake:0,phase:0},spin37={active:false,theta:0,blend:0}
 let player37,parkGlow37,parkDelta38=0
 function ice36(x,z){return Math.abs(x+10)<5.76&&Math.abs(z-25.5)<2.79}
@@ -27,7 +27,39 @@ function buildPark37(){
  for(const x of [-8.7,-3.93])box(steel,x,1.77,15.46,.17,3.54,.18)
  box(oak,-6.315,3.21,15.46,5.11,.7,.21);box(snow,-6.315,3.61,15.46,5.29,.135,.36)
  sign(park37,'ПАРК   /   КАТОК',-6.315,3.21,15.342,3.61,.56,'#244345','#fff2c3').rotation.y=Math.PI
- sign(park37,'ПВЗ  ↖     •     УЛИЦА',-6.315,3.21,15.58,3.61,.55,'#244345','#fff2c3')
+ sign(park37,'ДО ВСТРЕЧИ!',-6.315,3.21,15.58,3.61,.55,'#244345','#fff2c3')
+ // Back of the arch, copper trim and two small illuminated snowflakes.
+ for(const x of [-8.41,-4.22]){
+  for(const z of [15.32,15.60])for(let n=0;n<3;n++){
+   box(n===1?0xe4b572:white,x,3.21,z,.049,.46,.03).rotation.z=n*Math.PI/3
+  }
+ }
+ for(const x of [-8.7,-3.93]){
+  box(steel,x,.32,15.46,.344,.64,.36)
+  box(0xe1a765,x,.66,15.46,.364,.062,.38)
+  for(const y of [2.35,2.77])box(steel,x,y,15.46,.356,.072,.44)
+  box(white,x,2.56,15.46,.273,.36,.33).material=lit
+  for(const j of [-1,1])box(steel,x+j*.131,2.56,15.46,.045,.36,.365)
+ }
+ // Board at the side of the rink, and slatted bins beside the benches.
+ for(const x of [-18.54,-1.47]){
+  const z=x< -10?23.34:27.63
+  edge(x,z,.51,.51)
+  pole(steel,x,.422,z,.261,.844)
+  pole(0x18272e,x,.855,z,.211,.024)
+  for(let n=0;n<12;n++){
+   const a=n*Math.PI/6
+   box(oak,x+.258*Math.sin(a),.432,z+.258*Math.cos(a),.107,.694,.036).rotation.y=a
+  }
+ }
+ for(const x of [-14.04,-12.15]){
+  edge(x,21.98,.14,.21);box(steel,x,1.022,21.98,.104,2.044,.13)
+ }
+ box(oak,-13.095,1.468,21.98,2.2,1.235,.137)
+ box(snow,-13.095,2.127,21.98,2.27,.116,.242)
+ sign(park37,'КАТОК',-13.095,1.711,21.899,2.016,.521,'#245450','#ffdf9a').rotation.y=Math.PI
+ sign(park37,'Вход свободный',-13.095,1.233,21.899,2.016,.44,'#245450','#fff4d8').rotation.y=Math.PI
+ for(let n=0;n<4;n++)box(0xeadcc0,-13.095,1.464,22.066,.054,.821,.034).rotation.z=n*Math.PI/4
  for(const x of [-18.48,-1.49]){
   const dir=x< -10?1:-1
   edge(x,25.5,.51,3.1)
@@ -46,13 +78,14 @@ function buildPark37(){
   box(steel,x,y,21.72,.47,.026,.026).rotation.z=-.194*Math.cos(n*Math.PI/28)
   if(n%2===0)soft(park37,white,x,y-.086,21.72,.062,.105,.062).material=lit
  }
- // A covered dogleg beyond the hedge hides the ends of the park paths.
- box(0x5b4741,-20.3,1.76,30,.28,3.54,8.4)
- box(snow,-20.3,3.56,30,.39,.14,8.59)
- box(steel,-21.5,1.76,25.91,2.6,3.54,.23)
- box(steel,-21.5,3.52,30,2.62,.16,8.3)
- box(steel,-20,1.06,22.69,.13,2.13,6.53)
- box(snow,-20,2.141,22.69,.26,.1,6.53)
+ // The west screen ends before the path to the apartment steps.
+ box(steel,-20,1.06,25.32,.13,2.13,11.88)
+ box(snow,-20,2.141,25.32,.26,.1,11.88)
+ for(const [x,z,w,d] of [[-10,32.23,1.874,3.74],[-17.36,31.42,1.72,2.5],[-18.7,32.52,4.52,1.72],[-20,33.441,1.98,1.12]]){
+  box(0xa6b2b7,x,-.045,z,w,.094,d)
+  const across=w>d
+  for(let k=1;k<Math.max(w,d);k++)box(0x86979c,across?x-w/2+k:x,.003,across?z:z-d/2+k,across?.018:w,.001,across?d:.018)
+ }
  for(const [x,z,h] of [[-19.04,21.46,4.9],[-14.28,19.7,3.1],[-.43,23.41,3.8],[.66,27.87,5.21],[-.72,31.28,4.5],[-5,32.35,3.35],[-13.65,32.54,4.32],[-19.1,29,3.56],[-22,23,6]]){
   edge(x,z,.99,.99)
   pole(0x60443c,x,.73,z,.131,1.45)
@@ -64,16 +97,18 @@ function buildPark37(){
   soft(park37,snow,x,.04,z,.994,.276,.913)
  }
  for(const z of [31.82,33.13]){
-  for(let i=0;i<25;i++){if(i<4)continue
+  for(let i=4;i<25;i++){
    const x=-19+i*.825
+   if(Math.abs(x+10)<1.53)continue
+   if(z===31.82)edge(x,z,.95,.73)
    shrub(0x345750,x,.28,z,.62,.48,.483)
    shrub(snow,x,.54,z,.64,.317,.52)
   }
  }
  // Winter birches, hedge edge and a timber screen beside the seating.
- for(let k=0;k<37;k++){
+ for(let k=0;k<31;k++){
   const z=19.43+.388*k
-  box(k%2?0x7d5340:0x986952,z>25.91?-20.09:-19.88,1.04,z,.104,2.1,.35)
+  box(k%2?0x7d5340:0x986952,-19.88,1.04,z,.104,2.1,.35)
  }
  for(let k=0;k<24;k++){
   const z=22.52+.47*k
@@ -102,6 +137,58 @@ function buildPark37(){
   pole(steel,x,1.24,z,.061,2.48)
   if(i<4)box(steel,x,2.43,z+1.23,.096,.091,2.5)
  }
+ // Tiled vestibule. Leave the opening clear all the way to the back wall.
+ function porch(x,number){
+  const active=x===-20||x===-10,paint=number%2?0x31615d:0x405775
+  const part=(c,dx,y,z,w,h,d)=>box(c,x+dx,y,z,w,h,d)
+  part(0xf1c885,0,1.56,35.67,2.1,2.46,.08)
+  part(paint,0,.79,35.61,2.1,.94,.06)
+  for(const j of [-1,1]){
+   part(0xb2a490,j*1.35,1.51,35.2,1.01,2.55,1.18)
+   part(0x606874,j*1.35,.27,35.2,1.02,.54,1.22)
+   part(steel,j*.842,1.52,34.59,.086,2.48,.15)
+   for(let i=0;i<8;i++)part(0x948d81,j*1.36,.62+i*.268,34.598,.92,.012,.02)
+  }
+  part(steel,0,2.704,34.59,1.74,.117,.15)
+  part(0x5c6872,0,2.875,34.71,4.15,.22,2.52)
+  part(snow,0,3.051,34.71,4.21,.154,2.6)
+  part(white,0,2.711,34.055,.83,.088,.273).material=lit
+  for(let i=0;i<3;i++){
+   const front=33.52+i*.31
+   part(0x777e84,0,.055+i*.11,(front+35.82)/2,3.44,.11,35.82-front)
+   part(0xbdc3bd,0,.093+i*.11,front,3.46,.034,.048)
+  }
+  for(const j of [-1,1]){
+   part(steel,j*1.55,.59,33.63,.045,.96,.045)
+   part(steel,j*1.55,.74,34.53,.045,.96,.045)
+   part(steel,j*1.55,1.151,34.08,.067,.067,1.14).rotation.x=-.19
+   soft(park37,snow,x+j*1.858,.066,33.98,.464,.249,.78)
+  }
+  sign(park37,String(number),x+1.345,2.056,34.562,.55,.457,'#1a3959').rotation.y=Math.PI
+  // Intercom keypad, notices, mail slots inside.
+  part(steel,1.28,1.386,34.54,.268,.46,.085)
+  part(0x70e69c,1.28,1.501,34.487,.18,.044,.024)
+  for(let n=0;n<9;n++)part(0xbec5ba,1.22+n%3*.06,1.396-Math.floor(n/3)*.07,34.485,.039,.037,.023)
+  part(0x524439,-1.34,1.72,34.55,.741,.94,.096)
+  for(let n=0;n<6;n++)part([0xf6edd0,0xacc7c3,0xecc087][n%3],-1.51+n%2*.34,1.43+Math.floor(n/2)*.283,34.49,.282,.237,.03).rotation.z=Math.sin(n+number)*.12
+  if(active)for(let n=0;n<6;n++){
+   const dx=(n%3-1)*.368,y=1.48+Math.floor(n/3)*.273
+   part(0x607582,dx,y,35.548,.351,.257,.142)
+   part(steel,dx,y+.048,35.472,.258,.025,.02)
+  }
+  const hinge=group(active?scene:park37,x-.8,0,34.59)
+  obj(hinge,paint,.8,1.494,0,1.61,2.33,.102)
+  for(const y of [.786,1.921]){
+   obj(hinge,steel,.8,y,-.066,1.373,.74,.052)
+   obj(hinge,y<1?paint:0x739595,.8,y,-.096,1.28,.65,.023)
+  }
+  for(let n=1;n<5;n++)obj(hinge,steel,.16+.256*n,1.921,-.114,.029,.66,.028)
+  obj(hinge,0xdac6a0,1.391,1.347,-.135,.059,.386,.088)
+  if(active){
+   mergeFixed(hinge,[],true)
+   parkDoors37.push({x,hinge,open:0,owner:null})
+  }
+ }
  // Residential plinths, stacked balconies, entrance canopies and lit doorways.
  for(const cx of [-38,-15,8]){
   box(0x67696a,cx,.432,35.88,22.68,.874,.24)
@@ -118,19 +205,7 @@ function buildPark37(){
     box(snow,x,y+1.04,35,2.23,.109,.177)
    }
   }
-  for(const off of [-5,5]){
-   const x=cx+off
-   box(0x82766c,x,1.414,35.5,3.56,2.836,1.1)
-   box(steel,x,1.357,34.922,1.64,2.456,.121)
-   for(const j of [-1,1]){
-    box(0x709397,x+j*.39,1.737,34.844,.562,1.166,.05)
-    box(0xb5b7a3,x+j*.113,1.224,34.794,.046,.428,.059)
-   }
-   box(steel,x,2.81,34.71,4,.209,1.96);box(snow,x,2.991,34.71,4.06,.154,2.02)
-   box(white,x,2.649,34.45,.84,.076,.267).material=lit
-   for(let i=0;i<3;i++)box(0x747c82,x,.082+i*.098,34.06+i*.22,3.4,.149,1.1)
-   sign(park37,String((cx+38)/23*2+(off<0?2:1)),x+1.285,2,34.91,.54,.43,'#29436a').rotation.y=Math.PI
-  }
+  for(const off of [-5,5])porch(cx+off,(cx+38)/23*2+(off<0?2:1))
   for(const off of [-10.91,1.18,10.91])pole(0x747d81,cx+off,8,35.805,.091,16)
  }
  mergeFixed(park37,[],true);registerScenery38(park37)
@@ -188,16 +263,34 @@ function skate36(x,z,dt){
 function jumpIce37(){
  spin37.active=!s.atHome&&ice36(s.x,s.z)&&Math.hypot(glide36.x,glide36.z)>2.35&&Math.random()<.39
 }
-const approach37=[[-21.74,30],[-21.74,34.4],[-17.36,34.4],[-17.36,30.23]]
 const pathToIce37=[[-17.36,20.78],[-10,20.78],[-10,22.64]]
 const promenade37=[[-2.65,30.23],[-2.65,22.94],[-3.55,22.84],[-3.51,22.04],[-3.91,20.78],[-17.36,20.78],[-17.36,30.23]]
 function visitorRoute37(g){
- const i=g.index
- g.hero.visible=true;g.hero.position.set(-21.74,0,30)
- g.hero.rotation.y=0;g.mode='walk'
+ const i=g.index,d=parkDoors37[i%2]
+ if(d.owner||d.open)return
+ d.owner=g;g.door=d
+ g.hero.position.set(d.x,.33,35.086)
+ g.hero.rotation.set(0,Math.PI,0);g.mode='opening';g.hero.visible=true
+ const approach=d.x===-20?[[-20,32.52],[-17.36,32.52],[-17.36,30.23]]:[[-10,32.52],[-10,30.23],[-17.36,30.23]]
  const outing=i<2?[[-17.36,25.5+(i?-.55:.55)],[-18.43,25.5+(i?-.55:.55)]]:i===4?promenade37:pathToIce37.concat([[-10,i===2?23.34:24.09]])
- g.steps=approach37.slice(1).concat(outing)
- g.exitSteps=(i===4?[]:outing.slice(0,-1).reverse()).concat([...approach37].reverse())
+ g.steps=approach.concat(outing)
+ g.exitSteps=(i===4?[]:outing.slice(0,-1).reverse()).concat([...approach].reverse())
+}
+function moveDoors37(dt){
+ for(const d of parkDoors37){
+  const g=d.owner
+  if(!g&&!d.open)continue
+  const closing=!g||g.mode==='closing'
+  d.open=Math.max(0,Math.min(1,d.open+dt*(closing?-1.35:1.55)))
+  d.hinge.rotation.y=d.open*d.open*(3-2*d.open)*1.56
+  if(!g)continue
+  if(!d.open&&closing){
+   g.hero.visible=false;g.mode='away';g.cooldown=6+Math.random()*9;d.owner=null
+  }else if(d.open===1){
+   if(g.mode==='opening')g.mode='walk'
+   else if(g.mode==='returning'){g.mode='enter';g.steps=[[d.x,35.086]]}
+  }
+ }
 }
 function endVisit37(g){
  sit(g,false);g.body.rotation.set(0,0,0);g.head.rotation.set(0,0,0)
@@ -209,9 +302,16 @@ function endVisit37(g){
 function angle37(a,b,rate){return a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*Math.min(1,rate)}
 function parkLife37(dt,t){
  if(!dt)return
+ moveDoors37(dt)
  for(const g of parkPeople37){
   const h=g.hero,p=h.position,i=g.index
   if(!h.visible){g.cooldown-=dt;if(g.cooldown<=0)visitorRoute37(g);continue}
+  if(g.mode==='waiting'){
+   const d=g.door
+   if(!d.owner&&!d.open){d.owner=g;g.mode='returning'}
+   continue
+  }
+  if(g.mode==='opening'||g.mode==='returning'||g.mode==='closing')continue
   if(g.mode==='sit'){
    const friend=parkPeople37[1-i].mode==='sit'
    const talk=friend&&Math.floor(t/2470)%2===i
@@ -237,11 +337,18 @@ function parkLife37(dt,t){
   }
   const [x,z]=g.steps[0],dx=x-p.x,dz=z-p.z,len=Math.hypot(dx,dz),step=dt*(1.34+.074*i)
   h.rotation.y=angle37(h.rotation.y,Math.atan2(dx,dz),dt*8)
-  walkPose(g,t,true,step)
+  walkPose(g,t,true,Math.min(step,len))
+  p.y+=Math.min(.33,Math.max(0,(p.z-33.36)*.38))
+  if(g.mode==='walk'&&g.door.owner===g&&p.z<32.94)g.door.owner=null
   if(len>step){p.x+=dx*step/len;p.z+=dz*step/len;continue}
   p.x=x;p.z=z;g.steps.shift()
   if(g.steps.length)continue
-  if(g.mode==='exit'){h.visible=false;g.mode='away';g.cooldown=6+Math.random()*9;continue}
+  if(g.mode==='exit'||g.mode==='enter'){
+   walkPose(g,t,false)
+   if(g.mode==='enter'){p.y=.33;g.mode='closing'}
+   else g.mode='waiting'
+   continue
+  }
   if(i<2){
    h.rotation.set(0,Math.PI/2+(i?.23:-.23),0)
    sit(g,true,-.024);g.mode='sit';g.rest=32+Math.random()*7
