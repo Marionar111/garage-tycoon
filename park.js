@@ -1,6 +1,6 @@
 'use strict'
 // World space. The street is at z=13, the kiosk and the ice have separate entrances.
-const park37=group(scene),parkPeople37=[],obstacles37=[],parkDoors37=[]
+const park37=group(scene),parkPeople37=[],obstacles37=[],parkDoors37=[],finches38=[]
 const glide36={x:0,z:0,brake:0,phase:0},spin37={active:false,theta:0,blend:0}
 let player37,parkGlow37,parkDelta38=0
 function ice36(x,z){return Math.abs(x+10)<5.76&&Math.abs(z-25.5)<2.79}
@@ -99,7 +99,7 @@ function buildPark37(){
  for(const z of [31.82,33.13]){
   for(let i=4;i<25;i++){
    const x=-19+i*.825
-   if(Math.abs(x+10)<1.53)continue
+   if(Math.abs(x+10)<1.53||z===31.82&&(Math.abs(x+12.6)<1.38||Math.abs(x+7.41)<1.37))continue
    if(z===31.82)edge(x,z,.95,.73)
    shrub(0x345750,x,.28,z,.62,.48,.483)
    shrub(snow,x,.54,z,.64,.317,.52)
@@ -132,10 +132,116 @@ function buildPark37(){
    }
   }
  }
- for(const x of [-21,1])for(let i=0;i<5;i++){
-  const z=22.65+i*2.46
-  pole(steel,x,1.24,z,.061,2.48)
-  if(i<4)box(steel,x,2.43,z+1.23,.096,.091,2.5)
+ // A continuous courtyard perimeter behind the hedge and both working entrances.
+ // The return at the pickup building hides the rear corner from oblique views.
+ for(const x of [-26.5,-3.5]){
+  box(0x858891,x,7.99,36.153,.64,16,.47)
+  box(0x565f69,x,.49,35.81,.61,.985,.32)
+ }
+ for(const [x,z,len] of [[-22.68,27.23,17.64],[2.99,28.96,14.18]]){
+  box(0x695343,x,1.51,z,.19,3.04,len)
+  box(snow,x,3.06,z,.27,.112,len+.08)
+  for(let n=0;n<len;n+=1.55){
+   box(steel,x,1.544,z-len/2+n,.24,3.115,.091)
+   shrub(snow,x,.23,z-len/2+n,.93,.436,1.15)
+  }
+  for(const h of [.46,2.52])box(0x9b7758,x,h,z,.226,.103,len)
+ }
+ box(0x685044,-21.24,1.46,19.36,2.79,2.94,.27)
+ box(snow,-21.24,2.96,19.36,2.85,.137,.35)
+ // Little firs on the snow banks, set back from the walked routes.
+ function fir38(x,z,h){
+  pole(0x633f31,x,.22,z,.068,.44)
+  for(let i=0;i<4;i++){
+   const r=h*(.258-.04*i),y=h*(.37+i*.154)
+   obj(park37,i%2?0x205245:0x1c493f,x,y,z,r,h*.468,r,pineCone)
+   obj(park37,snow,x,y+.095,z,r*.895,h*.431,r*.895,pineCone)
+   for(let j=0;j<5;j++){
+    const a=1.257*j+i*1.52
+    shrub(white,x+.802*r*Math.cos(a),y-h*.157,z+.802*r*Math.sin(a),.046,.059,.046).material=bulbs9[(i+j)%4]
+   }
+  }
+  soft(park37,snow,x,.036,z,h*.29,.16,h*.29)
+ }
+ for(const v of [[-21,30.75,2.67],[-21.45,29.3,1.62],[-15.46,32.52,2.04],[-6.65,32.41,1.57],[1.24,25.39,2.49],[.35,24.21,1.64],[-15.71,19.58,1.52]]){
+  fir38(...v);edge(v[0],v[1],v[2]*.38,v[2]*.38)
+ }
+ function snowman38(x,z,h,a,color){
+  const g=group(park37,x,0,z)
+  g.rotation.y=a;g.scale.set(h,h,h)
+  edge(x,z,h*.92,h*.92)
+  const coal=0x202c38
+  soft(g,snow,0,.331,0,.43,.423,.433)
+  soft(g,snow,0,.875,0,.339,.335,.329)
+  soft(g,snow,0,1.317,0,.257,.258,.253)
+  for(let i=0;i<3;i++)soft(g,coal,0,.714+.135*i,i===0?.285:.32,.032,.032,.024)
+  for(const j of [-1,1]){
+   soft(g,coal,j*.086,1.362,.231,.024,.028,.021)
+   cyl(g,0x71412b,j*.473,.998,0,.022,.536).rotation.z=-j*.983
+   cyl(g,0x71412b,j*.601,1.146,0,.014,.196).rotation.z=-j*.18
+   soft(g,color,j*.688,1.141,0,.086,.099,.063).rotation.z=-j*.84
+  }
+  obj(g,0xf57d24,0,1.292,.339,.046,.255,.046,pineCone).rotation.x=1.65
+  for(let i=-2;i<=2;i++)soft(g,coal,.041*i,1.21+.008*i*i,.233,.011,.011,.012)
+  cyl(g,color,0,1.117,0,.256,.108)
+  obj(g,color,-.136,1.002,.269,.123,.316,.052).rotation.z=-.242
+  cyl(g,color,0,1.532,0,.246,.118)
+  soft(g,color,0,1.589,0,.215,.152,.213)
+  soft(g,white,0,1.746,0,.071,.068,.071)
+  cyl(g,white,0,1.54,0,.248,.021)
+ }
+ snowman38(-12.98,31.68,.94,2.77,0xbe3532)
+ snowman38(-12,31.78,.65,3.59,0x31718d)
+ snowman38(-18.78,27.71,.73,1.86,0xe38a21)
+ // A child's sled with curved runners, coloured slats and a pull rope.
+ const sled=group(park37,-7.41,.054,31.82);sled.rotation.y=.37;edge(-7.41,31.82,1.2,.65)
+ for(const j of [-1,1]){
+  const z=j*.213
+  boxSled(0xb33330,0,.035,z,1.14,.045,.045)
+  boxSled(0xb33330,.615,.12,z,.22,.043,.045).rotation.z=.922
+  for(const dx of [-.38,.38])boxSled(0xb33330,dx,.154,z,.043,.251,.04)
+  boxSled(0x946846,.924,.157,z*.5,.92,.013,.014).rotation.set(0,j*.235,-.267)
+ }
+ function boxSled(...args){return obj(sled,...args)}
+ for(let i=-2;i<=2;i++)boxSled([oak,0x2d9895,0xf0b14f,0x2d9895,oak][i+2],0,.286,i*.103,1.06,.044,.095)
+ // A fir wreath on the bare rear wall and a rail of pennants over the far boards.
+ for(let i=0;i<24;i++){
+  const t=i*Math.PI/12
+  shrub(i%2?0x286056:0x275347,-11.8+.77*Math.cos(t),2.27+.77*Math.sin(t),19.43,.197,.191,.176)
+  if(i%3===0)shrub(i%2?0xffbe5b:0xc73635,-11.8+.77*Math.cos(t),2.27+.77*Math.sin(t),19.59,.094,.091,.092)
+ }
+ for(let i=0;i<=36;i++){
+  const x=-16.4+.31*i,h=4.21-.78*Math.sin(i*Math.PI/36)
+  box(steel,x,h,29.3,.332,.026,.026).rotation.z=-.217*Math.cos(i*Math.PI/36)
+  if(i%2===0)shrub(white,x,h-.074,29.3,.053,.085,.053).material=lit
+  else{
+   const c=[0xb9423d,0x367a75,0xe4aa51][i%3]
+   for(let j=0;j<5;j++)box(c,x,h-.062-j*.067,29.3,.276-j*.054,.073,.018)
+  }
+ }
+ // A covered feeder. Only the two bullfinches move, the stand is baked with the park.
+ const feeder=group(park37,-18.68,0,24.51)
+ edge(-18.68,24.51,.7,.54)
+ cyl(feeder,oak,0,.671,0,.061,1.34)
+ obj(feeder,oak,0,1.31,0,.548,.051,.77)
+ for(const j of [-1,1]){
+  obj(feeder,oak,0,1.527,.327*j,.036,.438,.046)
+  obj(feeder,0x964938,.17*j,1.811,0,.434,.062,.901).rotation.z=-j*.49
+  obj(feeder,snow,.17*j,1.866,0,.45,.07,.921).rotation.z=-j*.49
+ }
+ for(let i=0;i<14;i++)shrub(0xc69b60,-18.59+.09*Math.sin(i),1.343,24.5+.19*Math.cos(i*5),.016,.009,.012)
+ for(const j of [-1,1]){
+  const bird=group(scene,-18.51,1.346,24.5+j*.201)
+  bird.rotation.y=j<0?.45:2.41
+  soft(bird,0xc3402a,0,.079,0,.064,.071,.11)
+  soft(bird,0x202835,0,.129,.072,.062,.059,.067)
+  for(const k of [-1,1]){
+   soft(bird,0x45566c,k*.051,.089,-.025,.024,.048,.095)
+   soft(bird,white,k*.045,.134,.109,.009,.008,.008)
+  }
+  obj(bird,0x303542,0,.119,.14,.025,.02,.046)
+  obj(bird,0x263344,0,.085,-.124,.049,.021,.131).rotation.x=.162
+  mergeFixed(bird,[],true);finches38.push(bird)
  }
  // Tiled vestibule. Leave the opening clear all the way to the back wall.
  function porch(x,number){
@@ -358,6 +464,11 @@ function parkLife37(dt,t){
 }
 function parkFrame37(dt,t){
  const near=s.z>7&&s.x<10
+ if(near&&play()&&s.x< -6&&s.z>16)for(let i=0;i<finches38.length;i++){
+  const bird=finches38[i],phase=t*.004+i*2.7
+  bird.rotation.x=.04+.7*Math.max(0,Math.sin(phase*2.7))**4*Math.max(0,Math.cos(phase*.56))
+  bird.rotation.y=(i?2.41:.45)+.39*Math.sin(phase*.8)
+ }
  if(!admin24.hidePeople&&!parkPeople37.length){
   for(let i=0;i<5;i++)parkPeople37.push(winterVisitor37(i))
   for(let n=0;n<175;n++)parkLife37(.16,t-28000+n*160)
@@ -366,7 +477,7 @@ function parkFrame37(dt,t){
   parkDelta38+=dt
   if(near||photoMode||parkDelta38>=.1){parkLife37(parkDelta38,t);parkDelta38=0}
  }
- parkGlow37.visible=near&&skyLight.intensity<1.02
+ parkGlow37.visible=s.quality!=='ultra'&&near&&skyLight.intensity<1.02
  if(parkGlow37.visible)parkGlow37.intensity=(1.03-skyLight.intensity)*104
  const skating=ice36(s.x,s.z)&&!photoMode
  if(spin37.on!==skating){

@@ -1,5 +1,5 @@
 'use strict';
-const version='37.2';
+const version='38.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,10 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В парке звучит зимний вальс. За аркой снова играет выбранная музыка.','A winter waltz plays in the park. Your music returns when you leave.'),
- words('Жители выходят из подъездов и возвращаются домой через двор.','Residents now walk out of their apartment buildings and return home through the courtyard.'),
- words('Обновили арку, дорожки и скамейки у катка.','Updated the gate, paths and seating area by the rink.')
+ words('Парк украсили снеговики и нарядные ели. У лавочки можно заметить снегирей.','Look for snowmen, decorated firs and bullfinches near the park bench.'),
+ words('На ультра свет гирлянд и фонарей ложится на объекты вокруг них.','On Ultra, fairy lights and street lamps illuminate nearby surfaces.'),
+ words('В HouseShop появились шесть предметов мебели и шесть видов обоев. Образцы показывают настоящий рисунок.','HouseShop has six new pieces and six wallpapers. Swatches now show the actual patterns.'),
+ words('Обновили лица, жесты на селфи и руки с предметами.','Refined faces, selfie poses and hands holding items.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

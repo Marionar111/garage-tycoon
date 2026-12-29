@@ -209,11 +209,8 @@ const rod=cyl(picker,0xacc2c9,0,0,0,.011,.5);
   const a=i*.628;
   soft(bag,i%2?0x204640:0x29544b,.142*Math.cos(a),-.123,.142*Math.sin(a),.024,.137,.024)
  }
- for(const [parent,j] of [[sack,-1],[picker,1]]){
-  soft(parent,0x354763,.089*j,-.133,.06,.065,.158,.074).rotation.z=j*.41;
-  soft(parent,0xc17a33,.046*j,-.022,.028,.052,.054,.062);
-  for(let n=0;n<4;n++)soft(parent,0xe39c48,.019*j,-n*.017,.05,.031,.013,.024)
- }
+ glove38(picker,0,0,0)
+ glove38(sack,.021,-.021,.07,-1,.96)
  obj(picker,0xf5ab33,0,0,0,.044,.155,.05);
  obj(picker,dark,-.023,.018,0,.016,.07,.031);
  for(const side of [-1,1]){

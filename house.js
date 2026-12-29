@@ -37,6 +37,12 @@ const houseCatalog=[
  ...Array.from({length:4},(_,i)=>['oak33'+i,'seat',.45,.48,0,0,'#c69560','Стул «Дуб» №'+(i+1),'Oak chair '+(i+1),650]),
  ...Array.from({length:2},(_,i)=>['sage33'+i,'seat',.49,.5,0,0,'#448975','Стул «Хвоя» №'+(i+1),'Pine chair '+(i+1),940]),
  ['rack33','rack',.94,.39,0,0,'#76503b','Обувница «Порог»','Entry shoe rack',1300],
+ ['dune38','dune38',2,.9,0,0,'#e1cfb5','Диван «Дюна»','Dune sofa',8200],
+ ['nest38','nest38',.98,.76,0,0,'#e8dccb','Парные столики «Орбита»','Orbit nesting tables',2900],
+ ['slat38','slat38',1.62,.45,0,0,'#ae805e','Комод «Ритм»','Rhythm sideboard',4700],
+ ['orb38','orb38',.54,.37,0,0,'#ffefcd','Торшер «Луна»','Luna floor lamp',2250],
+ ['shelf38','shelf38',.94,.37,0,0,'#2d3231','Стеллаж «Линия»','Line bookcase',3500],
+ ['pouf38','pouf38',.59,.59,0,0,'#b36345','Пуф «Терра»','Terra pouf',1350],
  ['rug31','rug',3.32,1.55,-1.13,-2.96,'#89232e','Бабушкин ковёр','Grandma’s rug',0]
 ].map(([id,kind,w,d,x,z,color,ru,en,price])=>({id,kind,w,d,x,z,color,price:price??goods(id).cost,
  basic:price==null&&!!ru,included:price===0,fixed:kind==='bath',get title(){return price!=null?words(ru,en):goods(id).title},
@@ -54,7 +60,13 @@ const papers=[
  ['Атлас','Satin','#661e3d','#d5aa73',2600],
  ['Песчаник','Sandstone','#c5a180','#e9d9b6',1200],
  ['Морской бриз','Sea breeze','#244854','#68aeab',1800],
- ['Мята','Mint','#c4dcca','#7baa90',1550]
+ ['Мята','Mint','#c4dcca','#7baa90',1550],
+ ['Тёплый бетон','Warm concrete','#c5bcb1','#968a7e',1350],
+ ['Шпон','Veneer','#cda781','#947253',1900],
+ ['Контур','Contour','#eeeae2','#a1876c',1800],
+ ['Туман','Mist','#84959b','#c0cbcc',1550],
+ ['Графит','Graphite','#353b42','#61676a',1750],
+ ['Олива','Olive','#9ca28d','#717960',1500]
 ]
 const hasPiece=a=>!!a&&!a.fixed&&(a.included||a.basic||s.extras[a.id])
 const initialPlace=a=>({x:a.x,z:a.z,r:0,...(a.included?{wall:true}:{})})
@@ -371,6 +383,62 @@ function decorateHome(world,pieces){
     }
     break
    }
+   case 'dune38':{
+    b(0x503f35,0,.098,0,w-.17,.13,.69)
+    for(const j of [-1,1]){
+     const x=j*(w-.29)/4
+     b(c,x,.262,.015,(w-.32)/2,.264,.839)
+     plush(c,x,.382,.018,(w-.23)/4,.078,.405)
+     b(c,x,.566,-.309,(w-.31)/2,.463,.224).rotation.x=-.14
+     plush(c,x,.788,-.337,(w-.24)/4,.073,.124)
+     b(c,j*(w-.158)/2,.35,0,.158,.428,.858)
+     plush(c,j*(w-.158)/2,.563,0,.079,.059,.424)
+     b(j<0?0xc47850:0x84917f,x*1.41,.577,-.126,.31,.324,.156).rotation.set(-.31,0,j*.18)
+    }
+    break
+   }
+   case 'nest38':{
+    for(const j of [-1,1]){
+     const x=j*.195,z=j*.07,h=j>0?.358:.472,R=j>0?.249:.303
+     r(j>0?0x9c7658:c,x,h,z,R,.046)
+     r(0x2d3031,x,h/2,z,.046,h)
+     r(0x2d3031,x,.026,z,.172,.042)
+    }
+    break
+   }
+   case 'slat38':{
+    const ink=0x342e2c
+    b(ink,0,.08,0,w-.16,.16,.29);b(ink,0,.35,0,w-.03,.41,.38)
+    b(c,0,.566,0,w,.039,.41)
+    for(let i=0;i<32;i++)b(c,(i-15.5)*(w-.046)/32,.345,.197,.035,.393,.041)
+    for(let j=0;j<3;j++)b([cream,0x646e60,0xe39c67][j],.41,.605+j*.042,0,.344,.039,.226).rotation.y=-j*.13
+    tailor(p,0xf2eee6,[[.58,.075,.075,0,-.47],[.68,.125,.125,0,-.47],[.756,.11,.11,0,-.47],[.818,.044,.044,0,-.47],[.91,.039,.039,0,-.47]],18)
+    break
+   }
+   case 'orb38':{
+    const glass=new T.MeshBasicMaterial({color:c})
+    r(0x39413d,0,.032,0,.17,.052);r(brass,0,.677,0,.017,1.31)
+    for(let i=0;i<2;i++){
+     const j=i?1:-1,y=1.03+.25*i
+     b(brass,.055*j,y,0,.127,.019,.019)
+     plush(c,.133*j,y,0,.123,.123,.123).material=glass
+    }
+    break
+   }
+   case 'shelf38':{
+    for(const j of [-1,1])for(const k of [-1,1])r(c,j*.415,.767,k*.147,.016,1.53)
+    for(let i=0;i<5;i++)b(0xd0a47b,0,.103+i*.348,0,.905,.036,.334)
+    for(let j=0;j<6;j++)b([0x4f706b,0xb5664f,cream][j%3],-.337+j*.052,.946,0,.044,.244,.202)
+    for(let i=0;i<2;i++)b(0x99978c,i*.39-.19,.222,0,.34,.201,.266)
+    r(0xad644e,.235,1.236,0,.092,.138)
+    for(let i=-1;i<=1;i++)plush(0x577959,.235+i*.054,1.343,0,.039,.098,.053).rotation.z=-i*.53
+    break
+   }
+   case 'pouf38':{
+    r(0x553f38,0,.062,0,.224,.117);r(c,0,.242,0,.284,.299)
+    plush(c,0,.395,0,.285,.063,.286);r(0xbe805e,0,.36,0,.287,.012)
+    break
+   }
    case 'plant':
     r(cream,0,.28,0,.242,.55);r(wood,0,.559,0,.226,.013)
     for(let i=0;i<16;i++){
@@ -383,27 +451,37 @@ function decorateHome(world,pieces){
 
 
 // Continuous wallpaper repeat on both sides of the window and around the door.
-function roomPaper(){
- let current=-1
- const wallMats=new Map(),swatch=document.createElement('canvas')
- swatch.width=swatch.height=256
- function wall(m,length,height){
-  const key=length+'/'+height
-  if(!wallMats.has(key)){
-   const map=new T.CanvasTexture(swatch)
-   map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace
-   map.repeat?.set(length/.82,height/.82)
-   map.offset?.set(-length/.82/2,-height/.82/2)
-   wallMats.set(key,new T.MeshStandardMaterial({map,roughness:.92}))
-  }
-  m.material=wallMats.get(key)
+const paperViews38=new Map()
+function paperPreview38(i){
+ if(!paperViews38.has(i)){
+  const cv=document.createElement('canvas')
+  cv.width=cv.height=256
+  drawPaper38(cv,i)
+  paperViews38.set(i,cv.toDataURL('image/png'))
  }
- function update(){
-  if(s.flat.paper===current)return
-  current=s.flat.paper
+ return paperViews38.get(i)
+}
+function drawPaper38(swatch,current){
   const c=swatch.getContext('2d'),[,,base,ink]=papers[current]||papers[0]
   c.fillStyle=base;c.fillRect(0,0,256,256);c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=2
-  if(!current){for(let i=0;i<5;i++)c.fillRect(25+51*i,0,4,256)}
+  if(current===12||current===15){
+   c.globalAlpha=.065
+   for(let i=0;i<800;i++)c.fillRect((157*i)%256,(i*i*31+17*i)%256,current===12?4:26,current===12?5:1)
+  }else if(current===13){
+   for(let i=0;i<256;i+=32){c.fillRect(i,0,3,256);c.globalAlpha=.42;c.fillRect(i+6,0,1,256);c.globalAlpha=1}
+  }else if(current===14){
+   for(let x=0;x<=256;x+=128)for(let y=0;y<=256;y+=128)for(let i=0;i<4;i++){
+    c.beginPath();c.arc(x,y,34+i*7,0,Math.PI*2);c.stroke()
+   }
+  }else if(current===16){
+   for(let y=-256;y<512;y+=128){c.beginPath();c.moveTo(0,y);c.lineTo(256,y+256);c.stroke()}
+  }else if(current===17){
+   for(let x=0;x<256;x+=128)for(let i=0;i<3;i++){
+    c.beginPath()
+    for(let y=0;y<=256;y+=2)c.lineTo(x+42+21*i+34*Math.sin(y*Math.PI/128),y)
+    c.stroke()
+   }
+  }else if(!current){for(let i=0;i<5;i++)c.fillRect(25+51*i,0,4,256)}
   else if(current===2){
    for(let i=-1;i<4;i++)for(let j=0;j<4;j++)for(const r of [18,34,50,64]){
     c.beginPath();c.arc(i*128+j%2*64,j*128,r,Math.PI,Math.PI*2);c.stroke()
@@ -451,8 +529,32 @@ function roomPaper(){
    }
   }
   c.globalAlpha=.055
-  for(let n=0;n<4800;n++)c.fillRect(Math.random()*256,Math.random()*256,2,1)
+  let seed=2381+current
+  const grain=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)>>>24)
+  for(let n=0;n<4800;n++)c.fillRect(grain(),grain(),2,1)
   c.globalAlpha=1
+}
+function roomPaper(){
+ let current=-1
+ const wallMats=new Map(),swatch=document.createElement('canvas')
+ swatch.width=swatch.height=256
+ function wall(m,length,height){
+  const u=(Math.abs(m.position.x)>3?Math.sign(m.position.x)*m.position.z:0)-length/2
+  const v=m.position.y-height/2
+  const key=[length,height,u,v].join('/')
+  if(!wallMats.has(key)){
+   const map=new T.CanvasTexture(swatch)
+   map.wrapS=map.wrapT=T.RepeatWrapping;map.colorSpace=T.SRGBColorSpace
+   map.repeat?.set(length/.82,height/.82)
+   map.offset?.set(u/.82,v/.82)
+   wallMats.set(key,new T.MeshStandardMaterial({map,roughness:.92}))
+  }
+  m.material=wallMats.get(key)
+ }
+ function update(){
+  if(s.flat.paper===current)return
+  current=s.flat.paper
+  drawPaper38(swatch,current)
   for(const mat of wallMats.values())if(mat.map)mat.map.needsUpdate=true
  }
  return {wall,update}
@@ -565,6 +667,15 @@ function finishRoom33(world){
      j===5?accent:j>5?top:i%3===0?trim:base,
      j===6?accent:j>6||i%4===1?top:base
     ][n]
+    // Cut each course to the jambs and the underside of the lintel.
+    const z0=-2.99+i*.275, z1=z0+.27
+    const facing=(start,end,low,high)=>{
+     if(end>start&&high>low)b(tile,-3.554,(low+high)/2,(start+end)/2,.025,high-low,end-start)
+    }
+    const low=.004+j*.266,high=low+.26
+    facing(z0,Math.min(z1,-1.88),low,high)
+    facing(Math.max(z0,-.77),z1,low,high)
+    facing(Math.max(z0,-1.88),Math.min(z1,-.77),Math.max(low,2.24),high)
     b(tile,-6.193,.134+j*.266,-2.855+i*.275,.024,.26,.27)
     if(i<10)for(const z of [-2.982,.023])b(tile,-6.068+i*.267,.134+j*.266,z,.26,.26,.025)
     b((i+j)%2?trim:top,-6.071+j*.267,.006,-2.857+i*.275,.26,.01,.27)
@@ -670,8 +781,8 @@ function shopAction(id,price,owned,fn,label){
 function houseShop(){
  const titles=[words('Мебель','Furniture'),words('Декор','Decor'),words('Обои','Wallpaper'),words('Мои вещи','My items'),words('Кухня','Kitchen'),words('Ванная','Bath')]
  const sections=[
-  [[words('Диваны и кресла','Sofas & armchairs'),'shell34 sofa chair stool bench'],[words('Кровати','Beds'),'bed'],[words('Столы и рабочее место','Desks & tables'),'stone34 table desk arch34'],[words('Хранение','Storage'),'reed34 chest wardrobe shelf shelves rack']],
-  [[words('Музыка и видео','Music & video'),'vinyl34 radio screen'],[words('Освещение','Lights'),'arc lamp'],[words('Растения и аквариумы','Plants & aquariums'),'lemon34 plant aquarium']],
+  [[words('Диваны и кресла','Sofas & armchairs'),'dune38 pouf38 shell34 sofa chair stool bench'],[words('Кровати','Beds'),'bed'],[words('Столы и рабочее место','Desks & tables'),'nest38 stone34 table desk arch34'],[words('Хранение','Storage'),'slat38 shelf38 reed34 chest wardrobe shelf shelves rack']],
+  [[words('Музыка и видео','Music & video'),'vinyl34 radio screen'],[words('Освещение','Lights'),'orb38 arc lamp'],[words('Растения и аквариумы','Plants & aquariums'),'lemon34 plant aquarium']],
   [[words('Коллекция обоев','Wallpaper collection'),'paper']],
   [[words('В запасе','In storage'),'stored'],[words('В квартире','In the apartment'),'placed']],
   [[words('Гарнитуры с холодильником','Kitchens with fridge'),'kitchen'],[words('Обеденные столы','Dining tables'),'dinner'],[words('Стулья','Chairs'),'seat']],
@@ -693,7 +804,7 @@ function houseShop(){
   if(key==='kitchen'||key==='bath'||key==='sink')return samples33(key)
   if(key==='paper')return papers.map(([ru,en,c,ink,cost],i)=>{
     const chosen=i===s.flat.paper
-    return `<article><div class="hsPaper paper${i}" style="--base:${c};--ink:${ink}"></div><b>${words(ru,en)}</b>${shopAction('paper'+i,cost,s.flat.swatches.includes(i),()=>applyPaper(i),chosen?words('✓ На стенах','✓ Applied'):words('Выбрать','Apply'))}</article>`
+    return `<article><div class="hsPaper" style="background-color:${c};background-image:url(${paperPreview38(i)})"></div><b>${words(ru,en)}</b>${shopAction('paper'+i,cost,s.flat.swatches.includes(i),()=>applyPaper(i),chosen?words('✓ На стенах','✓ Applied'):words('Выбрать','Apply'))}</article>`
   }).join('')
   if(houseTab===3)return houseCatalog.filter(a=>(hasPiece(a)||a.fixed&&s.extras[a.id])&&!!(a.fixed||placed(a.id))===(key==='placed')).map(card).join('')
   return key.split(' ').map(kind=>houseCatalog.filter(a=>a.kind===(kind==='vanity'?'bath':kind)).map(card).join('')).join('')
@@ -741,10 +852,10 @@ function beginPlan(id='flatCouch'){
 }
 function planArt(a,p){
  const w=a.w*100,d=p.wall?19:a.d*100,k=a.kind,tint=a.basic&&!s.extras[a.id]?'#946849':a.color
- const circ=a.id==='round33'||['lamp','arc','plant','stool','table','shell34','stone34','lemon34'].includes(k)
+ const circ=a.id==='round33'||['lamp','arc','plant','stool','table','shell34','stone34','lemon34','pouf38'].includes(k)
  let art=circ?`<circle r="${w/2}" fill="${tint}"/>`:`<rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx="7" fill="${tint}"/>`
  if(k==='seat')art+='<path d="M-19 -18h38" stroke="#382920" stroke-width="6"/>'
- if(k==='sofa'||k==='chair')art+=`<path d="M${12-w/2} 31v-59h${w-24}v59" fill="none" stroke="#18181c55" stroke-width="16"/>`
+ if(k==='sofa'||k==='dune38'||k==='chair')art+=`<path d="M${12-w/2} 31v-59h${w-24}v59" fill="none" stroke="#18181c55" stroke-width="16"/>`
  if(k==='desk')art=`<rect x="-96" y="-84" width="192" height="74" rx="4" fill="${tint}"/><rect x="-32" y="-1" width="64" height="64" rx="12" fill="#404956"/>`
  if(k==='plant'||k==='lamp'||k==='table')art+='<circle r="16" fill="#fffae5" opacity=".34"/>'
  if(k==='rug'){

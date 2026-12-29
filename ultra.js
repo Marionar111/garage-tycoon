@@ -41,83 +41,23 @@ const ultra = (() => {
   }
  }
 
- // A few lights illuminate moving characters. The remaining pools and halos
- // share the existing radial texture and cost no extra shadow passes.
+ // The pickup counter is enclosed and needs a local interior light.
  let nightRig;
  function makeNightRig(){
-  const rig=group(scene);
-  const emitters=[];
-  const materials=[];
-  const amber=0xffac5c,ice=0x65ceff;
-  function light(x,y,z,color,energy,reach){
-   const source=new T.PointLight(color,0,reach);
-   source.position.set(x,y,z);
-   rig.add(source);
-   emitters.push({source,energy})
-  }
-  function glowMaterial(color,strength,billboard){
-   const Material=billboard?T.SpriteMaterial:T.MeshBasicMaterial;
-   const mat=new Material({map:nightPool.map,color,transparent:true,opacity:0,depthWrite:false,blending:T.AdditiveBlending});
-   materials.push({mat,strength});
-   return mat
-  }
-  function halo(x,y,z,size,mat){
-   const sprite=new T.Sprite(mat);
-   sprite.position.set(x,y,z);
-   sprite.scale.set(size,size,1);
-   rig.add(sprite)
-  }
-  const plane=new T.PlaneGeometry(1,1);
-  function pool(x,y,z,w,h,mat){
-   const patch=new T.Mesh(plane,mat);
-   patch.rotation.x=-Math.PI/2;
-   patch.position.set(x,y,z);
-   patch.scale.set(w,h,1);
-   rig.add(patch)
-  }
-  const warm=glowMaterial(amber,.56,true);
-  const frost=glowMaterial(ice,.32,true);
-  const goldPool=glowMaterial(amber,.31,false);
-  for(const x of [-14,-5,21,30]){
-   halo(x,4.35,6.8,3.1,warm);
-   pool(x,.009,7.6,1.3,3.55,goldPool)
-  }
-  halo(-4.38,3.12,-7.12,1.85,frost);
-  pool(-5.65,.046,-6.62,3.3,2.8,glowMaterial(ice,.27,false));
-  light(-5,4.06,6.8,amber,44,8.4);
-  light(21,3.92,6.8,amber,38,8.6);
-  light(0,2.45,16.9,0x9271ff,9,5.6);
-  const cyanPool=glowMaterial(0x788aff,.51,false)
-  pool(0,.044,16.03,6.4,4.1,cyanPool)
-  for(const x of [0,8,16]){
-   const neonTint=x===0?0x68fae8:x===8?0xff6aab:0xffaa61
-   pool(x,.045,2.08,6.65,2.8,glowMaterial(neonTint,.32,false))
-   halo(x,4.09,2.35,2.86,glowMaterial(neonTint,.21,true))
-  }
-  pool(passage.x,.018,passage.front+1.6,3,4.1,goldPool);
-  halo(passage.x,2.7,passage.front+.24,1.35,warm);
-  for(const x of [-10,-20]){
-   halo(x,2.65,33.96,1.52,warm);
-   pool(x,.01,33.14,3.8,3.36,goldPool);
-   pool(x,.339,34.41,2.94,1.4,goldPool)
-  }
-  for(const x of [-8.7,-3.93]){
-   halo(x,2.57,15.46,1.29,warm);
-   pool(x,.01,15.46,2.65,3.15,goldPool)
-  }
-  return {rig,emitters,materials}
+  const rig=new T.PointLight(0x9271ff,0,5.6)
+  rig.position.set(0,2.45,16.9);scene.add(rig)
+  return rig
  }
  function nightLighting(){
   wetness.value=1-T.MathUtils.smoothstep(skyLight.intensity,.43,1.23)
   if(skyLight.intensity>=1.16){
-   if(nightRig)nightRig.rig.visible=false;
+   if(nightRig)nightRig.visible=false;
    return;
   }
   nightRig??=makeNightRig();
   const amount=1-T.MathUtils.smoothstep(skyLight.intensity,.41,1.16);
-  for(const {source,energy} of nightRig.emitters)source.intensity=energy*amount;
-  for(const {mat,strength} of nightRig.materials)mat.opacity=strength*amount;
-  nightRig.rig.visible=amount>.005
+  nightRig.intensity=9*amount;
+  nightRig.visible=amount>.005
  }
 
  const dryRoad=asphalt.material,wetness={value:0}
@@ -156,7 +96,12 @@ const ultra = (() => {
  function configure(){
   const enabled = s.quality === 'ultra';
   interiors(enabled);winterGrade(enabled);
-  if(nightRig && !enabled)nightRig.rig.visible=false;
+  // Raise the broad fill above the ceiling so there is no phantom fixture in its centre.
+  for(const light of bulbs){
+   light.position.y=enabled?4.7:3;
+   light.intensity=enabled?10:19-10*T.MathUtils.clamp((skyLight.intensity-.41)/.88,0,1)
+  }
+  if(nightRig && !enabled)nightRig.visible=false;
   const size = enabled ? Math.min(renderer.capabilities.maxTextureSize,coarsePointer ? 2048 : 3072) : normalShadow;
   if(sun.shadow.mapSize.x !== size){
    sun.shadow.map?.dispose();
@@ -213,6 +158,7 @@ const ultra = (() => {
   const ortho = new T.OrthographicCamera(-1,1,1,-1,0,1);
   const uniforms = {
    frameMap:{value:color.texture},depthMap:{value:color.depthTexture},glowMap:{value:glow.texture},
+   viewToWorld:{value:null},projectionScale:{value:new T.Vector2()},exterior:{value:0},
    nightMix:{value:0},pixel:{value:new T.Vector2()},clipRange:{value:new T.Vector2()}
   };
   function pass(body){
@@ -237,6 +183,63 @@ const ultra = (() => {
     gl_FragColor=vec4(sum*.25,1.);
    }`);
   const finish = pass(`
+   // Light the surface at the depth sample, not a floating plane over the street.
+   uniform mat4 viewToWorld;
+   uniform vec2 projectionScale;
+   uniform float exterior;
+   vec3 diffuse38(vec3 beam,vec3 n,vec3 tint,float spread){
+    float r2=dot(beam,beam);
+    float incidence=max(dot(n,beam)*inversesqrt(max(r2,.001)),0.);
+    return tint*(incidence/(1.+r2*spread));
+   }
+   vec3 district38(vec3 p,vec3 n){
+    vec3 fill=vec3(0.);
+    if(p.y>8.||p.y<-.3)return fill;
+    if(p.z>=-6.&&p.z<2.6&&p.x>=-4.&&p.x<20.&&p.y<4.31){
+     float local=p.x-8.*floor(p.x/8.+.5);
+     for(int j=0;j<2;j++){
+      vec3 beam=vec3((j==0?-2.:2.)-local,4.125-p.y,clamp(p.z,-3.98,-.02)-p.z);
+      fill+=diffuse38(beam,n,vec3(1.,.96,.79),.31)*1.6*(1.-smoothstep(1.7,2.6,p.z));
+     }
+    }
+    if(p.z>-.6&&p.z<7.7&&p.x> -5.8&&p.x<21.8){
+     // Integrate three adjacent bulbs on the real drooping cable.
+     float x=8.*clamp(floor(p.x/8.+.5),0.,2.);
+     vec3 strand=vec3(0.);
+     float nearest=floor((p.x-x)/.31+.5);
+     for(int i=-1;i<2;i++){
+      float k=nearest+float(i);
+      if(abs(k)>12.)continue;
+      float wave=sin(k*.261799);
+      vec3 beam=vec3(x+k*.31,4.23-.27*wave*wave,2.24)-p;
+      float id=mod(k+x*.125,4.);
+      vec3 tint=id<.5?vec3(1.,.51,.12):id<1.5?vec3(1.,.15,.22):id<2.5?vec3(.17,.8,1.):vec3(.83,.64,1.);
+      strand+=diffuse38(beam,n,tint,6.)*.95;
+     }
+     fill+=strand*(1.-smoothstep(1.7,2.8,abs(p.z-2.24)));
+    }
+    if(p.z>1.&&p.z<14.){
+     float x=p.x< -9.5?-14.:p.x<8.?-5.:p.x<25.5?21.:30.;
+     vec3 beam=vec3(x,4.44,6.8)-p;
+     float cone=smoothstep(.39,.92,dot(normalize(beam),vec3(0.,.97,-.24)));
+     fill+=diffuse38(beam,n,vec3(1.,.65,.32),.072)*cone*2.7;
+    }
+    if(p.z>13.&&p.z<19.){
+     vec3 beam=vec3(p.x< -6.31?-8.7:-3.93,2.56,15.46)-p;
+     fill+=diffuse38(beam,n,vec3(1.,.57,.22),.93)*(1.-smoothstep(1.6,2.29,length(beam.xz)));
+    }
+    if(p.z>18.&&p.z<32.){
+     vec3 beam=vec3(p.x< -10.82?-16.4:-5.24,4.12,p.z<25.51?21.72:29.3)-p;
+     float cone=smoothstep(.25,.91,dot(normalize(beam),vec3(p.x< -10.82?-.18:.18,.98,0.)));
+     fill+=diffuse38(beam,n,vec3(1.,.81,.56),.086)*1.95*cone*(1.-smoothstep(3.,4.8,abs(beam.z)));
+    }
+    if(p.z>30.&&p.z<35.86){
+     float x=p.x< -15.?-20.:p.x< -3.5?-10.:3.;
+     vec3 beam=vec3(x,2.69,34.01)-p;
+     fill+=diffuse38(beam,n,vec3(1.,.63,.32),.56)*1.85*(1.-smoothstep(1.35,3.8,length(beam.xz)));
+    }
+    return fill;
+   }
    float distanceAt(vec2 uv){
     float z=texture2D(depthMap,uv).r;
     return clipRange.x*clipRange.y/mix(clipRange.y,clipRange.x,z);
@@ -254,6 +257,14 @@ const ultra = (() => {
     float edgeX=length(ew-2.*c),edgeY=length(ns-2.*c);
     c=mix(c,.5*(edgeX<edgeY?ew:ns),.33*smoothstep(.08,.4,min(edgeX,edgeY)));
     float d=distanceAt(coord);
+    vec3 ray=vec3((coord*2.-1.)*projectionScale,-1.);
+    vec3 pos=(viewToWorld*vec4(ray*d,1.)).xyz;
+    vec3 crossN=cross(dFdx(pos),dFdy(pos));
+    vec3 N=crossN*inversesqrt(max(dot(crossN,crossN),1.e-14));
+    if(exterior>.001&&d>.82&&d<55.){
+     vec3 amount=district38(pos,N)*exterior;
+     c+=amount*(.038+sqrt(max(c,vec3(0.)))*.32)*(1.-c);
+    }
     vec2 stepUV=pixel*clamp(.035/(pixel.y*d),2.,12.);
     float shade=contact(vec2(stepUV.x,0.),d)+contact(vec2(0.,stepUV.y),d)
       +contact(stepUV*.45,d)+contact(stepUV*vec2(.45,-.45),d);
@@ -289,6 +300,9 @@ const ultra = (() => {
     glow.setSize(Math.ceil(w/4),Math.ceil(h/4));
     uniforms.nightMix.value=world===scene?wetness.value:.2; uniforms.pixel.value.set(1/w,1/h);
     uniforms.clipRange.value.set(view.near,view.far);
+    uniforms.viewToWorld.value=view.matrixWorld;
+    uniforms.projectionScale.value.set(1/view.projectionMatrix.elements[0],1/view.projectionMatrix.elements[5]);
+    uniforms.exterior.value=world===scene?wetness.value:0;
     renderer.setRenderTarget(color);
     renderer.render(world,view);
     quad.material=highlights;

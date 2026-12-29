@@ -28,8 +28,35 @@ function clearYardPhotos(){
 }
 const finder=$('finder');
 let studio32=null,pose32=0
+// A separate wrist for each photograph. Local +Y points out along the fingers.
+function selfiePalm38(elbow,pose){
+ const palm=group(elbow,0,-.294,0),skin=0xea9d67
+ tailor(palm,skin,[[-.026,.047,.045],[.017,.049,.033],[.066,.064,.03],[.101,.061,.024],[.116,.049,.018]],16)
+ const open=pose===0||pose===3,peace=pose===1
+ for(let i=0;i<4;i++){
+  const extended=open||peace&&i<2
+  const root=group(palm,(i-1.5)*.029,.097+(i===3?-.01:0),.002)
+  const r=[.015,.0155,.014,.012][i],len=[.105,.114,.105,.083][i]
+  root.rotation.z=extended?(peace?(i===0?.285:-.318):(1.45-i)*(pose===3?.296:.17)):.02
+  root.rotation.x=extended?.056:.98
+  const mid=group(root,0,len*.47,0);mid.rotation.x=extended?.083:1.55
+  const tip=group(mid,0,len*.31,0);tip.rotation.x=extended?.055:.86
+  for(const [joint,h,w] of [[root,.47,r],[mid,.31,r*.924],[tip,.22,r*.84]]){
+   const l=len*h
+   tailor(joint,skin,[[-.006,w*.84,w*.86],[.004,w,w],[l,w*.94,w*.94],[l+.006,w*.74,w*.75]],10)
+   soft(joint,skin,0,l,0,w*.936,w*.951,w*.94)
+  }
+ }
+ const thumb=group(palm,-.042,.042,.016)
+ thumb.rotation.set(open?.12:peace?.64:.19,0,open?.98:peace?-.86:1.25)
+ tailor(thumb,skin,[[-.021,.021,.022],[.019,.024,.021],[.055,.019,.018],[.081,.016,.016]],12)
+ soft(thumb,skin,0,.081,0,.016,.018,.016)
+
+ mergeFixed(palm,[],true)
+ return palm
+}
 function portrait32(){
- const model=buildLook({shirt:0x155565,trim:0xffae35,skin:0xea9d67,hair:0x321f26,fit:0,style:'hat',hat:0xed7032,iris:0x307367,selfie:true})
+ const model=buildLook({shirt:0x155565,trim:0xffae35,skin:0xea9d67,hair:0x321f26,fit:0,style:'hat',hat:0xed7032,iris:0x307367,selfie:true,portrait:true})
 
  const {head,limbs}=model
  const shades=group(head,0,-.015,.207)
@@ -45,20 +72,16 @@ function portrait32(){
  const surprise=group(head,0,-.107,.184)
  soft(surprise,0x401c29,0,0,.006,.046,.039,.011)
  soft(surprise,0xe37578,0,-.022,.014,.024,.009,.004)
- const palm=limbs[3].elbow,peace=group(palm,0,-.362,0)
- for(const j of [-1,1])soft(peace,0xea9d67,j*.041,-.092,0,.022,.104,.024).rotation.z=j*.273
- const beauty=group(head)
- for(const j of [-1,1]){
-  soft(beauty,0x40202a,j*.024,-.106,.186,.035,.01,.006).rotation.z=j*.19
-  soft(beauty,white,j*.02,-.105,.191,.023,.005,.003).rotation.z=j*.17
- }
- return {model,shades,peace,beauty,surprise,lens:new T.PerspectiveCamera(),target:new T.Vector3(),hand:new T.Vector3(),last:0,turn:0}
+ const poses=[0,1,2,3].map(i=>selfiePalm38(limbs[3].elbow,i))
+ const beauty=group(head);smile38(beauty,0x974737,true)
+ mergeFixed(beauty,[],true)
+ return {model,shades,poses,beauty,surprise,lens:new T.PerspectiveCamera(),target:new T.Vector3(),hand:new T.Vector3(),last:0,turn:0}
 }
 // One full-size player in the same scene as the room, cars, guests and their lights.
 // The first-person view hides the rig. The free camera and the Duo share it.
 function playerView33(view,world,self){
  const state=studio32??=portrait32()
- const {model,shades,peace,beauty,surprise,lens,target,hand}=state
+ const {model,shades,poses,beauty,surprise,lens,target,hand}=state
  const {rig,head,limbs,body}=model
  const x=s.atHome?s.flat.x:s.x,z=s.atHome?s.flat.z:s.z
  const t=sceneTime*.001,step=Math.sin(walking),lean=Math.sin(t*2)*.012
@@ -95,21 +118,29 @@ function playerView33(view,world,self){
  }
  head.rotation.set(self?-.09-tilt*.62:0,self?arm*.72+[-.12,-.32,-.18,-.12][pose32]:0,(self?[-.1,.16,-.16,.06][pose32]:0)+lean)
  model.eyes.scale.y=(fun?1.13:1)*(t%4.17<.093&&!exposing?.14:1)
- shades.visible=self&&pose32===2;peace.visible=self&&pose32===1;beauty.visible=!fun;surprise.visible=fun
+ shades.visible=self&&pose32===2;beauty.visible=!fun;surprise.visible=fun
  const left=limbs[1],right=limbs[3]
  left.rotation.set(self?-1.87-tilt*.69:-.09,arm*.72+.16,-.06,'YXZ')
  left.elbow.rotation.set(self?-.21:-.16,0,0)
- right.rotation.set(fun?-.55:self&&pose32===1?-.61:-.15+.18*step,0,fun?.26:self&&pose32===1?.43:.11)
- right.elbow.rotation.set(fun?-2.49:self&&pose32===1?-2.32:-.24,0,fun?-.62:self&&pose32===1?-.25:0)
+ const pose=self?pose32:0
+ poses.forEach((g,i)=>g.visible=i===pose)
+ const wrist=poses[pose]
+ right.rotation.set(self?[-.71,-.63,-.73,-.76][pose]:-.15+.18*step,0,self?[.18,.08,.24,-.048][pose]:.11)
+ right.elbow.rotation.set(self?[-2.23,-2.36,-2.15,-2.24][pose]:-.24,0,self?[.28,.32,.25,.39][pose]:0)
+ wrist.rotation.set(self?.034:Math.PI,self?-.52:0,self?[.15+.16*Math.sin(t*3),-.06,-1.11,-.29][pose]:0)
+ if(self){
+  wrist.quaternion.premultiply(right.quaternion.clone().invert())
+  wrist.quaternion.premultiply(right.elbow.quaternion.clone().invert())
+ }
  try{
   if(!self){ultra.draw(view,world);return}
   // The lens is on the handset at the end of the forearm, above the fingers.
   left.elbow.localToWorld(hand.set(.08,-.43,.134))
-  head.localToWorld(target.set(self&&pose32===1?.076:0,-.073,.02))
+  head.localToWorld(target.set(self?.056:0,-.073,.02))
   lens.position.copy(hand)
   lens.near=.075;lens.far=view.far;lens.aspect=view.aspect
   const distance=hand.distanceTo(target),frac=.75*cropSize()/innerHeight
-  lens.fov=Math.atan(.493/(frac*Math.max(.47,distance)))*360/Math.PI
+  lens.fov=Math.atan(.551/(frac*Math.max(.47,distance)))*360/Math.PI
   lens.lookAt(target);lens.rotateZ(.016*step+lean);lens.updateProjectionMatrix()
   ultra.draw(lens,world)
  }finally{rig.visible=false}

@@ -473,6 +473,7 @@ function buildApartment(){
  shade.material=new T.MeshBasicMaterial({color:0xffd38c});
  decorateHome(world,pieces)
  for(const node of [shell,...Object.values(pieces)])mergeFixed(node,[],true);
+ const luna=light(0xffdfad,0,1.21,0,0,3.2)
  const frost=light(0xffcc88,0,1.47,0,0,3.5)
  const frostShade=pieces.frost31.children.find(o=>o.material?.isMeshBasicMaterial)
  const frostOff=new T.Color(0x558599),frostOn=new T.Color(0xffdc9e)
@@ -489,6 +490,8 @@ function buildApartment(){
   diffuser.color.copy(cool).lerp(warm,bulbs)
   for(let i=0;i<panes.length;i++)panes[i].color.copy(glassDay).lerp(paneNight[i],night)
   const on=plan.flatLight&&s.extras.flatLight&&!s.flat.dark?bulbs:0
+  if(plan.orb38)luna.position.set(plan.orb38.x,1.21,plan.orb38.z)
+  luna.intensity=plan.orb38?2.18*bulbs:0
   if(plan.frost31)frost.position.set(plan.frost31.x,1.48,plan.frost31.z)
   frost.intensity=plan.frost31?2.45*bulbs:0
   frostShade?.material.color.copy(frostOff).lerp(frostOn,bulbs)
@@ -549,7 +552,7 @@ function nightPay34(sum){
 }
 function bed34(){
  if(!s.atHome||s.flat.x< -3.14)return;
- return solid30.filter(b=>['sofa','bed'].includes(houseBy[b.id]?.kind)).find(b=>
+ return solid30.filter(b=>['sofa','bed','dune38'].includes(houseBy[b.id]?.kind)).find(b=>
   Math.hypot(Math.max(0,Math.abs(b.x-s.flat.x)-b.w/2),Math.max(0,Math.abs(b.z-s.flat.z)-b.d/2))<.96)
 }
 function night34(){return s.clock%1440>=1320||s.clock%1440<420}

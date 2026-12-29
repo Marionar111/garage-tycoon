@@ -494,6 +494,7 @@ function makeCourtLights(){
  let previous=-1;
  return function update(){
   const dusk=T.MathUtils.clamp((1.14-skyLight.intensity)/.73,0,1);
+  bloom.visible=s.quality!=='ultra';
   if(previous===dusk)return;
   previous=dusk;
   const power=dusk*dusk*(3-2*dusk);
@@ -554,6 +555,7 @@ function moodTick(){
   starField.material.uniforms.pixelScale.value=Math.max(.82,Math.min(1.7,canvas.height/850))
  }
  skyUniforms.daylight.value=light;skyUniforms.haze.value=snowfall;
+ nightPool.visible=s.quality!=='ultra';
  nightPool.opacity=.08+.49*(1-light);
 }
 

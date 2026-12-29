@@ -939,3 +939,17 @@ vm.runInContext(`{
  if(glide36.x||player37.hero.visible)throw Error('Stale skating velocity')
 }`,features34)
 console.log('Snow boundaries, both shovel orders, snow footsteps, cancellation and skating reset passed.')
+vm.runInContext(`{
+ const models=['dune38','nest38','slat38','orb38','shelf38','pouf38']
+ const home=buildApartment()
+ for(const id of models){
+  if(!home.pieces[id]?.children.length||houseBy[id].price<=0)throw Error('Missing furnishing '+id)
+ }
+ if(papers.length<18)throw Error('Missing swatches')
+ if(finches38.length!==2)throw Error('Missing feeder birds')
+ for(const [x,z] of [[-17.36,24.51],[-17.36,27.71],[-12.98,30.23],[-7.41,30.23],[-10,31.9]]){
+  if(!courtyard36(x,z))throw Error('Blocked path '+x+' '+z)
+ }
+ if(dialogStyles().length!==3)throw Error('Dialog previews')
+}`,features34)
+console.log('Winter scenery, HouseShop and dialogue styles passed.')

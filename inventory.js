@@ -228,6 +228,49 @@ function lootPanel(){
  '<p>'+words('Вывеска уже в детейлинге. Перенести её можно в «Складе» → «Вывески».','Installed at Detailing. Move it in Warehouse → Signs.')+'</p>'+
  btn(words('Забрать','Collect'),endTalk,'primary')
 }
+// The grip origin is the centre of the shaft. Model folds around it in local space.
+function glove38(parent,x,y,z,side=1,size=1,pinch=false){
+ const hand=group(parent,x,y,z),shell=0x283641,pad=0x42515a,trim=0xd38c39
+ hand.scale.set(side*size,size,size)
+ const cuff=group(hand,.048,-.077,.026)
+ cuff.rotation.set(-.42,0,.49)
+ tailor(cuff,0x165368,[[-.244,.098,.097],[-.149,.088,.088],[-.11,.084,.085],[-.093,.091,.092],[-.056,.08,.08],[-.042,.086,.084],[-.006,.074,.071]],18)
+ tailor(cuff,0x122637,[[-.031,.076,.076],[-.022,.08,.078],[.026,.073,.071],[.043,.061,.061]],18)
+ cyl(cuff,trim,0,-.013,0,.081,.008)
+ for(let n=0;n<16;n++)cyl(cuff,shell,.073*Math.cos(n*.393),.014,.073*Math.sin(n*.393),.003,.026)
+ tailor(hand,shell,[[-.083,.049,.043,.018,.046],[-.063,.059,.046,.017,.041],[-.019,.063,.048,.009,.038],[.022,.059,.044,.005,.033],[.043,.049,.036,.004,.031],[.054,.031,.023,.003,.026]],18)
+ // Jointed fingertips curl toward the palm, except the index behind a key.
+ for(let i=0;i<4;i++){
+  const index=pinch&&!i,r=[.0156,.0163,.0154,.013][i]
+  const finger=group(hand,.039,.037-i*.029,-.021)
+  finger.rotation.z=1.57+i*.056-(index?.23:0)
+  const l=index?.054:.058-i*.003
+  tailor(finger,shell,[[-.01,r,r],[.012,r*1.08,r],[l,r,r*.96]],12)
+  const bend=group(finger,0,l,0);bend.rotation.x=index?.17:1.174
+  soft(bend,shell,0,0,0,r,r,r)
+  tailor(bend,pad,[[0,r,r],[.017,r,r],[.036,r*.95,r*.935]],12)
+  const tip=group(bend,0,.036,0);tip.rotation.x=index?.46:1.12
+  tailor(tip,pad,[[-.006,r*.75,r*.8],[.008,r,r],[.024,r*.87,r*.84],[.03,r*.52,r*.52],[.032,.003,.004]],12)
+ }
+ const thumb=group(hand,.052,-.026,.042)
+ thumb.rotation.set(-.15,0,pinch?.831:1.086)
+ tailor(thumb,shell,[[-.022,.023,.021],[.005,.028,.023],[.045,.022,.021],[.057,.022,.02]],14)
+ const upper=group(thumb,0,.052,0)
+ upper.rotation.set(pinch?-.36:-.084,0,pinch?-.23:.32)
+ tailor(upper,pad,[[-.008,.019,.018],[.006,.023,.021],[.038,.021,.019],[.049,.016,.014],[.054,.006,.006]],14)
+ for(let n=0;n<5;n++)obj(upper,0x89918d,-.012,n*.006+.006,.016,.002,.003,.002)
+ obj(upper,trim,.001,.012,.021,.018,.004,.002)
+ mergeFixed(hand,[],true)
+ hand.traverse(m=>m.castShadow=false)
+ return hand
+}
+for(const part of [washer,buffer]){
+ obj(part,0x213341,0,-.123,.059,.047,.154,.052).rotation.x=-.14
+ glove38(part,0,-.124,.06,1,.91)
+}
+glove38(squeegee34,0,-.012,.013,1,1.25).rotation.x=-.58
+glove38(pipe,.011,-.014,-.018,1,.81).rotation.x=-.94
+for(const side of [-1,1])glove38(crate,.28*side,.067,.144,side,1.16).rotation.z=side*.16
 const heldKey=group(camera);
 heldKey.visible=false;
 {
@@ -237,27 +280,10 @@ heldKey.visible=false;
  obj(ring,brass,0,.089,0,.017,.127,.013);
  obj(ring,0xffeb9c,-.005,.087,.007,.004,.119,.002);
  for(const [y,w] of [[.113,.023],[.13,.013],[.146,.027]])obj(ring,brass,w/2,y,0,w,.011,.012);
- // A padded winter glove pinches the bow of the key between thumb and index finger.
- const cuff=group(heldKey,.07,-.126,.04);
- cuff.rotation.z=.53;
- for(const [y,r,h,color] of [[-.084,.081,.205,0x304660],[.023,.074,.044,0x142334],[.05,.069,.018,0xa66837]]){
-  const band=cyl(cuff,color,0,y,0,r,h);band.scale.z*=.83
- }
- const leather=0xa86536,hide=0xd39452;
- soft(heldKey,leather,.021,-.021,0,.063,.078,.04);
- soft(heldKey,0x75412b,.046,-.032,.012,.046,.066,.032).rotation.z=.22;
- for(let i=0;i<4;i++){
-  const joint=group(heldKey,.016+i*.003,.043-i*.029,-.009);
-  joint.rotation.z=.1+i*.13;
-  soft(joint,leather,-.019,0,-.013,.044-i*.003,.017,.019);
-  soft(joint,hide,-.053+i*.006,-.003,-.002,.021,.016,.02);
-  if(i)soft(joint,0x864525,-.038+i*.005,-.01,.013,.024,.014,.017)
- }
- const thumb=group(heldKey,.016,-.016,.031);thumb.rotation.z=.95;
- soft(thumb,leather,0,.018,0,.025,.048,.021);
- soft(thumb,hide,.008,.057,0,.021,.035,.02).rotation.z=-.37;
- soft(thumb,0xe5ad72,.01,.067,.016,.013,.017,.004).rotation.z=-.32;
+ obj(ring,0xba7222,0,.058,0,.026,.008,.018)
+ obj(ring,0xffdb7d,0,.07,0,.024,.004,.016)
  mergeFixed(heldKey,[],true);
+ glove38(heldKey,-.004,.003,0,1,1,true)
  heldKey.traverse(o=>o.castShadow=false)
 }
 function sceneEffects25(now){

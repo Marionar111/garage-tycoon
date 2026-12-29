@@ -26,6 +26,29 @@ function tailor(parent,color,rows,n=12){
  geo.setAttribute('position',new T.Float32BufferAttribute(xyz,3));geo.setIndex(index);geo.computeVertexNormals();
  return obj(parent,color,0,0,0,1,1,1,geo)
 }
+// Tapered strips conform to the cheeks and lids. They share the head's vertex colours.
+function line38(parent,color,steps,sample){
+ const positions=[],indices=[]
+ for(let i=0;i<=steps;i++){
+  const [x,y,z,half]=sample(i/steps)
+  positions.push(x,y-half,z,x,y+half,z)
+  const a=i*2
+  if(i)indices.push(a-2,a,a-1,a-1,a,a+1)
+ }
+ const shape=new T.BufferGeometry()
+ shape.setAttribute('position',new T.Float32BufferAttribute(positions,3))
+ shape.setIndex(indices);shape.computeVertexNormals()
+ obj(parent,color,0,0,0,1,1,1,shape)
+}
+function smile38(parent,lip,grin){
+ const curve=(u,bias,width)=>{
+  const t=u*2-1,w=1-t*t
+  return [t*(grin?.058:.048),-.112+(grin?.016:.009)*t*t+bias*w,.183-(grin?.009:.006)*t*t,width*Math.pow(w,.68)+.00035]
+ }
+ line38(parent,lip,14,u=>curve(u,-.001,grin?.012:.0066))
+ line38(parent,0x552930,14,u=>{const p=curve(u,.001,grin?.009:.0024);p[2]+=.0009;return p})
+ if(grin)line38(parent,0xffefdc,14,u=>{const p=curve(u,.003,.0048);p[2]+=.0017;return p})
+}
 function humanHead(head,eyes,p){
  const {skin,hair,style,female,beard,glasses}=p;
  const jaw=female?.113:beard?.146:.131;
@@ -42,18 +65,24 @@ function humanHead(head,eyes,p){
   soft(eye,p.iris||0x493534,-j*.003,0,.009,.017,.019,.007);
   soft(eye,0x15141d,-j*.003,.001,.014,.009,.013,.004);
   soft(eye,0xffffff,-.007,.009,.018,.0048,.0048,.003);
-  soft(eye,darkInk,0,.019,.005,.036,.004,.007).rotation.z=j*.06;
+  line38(eye,darkInk,12,u=>{
+   const t=u*2-1,w=1-t*t
+   return [.035*t,.004+.015*w+.002*j*t,.009+.003*w,(female?.0033:.0021)*w+.00062]
+  });
   const brow=group(head,j*.071,.036,.166);brow.rotation.y=j*.39;brow.rotation.z=j*[-.04,.08,-.13,.025][p.fit];
   soft(brow,hair,0,0,0,.044,female?.007:.011,.008);
   // Lower eyelid, nose, cheeks and a catchlight below the iris.
   detail32(eye,0xffddb5,.004,-.009,.016,.0027,.0025,.0016)
-  detail32(eye,0xbb6d55,0,-.021,.001,.031,.003,.004)
+  line38(eye,0xb97156,8,u=>{const t=2*u-1;return [.03*t,-.019+.011*t*t,.007,.0014*(1-t*t)]})
   detail32(head,0x904934,.014*j,-.068,.208,.006,.003,.004)
   detail32(head,hair,.106*j,.031,.146,.02,.005,.006).rotation.z=-j*.33
   if(p.fit===1||p.selfie||female){
    for(let f=0;f<3;f++)detail32(head,0xb7694f,j*(.074+f*.01),-.048+f%2*.008,.161-f*.007,.003,.003,.004)
   }
-  if(female)for(let f=0;f<3;f++)detail32(eye,darkInk,j*(.017+.007*f),.021,.009,.002,.009,.004).rotation.z=-j*.56
+  if(female)for(let f=0;f<3;f++)line38(eye,darkInk,5,u=>{
+   const t=j<0?1-u:u
+   return [j*(.017+.0064*f+t*(.005+.003*f)),.016-.0038*f+.009*t*t,.011+.003*t,.0019*(1-t)]
+  })
   if(glasses){
    const f=group(head,j*.073,-.015,.201);f.rotation.y=j*.23;
    obj(f,0x202235,0,0,0,.058,.048,.057,looksRing);
@@ -62,8 +91,7 @@ function humanHead(head,eyes,p){
  }
  if(glasses)obj(head,darkInk,0,-.008,.208,.04,.008,.009);
  tailor(head,skin,[[-.077,.019,.018,.187],[-.062,.028,.023,.192],[-.047,.019,.02,.19],[.013,.009,.011,.176]],9);
- for(let j of [-1,1])soft(head,lip,j*.019,-.108,.181,.024,.005,.006).rotation.z=j*.17;
- detail32(head,lip,0,-.114,.177,.024,.004,.005)
+ if(!p.portrait)smile38(head,lip,false)
  if(beard){
   tailor(head,hair,[[-.211,.069,.073,.093],[-.188,.117,.112,.06],[-.156,.146,.143,.036],[-.125,.154,.142,.03]],16);
   for(const j of [-1,1]){
@@ -176,10 +204,12 @@ function buildLook(p){
   tailor(arm,shirt,[[-.382,.074,.073],[-.304,.086,.091],[-.085,.102,.115],[0,.099,.098],[.059,.063,.069],[.069,.037,.034]],10);
   tailor(elbow,shirt,[[-.279,.059,.064],[-.217,.071,.074],[-.12,.084,.082],[0,.082,.084],[.042,.058,.055]],10);
   tailor(elbow,fit===3?trim:shirt,[[-.304,.061,.062],[-.251,.071,.072]],10);
+  if(!(p.portrait&&j===1)){
   soft(elbow,skin,0,-.357,0,.053,.092,.062);
   soft(elbow,skin,-j*.04,-.346,.046,.026,.057,.029).rotation.x=-.25;
   for(let n=0;n<4;n++){
    detail32(elbow,skin,.01*j,-.404+(n===0?.01:0),-.039+n*.025,.035,.057,.015)
+  }
   }
   for(let n=0;n<3;n++)obj(shin,trim,0,-.385-.012*n,.147+.018*n,.088,.007,.015).rotation.x=.52
   tailor(elbow,trim,[[-.269,.066,.07],[-.256,.068,.071]],10)
