@@ -162,6 +162,7 @@ const lexicon=`
 ДО ВСТРЕЧИ!|SEE YOU SOON!
 КАТОК|ICE RINK
 Вход свободный|Free admission
+ГОРЯЧЕЕ КАКАО|HOT COCOA
 Ёлка на районе|Holiday tree
 Рядом с залом 03, лицом к ёлке|By gym 03 facing the tree
 Двенадцатый|Number twelve

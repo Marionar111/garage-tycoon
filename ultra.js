@@ -245,6 +245,17 @@ const ultra = (() => {
      float cone=smoothstep(.25,.91,dot(normalize(beam),vec3(p.x< -10.82?-.18:.18,.98,0.)));
      fill+=diffuse38(beam,n,vec3(1.,.81,.56),.086)*1.95*cone*(1.-smoothstep(3.,4.8,abs(beam.z)));
     }
+    if(p.z>18.6&&p.z<23.9&&p.x> -16.4&&p.x< -6.86){
+     vec3 oven=vec3(clamp(p.x,-13.1,-10.16),2.29,20.22)-p;
+     fill+=diffuse38(oven,n,vec3(1.,.51,.19),.54)*2.8*(1.-smoothstep(2.,3.2,length(oven.xz)))*smoothstep(18.9,19.36,p.z);
+    }
+    if(p.z>21.5&&p.z<29.5){
+     vec3 lamp=vec3(p.x< -10.?-19.21:-.57,2.9,25.5)-p;
+     float pool=1.-smoothstep(1.7,3.92,length(lamp.xz));
+     fill+=diffuse38(lamp,n,vec3(1.,.63,.32),.39)*2.72*pool;
+     vec3 canopy=vec3(clamp(p.x,-15.5,-4.5),4.4,25.5)-p;
+     fill+=diffuse38(canopy,n,vec3(.62,.85,1.),.14)*1.51*(1.-smoothstep(2.42,3.89,length(canopy.xz)));
+    }
     if(p.z>30.&&p.z<35.86){
      float x=p.x< -15.?-20.:p.x< -3.5?-10.:3.;
      vec3 beam=vec3(x,2.69,34.01)-p;

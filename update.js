@@ -1,5 +1,5 @@
 'use strict';
-const version='38.3';
+const version='38.4';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,10 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В ПК-клубе выбери место и сравни доход до и после улучшения.','Compare earnings before and after each PC upgrade.'),
- words('За быстрое обслуживание гости оставляют чаевые. В кальянной появились новые этапы приготовления.','Fast service earns tips. Try the new lounge minigame.'),
- words('В HouseShop можно купить несколько одинаковых стульев, столов и светильников.','Buy matching chairs, tables and lamps in HouseShop.'),
- words('Обновили лица, позу тренера, освещение и отражения.','Updated faces, coach poses, lighting and reflections.')
+ words('Вечер на катке. Пройди под гирляндами справа от ПВЗ и по стрелкам выйди на лёд.','An evening at the rink. Follow the lights to the right of the pickup point and the arrows to the ice.'),
+ words('Камера плавно отъезжает за спину на льду и возвращается при выходе. Попробуй разогнаться и прыгнуть!','The camera eases back on the ice and returns to first person as you leave. Pick up speed and jump!'),
+ words('Согрейся у самовара. Какао бесплатное, а на каждой кружке новая надпись.','Warm up by the samovar. Cocoa is free and the message on your mug changes each time.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

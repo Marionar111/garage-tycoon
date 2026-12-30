@@ -210,7 +210,7 @@ function parkPath37(pts,toRink){
  if(inside){
   if(toRink&&ice36(s.x,s.z))return
   if(s.z>22){
-   if(ice36(s.x,s.z))pts.push([-10,23.1])
+   if(ice36(s.x,s.z)||Math.abs(s.x+10)<=1&&s.z<22.79)pts.push([-10,23.1],[-10,20.78])
    else{
     const west=s.x< -10,side=west?-17.35:-2.68
     if(s.z>28.5)pts.push([side,30.23])

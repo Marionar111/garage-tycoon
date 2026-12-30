@@ -915,37 +915,77 @@ function winterDetails30(){
 // Park entrance on the right when facing ZonZon.
 const rink36=group(scene,-10,0,25.5)
 function buildRink36(){
- const ice=0x9dcada,red=0xb84b42,blue=0x367293,steel=0x335064,snow=0xf0f6ff
+ const ice=0x9dcada,red=0xb84b42,steel=0x335064,snow=0xf0f6ff
  const box=(...args)=>obj(rink36,...args)
  box(snow,-1,-.101,1,29,.17,19)
  const surface=box(ice,0,-.038,0,12,.1,6)
  const cv=document.createElement('canvas'),ctx=cv.getContext('2d')
  if(ctx.createRadialGradient){
   cv.width=1024;cv.height=512
-  ctx.fillStyle='#b9def1';ctx.fillRect(0,0,1024,512)
-  for(let k=0;k<470;k++){
-   ctx.beginPath();ctx.strokeStyle=k%2?'#ffffff49':'#598fb71c'
-   ctx.arc((k*131)%1024,(k*349)%512,36+k%220,k,k+.64);ctx.stroke()
+  const frost=ctx.createRadialGradient(512,256,32,512,256,565)
+  frost.addColorStop(0,'#c7e9f1');frost.addColorStop(.64,'#afd5e5');frost.addColorStop(1,'#84b0ca')
+  ctx.fillStyle=frost;ctx.fillRect(0,0,1024,512)
+  // Paint lies under the skate marks. Keep the centre snow crystal free of text.
+  ctx.strokeStyle='#397592';ctx.lineWidth=4
+  for(const x of [342,682])ctx.strokeRect(x,0,1,512)
+  ctx.strokeStyle='#bc5460'
+  for(const y of [0,351])ctx.strokeRect(512,y,1,161)
+  function circle(x,y,r){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.stroke()}
+  circle(512,256,96);ctx.lineWidth=2;circle(512,256,88)
+  for(const x of [189,835])for(const y of [134,378]){
+   circle(x,y,62);ctx.fillStyle='#be5961';ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill()
+   for(const side of [-1,1])ctx.fillRect(x+side*72,y-2,9,4)
   }
-  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace
-  surface.material=new T.MeshStandardMaterial({map,roughness:.36})
+  ctx.save();ctx.translate(512,256);ctx.lineCap='round'
+  ctx.strokeStyle='#548ba7';ctx.lineWidth=6
+  for(let i=0;i<6;i++){
+   ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,69)
+   for(const d of [-1,1]){
+    ctx.moveTo(0,38);ctx.lineTo(d*21,55);ctx.moveTo(0,18);ctx.lineTo(d*11,25)
+   }
+   ctx.stroke();ctx.rotate(Math.PI/3)
+  }
+  ctx.restore()
+  let seed=137
+  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+  for(let k=0;k<930;k++){
+   const x=rand()*1024,y=rand()*512,r=20+rand()*362,a=rand()*6.28
+   ctx.beginPath();ctx.lineWidth=.4+rand()*.92;ctx.strokeStyle=k%3?'#ffffff56':'#5686a32d'
+   ctx.arc(x,y,r,a,a+.18+rand()*.98);ctx.stroke()
+  }
+  for(let i=0;i<24;i++){
+   ctx.strokeStyle='#ffffff22';ctx.lineWidth=1.6
+   ctx.beginPath();ctx.ellipse(512,256,291+rand()*170,110+rand()*93,(rand()-.5)*.084,0,Math.PI*2);ctx.stroke()
+  }
+  for(let i=0;i<4500;i++){
+   const x=rand()*1024,y=rand()**3*23,l=rand()*2.9
+   ctx.fillStyle='#ffffff9a';ctx.fillRect(x,i%2?y:512-y,l,l)
+   ctx.fillRect(i%2?y:1024-y,x/2,l,l)
+  }
+  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+  surface.material=new T.MeshStandardMaterial({map,roughness:.29})
  }
- box(red,0,.015,0,.055,.003,6)
  for(const j of [-1,1]){
-  box(blue,2*j,.015,0,.055,.003,6)
-  for(const z of [-1.4,1.4])cyl(rink36,red,j*3.71,.017,z,.109,.006)
-  box(steel,j*6,.42,0,.12,.83,6.1)
-  box(snow,j*6,.85,0,.18,.066,6.1)
+  const end=j*6
+  box(steel,end,.42,0,.12,.83,6.1)
+  box(snow,end,.42,0,.124,.652,6.1)
+  box(red,end,.816,0,.15,.074,6.1)
+  for(let i=-2;i<=2;i++)box(steel,end,.411,i*1.21,.138,.794,.049)
   for(const z of [-3,3]){
    const len=z===3?6:4.7,x=j*(6-len/2)
    box(steel,x,.421,z,len,.83,.11)
    box(snow,x,.42,z,len,.652,.124)
    box(red,x,.816,z,len,.074,.15)
    for(let i=0;i<5;i++)box(steel,x+(i-2)*len/5,.411,z,.049,.794,.138)
+   box(0xe4b459,x,.106,z,len,.076,.143)
+  }
+  box(steel,j*1.31,.45,-3,.125,.9,.155)
+  box(snow,j*1.31,.92,-3,.144,.048,.173)
+  for(const axis of [-1,1]){
+   const x=j*4.28,z=3*axis
+   for(let i=0;i<3;i++)box(0x437c89,x,.45,z,.036,.43,.134).rotation.z=i*Math.PI/3
   }
  }
- const ring=new T.Mesh(new T.RingGeometry(1.09,1.14,40),new T.MeshBasicMaterial({color:red}))
- ring.rotation.x=-Math.PI/2;ring.position.y=.019;rink36.add(ring)
  mergeFixed(rink36,[],true);registerScenery38(rink36)
  buildPark37()
 }

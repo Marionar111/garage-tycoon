@@ -907,7 +907,49 @@ vm.runInContext(`{
   })
  }
  if(!seen.every((m,i)=>m.has('away')&&m.has('opening')&&m.has('closing')&&m.has('enter')&&m.has('exit')&&m.has(i<2?'sit':i===4?'walk':'skate')))throw Error('Incomplete park route')
- s.z=21;parkFrame37(.05,120000);if(player37.hero.visible)throw Error('Ice camera did not reset')
+ s.yaw=Math.PI;s.pitch=.57;s.z=22.78;
+ const frame=dt=>{camera.position.set(s.x,1.62,s.z);camera.rotation.set(s.pitch,s.yaw,0);parkFrame37(dt,120000)}
+ for(let i=0;i<80;i++)frame(1/60)
+ if(spin37.blend!==1||camera.position.z<20.12)throw Error('Camera hits cocoa stand')
+ s.z=22.65;frame(1/60)
+ if(!player37.hero.visible||spin37.blend<.95||spin37.blend>=1)throw Error('Instant exit')
+ if(player37.blades.some(b=>b.visible))throw Error('Walking in skates')
+ for(let i=0;i<10;i++)frame(1/60)
+ const paused=spin37.blend
+ s.z=22.74;frame(1/60)
+ if(Math.abs(spin37.blend-paused)>.07)throw Error('Camera snap on reversal')
+ s.z=21
+ for(let i=0;i<80;i++)frame(1/60)
+ if(player37.hero.visible||spin37.blend||camera.position.z!==s.z||camera.rotation.x!==s.pitch)throw Error('Stale camera')
+ for(const rate of [30,60,120]){
+  s.z=23;frame(1/rate)
+  if(spin37.blend>.03||Math.abs(camera.rotation.x-s.pitch)>.025)throw Error('Abrupt entry')
+  for(let i=1;i<rate/2;i++)frame(1/rate)
+  if(Math.abs(spin37.blend-.8743)>.001)throw Error('Frame dependent transition')
+  photoMode='selfie';frame(1/rate)
+  if(player37.hero.visible||spin37.blend)throw Error('Skater in selfie mode')
+  photoMode=''
+ }
+ s.x=-5.24;s.z=22.94;s.yaw=Math.PI
+ for(let i=0;i<80;i++)frame(1/60)
+ if(spin37.range<3||!rinkPosts384.some(p=>!p.post.visible))throw Error('Floodlight blocks the player')
+ const path=[];parkPath37(path,false)
+ if(path[1][0]!==-10||path[1][1]!==20.78)throw Error('Route goes through the boards')
+ if(groundAt(-17.36,26)!=='paving'||groundAt(-12,31.43)!=='snow')throw Error('Park footsteps')
+ s.x=-11.63;s.z=20.72;s.yaw=0
+ for(let i=0;i<80;i++)frame(1/60)
+ if(rinkPosts384.some(p=>!p.post.visible))throw Error('Floodlight did not reappear')
+ if(valid(-11.63,19.86)||!valid(-13,21.98)||!valid(s.x,s.z))throw Error('Rink path or stall collision')
+ const tea=context()
+ if(!tea[2]||!tea[1].includes('какао'))throw Error('Cocoa interaction missing')
+ tea[2]();frame(.04)
+ if(!tea384.stream.visible)throw Error('No cocoa stream')
+ for(let n=0;n<30;n++)frame(.05)
+ if(tea384.stream.visible||!context()[0].includes('кружке'))throw Error('Mug caption missing')
+ s.yaw=Math.PI
+ if(cocoa384(s.x,s.z))throw Error('Interaction behind player')
+ for(let n=0;n<90;n++)frame(.05)
+ if(tea384.remaining)throw Error('Cocoa timer stuck')
 }`,features34)
 console.log('Park paths, skating, benches, third-person camera and hidden exits passed.')
 vm.runInContext(`{
@@ -936,7 +978,7 @@ vm.runInContext(`{
  s.drifts=[];s.z=25;s.x=-10;heldKey.visible=sack.visible=true;parkFrame37(.3,0)
  if(sack.visible||heldKey.visible)throw Error('First person objects on ice')
  glide36.x=4;s.z=21;parkFrame37(.02,25)
- if(glide36.x||player37.hero.visible)throw Error('Stale skating velocity')
+ if(glide36.x||glide36.z||!spin37.blend)throw Error('Momentum carried onto the pavement or camera snapped back')
 }`,features34)
 console.log('Snow boundaries, both shovel orders, snow footsteps, cancellation and skating reset passed.')
 vm.runInContext(`{

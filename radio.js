@@ -140,6 +140,7 @@ function groundAt(x,z){
  if(s.atHome)return 'floor';
  if(onCourt(x,z))return 'court';
  if(z>=2.48&&z<=5.52&&drifts.some(a=>a.visible&&a.snowHeight(x-a.position.x,4-z)>.018))return 'snow';
+ if(inPark37(x,z))return parkPaving384.some(([a,b,w,d])=>Math.abs(x-a)<=w/2+.065&&Math.abs(z-b)<=d/2+.065)?'paving':'snow';
  if(z<2.43||z>17)return 'floor';
  if(z>5.65&&z<12.02)return 'road';
  if(z>=12.02&&z<12.08&&Math.abs(x-12)>2.5&&Math.abs(x-3)>5)return 'snow';

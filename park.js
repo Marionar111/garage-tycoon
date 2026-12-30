@@ -3,6 +3,7 @@
 const park37=group(scene),parkPeople37=[],obstacles37=[],parkDoors37=[],finches38=[]
 const glide36={x:0,z:0,brake:0,phase:0},spin37={active:false,theta:0,blend:0}
 let player37,parkGlow37,parkDelta38=0
+const rinkPosts384=[]
 function ice36(x,z){return Math.abs(x+10)<5.76&&Math.abs(z-25.5)<2.79}
 function courtyard36(x,z){
  if(z<19.56)return x> -8.37&&x< -4.25
@@ -17,12 +18,6 @@ function buildPark37(){
  const shrub=(c,x,y,z,w,h,d)=>obj(park37,c,x,y,z,w,h,d,smallRound)
  const lit=new T.MeshBasicMaterial({color:0xffe6a3})
  const edge=(x,z,w,d)=>obstacles37.push([x,z,w/2+.24,d/2+.24])
- box(0xc9d2d6,-6.28,-.057,17.8,5.42,.118,5.75)
- for(const [x,z,w,d] of [[-10,20.78,16.3,1.67],[-10,30.23,16.3,1.69],[-17.36,25.5,1.53,10],[-2.65,26.46,1.52,8.52],[-3.9,21.81,1.02,2.3],[-10,21.82,2.4,1.42]]){
-  box(0xb7c4c9,x,-.055,z,w,.114,d)
-  const across=w>d
-  for(let n=1;n<Math.max(w,d);n++)box(0x9eaeb7,across?x-w/2+n:x,.003,across?z:z-d/2+n,across?.019:w,.002,across?d:.019)
- }
  // Timber gate and bilingual wayfinding pictogram
  for(const x of [-8.7,-3.93])box(steel,x,1.77,15.46,.17,3.54,.18)
  box(oak,-6.315,3.21,15.46,5.11,.7,.21);box(snow,-6.315,3.61,15.46,5.29,.135,.36)
@@ -41,7 +36,7 @@ function buildPark37(){
   box(white,x,2.56,15.46,.273,.36,.33).material=lit
   for(const j of [-1,1])box(steel,x+j*.131,2.56,15.46,.045,.36,.365)
  }
- // Board at the side of the rink, and slatted bins beside the benches.
+ // Slatted bins beside the benches.
  for(const x of [-18.54,-1.47]){
   const z=x< -10?23.34:27.63
   edge(x,z,.51,.51)
@@ -52,23 +47,31 @@ function buildPark37(){
    box(oak,x+.258*Math.sin(a),.432,z+.258*Math.cos(a),.107,.694,.036).rotation.y=a
   }
  }
- for(const x of [-14.04,-12.15]){
-  edge(x,21.98,.14,.21);box(steel,x,1.022,21.98,.104,2.044,.13)
- }
- box(oak,-13.095,1.468,21.98,2.2,1.235,.137)
- box(snow,-13.095,2.127,21.98,2.27,.116,.242)
- sign(park37,'КАТОК',-13.095,1.711,21.899,2.016,.521,'#245450','#ffdf9a').rotation.y=Math.PI
- sign(park37,'Вход свободный',-13.095,1.233,21.899,2.016,.44,'#245450','#fff4d8').rotation.y=Math.PI
- for(let n=0;n<4;n++)box(0xeadcc0,-13.095,1.464,22.066,.054,.821,.034).rotation.z=n*Math.PI/4
+ box(oak,-17.58,1.966,19.078,3.8,2.2,.176)
+ box(snow,-17.58,3.08,19.08,3.94,.127,.322)
+ mural384()
  for(const x of [-18.48,-1.49]){
   const dir=x< -10?1:-1
-  edge(x,25.5,.51,3.1)
+  edge(x,25.5,.59,3.17)
+  box(snow,x-dir*.27,1.026,25.5,.108,.073,3.11)
+  for(const z of [24.06,26.94]){
+   box(steel,x,.576,z,.089,.336,.066)
+   box(steel,x,.75,z,.51,.061,.071)
+   box(0xc28753,x,.793,z,.533,.044,.09)
+  }
   for(let j=0;j<4;j++)box(oak,x+dir*(j*.12-.17),.47,25.5,.105,.093,3.09)
   for(let j=0;j<3;j++)box(oak,x-dir*.27,.657+j*.141,25.5,.076,.124,3.09)
   for(const z of [24.32,26.68]){box(steel,x,.212,z,.404,.46,.085);box(steel,x-dir*.239,.58,z,.07,.921,.077)}
  }
  for(const x of [-16.4,-5.24])for(const z of [21.72,29.3]){
-  edge(x,z,.29,.29);pole(steel,x,2.09,z,.069,4.18);pole(steel,x,.32,z,.153,.65)
+  edge(x,z,.29,.29)
+  const post=group(scene,x,0,z)
+  cyl(post,steel,0,2.09,0,.069,4.18)
+  cyl(post,steel,0,.32,0,.153,.65)
+  mergeFixed(post)
+  const paint=new T.MeshStandardMaterial({color:steel,roughness:.72,transparent:true})
+  post.traverse(m=>{if(m.isMesh){m.material=paint;m.castShadow=false}})
+  rinkPosts384.push({post,paint,x,z})
   box(steel,x,4.16,z,.33,.41,1.23)
   for(let n=-1;n<=1;n++)box(0xffffff,x+(x< -10?.174:-.174),4.12,z+n*.361,.045,.346,.308).material=lit
   box(snow,x,4.4,z,.39,.09,1.32)
@@ -81,11 +84,6 @@ function buildPark37(){
  // The west screen ends before the path to the apartment steps.
  box(steel,-20,1.06,25.32,.13,2.13,11.88)
  box(snow,-20,2.141,25.32,.26,.1,11.88)
- for(const [x,z,w,d] of [[-10,32.23,1.874,3.74],[-17.36,31.42,1.72,2.5],[-18.7,32.52,4.52,1.72],[-20,33.441,1.98,1.12]]){
-  box(0xa6b2b7,x,-.045,z,w,.094,d)
-  const across=w>d
-  for(let k=1;k<Math.max(w,d);k++)box(0x86979c,across?x-w/2+k:x,.003,across?z:z-d/2+k,across?.018:w,.001,across?d:.018)
- }
  for(const [x,z,h] of [[-19.04,21.46,4.9],[-14.28,19.7,3.1],[-.43,23.41,3.8],[.66,27.87,5.21],[-.72,31.28,4.5],[-5,32.35,3.35],[-13.65,32.54,4.32],[-19.1,29,3.56],[-22,23,6]]){
   edge(x,z,.99,.99)
   pole(0x60443c,x,.73,z,.131,1.45)
@@ -203,11 +201,125 @@ function buildPark37(){
  }
  function boxSled(...args){return obj(sled,...args)}
  for(let i=-2;i<=2;i++)boxSled([oak,0x2d9895,0xf0b14f,0x2d9895,oak][i+2],0,.286,i*.103,1.06,.044,.095)
- // A fir wreath on the bare rear wall and a rail of pennants over the far boards.
+ // A self-service cocoa window in the blind back wall of unit 19.
+ const pine=0x164844,cream=0xffebc7,cherry=0xae3532,brass=0xe6a348
+ const stall=group(park37,-11.63,0,19.04)
+ const plank=(...args)=>obj(stall,...args)
+ edge(-11.63,19.46,4.59,1.02)
+ plank(pine,0,1.61,.12,4.54,3.22,.28)
+ for(let i=-13;i<=13;i++)plank(i%2?0x2d6057:0x29544f,i*.16,.54,.296,.149,1.08,.094)
+ for(const x of [-2.17,2.17]){
+  plank(oak,x,1.63,.32,.182,3.26,.24)
+  for(const y of [.27,2.41,2.82])plank(brass,x,y,.33,.222,.08,.28)
+ }
+ plank(steel,0,.139,.41,4.53,.237,.35)
+ plank(oak,0,1.022,.565,4.58,.139,.756)
+ plank(cream,0,1.084,.57,4.58,.036,.795)
+ plank(0x513328,0,1.87,.31,3.97,1.61,.075)
+ const honey=new T.MeshBasicMaterial({color:0xffba67})
+ for(let i=-3;i<=3;i++){
+  const x=i*.548
+  plank(white,x,1.644,.36,.509,1.047,.048).material=honey
+  plank(white,x,2.396,.36,.509,.36,.048).material=lit
+  for(let j=0;j<2;j++)plank(0xfde5b0,x+.12-j*.21,2.39,.394,.021,.235,.011).rotation.z=-.49
+ }
+ for(const j of [-1,1]){
+  const x=j*1.52
+  plank(oak,x,1.66,.56,.81,.06,.37)
+  for(let i=0;i<4;i++){
+   const h=.214+(i%2)*.059
+   cyl(stall,[cherry,pine,0x904125,cream][i],x+(i-1.5)*.177,1.691+h/2,.545,.075,h)
+   cyl(stall,brass,x+(i-1.5)*.177,1.7+h,.545,.079,.03)
+  }
+  for(let k=0;k<4;k++){
+   cyl(stall,cream,x,1.137+.063*k,.715,.085,.073)
+   cyl(stall,cherry,x,1.155+.063*k,.715,.088,.023)
+  }
+ }
+ // Copper urn, tap, a red enamel cup and a little stack of saucers.
+ for(const j of [-1,1]){
+  plank(steel,.184*j,1.22,.542,.062,.28,.181)
+  plank(brass,.319*j,1.563,.528,.174,.059,.067)
+  plank(0x573029,.39*j,1.56,.54,.055,.064,.175)
+ }
+ cyl(stall,brass,0,1.581,.545,.26,.513)
+ for(const y of [1.32,1.39,1.776,1.843])cyl(stall,0x90532d,0,y,.545,.278,.043)
+ soft(stall,brass,0,1.85,.545,.26,.107,.26)
+ cyl(stall,steel,0,1.973,.545,.056,.075)
+ plank(steel,0,1.452,.842,.051,.056,.158)
+ cyl(stall,steel,0,1.418,.872,.034,.105)
+ cyl(stall,cherry,0,1.18,.868,.087,.154)
+ cyl(stall,cream,0,1.251,.868,.09,.019)
+ cyl(stall,0x552d22,0,1.262,.868,.075,.009)
+ obj(stall,cherry,.085,1.18,.868,1,1,1,new T.TorusGeometry(.045,.012,5,12))
+ for(let i=0;i<3;i++)plank(cream,0,1.183,.958,.008,.084,.006).rotation.z=i*Math.PI/3
+ for(const x of [-.88,.84]){
+  for(let i=0;i<4;i++)cyl(stall,cream,x,1.117+i*.024,.652,.147,.019)
+  for(let i=0;i<3;i++)soft(stall,0xbb682d,x+.066*Math.sin(i*2),1.236,.652+.066*Math.cos(i*2),.062,.043,.071)
+ }
+ for(let i=-8;i<=8;i++){
+  const x=i*.284,c=i%2?cherry:cream
+  plank(c,x,2.8,.59,.285,.087,.998).rotation.x=.29
+  plank(c,x,2.558,1.046,.285,.239,.062)
+  plank(snow,x,2.89,.59,.285,.104,1.015).rotation.x=.29
+  shrub(white,x-11.63,2.374,20.056,.035,.063,.035).material=lit
+ }
+ for(const x of [-1.4,1.4])plank(steel,x,3.146,.84,.105,.65,.1)
+ plank(snow,0,3.61,.92,3.45,.096,.24)
+ plank(brass,0,3.255,.92,3.34,.631,.126)
+ sign(stall,'ГОРЯЧЕЕ КАКАО',0,3.26,.992,3.253,.546,'#963432','#ffefc2')
+ for(const x of [-1.866,1.866])for(let i=0;i<3;i++)plank(cream,x,3.24,.54,.035,.332,.03).rotation.z=i*Math.PI/3
+ // One feathered texture for the wisps over the urn and the freshly poured cup.
+ const fog=document.createElement('canvas'),ctx=fog.getContext('2d')
+ if(ctx.createRadialGradient){
+  fog.width=fog.height=64
+  const halo=ctx.createRadialGradient(32,32,1,32,32,31)
+  halo.addColorStop(0,'#ffffffe6');halo.addColorStop(.55,'#ffffff50');halo.addColorStop(1,'#ffffff00')
+  ctx.fillStyle=halo;ctx.fillRect(0,0,64,64)
+  const vapor=new T.SpriteMaterial({map:new T.CanvasTexture(fog),opacity:.53,depthWrite:false,transparent:true})
+  for(let i=0;i<6;i++){
+   const puff=new T.Sprite(vapor)
+   puff.visible=false;scene.add(puff);tea384.steam.push(puff)
+  }
+ }
+ tea384.stream=cyl(scene,0x653824,-11.63,1.315,19.912,.012,.102)
+ tea384.stream.visible=false
+ // A wreath and window trim on the wall across from the counter.
  for(let i=0;i<24;i++){
   const t=i*Math.PI/12
-  shrub(i%2?0x286056:0x275347,-11.8+.77*Math.cos(t),2.27+.77*Math.sin(t),19.43,.197,.191,.176)
-  if(i%3===0)shrub(i%2?0xffbe5b:0xc73635,-11.8+.77*Math.cos(t),2.27+.77*Math.sin(t),19.59,.094,.091,.092)
+  shrub(i%2?0x286056:0x275347,-1.47+.71*Math.cos(t),2.02+.71*Math.sin(t),22.25,.182,.194,.151)
+  if(i%3===0)shrub(i%2?0xffbe5b:0xc73635,-1.47+.71*Math.cos(t),2.02+.71*Math.sin(t),22.39,.085,.087,.085)
+ }
+ for(let i=0;i<24;i++)box(i%2?pine:0x235751,-2.974+.248*i,1.766,22.214,.239,3.55,.046)
+ box(oak,0,.22,22.248,6.06,.44,.091)
+ box(snow,0,3.56,22.248,6.1,.105,.151)
+ // Overhead festoon lights above the aisle, and shaded lamps by both benches.
+ for(const z of [16.76,18.55]){
+  for(const x of [-8.7,-3.93])box(steel,x,2.973,z,.055,.178,.098)
+  for(let i=0;i<=18;i++){
+   const x=-8.7+4.77*i/18,y=3.057-.428*Math.sin(i*Math.PI/18)
+   box(steel,x,y,z,.292,.019,.019).rotation.z=-.281*Math.cos(i*Math.PI/18)
+   if(i%2===1){
+    box(steel,x,y-.057,z,.04,.105,.043)
+    shrub(white,x,y-.13,z,.057,.073,.057).material=i%4===1?honey:lit
+   }
+  }
+ }
+ for(const x of [-8.7,-3.93]){
+  box(steel,x,3.079,17.1,.082,.09,3.32)
+  box(snow,x,3.156,17.1,.102,.069,3.32)
+  box(steel,x,1.54,18.68,.105,3.08,.108)
+ }
+ for(const x of [-19.21,-.57]){
+  edge(x,25.5,.28,.28)
+  pole(steel,x,1.32,25.5,.052,2.64)
+  pole(steel,x,.31,25.5,.111,.62)
+  pole(brass,x,2.648,25.5,.11,.08)
+  pole(white,x,2.897,25.5,.176,.445).material=lit
+  for(const y of [2.67,3.12])pole(steel,x,y,25.5,.239,.069)
+  for(let i=0;i<4;i++)box(steel,x+.176*Math.cos(i*Math.PI/2),2.9,25.5+.176*Math.sin(i*Math.PI/2),.023,.464,.023)
+  obj(park37,snow,x,3.251,25.5,.318,.251,.318,pineCone)
+  pole(brass,x,3.389,25.5,.044,.114)
  }
  for(let i=0;i<=36;i++){
   const x=-16.4+.31*i,h=4.21-.78*Math.sin(i*Math.PI/36)
@@ -313,6 +425,7 @@ function buildPark37(){
   for(const off of [-5,5])porch(cx+off,(cx+38)/23*2+(off<0?2:1))
   for(const off of [-10.91,1.18,10.91])pole(0x747d81,cx+off,8,35.805,.091,16)
  }
+ parkGround384()
  mergeFixed(park37,[],true);registerScenery38(park37)
  parkGlow37=new T.PointLight(0xffefd7,0,13);parkGlow37.position.set(-10,6,25.5);scene.add(parkGlow37)
  if(!s.atHome&&s.z>14.45&&!valid(s.x,s.z)){s.x=12;s.z=13}
@@ -368,8 +481,8 @@ function skate36(x,z,dt){
 function jumpIce37(){
  spin37.active=!s.atHome&&ice36(s.x,s.z)&&Math.hypot(glide36.x,glide36.z)>2.35&&Math.random()<.39
 }
-const pathToIce37=[[-17.36,20.78],[-10,20.78],[-10,22.64]]
-const promenade37=[[-2.65,30.23],[-2.65,22.94],[-3.55,22.84],[-3.51,22.04],[-3.91,20.78],[-17.36,20.78],[-17.36,30.23]]
+const pathToIce37=[[-17.09,21.11],[-10,21.11],[-10,22.64]]
+const promenade37=[[-2.65,30.23],[-2.65,22.94],[-3.55,22.84],[-3.51,22.04],[-3.91,20.78],[-9.14,21.38],[-12.55,21.38],[-13.05,20.48],[-17.66,20.48],[-17.66,30.23]]
 function visitorRoute37(g){
  const i=g.index,d=parkDoors37[i%2]
  if(d.owner||d.open)return
@@ -379,7 +492,8 @@ function visitorRoute37(g){
  const approach=d.x===-20?[[-20,32.52],[-17.36,32.52],[-17.36,30.23]]:[[-10,32.52],[-10,30.23],[-17.36,30.23]]
  const outing=i<2?[[-17.36,25.5+(i?-.55:.55)],[-18.43,25.5+(i?-.55:.55)]]:i===4?promenade37:pathToIce37.concat([[-10,i===2?23.34:24.09]])
  g.steps=approach.concat(outing)
- g.exitSteps=(i===4?[]:outing.slice(0,-1).reverse()).concat([...approach].reverse())
+ const back=i===2||i===3?[[-10,22.64],[-10,21.72],[-14.14,21.66],[-17.66,20.48]]:i===4?[]:outing.slice(0,-1).reverse()
+ g.exitSteps=back.concat([...approach].reverse())
 }
 function moveDoors37(dt){
  for(const d of parkDoors37){
@@ -417,6 +531,14 @@ function parkLife37(dt,t){
    continue
   }
   if(g.mode==='opening'||g.mode==='returning'||g.mode==='closing')continue
+  if(g.mode==='cocoa'){
+   h.rotation.y=angle37(h.rotation.y,Math.PI,dt*6)
+   g.head.rotation.x=.24+.046*Math.cos(t*.003)
+   g.limbs[1].rotation.x=-.45-.53*Math.sin(Math.PI*g.rest/3.6)
+   g.limbs[1].elbow.rotation.x=-.56
+   if((g.rest-=dt)<=0){g.mode='walk';g.head.rotation.x=0}
+   continue
+  }
   if(g.mode==='sit'){
    const friend=parkPeople37[1-i].mode==='sit'
    const talk=friend&&Math.floor(t/2470)%2===i
@@ -431,11 +553,14 @@ function parkLife37(dt,t){
    const omega=i===2?.76:.94,a=g.arc
    const dir=i===2?1:-1,rx=i===2?4.85:3.58,rz=i===2?2.16:1.41
    const x=-10+dir*rx*Math.sin(a),z=25.5-rz*Math.cos(a)
-   const near=!s.atHome&&Math.hypot(s.x-x,s.z-z)<1.32
-   const dodge=near?(i===2?-.49:.51):0
+   // Look ahead and move the two lanes apart, even when someone stops at the gate.
+   const future=a+omega*.24
+   const gap=Math.hypot(s.x+10-dir*rx*Math.sin(future),s.z-25.5+rz*Math.cos(future))
+   const dodge=s.atHome?0:T.MathUtils.clamp((1.68-gap)*1.32,0,1)*(i===2?.37:-.69)
    g.dodge+=(dodge-g.dodge)*Math.min(1,dt*6)
    p.set(x+dir*g.dodge*Math.sin(a),0,z-g.dodge*Math.cos(a))
-   skatePose37(g,Math.atan2(dir*rx*Math.cos(a),rz*Math.sin(a)),a*6,3.8,dir)
+   const heading=angle37(h.rotation.y,Math.atan2(dir*rx*Math.cos(a),rz*Math.sin(a)),dt*12)
+   skatePose37(g,heading,a*6,omega*Math.hypot(rx*Math.cos(a),rz*Math.sin(a)),dir)
    g.arc+=dt*omega
    if(g.arc>=g.laps*Math.PI*2){endVisit37(g)}
    continue
@@ -443,11 +568,19 @@ function parkLife37(dt,t){
   const [x,z]=g.steps[0],dx=x-p.x,dz=z-p.z,len=Math.hypot(dx,dz),step=dt*(1.34+.074*i)
   h.rotation.y=angle37(h.rotation.y,Math.atan2(dx,dz),dt*8)
   walkPose(g,t,true,Math.min(step,len))
-  p.y+=Math.min(.33,Math.max(0,(p.z-33.36)*.38))
   if(g.mode==='walk'&&g.door.owner===g&&p.z<32.94)g.door.owner=null
-  if(len>step){p.x+=dx*step/len;p.z+=dz*step/len;continue}
+  if(len>step){
+   p.x+=dx*step/len;p.z+=dz*step/len
+   p.y+=Math.min(.33,Math.max(0,(p.z-33.36)*.38))
+   continue
+  }
   p.x=x;p.z=z;g.steps.shift()
-  if(g.steps.length)continue
+  if(g.steps.length){
+   if(i===4&&g.mode==='walk'&&x===-13.05&&Math.hypot(s.x-x,s.z-z)>.86){
+    walkPose(g,t,false);g.mode='cocoa';g.rest=3.6
+   }
+   continue
+  }
   if(g.mode==='exit'||g.mode==='enter'){
    walkPose(g,t,false)
    if(g.mode==='enter'){p.y=.33;g.mode='closing'}
@@ -455,7 +588,7 @@ function parkLife37(dt,t){
    continue
   }
   if(i<2){
-   h.rotation.set(0,Math.PI/2+(i?.23:-.23),0)
+   h.rotation.set(0,Math.PI/2+(i?-.23:.23),0)
    sit(g,true,-.024);g.mode='sit';g.rest=32+Math.random()*7
   }else if(i===4)endVisit37(g)
   else {g.mode="skate";g.laps=3+Math.floor(Math.random()*3);g.arc=g.dodge=0}
@@ -463,6 +596,7 @@ function parkLife37(dt,t){
 }
 function parkFrame37(dt,t){
  const near=s.z>7&&s.x<10
+ if(tea384.stream&&(near||tea384.remaining||tea384.near))steam384(dt,t)
  if(near&&play()&&s.x< -6&&s.z>16)for(let i=0;i<finches38.length;i++){
   const bird=finches38[i],phase=t*.004+i*2.7
   bird.rotation.x=.04+.7*Math.max(0,Math.sin(phase*2.7))**4*Math.max(0,Math.cos(phase*.56))
@@ -483,41 +617,309 @@ function parkFrame37(dt,t){
   spin37.on=skating
   $('hud').classList.toggle('onIce37',skating)
  }
- if(!skating){
+ if(!skating&&!photoMode){
+  glide36.x=glide36.z=glide36.brake=0;spin37.active=false
+ }
+ // No tail after a teleport or while taking a photo.
+ if(photoMode||!near||Math.abs(s.x+10)>7||Math.abs(s.z-25.5)>5.8){
+  spin37.blend=spin37.velocity=0
+ }
+ if(!skating&&!spin37.blend){
   if(player37)player37.hero.visible=false
-  if(!photoMode){glide36.x=glide36.z=glide36.brake=0;spin37.active=false}
-  spin37.blend=spin37.lift=0
-  return
+  if(spin37.masked)clearPosts384()
+ }else followIce384(skating,dt,t)
+ // A passer-by can cross the lens, particularly in portrait. Hide just the rig,
+ // leaving the visitor's route and ownership of the entrance untouched.
+ if(near||spin37.closeVisitor){
+  spin37.closeVisitor=false
+  for(const g of parkPeople37){
+   const p=g.hero.position,eye=camera.position
+   const close=g.hero.visible&&eye.y<p.y+1.94&&Math.hypot(eye.x-p.x,eye.z-p.z)<.43
+   g.rig.visible=!close;g.shadow.visible=!close&&!g.seat
+   if(close)spin37.closeVisitor=true
+  }
  }
- // First-person items must not float in front of the follow camera.
- heldKey.visible=sack.visible=picker.visible=false
- const g=player37??=winterVisitor37(5),v=glide36,speed=Math.hypot(v.x,v.z)
- if(!spin37.blend)spin37.theta=s.yaw+Math.PI
- g.hero.visible=true;g.hero.position.set(s.x,0,s.z)
- if(speed>.16)spin37.theta=angle37(spin37.theta,Math.atan2(v.x,v.z),dt*8)
- if(!freeJump.y&&!freeJump.v)spin37.active=false
- const u=Math.min(1,Math.max(0,(4.2-freeJump.v)/8.4))
- const turn=spin37.active?Math.PI*2*u*u*(3-2*u):0
- skatePose37(g,spin37.theta,v.phase,speed,Math.sin(v.phase),freeJump.y,turn)
- spin37.blend=Math.min(1,spin37.blend+dt*4.4)
- const ease=spin37.blend*(2-spin37.blend)
- const pitch=T.MathUtils.clamp(s.pitch,-.82,-.26)
- let r=3.12*ease
- // Keep the lens on the ice side of the floodlights.
- for(const x of [-16.4,-5.24])for(const z of [21.72,29.3]){
-  const dx=x-s.x,dz=z-s.z,along=dx*Math.sin(s.yaw)+dz*Math.cos(s.yaw)
-  if(along>0&&Math.abs(dx*Math.cos(s.yaw)-dz*Math.sin(s.yaw))<.38)r=Math.min(r,Math.max(1.11,along-.42))
+}
+
+// A critically damped spring keeps its velocity when reversing at the threshold.
+// Use the analytic solution so 30, 60 and 120 fps all have the same timing.
+function followIce384(skating,dt,t){
+ const a=spin37,v=glide36,g=player37??=winterVisitor37(5)
+ if(!a.blend){
+  a.theta=s.yaw+Math.PI;a.lift=a.velocity=0;a.range=3.24
+  a.x=s.x;a.z=s.z
  }
- camera.position.set(s.x+Math.sin(s.yaw)*Math.cos(pitch)*r,1.62-.63*ease+freeJump.y*.42-Math.sin(pitch)*r,s.z+Math.cos(s.yaw)*Math.cos(pitch)*r)
- camera.rotation.set(pitch,s.yaw,0,'YXZ')
- g.hero.visible=ease>.27
- const blocked=parkPeople37.some(g=>{
-  if(!g.hero.visible)return false
-  const dx=g.hero.position.x-s.x,dz=g.hero.position.z-s.z
-  const along=dx*Math.sin(s.yaw)+dz*Math.cos(s.yaw)
-  return along>.45&&along<r+.36&&Math.abs(dx*Math.cos(s.yaw)-dz*Math.sin(s.yaw))<.55
- })
- spin37.lift=(spin37.lift||0)+(Number(blocked)-(spin37.lift||0))*Math.min(1,dt*7)
- camera.position.y+=spin37.lift*1.35
- camera.rotation.x-=spin37.lift*.32
+ const target=Number(skating),k=skating?7.2:8.6,decay=Math.exp(-k*dt)
+ const delta=a.blend-target,velocity=a.velocity+k*delta
+ a.blend=target+(delta+velocity*dt)*decay
+ a.velocity=(a.velocity-k*velocity*dt)*decay
+ if(Math.abs(target-a.blend)<.001&&Math.abs(a.velocity)<.01){
+  a.blend=target;a.velocity=0
+ }
+ const mix=a.blend
+ if(!mix){g.hero.visible=false;clearPosts384();return}
+ const speed=Math.hypot(v.x,v.z),stepX=s.x-a.x,stepZ=s.z-a.z,walk=Math.hypot(stepX,stepZ)
+ a.x=s.x;a.z=s.z
+ g.hero.position.set(s.x,0,s.z)
+ if(skating){
+  if(speed>.16)a.theta=angle37(a.theta,Math.atan2(v.x,v.z),1-Math.exp(-dt*8))
+  if(!freeJump.y&&!freeJump.v)a.active=false
+  const u=T.MathUtils.clamp((4.2-freeJump.v)/8.4,0,1)
+  skatePose37(g,a.theta,v.phase,speed,Math.sin(v.phase),freeJump.y,a.active?Math.PI*2*u*u*(3-2*u):0)
+ }else{
+  if(walk>.001)a.theta=angle37(a.theta,Math.atan2(stepX,stepZ),1-Math.exp(-dt*9))
+  g.hero.rotation.set(0,a.theta,0)
+  g.rig.position.y=freeJump.y;g.rig.rotation.set(0,0,0)
+  g.body.rotation.set(0,0,0);g.head.rotation.set(0,0,0)
+  for(const leg of [g.limbs[0],g.limbs[2]])leg.rotation.set(0,0,0)
+  for(const boot of g.blades)boot.visible=false
+  g.shadow.scale.x=1
+  walkPose(g,t,walk>.001,walk)
+ }
+ const dx=Math.sin(s.yaw),dz=Math.cos(s.yaw)
+ // Raise the viewing angle near the boards instead of looking through the rail.
+ const edge=Math.max(Math.abs(s.x+10)-4.42,Math.abs(s.z-25.5)-1.51)
+ const raised=T.MathUtils.clamp(edge/1.26,0,1)
+ const pitch=T.MathUtils.clamp(s.pitch,-.82,-.31-.23*raised*raised*(3-2*raised)),tilt=Math.cos(pitch)
+ let range=3.24
+ // Slide the camera in before the kiosk or a tree reaches the centre of view.
+ for(const [x,z,r] of lensStops384){
+  const u=x-s.x,w=z-s.z,along=u*dx+w*dz,side=Math.abs(u*dz-w*dx)
+  if(along<=0||along>3.24+r||side>r+.75)continue
+  const f=T.MathUtils.clamp((side-r)/.75,0,1)
+  const safe=Math.max(.08,(along-r)/tilt)
+  range=Math.min(range,safe+(3.24-safe)*f*f*(3-2*f))
+ }
+ a.range=Math.min(range,a.range+(range-a.range)*(1-Math.exp(-dt*5)))
+ const r=a.range*mix,back=tilt*r
+ // Fade the narrow pole, keeping the luminous fixture and camera in place.
+ a.masked=false
+ for(const {post,paint,x,z} of rinkPosts384){
+  const u=x-s.x,w=z-s.z,along=u*dx+w*dz,side=Math.abs(u*dz-w*dx)
+  const mask=T.MathUtils.clamp(Math.min((.59-side)*2.8,(back+.47-along)*2.8,along*3),0,1)
+  paint.opacity=1-mask*mask*(3-2*mask)
+  post.visible=paint.opacity>.01
+  if(mask>0)a.masked=true
+ }
+ let blocked=0
+ for(const visitor of parkPeople37){
+  if(!visitor.hero.visible)continue
+  const p=visitor.hero.position,u=p.x-s.x,w=p.z-s.z
+  const along=u*dx+w*dz,side=Math.abs(u*dz-w*dx)
+  blocked=Math.max(blocked,Math.min(1,along*2,(back+.7-along)*2,(.94-side)*2.1))
+ }
+ a.lift+=(blocked-a.lift)*(1-Math.exp(-dt*6))
+ const y=camera.position.y
+ camera.position.set(s.x+dx*back,y+(.99+freeJump.y*.42-y+a.lift*1.16)*mix-Math.sin(pitch)*r,s.z+dz*back)
+ camera.rotation.set(s.pitch+(pitch-s.pitch-a.lift*.29)*mix*mix*(3-2*mix),s.yaw,0,'YXZ')
+ if(skating||mix>.08)heldKey.visible=sack.visible=picker.visible=false
+ const opacity=T.MathUtils.clamp((r-.4)/.94,0,1)
+ skaterFade384(g,opacity*opacity*(3-2*opacity))
+}
+function clearPosts384(){
+ for(const {post,paint} of rinkPosts384){post.visible=true;paint.opacity=1}
+ spin37.masked=false
+}
+const lensStops384=[
+ [-18.95,23.38,.22],[-18.95,27.61,.22],[-19.04,21.46,.86],[-19.1,29,.63],
+ [-10,19.75,.65],[-9.5,19.75,.65],[-11,19.75,.65],[-12,19.75,.65],[-13,19.75,.65],[-13.67,19.75,.65],[-14.28,19.7,.76],[-15.71,19.58,.5],[-5,32.35,.8],[-13.65,32.54,1]]
+function skaterFade384(g,alpha){
+ g.hero.visible=alpha>0
+ if(g.fade384===alpha)return
+ // People share opaque materials. Only the local player's meshes can fade.
+ if(!g.parts384){
+  const clones=new Map()
+  g.parts384=[]
+  g.hero.traverse(m=>{
+   if(!m.isMesh)return
+   const mat=m.material
+   if(!clones.has(mat)){
+    const fade=mat.clone()
+    // Dither opaque parts so the face and inner garments cannot show through the coat.
+    if(!mat.transparent)fade.alphaHash=true
+    clones.set(mat,fade)
+   }
+   g.parts384.push([m,mat,clones.get(mat)])
+  })
+ }
+ for(const [m,mat,fade] of g.parts384){
+  fade.opacity=mat.opacity*alpha
+  m.material=alpha===1?mat:fade
+ }
+ g.fade384=alpha
+}
+
+const parkPaving384=[
+  [-6.31,18,4.09,5.63],[-10,20.78,16.46,1.66],[-10,30.23,16.36,1.72],
+  [-17.36,26.61,1.58,12.71],[-2.65,26.48,1.58,8.35],[-3.83,21.88,1.13,2.4],
+  [-10,21.8,2.53,1.56],[-10,32.23,1.84,3.8],[-18.69,32.52,4.32,1.68],[-20,33.45,1.76,1.29],
+  [-18.41,25.5,1.16,3.38],[-1.59,25.5,1.08,3.38]
+ ]
+// Bake the snow, paving, footprints and contact shadows once in world coordinates.
+// A continuous surface also removes the seams where the old path slabs overlapped.
+function parkGround384(){
+ const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
+ if(!c.createRadialGradient)return
+ const x0=-21.5,z0=15.28,w=24.5,d=20.72
+ canvas.width=1536;canvas.height=1280
+ c.scale(canvas.width/w,canvas.height/d);c.translate(-x0,-z0)
+ let seed=1209
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ const rect=(color,x,z,w,d)=>{c.fillStyle=color;c.fillRect(x-w/2,z-d/2,w,d)}
+ function shade(x,z,rx,rz,a){
+  c.save();c.translate(x,z);c.scale(rx,rz)
+  const g=c.createRadialGradient(0,0,0,0,0,1)
+  g.addColorStop(0,'rgba(44,69,101,'+a+')');g.addColorStop(1,'rgba(44,69,101,0)')
+  c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()
+ }
+ rect('#eaf3ff',-10,25,28,23)
+ for(let i=0;i<320;i++)shade(x0+w*rand(),z0+d*rand(),.22+rand(),.19+rand(),rand()*.1)
+ const paths=parkPaving384
+ for(const [x,z,b,h] of paths){
+  rect('#b3c4d2',x,z,b+.19,h+.19)
+  rect('#ebeff1',x,z,b+.125,h+.125)
+ }
+ c.save();c.beginPath()
+ for(const [x,z,b,h] of paths)c.rect(x-b/2,z-h/2,b,h)
+ c.clip()
+ rect('#97a3ad',-10,25,28,23)
+ for(let j=0;j<52;j++)for(let i=0;i<33;i++){
+  const x=-21.31+i*.808+(j%2)*.404,z=15.39+j*.416,k=Math.floor(rand()*16)
+  rect('rgb('+(177+k)+','+(187+k)+','+(192+k)+')',x,z,.793,.4)
+  rect('#ffffff3d',x,z-.186,.774,.016)
+ }
+ for(let i=0;i<800;i++)shade(x0+w*rand(),z0+d*rand(),.4,.4,rand()*.12)
+ for(let i=0;i<42;i++){
+  const x=-8.26+i*.095
+  rect(i%2?'#809298':'#81949c',x,15.53,.08,.28)
+ }
+ // Inlaid brass chevrons from the entrance to the mat.
+ for(const [x,z,a] of [[-6.3,17,0],[-6.3,18.55,0],[-6.55,20.67,1.36],[-8.26,20.78,1.57],[-9.95,20.88,.18]]){
+  c.save();c.translate(x,z);c.rotate(a)
+  c.beginPath();c.arc(0,0,.24,0,Math.PI*2);c.fillStyle='#426069';c.fill()
+  c.strokeStyle='#ffcb73';c.lineWidth=.043
+  c.beginPath();c.moveTo(-.12,-.05);c.lineTo(0,.075);c.lineTo(.12,-.05);c.stroke()
+  c.restore()
+ }
+ c.restore()
+ for(const [x,z,b,h] of [[-10,22.07,2.45,.88],[-10,33.29,1.76,.41],[-20,33.29,1.76,.41]]){
+  rect('#27444e',x,z,b,h)
+  for(let i=-b/2+.06;i<b/2;i+=.085)rect('#476269',x+i,z,.036,h-.07)
+ }
+ for(let i=0;i<18000;i++){
+  rect(i%2?'#fff5':'#668cb31a',x0+w*rand(),z0+d*rand(),.017+rand()*.033,.022)
+ }
+ for(const [x,z,angle,n] of [[-8.6,30.34,1,6],[-11.26,30.04,1.98,7],[-2.83,30.11,-.68,6],[-17.42,30.34,-2.14,6],[-16.85,27.29,2.41,6],[-4.7,30.42,1.67,6],[-7.66,20.33,.81,4]]){
+  for(let i=0;i<n;i++){
+   const a=angle+Math.sin(i*.88)*.15
+   c.save();c.translate(x+.32*i*Math.cos(a),z+.32*i*Math.sin(a));c.rotate(a)
+   c.translate(0,i%2?.103:-.103);c.rotate(i%2?.18:-.18)
+   for(let j=0;j<2;j++){
+    c.fillStyle=j?'#7893b468':'#ffffffae'
+    for(const [u,r] of [[.046,.072],[-.062,.026]]){
+     c.beginPath();c.ellipse(u,.016*j,r,.048,0,0,Math.PI*2);c.fill()
+    }
+   }
+   c.restore()
+  }
+ }
+ for(const [x,z,b,h] of obstacles37)shade(x,z,b*1.6,h*1.43,.58)
+ for(const x of [-16,-4])for(let i=0;i<26;i++)shade(x,22.53+i*.237,.49,.59,.22)
+ for(const z of [22.5,28.5])for(let i=0;i<=49;i++){
+  const x=-16+i*.245
+  if(z>25||Math.abs(x+10)>1.3)shade(x,z,.51,.49,.21)
+ }
+ for(let i=0;i<29;i++)shade(-19.89,19.65+i*.41,.76,.98,.18)
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ const floor=new T.Mesh(new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map,roughness:.92}))
+ floor.rotation.x=-Math.PI/2;floor.position.set(x0+w/2,.006,z0+d/2)
+ floor.receiveShadow=true;park37.add(floor)
+}
+
+const tea384={steam:[],stream:null,remaining:0,next:0}
+function cocoa384(x,z){
+ if(Math.abs(x+11.63)>1.05||z<20.1||z>21.16||Math.cos(s.yaw)<.35)return
+ if(tea384.remaining>4)return [words('Наливаем какао…','Pouring cocoa…')]
+ if(tea384.remaining>0)return [tea384.line]
+ return [words('Самовар у катка · бесплатно','Rink cocoa bar · free'),words('Налить какао','Pour cocoa'),()=>{
+  if(tea384.remaining>0)return
+  const lines=[
+   words('Надпись на кружке «Тормози до бортика»','On the mug “Brake before the boards”'),
+   words('Надпись на кружке «Падать лучше в сугроб»','On the mug “Aim for the snowbank”'),
+   words('Надпись на кружке «Я тут ради какао»','On the mug “I came for the cocoa”'),
+   words('Надпись на кружке «Лёд тронулся. А ты?»','On the mug “Break the ice. Keep the mug.”')
+  ]
+  tea384.line=lines[tea384.next++%lines.length];tea384.remaining=5.2
+ }]
+}
+function steam384(dt,t){
+ const a=tea384
+ if(a.remaining>0)a.remaining=Math.max(0,a.remaining-dt)
+ a.stream.visible=a.remaining>4
+ const near=a.near=Math.abs(s.x+11.63)<8&&Math.abs(s.z-20)<8
+ for(let i=0;i<a.steam.length;i++){
+  const p=a.steam[i]
+  p.visible=near&&(i<3||a.remaining>0)
+  if(!p.visible)continue
+  const u=(t*.00081+i/3)%1,r=(i<3?.246:.134)*Math.sin(u*Math.PI)
+  p.position.set(-11.63+u*(.154+.086*Math.sin(i+t*.004)),(i<3?2:1.267)+u*.46,i<3?19.585:19.95)
+  p.scale.set(r,r*1.78,1)
+ }
+}
+
+// A painted skate poster on the west wall, outside the orbit of the chase camera.
+function mural384(){
+ const canvas=document.createElement('canvas'),c=canvas.getContext('2d')
+ if(!c.createRadialGradient)return
+ canvas.width=1024;canvas.height=576
+ const blue='#163e4d',paper='#fff1ca',red='#c13d34',gold='#ffd77d'
+ function poly(color,pts){
+  c.beginPath();for(const [x,y] of pts)c.lineTo(x,y)
+  c.closePath();c.fillStyle=color;c.fill()
+ }
+ function line(color,w,...pts){
+  c.lineWidth=w;c.strokeStyle=color;c.beginPath();for(const [x,y] of pts)c.lineTo(x,y)
+  c.stroke()
+ }
+ function draw(){
+  c.fillStyle=blue;c.fillRect(0,0,1024,576);c.lineJoin=c.lineCap='round'
+  poly('#266065',[[0,334],[386,203],[690,157],[1024,134],[1024,576],[0,576]])
+  c.fillStyle='#ffb555';c.beginPath();c.arc(765,230,182,0,Math.PI*2);c.fill()
+  for(let n=0;n<73;n++){
+   const x=34+n*233%944,y=38+n*97%426
+   c.fillStyle='#fff7d982';c.fillRect(x,y,3+n%5,3+n%5)
+  }
+  for(const [x,y,r] of [[86,92,32],[497,108,23],[928,61,17],[556,197,17],[90,503,15]]){
+   for(let i=0;i<3;i++){
+    const dx=Math.cos(i*Math.PI/3)*r,dy=Math.sin(i*Math.PI/3)*r
+    line(paper,5,[x-dx,y-dy],[x+dx,y+dy])
+   }
+  }
+  for(const [x,y,h] of [[475,482,139],[552,462,193],[974,407,209],[922,381,128]]){
+   for(let i=0;i<3;i++)poly(blue,[[x-h*.23,y-i*.22*h],[x,y-(.61+i*.22)*h],[x+h*.23,y-i*.22*h]])
+  }
+  poly('#a3d8d1',[[0,476],[1024,364],[1024,576],[0,576]])
+  poly('#fbefd4',[[0,565],[1024,393],[1024,434],[0,575]])
+  c.save();c.translate(723,252);c.rotate(-.16)
+  line(blue,22,[-105,74],[-105,142]);line(blue,22,[107,82],[107,142])
+  line(blue,16,[-178,126],[-153,142],[155,142],[184,123],[188,107])
+  line(paper,5,[-149,144],[152,144])
+  poly(blue,[[-162,-145],[0,-145],[30,-30],[90,15],[153,31],[176,64],[161,99],[-173,99]])
+  poly(paper,[[-154,-137],[-7,-137],[19,-22],[86,23],[149,41],[163,66],[152,82],[-161,82]])
+  poly(red,[[-163,-156],[0,-156],[7,-109],[-159,-109]])
+  poly(red,[[-159,3],[-122,20],[-90,82],[-161,82]])
+  for(let i=0;i<4;i++)line(blue,9,[-38+5*i,-80+22*i],[6+5*i,-87+22*i])
+  for(let i=0;i<3;i++)line(blue,9,[1+i*23,26+i*13],[27+i*23,-6+i*13])
+  c.restore()
+  c.textAlign='center';c.fillStyle=gold;c.font='bold 34px Arial';c.fillText(s.lang==='en'?'WINTER PARK':'ЗИМНИЙ ПАРК',282,121,322)
+  c.fillStyle=paper;c.font='900 131px Arial';c.fillText(tr('КАТОК'),278,267,448)
+  poly(red,[[48,299],[492,299],[492,385],[48,385]])
+  c.font='bold 43px Arial';c.fillStyle=paper;c.fillText(tr('Вход свободный').toUpperCase(),270,357,402)
+  c.lineWidth=7;c.strokeStyle=paper;c.strokeRect(17,17,990,542)
+ }
+ draw()
+ const map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ signs.push(()=>{draw();map.needsUpdate=true})
+ const art=new T.Mesh(new T.PlaneGeometry(3.63,2.04),new T.MeshBasicMaterial({map}))
+ art.position.set(-17.58,1.966,19.176);park37.add(art)
 }

@@ -31,6 +31,7 @@ function loungePrompt(){
  }]
 }
 function districtAction(x,z){
+ if(z>19.56){const cocoa=cocoa384(x,z);if(cocoa)return cocoa}
  if(z>14.45&&(x< -3||z>19))return ice36(x,z)?[words('Прыгай на скорости для трюка','Jump at speed to do a trick')]:[words('Зимний парк · каток','Winter park · rink'),'МКарты',()=>openPage('maps')];
  const act=shippingAction(x,z)||courtAction(x,z);if(act)return act;
  if(z>11.98)return ['ПВЗ 05 · переход 12','МКарты',()=>openPage('maps')];
