@@ -307,15 +307,20 @@ function store(){
 let storeTab='open';
 function showStore(tab){storeTab=tab;openPage('store');const pane=sheet.querySelector('.duo-content');if(pane)pane.scrollTop=0}
 function payTax(){if(!s.tax||s.cash<s.tax)return toast('Недостаточно денег');s.stats.taxes+=s.tax;record('Налог',-s.tax);s.cash-=s.tax;s.paid+=s.tax;s.tax=0;resetArrears27();note('Налог оплачен');sync()}
+function training382(role){
+ const level=s.training382?.[role]||0
+ return '<p>'+words('Уровень ','Level ')+(level+1)+'/3 · '+words('доход','income')+' +'+level*15+'%</p>'+
+ (level<2?buy(words('Обучить · +15% к базе','Train · +15% base pay'),[14500,23000][level],()=>{s.training382??={};s.training382[role]=level+1},'hh'):'')
+}
 function recruitment(){
  if(s.stage<4)return '<div class="duo-person"><h3>Команда гаража</h3><p>Сначала открой детейлинг.</p></div>';
  const card=(n,job,detail,action)=>'<article class="duo-person"><span class="duo-avatar">'+n+'</span><h3>'+job+'</h3><p>'+detail+'</p>'+action+'</article>';
  return '<div class="duo-crew"><small>СОТРУДНИКИ</small><strong>'+(s.workers+Number(s.nailStaff)+Number(s.barStaff)+Number(!!s.coach381)+Number(club.admin))+' в штате</strong></div><div class="duo-people">'+
  card('ИП','Илья · детейлер',s.workers?'Уровень '+(1+s.skill)+'/3 · скорость '+(100+25*s.skill)+'%':'Выполняет все заказы. Доля мастера 28%.',!s.workers?s.jobs<3?'<p>Выполни заказы · '+s.jobs+'/3</p>':buy('Нанять мойщика',prices.staff[0],()=>s.workers=1,'hh'):s.skill<2?buy('Обучить · +25% скорости',14500+8500*s.skill,()=>s.skill++,'hh'):'<p>✓ Высший уровень</p>')+
- (s.stage>=6?card('ИЛ','Ирина · маникюр','За работу мастера ты получаешь '+rub(2400+nailBonus())+'.',s.nailStaff?'<p>✓ В штате</p>':buy('Нанять мастера маникюра',prices.staff[1],()=>s.nailStaff=true,'hh')):'')+
- (s.stage>=7?card('АР','Артур · кальянщик','За работу мастера ты получаешь 3 250 ₽.',s.barStaff?'<p>✓ В штате</p>':buy('Нанять кальянщика',prices.staff[2],()=>s.barStaff=true,'hh')):'')+
- (gymOpen381()?card('ЛВ',words('Лера · тренер по джампингу','Lera · jumping coach'),words('Сама собирает группу и ведёт занятие. Твой доход — 4 000 ₽ за группу плюс бонусы. Смена режима после текущего занятия.','Recruits and coaches groups. Earn ₽4,000 plus bonuses per class. Mode changes after the current class.'),coachControl381()):'')+
- (club.open?card('АД','Администратор ПК-клуба','Сам запускает каждый сеанс.',club.admin?'<p>✓ В штате</p>':adminButton('hh')):'')+
+ (s.stage>=6?card('ИЛ','Ирина · маникюр','За работу мастера ты получаешь '+rub(staffPay382('nail',2400)+nailBonus())+'.',s.nailStaff?training382('nail'):buy('Нанять мастера маникюра',prices.staff[1],()=>s.nailStaff=true,'hh')):'')+
+ (s.stage>=7?card('АР','Артур · кальянщик','За работу мастера ты получаешь '+rub(staffPay382('bar',3250))+'.',s.barStaff?training382('bar'):buy('Нанять кальянщика',prices.staff[2],()=>s.barStaff=true,'hh')):'')+
+ (gymOpen381()?card('ЛВ',words('Лера · тренер по джампингу','Lera · jumping coach'),words('Сама собирает группу и ведёт занятие. Базовый доход — 4 000 ₽ за группу плюс бонусы. Смена режима после текущего занятия.','Recruits and coaches groups. Earn ₽4,000 plus bonuses per class. Mode changes after the current class.'),coachControl381()+(s.coach381?training382('coach'):'')):'')+
+ (club.open?card('АД','Администратор ПК-клуба','Сам запускает каждый сеанс.',club.admin?training382('pc'):adminButton('hh')):'')+
  '</div><p class="duo-note">В телефоне игровое время на паузе.</p>'
 }
 function garageMap(){

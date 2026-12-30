@@ -43,6 +43,12 @@ const houseCatalog=[
  ['orb38','orb38',.54,.37,0,0,'#ffefcd','Торшер «Луна»','Luna floor lamp',2250],
  ['shelf38','shelf38',.94,.37,0,0,'#2d3231','Стеллаж «Линия»','Line bookcase',3500],
  ['pouf38','pouf38',.59,.59,0,0,'#b36345','Пуф «Терра»','Terra pouf',1350],
+ ['lounge382','chair',1.05,.89,0,0,'#677c76','Кресло «Мох»','Moss lounge chair',4400],
+ ['linen382','sofa',2.13,.91,0,0,'#c7bab0','Диван «Кашемир»','Cashmere sofa',9300],
+ ['island382','island',1.31,.64,0,0,'#ede6dc','Остров «Травертин»','Travertine island',6900],
+ ['bar382','high',.46,.46,0,0,'#935e45','Барный стул «Корица»','Cinnamon bar stool',1700],
+ ['onyx382','dinner',1.31,.75,0,0,'#34393b','Стол «Оникс»','Onyx table',3800],
+ ['sand382','seat',.49,.53,0,0,'#cfbca4','Стул «Песок»','Sand chair',1900],
  ['rug31','rug',3.32,1.55,-1.13,-2.96,'#89232e','Бабушкин ковёр','Grandma’s rug',0]
 ].map(([id,kind,w,d,x,z,color,ru,en,price])=>({id,kind,w,d,x,z,color,price:price??goods(id).cost,
  basic:price==null&&!!ru,included:price===0,fixed:kind==='bath',get title(){return price!=null?words(ru,en):goods(id).title},
@@ -66,7 +72,11 @@ const papers=[
  ['Контур','Contour','#eeeae2','#a1876c',1800],
  ['Туман','Mist','#84959b','#c0cbcc',1550],
  ['Графит','Graphite','#353b42','#61676a',1750],
- ['Олива','Olive','#9ca28d','#717960',1500]
+ ['Олива','Olive','#9ca28d','#717960',1500],
+ ['Арки','Arches','#eddfcc','#b09679',2050],
+ ['Микроцемент','Microcement','#b9b6b0','#777572',1850],
+ ['Полосы индиго','Indigo stripe','#27384b','#556479',2300],
+ ['Латте','Latte','#d1bba7','#b39b85',1800]
 ]
 const hasPiece=a=>!!a&&!a.fixed&&(a.included||a.basic||s.extras[a.id])
 const initialPlace=a=>({x:a.x,z:a.z,r:0,...(a.included?{wall:true}:{})})
@@ -182,6 +192,16 @@ function decorateHome(world,pieces){
     b(cream,w/2-.316,.669,-.068,.32,.347,.148).rotation.z=-.2
     break
    }
+   case 'island':
+    b(wood,0,.446,0,1.14,.873,.49)
+    for(let i=-14;i<=14;i++)for(const j of [-1,1])b(0x926548,i*.038,.46,j*.252,.028,.804,.025)
+    b(c,0,.91,0,w,.073,.64)
+    for(const j of [-1,1])b(c,j*.609,.441,0,.056,.88,.64)
+    break
+   case 'high':
+    r(0x292929,0,.028,0,.204,.048);r(0x292929,0,.35,0,.034,.66)
+    r(brass,0,.246,0,.155,.018);r(c,0,.675,0,.211,.116)
+    plush(c,0,.81,-.152,.206,.142,.054);break
    case 'dinner':
     if(a.id==='round33'){
      r(wood,0,.065,0,.287,.083);r(brass,0,.39,0,.052,.655);r(c,0,.741,0,.412,.06)
@@ -464,10 +484,14 @@ function paperPreview38(i){
 function drawPaper38(swatch,current){
   const c=swatch.getContext('2d'),[,,base,ink]=papers[current]||papers[0]
   c.fillStyle=base;c.fillRect(0,0,256,256);c.strokeStyle=ink;c.fillStyle=ink;c.lineWidth=2
-  if(current===12||current===15){
+  if(current===18){
+   for(let x=64;x<256;x+=128)for(let y=64;y<256;y+=128)for(let r=18;r<=54;r+=12){
+    c.beginPath();c.moveTo(x-r,y+64);c.arc(x,y,r,Math.PI,2*Math.PI);c.lineTo(x+r,y+64);c.stroke()
+   }
+  }else if(current===12||current===15||current===19||current===21){
    c.globalAlpha=.065
    for(let i=0;i<800;i++)c.fillRect((157*i)%256,(i*i*31+17*i)%256,current===12?4:26,current===12?5:1)
-  }else if(current===13){
+  }else if(current===13||current===20){
    for(let i=0;i<256;i+=32){c.fillRect(i,0,3,256);c.globalAlpha=.42;c.fillRect(i+6,0,1,256);c.globalAlpha=1}
   }else if(current===14){
    for(let x=0;x<=256;x+=128)for(let y=0;y<=256;y+=128)for(let i=0;i<4;i++){
@@ -622,7 +646,8 @@ const suites33={
   ['Родная','Original',0,0x88a594,0x93aa94,0xfeeacf,0x603825],
   ['Берёза','Birch',8600,0xc89055,0xffedcb,0xe3e9de,0x50342b],
   ['Полночь','Midnight',12500,0x243849,0x2d4556,0xc5c9ca,0xe5b369],
-  ['Фисташка','Pistachio',10400,0x52775e,0xb7c99b,0xf6d8b8,0xb4703c]
+  ['Фисташка','Pistachio',10400,0x52775e,0xb7c99b,0xf6d8b8,0xb4703c],
+  ['Кашемир · орех','Cashmere & walnut',15400,0x76513f,0xe1d6c8,0xf6f0e5,0x332f2c]
  ],
  bath:[
   ['Малахит','Malachite',0,0x85bbaf,0xe1e6d5,0x277973,0xa9bfbb],
@@ -648,11 +673,13 @@ function fitSuite33(key,i){
 function samples33(key){
  const color=n=>'#'+n.toString(16).padStart(6,'0')
  return suites33[key].map(([ru,en,cost,a,b,c,d],i)=>{
+  const vanity=key==='sink'&&i===0
+  if(vanity){ru='Тумба с раковиной';en='Vanity with sink';cost=houseBy.flatBath.price}
   const chosen=s.flat.finishes[key]===i
   const scene=key==='sink'?`<rect width="160" height="110" fill="#dddcd6"/><rect x="29" y="65" width="102" height="38" fill="${color(a)}"/><rect x="25" y="62" width="110" height="5" fill="${color(b)}"/><path d="M66 74h28m-28 18h28" stroke="${color(d)}" stroke-width="3"/><rect x="47" y="6" width="66" height="40" rx="${i===2?1:20}" fill="#b9d1da" stroke="${color(d)}" stroke-width="3"/><path d="M80 56V39h10" stroke="${color(d)}" stroke-width="4" fill="none"/><rect x="45" y="51" width="70" height="13" rx="${i===2?1:7}" fill="${color(b)}"/>`:key==='kitchen'?
    `<rect x="8" y="13" width="144" height="34" fill="${color(b)}"/><rect x="8" y="69" width="144" height="32" fill="${color(a)}"/><path d="M44 13v34m36 0V13m36 0v34M44 70v31m36 0V70m36 0v31M8 67h144" stroke="${color(d)}"/><path d="M15 75h14m22 0h14m22 0h14m22 0h14M16 41h12m23 0h12m24 0h12m24 0h12" stroke="${color(d)}" stroke-width="2"/><path d="M112 66v-8q0-9 7-5" fill="none" stroke="#647177" stroke-width="3"/><rect x="7" y="11" width="38" height="90" rx="3" fill="${color(b)}"/><path d="M7 72h38M45 11v90M38 43v14m0 21v11" stroke="${color(d)}" stroke-width="2"/><rect x="17" y="29" width="12" height="15" fill="#fff3cd"/><circle cx="23" cy="29" r="3" fill="#cc5442"/>`:
    `<rect width="160" height="70" fill="${color(b)}"/><rect y="56" width="160" height="43" fill="${color(a)}"/><path d="M0 56h160" stroke="${color(c)}" stroke-width="8"/><path d="M0 100h160" stroke="${color(d)}" stroke-width="21"/><path d="M31 73V29q0-14 16-9l7 6" fill="none" stroke="#4d5966" stroke-width="3"/><path d="M18 68h124l-10 26H28z" fill="#fffdf3"/><rect x="15" y="65" width="130" height="7" rx="3" fill="#d9e7ea"/>`
-  return `<article><svg viewBox="0 0 160 110" style="border-radius:9px;background:${color(c)}">${scene}</svg><b>${words(ru,en)}</b>${shopAction(key+i,cost,s.flat.purchased[key].includes(i),()=>fitSuite33(key,i),chosen?words('✓ Установлено','✓ Installed'):words('Установить','Install'))}</article>`
+  return `<article><svg viewBox="0 0 160 110" style="border-radius:9px;background:${color(c)}">${scene}</svg><b>${words(ru,en)}</b>${shopAction(key+i,cost,vanity?!!s.extras.flatBath:s.flat.purchased[key].includes(i),()=>vanity&&!s.extras.flatBath?houseBuy(houseBy.flatBath):fitSuite33(key,i),chosen?words('✓ Установлено','✓ Installed'):words('Установить','Install'))}</article>`
  }).join('')
 }
 function finishRoom33(world){
@@ -699,10 +726,11 @@ function finishRoom33(world){
      const y=.44+(j-(drawers-1)/2)*.266
      b(base,-2.78,y,z,.033,.78/drawers,.644)
      b(trim,-2.75,y+.285/drawers,z,.042,.032,n===2?.44:.17)
+     if(n===4)for(let k=-8;k<=8;k++)b(0x56372c,-2.759,y,z+k*.036,.01,.73/drawers,.009)
      if(n===1&&drawers===1)for(let k=-4;k<=4;k++)b(0x9e6d41,-2.761,y,z+k*.067,.009,.74,.012)
     }
     for(let row=0;row<4;row++)for(let k=-1;k<=1;k++)b((i+k+row)%5?accent:top,-3.382,1.02+row*.19,z+k*.228,.024,.185,.223)
-    if(n===1&&i===2){
+    if((n===1||n===4)&&i===2){
      b(trim,-2.97,2.07,z,.05,.044,.66)
      for(let j=-1;j<=1;j++)cyl(g,j?white:base,-3.071,2.18,z+j*.175,.071,.18)
     }else{
@@ -785,8 +813,8 @@ function houseShop(){
   [[words('Музыка и видео','Music & video'),'vinyl34 radio screen'],[words('Освещение','Lights'),'orb38 arc lamp'],[words('Растения и аквариумы','Plants & aquariums'),'lemon34 plant aquarium']],
   [[words('Коллекция обоев','Wallpaper collection'),'paper']],
   [[words('В запасе','In storage'),'stored'],[words('В квартире','In the apartment'),'placed']],
-  [[words('Гарнитуры с холодильником','Kitchens with fridge'),'kitchen'],[words('Обеденные столы','Dining tables'),'dinner'],[words('Стулья','Chairs'),'seat']],
-  [[words('Отделка','Finishes'),'bath'],[words('Раковины','Sinks'),'sink'],[words('Базовая тумба','Standard vanity'),'vanity']]
+  [[words('Гарнитуры с холодильником','Kitchens with fridge'),'kitchen'],[words('Обеденные столы','Dining tables'),'dinner island'],[words('Стулья','Chairs'),'seat high']],
+  [[words('Отделка','Finishes'),'bath'],[words('Раковины','Sinks'),'sink']]
  ]
  const paths=['M3 12V8a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v4M3 12h3v3h12v-3h3v6H3zM5 18v2m14-2v2','M12 20V9M12 13Q3 14 3 5q9 0 9 8Zm0 3q0-9 9-9 0 9-9 9ZM7 20h10','M5 19V5a3 3 0 1 1 6 0v14a3 3 0 1 1-3-3h3M10 3h10v15h-9','M3 7l9-4 9 4-9 5zM3 7v10l9 5 9-5V7m-9 5v10','M5 3h14v18H5zM5 10h14M8 6v1m0 6v3','M2 12h20m-18 0v1a6 6 0 0 0 6 6h4a6 6 0 0 0 6-6v-1M6 11V5a2 2 0 0 1 4 0M8 19v2m8-2v2']
  const tabbar=[0,4,5,1,2,3].map(i=>btn(duoIcon(paths[i])+titles[i],()=>{
@@ -801,13 +829,14 @@ function houseShop(){
   return `<article><div class="hsPhoto">${hsPhoto(stock&&!owned?a.id.replace('flat','old'):a.id)}</div><b>${stock?a.name:a.title}</b><small>${Math.round(a.w*100)} × ${Math.round(a.d*100)} ${words('см','cm')}</small>${action}</article>`
  }
  function groupCards(key){
-  if(key==='kitchen'||key==='bath'||key==='sink')return samples33(key)
+  if(key==='sink')return samples33(key)
+  if(key==='kitchen'||key==='bath')return samples33(key)
   if(key==='paper')return papers.map(([ru,en,c,ink,cost],i)=>{
     const chosen=i===s.flat.paper
     return `<article><div class="hsPaper" style="background-color:${c};background-image:url(${paperPreview38(i)})"></div><b>${words(ru,en)}</b>${shopAction('paper'+i,cost,s.flat.swatches.includes(i),()=>applyPaper(i),chosen?words('✓ На стенах','✓ Applied'):words('Выбрать','Apply'))}</article>`
   }).join('')
   if(houseTab===3)return houseCatalog.filter(a=>(hasPiece(a)||a.fixed&&s.extras[a.id])&&!!(a.fixed||placed(a.id))===(key==='placed')).map(card).join('')
-  return key.split(' ').map(kind=>houseCatalog.filter(a=>a.kind===(kind==='vanity'?'bath':kind)).map(card).join('')).join('')
+  return key.split(' ').map(kind=>houseCatalog.filter(a=>a.kind===kind).map(card).join('')).join('')
  }
  const body=sections[houseTab].map(([heading,key])=>{
   const cards=groupCards(key)

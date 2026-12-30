@@ -106,11 +106,12 @@ function buildPark37(){
   }
  }
  // Winter birches, hedge edge and a timber screen beside the seating.
- for(let k=0;k<31;k++){
-  const z=19.43+.388*k
-  box(k%2?0x7d5340:0x986952,-19.88,1.04,z,.104,2.1,.35)
+ for(let k=0;k<16;k++){
+  const z=19.43+.75*k,h=1.28+.26*Math.cos(k*1.36)
+  shrub(0x244d45,-20.3,h*.55,z,.82,h,.78)
+  shrub(snow,-20.3,h*1.43,z,.73,.32,.71)
  }
- for(let k=0;k<24;k++){
+ for(let k=0;k<21;k++){
   const z=22.52+.47*k
   shrub(0x354e45,2.41,.7,z,.68,.94,.52)
   shrub(snow,2.41,1.31,z,.67,.42,.55)
@@ -138,14 +139,12 @@ function buildPark37(){
   box(0x858891,x,7.99,36.153,.64,16,.47)
   box(0x565f69,x,.49,35.81,.61,.985,.32)
  }
- for(const [x,z,len] of [[-22.68,27.23,17.64],[2.99,28.96,14.18]]){
-  box(0x695343,x,1.51,z,.19,3.04,len)
-  box(snow,x,3.06,z,.27,.112,len+.08)
-  for(let n=0;n<len;n+=1.55){
-   box(steel,x,1.544,z-len/2+n,.24,3.115,.091)
-   shrub(snow,x,.23,z-len/2+n,.93,.436,1.15)
+ for(const [x,z,len] of [[-22.68,26.01,15.2],[3.64,27.33,10.96]]){
+  for(let n=0;n<len;n+=.88){
+   const h=1.76+.29*Math.sin(n*1.4)
+   shrub(0x1f4542,x,h*.49,z-len/2+n,.91,h,.91)
+   shrub(snow,x,h*1.34,z-len/2+n,.74,.46,.78)
   }
-  for(const h of [.46,2.52])box(0x9b7758,x,h,z,.226,.103,len)
  }
  box(0x685044,-21.24,1.46,19.36,2.79,2.94,.27)
  box(snow,-21.24,2.96,19.36,2.85,.137,.35)
@@ -192,7 +191,7 @@ function buildPark37(){
  }
  snowman38(-12.98,31.68,.94,2.77,0xbe3532)
  snowman38(-12,31.78,.65,3.59,0x31718d)
- snowman38(-18.78,27.71,.73,1.86,0xe38a21)
+ snowman38(-18.78,22.58,.73,1.86,0xe38a21)
  // A child's sled with curved runners, coloured slats and a pull rope.
  const sled=group(park37,-7.41,.054,31.82);sled.rotation.y=.37;edge(-7.41,31.82,1.2,.65)
  for(const j of [-1,1]){
@@ -220,8 +219,8 @@ function buildPark37(){
   }
  }
  // A covered feeder. Only the two bullfinches move, the stand is baked with the park.
- const feeder=group(park37,-18.68,0,24.51)
- edge(-18.68,24.51,.7,.54)
+ const feeder=group(park37,-18.68,0,28.31)
+ edge(-18.68,28.31,.7,.54)
  cyl(feeder,oak,0,.671,0,.061,1.34)
  obj(feeder,oak,0,1.31,0,.548,.051,.77)
  for(const j of [-1,1]){
@@ -229,9 +228,9 @@ function buildPark37(){
   obj(feeder,0x964938,.17*j,1.811,0,.434,.062,.901).rotation.z=-j*.49
   obj(feeder,snow,.17*j,1.866,0,.45,.07,.921).rotation.z=-j*.49
  }
- for(let i=0;i<14;i++)shrub(0xc69b60,-18.59+.09*Math.sin(i),1.343,24.5+.19*Math.cos(i*5),.016,.009,.012)
+ for(let i=0;i<14;i++)shrub(0xc69b60,-18.59+.09*Math.sin(i),1.343,28.3+.19*Math.cos(i*5),.016,.009,.012)
  for(const j of [-1,1]){
-  const bird=group(scene,-18.51,1.346,24.5+j*.201)
+  const bird=group(scene,-18.51,1.346,28.3+j*.201)
   bird.rotation.y=j<0?.45:2.41
   soft(bird,0xc3402a,0,.079,0,.064,.071,.11)
   soft(bird,0x202835,0,.129,.072,.062,.059,.067)

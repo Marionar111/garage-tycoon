@@ -186,16 +186,16 @@ function mapped381(i){
 }
 function mapBase(full=false){
  const markers=[[134,35],[197,35],[261,35],[342,35],[134,210],[324,176],[55,38],[55,262]]
- const blocks=[[102,8,62,60],[167,8,60,60],[230,8,60,60],[293,8,91,60],[-31,178,42,30],[14,178,46,30],[111,213,46,31],[161,183,43,38],[254,178,44,32],[305,190,43,34],[352,178,45,32],[164,263,112,37],[292,263,100,37]]
+ const blocks=[[102,8,62,60],[167,8,60,60],[230,8,60,60],[293,8,91,60],[387,8,60,60],[-31,178,42,30],[14,178,46,30],[111,213,46,31],[161,183,43,38],[254,178,44,32],[305,190,43,34],[352,178,45,32],[164,263,112,37],[292,263,100,37]]
  const road=full?'#98aabb':'#c3d6e5',line=full?'#ffffff':'#eaf6ff'
- return `<svg class="localMap" viewBox="-32 0 436 ${full?330:244}" xmlns="http://www.w3.org/2000/svg">
- ${full?'<rect x="-32" width="436" height="330" fill="#dbe7db"/>':''}
- <path d="M-32 72H404V175H-32ZM117 171H151V227H117ZM68 171H104V229H68Z" fill="${full?'#fff9ec':'#97aebb'}" opacity="${full?1:.4}"/>
+ return `<svg class="localMap" viewBox="-32 0 486 ${full?330:244}" xmlns="http://www.w3.org/2000/svg">
+ ${full?'<rect x="-32" width="486" height="330" fill="#dbe7db"/>':''}
+ <path d="M-32 72H454V175H-32ZM117 171H151V227H117ZM68 171H104V229H68Z" fill="${full?'#fff9ec':'#97aebb'}" opacity="${full?1:.4}"/>
  <g fill="${full?'#c6ced5':'#82909f'}" stroke="${full?'#9caab5':'#d6e3f7'}" opacity="${full?1:.66}" stroke-width="1.7">
- ${blocks.map(([x,y,w,h],i)=>!mapped381(i)?'':`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join('')}</g>
- <path d="M-32 103H404V150H-32Z" fill="${road}" fill-opacity=".72"/>
- <path d="M-32 102H404M-32 151H404" stroke="${line}" opacity=".88" stroke-width="3"/>
- <path d="M-32 127H404" stroke="${line}" stroke-dasharray="14 12" stroke-width="2"/>
+ ${blocks.map(([x,y,w,h])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/>`).join('')}</g>
+ <path d="M-32 103H454V150H-32Z" fill="${road}" fill-opacity=".72"/>
+ <path d="M-32 102H454M-32 151H454" stroke="${line}" opacity=".88" stroke-width="3"/>
+ <path d="M-32 127H454" stroke="${line}" stroke-dasharray="14 12" stroke-width="2"/>
  <path d="M229 103V153" stroke="${line}" stroke-width="21" stroke-dasharray="4 4"/>
  <rect x="10" y="6" width="84" height="64" rx="4" fill="#559187" stroke="#fff9" stroke-width="2"/>
  <path d="M10 38H94M32 6V23H76V6" fill="none" stroke="#fff"/>
@@ -293,7 +293,7 @@ function updateMap(){
  if(mapX!==s.x||mapZ!==s.z||mapYaw!==s.yaw){
   mapX=s.x;mapZ=s.z;mapYaw=s.yaw;
   const showAll=s.z>15
-  if(fullMap36!==showAll){fullMap36=showAll;$('miniMap').firstElementChild?.setAttribute('viewBox',showAll?'-32 90 436 244':'-32 0 436 244')}
+  if(fullMap36!==showAll){fullMap36=showAll;$('miniMap').firstElementChild?.setAttribute('viewBox',showAll?'-32 90 486 244':'-32 0 486 244')}
   const x=Math.max(-15,Math.min(375,(s.x+17)*7.9)),y=Math.max(21,57+s.z*8);
   $('heading').setAttribute('transform','translate('+x+' '+y+') rotate('+(-s.yaw*180/Math.PI)+')');
  }

@@ -456,7 +456,7 @@ run(`
 {
  s.x=0;s.z=0;
  for(const g of neighbours){
-  const dir=g.dir,end=dir>0?38.45:-22.45,old=g.look;
+  const dir=g.dir,end=dir>0?46.45:-22.45,old=g.look;
   g.hero.position.x=end-dir*5.8;g.hero.position.z=pedestrianLane(g);g.hero.visible=true;
   for(let n=0;n<200&&g.hero.visible;n++){
    streetLife(n%4?.04:.09,n*50);
@@ -641,7 +641,7 @@ vm.runInContext(`
  s.x=3;moveClientCar(g,.05);
  if(g.blocked||auto.position.z>=4)throw Error('Car did not resume');
  const car=traffic[1],before=car.car;
- car.position.x=39;moveTraffic(.1);
+ car.position.x=47;moveTraffic(.1);
  if(before===car.car||car.position.x!==-23)throw Error('Traffic rotation')
 }
 `,adminSandbox);
@@ -966,3 +966,14 @@ vm.runInContext(`{
  if(s.stats.count[3]!==count+1||district.bestDance!==recordBefore||!coach381.hero.visible)throw Error('Coach session')
 }`,features34)
 console.log('Garage visibility, classifieds and coached session passed.')
+vm.runInContext(`{
+ s.training382={nail:1,bar:2,pc:1,coach:2}
+ if(staffPay382('nail',2400)!==2760||staffPay382('bar',3250)!==4225||staffPay382('pc',1000)!==1150||staffPay382('coach',4000)!==5200)throw Error('Training bonus')
+ lesson.mode='break';s.furn[2]=true
+ for(let n=0;n<65;n++)instructor381(.05)
+ if(!coach381.seat||!mobile382.visible)throw Error('Coach rest')
+ s.furn[2]=false;instructor381(.05)
+ if(coach381.seat)throw Error('Missing bench')
+ if(!mapBase().includes('x="387"')||!valid(36,4)||valid(36,1))throw Error('Fifth unit')
+ if(papers.length<22||suites33.kitchen.length!==5||samples33('sink').split('<article>').length!==5)throw Error('HouseShop')
+}`,features34)

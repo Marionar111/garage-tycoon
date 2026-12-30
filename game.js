@@ -104,8 +104,8 @@ obj(scene,0xbac8d3,5,-.35,0,150,.5,110);
 const asphalt=obj(scene,0x566270,6,-.15,8.75,100,.28,6);
 const nearWalk27=obj(scene,0xa7acb3,5,-.085,2.85,100,.17,6);
 const farWalk27=obj(scene,0xa7acb3,5,-.085,13.5,100,.17,3.54);
-for(let i=-17;i<38;i+=3)if(Math.abs(i-12)>2)obj(scene,white,i,.002,8.75,1.57,.015,.1);
-for(let i=-15;i<35;i+=2){
+for(let i=-17;i<46;i+=3)if(Math.abs(i-12)>2)obj(scene,white,i,.002,8.75,1.57,.015,.1);
+for(let i=-15;i<43;i+=2){
  if(Math.abs(i)>2&&Math.abs(i-12)>1)obj(scene,0xe3dfcd,i,.03,5.8,1.96,.105,.17);
  obj(scene,0x89857e,i+1,.005,3.98,.02,.008,3.6)
 }
@@ -179,6 +179,21 @@ function room(i){
  for(let j=0;j<4;j++)obj(inside,dark,-2.93,.28+j*.27,-2.43,.8,.05,.06);
 }
 for(let i=0;i<3;i++)room(i);
+{
+ const g=group(scene,36,0,0)
+ obj(g,0x775749,0,2.1,-2,7.99,4.2,8)
+ obj(g,metal,0,4.25,-2,8.05,.22,8.28)
+ obj(g,white,0,4.41,-2,8.04,.12,8.25)
+ for(const j of [-1,1]){
+  obj(g,0x36464d,1.56*j,1.91,2.06,3.09,3.82,.11)
+  for(let i=0;i<9;i++)obj(g,0x43555a,(.22+i*.34)*j,1.88,2.13,.054,3.63,.045)
+  obj(g,dark,j*3.19,1.96,2.09,.12,3.92,.17)
+  for(const y of [.51,3.21])obj(g,metal,j*3.02,y,2.18,.52,.11,.08)
+ }
+ obj(g,dark,0,3.91,2.12,6.51,.15,.22)
+ obj(g,gold,0,2.17,2.175,2.42,.79,.055)
+ sign(g,'СКОРО',0,2.17,2.212,2.34,.71,'#202d38','#ffc35b')
+}
 // Keep the route and world transform when changing clothes or switching customers.
 function person(x,shirt){
  const hero=group(scene,x,0,9);
@@ -325,6 +340,7 @@ function sync(){
  if(layout!==shadowState){renderer.shadowMap.needsUpdate=true;shadowState=layout}
  save()
 }
+function staffPay382(role,base){return Math.round(base*(1+.15*(s.training382?.[role]||0)))}
 function earn(sum,review,source=0){
  if(source===1)sum+=nailBonus();
  if(source===3&&s.extras.disco)sum+=800;
@@ -363,7 +379,7 @@ function arrive(i,model){
  if(i){enterStreet(g,i===1?6.1:9.9,i===1?-.77:-.34,i===1?-.47:.46);return}
  if(!i){
   dress(g,drivers[s.orders%drivers.length]);
-  g.hero.visible=false;g.state='approach';g.blocked='';auto.position.set(39,0,7.23);auto.rotation.y=-Math.PI/2;auto.visible=false;g.speed=0;
+  g.hero.visible=false;g.state='approach';g.blocked='';auto.position.set(47,0,7.23);auto.rotation.y=-Math.PI/2;auto.visible=false;g.speed=0;
   g.walk=[];g.seat=false;g.pause=0;
   s.booked=false;s.firstOffer=false;
   ticket=regularCars[model??nextCarIndex(s.orders)];progress=0;
@@ -395,7 +411,7 @@ function staffTick(dt,t){
   if(!s[i===1?'nailStaff':'barStaff']||g.state!=='ready'||!s[stock])continue;
   if(i===2&&!atBowl)continue;
   g.work=(g.work||0)+dt;
-  if(g.work>=13){g.work=0;s[stock]--;depart(i);earn(i===1?2400:3250,i===1?'Мастер сделал отличный маникюр.':'Микс приготовили вовремя!',i)}
+  if(g.work>=13){g.work=0;s[stock]--;depart(i);earn(i===1?staffPay382('nail',2400):staffPay382('bar',3250),i===1?'Мастер сделал отличный маникюр.':'Микс приготовили вовремя!',i)}
  }
 }
 function tickGuests(dt,t){
@@ -465,7 +481,7 @@ function valid(x,z){
  if(s.lockedUnit&&z<2.48&&Math.abs(x-fronts[s.lockedUnit-1])<3.9)return false;
  if(lesson.mode==='live'&&onMat()&&!onMat(x,z))return false;
  if(z>14.45)return (Math.abs(x)<2.57&&z<18.98)||courtyard36(x,z);
- if(x< -15.75||x>31.5)return false;
+ if(x< -15.75||x>40)return false;
  if(x< -4.55&&x> -15.6&&z<=2.43)return !(x> -5.34&&z> -5.36&&z< -2.01)&&z> -7.43&&Math.hypot(x+10,z+7)>.42&&Math.hypot(x+14,z-2.31)>1&&Math.hypot(x+5,z-2.31)>1;
  if(x>20&&z<=2.43)return clubWalkable(x,z);
  if(z< -4)return false;

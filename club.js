@@ -79,7 +79,7 @@ function leaveClub(i){
 function finishSession(i,roll=Math.random()){
  const a=club.sessions[i];
  if(a?.phase!=='playing')return;
- const sum=nightPay34(signBonus27(3)+rigRate34(i));
+ const sum=nightPay34(signBonus27(3)+(club.admin?staffPay382('pc',rigRate34(i)):rigRate34(i)));
  leaveClub(i);
  s.cash+=sum;s.daily+=sum;s.jobs++;s.stats.sales[4]+=sum;s.stats.count[4]++;
  record('ПК-клуб · '+seats[i].label,sum);
@@ -134,6 +134,7 @@ function clubWalkable(x,z){
  return true
 }
 function clubAction(x,z){
+ if(x>32&&z<5.65)return [words("Бокс №5 · СКОРО","Unit 5 · Coming soon")];
  if(x<20.25||z>5.6||s.stage<2)return null;
  if(!club.open)return ['Бокс №4 · ПК-клуб','Объявы',()=>openPage('ads')];
  const a=waitingGuest();
@@ -423,7 +424,7 @@ function streetLife(dt,t){
   if(!h.visible){
    g.wait-=dt;
    if(g.wait>0)continue;
-   p.x=g.dir>0?-22.45:38.45;p.z=pedestrianLane(g);
+   p.x=g.dir>0?-22.45:46.45;p.z=pedestrianLane(g);
    if(neighbours.some(a=>a!==g&&a.hero.visible&&a.lane===g.lane&&Math.abs(a.hero.position.x-p.x)<4))continue;
    if(!reserveNeighbour(g)){g.wait=6;continue}
    g.social=Math.random()<.3;h.visible=true
@@ -437,7 +438,7 @@ function streetLife(dt,t){
   const turn=Math.atan2(dx,dz)-h.rotation.y;
   h.rotation.y+=Math.atan2(Math.sin(turn),Math.cos(turn))*Math.min(1,dt*9);
   walkPose(g,t+i*630,true,Math.hypot(dx,dz));
-  if(g.dir>0?p.x>=38.45:p.x<=-22.45){
+  if(g.dir>0?p.x>=46.45:p.x<=-22.45){
    h.visible=false;g.wait=1.5+Math.random()*6;
    g.helloCount=0;g.met=g.sixSeven=false;g.pauseFor=0
   }

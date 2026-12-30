@@ -1,5 +1,5 @@
 'use strict';
-const version='38.1';
+const version='38.2';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В «Найме» появился тренер по джампингу. Лера собирает группы и проводит занятия.','Hire Lera to recruit and coach jumping groups.'),
- words('На картах видны только открытые заведения. В «Объявах» появились фото закрытых боксов и раздел «Квартиры».','Maps now show only open businesses. Listings feature closed garage doors and an Apartments tab.'),
- words('Сон и итоги ночи получили оформление «Кино».','Sleep and overnight earnings now use the Cinema style.')
+ words('В «Найме» можно обучать всю команду. Между занятиями Лера отдыхает на скамье.','Train the whole team. Lera rests on the bench between classes.'),
+ words('В HouseShop появились кухня «Кашемир», остров, барный стул и четыре вида обоев.','New HouseShop items include a walnut kitchen, island, bar stool and four wallpapers.'),
+ words('Обновили парк и зал. На карте остались контуры закрытых гаражей.','New park landscaping and studio. Closed garages show as outlines on the map.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

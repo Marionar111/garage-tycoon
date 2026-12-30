@@ -64,7 +64,7 @@ mergeFixed(courier,[rider.hero,...wheels14],true);
 const flues=[],steam14=group(scene);
 steam14.visible=false;
 for(const side of [-1,1]){
- const edge=side<0?-17:33;
+ const edge=side<0?-17:41;
  const row=group(scene,edge,0,-4);
  row.rotation.y=-side*Math.PI/2;
  for(let i=0;i<3;i++){

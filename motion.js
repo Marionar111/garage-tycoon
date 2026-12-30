@@ -1,6 +1,6 @@
 'use strict';
 // Переход ведёт в проход между домами. Концы дороги скрыты внутри тоннелей.
-for(const x of [-23,39]){
+for(const x of [-23,47]){
  // Both pavements lead into covered passages. Layered shade conceals the exit.
  const side=Math.sign(x);
  for(const z of [4.8,12.7]){
@@ -137,8 +137,8 @@ function moveTraffic(dt){
   const step=Math.min(gap,approachSpeed(v,Math.min(i?7:6.7,Math.sqrt(16*gap)),dt));
   if(!step)v.speed=0;
   p.x+=dir*step;roll(v,step);
-  if(p.x>39){p.x=-23;swapTraffic(v,i)}
-  if(p.x< -23&&(!ticket||!auto.visible||auto.position.x<33)){p.x=39;swapTraffic(v,i)}
+  if(p.x>47){p.x=-23;swapTraffic(v,i)}
+  if(p.x< -23&&(!ticket||!auto.visible||auto.position.x<41)){p.x=47;swapTraffic(v,i)}
   else if(p.x< -23)p.x=-23
  })
 }
@@ -175,7 +175,7 @@ function moveClientCar(g,dt){
  const p=auto.position,h=traffic[0].position,r=4.34,ax=currentCar.spec[3];
  const state=g.state;
  if(state==='approach'||state==='away'){
-  if(!auto.visible){if(h.x>33)return;auto.visible=true}
+  if(!auto.visible){if(h.x>41)return;auto.visible=true}
   let gap=state==='approach'?p.x+r+ax:Infinity;
   if(h.x<p.x)gap=Math.min(gap,p.x-h.x-5.55);
   if(crossingBusy()&&p.x>=15.55)gap=Math.min(gap,p.x-15.55);

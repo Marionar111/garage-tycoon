@@ -9,8 +9,11 @@ function trampoline(x,z,c,r){
 }
 trampoline(0,1.05,gold,.91);
 sign(gym,'ТРЕНЕР',0,.52,-.37,1.3,.28,'#feac2c','#171f24');
-sign(gym,'ДЖАМПИНГ  40+',0,3.54,-5.61,3.4,.51);
-sign(gym,'За 1 час мы сжигаем 60 минут',0,2.935,-5.61,6.17,.54,'#ffb647','#21172a');
+obj(gym,0x243241,0,3.18,-5.64,2.25,1.14,.09)
+sign(gym,'ДЖАМПИНГ  40+',0,3.18,-5.585,2.15,.39,'#243241','#ffbe55')
+obj(gym,0x243241,0,2.02,-5.67,7.56,.84,.11)
+sign(gym,'За 1 час мы сжигаем 60 минут',0,2.02,-5.60,5.51,.49,'#243241','#fff5dc')
+for(const d of [-1,1])for(let i=0;i<3;i++)obj(gym,gold,d*(2.94+.23*i),2.02,-5.58,.116,.45,.038).rotation.z=-.37
 const coach381=person(18.34,0x098575)
 coach381.hero.visible=false
 Object.assign(coach381,{px:16,pz:1.05})
@@ -21,15 +24,26 @@ function instructor381(dt){
  h.visible=!!(gymOpen381()&&s.coach381)
  if(!h.visible)return
  const teaching=lesson.mode==='coached'
- const active=teaching||auto381()&&lesson.mode!=='live'&&(s.atHome||!onMat())
- const x=active?16:18.46
- if(!g.placed){p.set(18.46,0,1.05);g.placed=true}
- const step=Math.min(Math.abs(p.x-x),dt*1.67)
- p.x+=Math.sign(x-p.x)*step
- h.rotation.set(0,step>.001?(x===16?-1:1)*Math.PI/2:Math.PI,0)
- walkPose(g,0,step>.001,step)
- p.y+=.33*Math.max(0,Math.min(1,(1.13-Math.abs(p.x-16))/.39))
- p.z=1.05
+ const active=teaching||auto381()&&lesson.mode==='ready'&&(s.atHome||!onMat())
+ if(!g.placed){p.set(13.45,0,1.05);g.placed=true}
+ g.rest=(g.rest||0)+dt
+ const bench=!active&&s.furn[2]
+ const x=active?16:bench?12.79:g.rest%14<7?13.45:14.52
+ const z=bench?.51:1.05
+ const dist=Math.hypot(x-p.x,z-p.z),step=Math.min(dist,dt*1.67)
+ const moving=dist>.001
+ if(moving)h.rotation.y=Math.atan2(x-p.x,z-p.z)
+ else h.rotation.y=active?Math.PI:bench?Math.PI/2:2.55
+ h.rotation.x=h.rotation.z=0
+ if(dist<=step){p.x=x;p.z=z}else{p.x+=(x-p.x)*step/dist;p.z+=(z-p.z)*step/dist}
+ sit(g,bench&&!moving,.09)
+ if(!g.seat)walkPose(g,0,moving,step)
+ p.y+=.33*Math.max(0,Math.min(1,(1.13-Math.hypot(p.x-16,p.z-1.05))/.39))
+ mobile382.visible=!active&&(!moving||!bench)
+ if(mobile382.visible){
+  const arm=g.limbs[3]
+  arm.rotation.set(-.65,-.27,-.12);arm.elbow.rotation.x=-1.52+.08*Math.sin(g.rest*2)
+ }
  if(teaching&&lesson.elapsed>=0&&lesson.elapsed<jumpCount){
   dancePose(g,6,lesson.elapsed)
   h.rotation.y+=Math.PI
@@ -139,7 +153,7 @@ function tickClass(dt){
  instructor381(dt)
  if(auto381()){
   if(lesson.mode==='idle')recruit()
-  if(lesson.mode==='ready'&&coach381.hero.position.x===16&&(s.atHome||!onMat())){
+  if(lesson.mode==='ready'&&coach381.hero.position.x===16&&coach381.hero.position.z===1.05&&(s.atHome||!onMat())){
    Object.assign(lesson,{mode:'coached',elapsed:-leadIn/jumpTime,hits:0,cue:null})
   }
  }
@@ -206,7 +220,7 @@ function tickClass(dt){
   dancers.forEach((g,i)=>{g.gone=g.leaving=false;g.delay=(5-i)*.94});
   s.nextGroup=55+Math.floor(Math.random()*51);
   if(coached){
-   earn(4000,words('Отличное занятие с тренером!','Great class with the coach!'),3)
+   earn(staffPay382('coach',4000),words('Отличное занятие с тренером!','Great class with the coach!'),3)
    return
   }
   district.bestDance=Math.max(district.bestDance,hits);

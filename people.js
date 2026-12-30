@@ -340,6 +340,10 @@ dancers.forEach((g,i)=>dress(g,{female:true,style:['bun','bob','ponytail'][i%3],
  glasses:i%2===0,fit:3,wide:1.08+i%3*.065,height:.793+i%2*.049}));
 
 dress(coach381,{name:'Лера',female:true,style:'ponytail',hair:0x522d24,shirt:0x098575,trim:0xffcb59,pants:0x222934,fit:1,height:.895})
+const mobile382=group(coach381.limbs[3].elbow,0,-.416,0)
+obj(mobile382,dark,0,0,0,.117,.204,.019)
+obj(mobile382,0x93dfff,0,0,.011,.103,.18,.005)
+mobile382.rotation.x=2.12
 const residents=[...guests,...crew,...dancers,...clubGuests,...neighbours,clerk,host,rider,coach381];
 function walkPose(g,t,moving,travel){
  const h=g.hero;
@@ -373,6 +377,7 @@ function animatePeople(dt,t){
   g.body.position.y=.96+Math.sin(a*2.35)*.007;
   g.body.rotation.y=g.moving?.084*Math.sin(g.stride):.022*Math.sin(a*1.48);
   g.body.rotation.z=g.seat?0:.016*Math.cos(a*1.4);
+  if(g===coach381&&mobile382.visible){g.head.rotation.x=.43+.038*Math.sin(a);g.head.rotation.y=.27}
   if(g===gamer&&pad.visible){
    g.body.rotation.y=.42;
    g.head.rotation.y=.14;g.head.rotation.x=-.19
