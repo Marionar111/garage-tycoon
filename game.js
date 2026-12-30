@@ -341,7 +341,14 @@ function sync(){
  save()
 }
 function staffPay382(role,base){return Math.round(base*(1+.15*(s.training382?.[role]||0)))}
-function earn(sum,review,source=0){
+// Waiting time runs in the world. The salon and lounge add their own active UI time.
+function gratuity383(sum,quick){
+ if(!quick||sleeping34)return 0
+ const tips=Math.round(sum*.1)
+ s.stats.tips383=(s.stats.tips383||0)+tips
+ return tips
+}
+function earn(sum,review,source=0,quick=false){
  if(source===1)sum+=nailBonus();
  if(source===3&&s.extras.disco)sum+=800;
  const exclusive=source===0&&ticket?.special;
@@ -355,6 +362,11 @@ function earn(sum,review,source=0){
  if(source===0&&s.firstQuote){
   if(!exclusive&&s.orders===1)sum=s.firstQuote;
   delete s.firstQuote
+ }
+ const tip383=gratuity383(sum,quick)
+ if(tip383){
+  review+=words(' · Чаевые за скорость +',' · Fast service tip +')+rub(tip383)
+  sum+=tip383
  }
  sum=nightPay34(sum);s.cash+=sum;s.daily+=sum;s.jobs++;
  s.stats.count[source]++;s.stats.sales[source]+=sum;record(['Детейлинг','Маникюр','Кальянная','Джампинг'][source],sum);
@@ -370,10 +382,11 @@ function earn(sum,review,source=0){
  if(s.jobs===7&&s.stage===4)note('Объявы · открыт доступ к боксу №2');
  if(s.jobs===30&&s.stage===7)note('Объявы · открыт доступ к боксу №3');
  if(s.jobs===60)note('60 заказов · золотая вывеска!');
+ if(tip383)toast('+'+rub(sum)+words(' · в том числе чаевые +',' · includes tip +')+rub(tip383))
  sync();if(source===3)checkVictory()
 }
 function arrive(i,model){
- let g=guests[i];g.work=0;g.state='in';
+ let g=guests[i];g.work=0;g.state='in';g.tipAge=0;g.manual383=false;
  if(i===1)styleGuest(g);
  if(i===2){nextLoungeGuest(g);g.party=friends(s.lastLounge);gather(false,g.party)}
  if(i){enterStreet(g,i===1?6.1:9.9,i===1?-.77:-.34,i===1?-.47:.46);return}
@@ -417,6 +430,7 @@ function staffTick(dt,t){
 function tickGuests(dt,t){
  guests.forEach((g,i)=>{
  let h=g.hero;
+ if(g.state==='ready')g.tipAge=(g.tipAge||0)+dt
  if(i===0){driveClient(g,dt,t);return}
  if(i===2&&loungeVisit(g,dt,t))return;
  if(!g.state){h.visible=false;if(s.stage>=i+5&&(g.cool=(g.cool||0)-dt*flow(1))<=0)arrive(i);return}
@@ -464,7 +478,7 @@ function context(){
  if(x>4.25&&x<11.75&&z<5.9){
  let i=x<8?1:2;
  if(s.stage<5)return ['Бокс №2 · Пикми-зал','Объявы',()=>openPage('ads')];
- if(i===2&&s.stage>=7&&x>=10.08&&z<1.6)return loungePrompt();
+ if(i===2&&s.stage>=7&&x>=10.4&&z<1.6)return loungePrompt();
  if(i===2&&guests[2].state==='seated')return [guests[2].persona.name+partyLabel()+' · '+Math.ceil(guests[2].rest)+' с'];
  if(i===2&&guests[2].state==='toSofa')return ['Гость идёт к дивану'];
  if(s.stage<i+5)return [i===1?'Маникюр':'Кальянная','Открыть Склад',()=>openPage('store')];

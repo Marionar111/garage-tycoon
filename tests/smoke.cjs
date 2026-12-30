@@ -222,8 +222,8 @@ assert(run(`profiles.every((spec,i)=>{
 console.log('Sofa purchase and save recovery, normal bank, wheel travel and steering passed.');
 run("s.stage=8;s.x=-10;s.z=.86;s.yaw=0;s.pitch=Math.atan2(1.43,rangeToRim());closePage();let beforeScore=s.baskets;interact();chargeShot('key');courtTick(shot.duration);releaseShot('key');for(let n=0;n<150;n++)courtTick(.02)");
 assert(run("s.baskets===beforeScore+1&&s.shots===1&&shot.mode==='held'"));
-run('s.x=2;s.z=3;s.orders=12;s.foam=20;s.raining=true;s.neon=true;s.workers=0;arrive(0);advance(520);let matizCash=s.cash;targets.forEach((v,i)=>workAt(i,1));targets.forEach((v,i)=>workAt(i,1))');
-assert(run("ticket.special&&s.cash-matizCash===10000"));
+run('s.x=2;s.z=3;s.orders=12;s.foam=20;s.raining=true;s.neon=true;s.workers=0;arrive(0);advance(520);let matizCash=s.cash,priorTips=s.stats.tips383||0;targets.forEach((v,i)=>workAt(i,1));targets.forEach((v,i)=>workAt(i,1))');
+assert(run("ticket.special&&s.cash-matizCash===11000&&s.stats.tips383-priorTips===1000"));
 run(`s.stats.count[3]=3;s.cash=300000;
  const sample=products.filter(p=>!installed(p)&&!p.id.startsWith('style')).slice(0,2);
  for(const p of sample)orderGoods(p);
@@ -541,8 +541,8 @@ run(`
  receiveCase();if(s.cash||secret.state!=='helped')throw Error('Key overflow');
  s.x=8;s.z=3;shippingAction(8,3)[2]();s.x=3;s.z=4.16;
  receiveCase();receiveCase();
- if(s.cash!==25000||secret.state!=='key'||freeSlots()||persisted15.secret.state!=='key')throw Error('Case payment');
- s.x=-5.7;s.z=-.8;shot.mode='idle';interact();openSafe();if(page!=='loot')throw Error('Missing loot');closePage();pass(25);
+ if(s.cash!==0||page!=='loot'||!lootPanel().includes('Секретный ключ')||secret.state!=='key'||freeSlots()||persisted15.secret.state!=='key')throw Error('Key handoff');endTalk();
+ s.x=-5.7;s.z=-.8;shot.mode='idle';interact();openSafe();if(page!=='loot'||!lootPanel().includes('30 000'))throw Error('Missing loot');closePage();pass(25);
  if(!safe.visible||secret.state!=='opened'||s.cash!==30000||!megaFrame.visible||freeSlots()!==1)throw Error('Chest opening');
  s.x=-10;s.yaw=-Math.PI/2;pass(1);
  if(!safe.visible)throw Error('Removed in view');
@@ -977,3 +977,51 @@ vm.runInContext(`{
  if(!mapBase().includes('x="387"')||!valid(36,4)||valid(36,1))throw Error('Fifth unit')
  if(papers.length<22||suites33.kitchen.length!==5||samples33('sink').split('<article>').length!==5)throw Error('HouseShop')
 }`,features34)
+vm.runInContext(`{
+ Object.assign(s,{stage:8,atHome:false,cash:650000,failed:false,sweep:null,lockedUnit:null,won:true,coals:2,barStaff:false,lang:'ru'})
+ s.learn31={done:[],muted:true}
+ closePage()
+ // Pre-38.3 keys already paid out 25,000. Re-opening the box cannot pay twice.
+ secret.state='key';delete secret.boxCash;safe.visible=true
+ openSafe();openSafe()
+ if(s.cash!==655000||!lootPanel().includes('+5 000'))throw Error('Legacy reward')
+ endTalk()
+ const limits={oak330:4,sage330:4,bar382:4,orb38:4,round33:2,flatLight:4,sand382:4}
+ for(const [model,limit] of Object.entries(limits)){
+  const set=sets383.get(model)
+  if(set.length!==limit||new Set(set.map(v=>v.id)).size!==limit)throw Error('Instance ids '+model)
+  for(const a of set)delete s.extras[a.id]
+  const before=s.cash
+  for(const a of set){houseBuy(a);houseBuy(a)}
+  if(s.cash!==before-set[0].price*limit||!set.every(hasPiece))throw Error('Instance payment '+model)
+ }
+ Object.assign(club,{open:true,pcs:2,admin:false,snacks:false})
+ club.gear[0]=[0,0];club.gear[1]=[0,0];club.faults.fill(null)
+ openPage('club');openRig383(0)
+ const click=label=>handlers.find((h,i)=>sheet.innerHTML.includes('data-n="'+i+'">'+label))
+ const before=s.cash
+ click('Улучшить')()
+ const accept=click('Установить на PC 01')
+ accept();accept()
+ if(club.gear[0][0]!==1||rigRate34(1)!==1400||s.cash!==before-10500)throw Error('GPU purchase')
+ closePage()
+ s.extras.loungePad=true;syncScreens()
+ const g=guests[2]
+ g.state='seated';gamer=null;updateEntertainment(10)
+ if(gameTV.surface.visible||pad.visible)throw Error('Console running without a player')
+ gamer=g;updateEntertainment(200)
+ if(!gameTV.surface.visible||!pad.visible)throw Error('No game')
+ g.state='ready';gamer=null;updateEntertainment(210)
+ if(gameTV.surface.visible||pad.visible||gameTV.bar.visible)throw Error('Standby')
+s.extras.loungePad=false;nextLoungeGuest(g);g.tipAge=2;startService(2)
+ handlers[service.want]()
+ for(const n of [1,1,0,2])place383(service,n)
+ if(service.coals!==3||s.coals!==2||!sheet.innerHTML.includes('gauge383'))throw Error('Mix stages')
+ service.ready=true;openPage('mix')
+ const serve=click('Подать заказ'),tips=s.stats.tips383||0
+ serve();serve()
+ if(s.coals!==1||s.stats.tips383!==tips+650||g.state!=='toSofa')throw Error('Manual tip')
+ g.tipAge=30;g.state='ready';startService(2);finish(2,6500,'Test',true)
+ if(s.stats.tips383!==tips+650)throw Error('Late tip')
+}`,features34)
+console.log('Legacy lockbox, furniture quantities, GPU confirmation, console power, lounge and tip rules passed.')

@@ -81,6 +81,11 @@ function movePhone(anchor,opening){
  }
 }
 function closePage(){
+ if(!play()&&service.open383&&['mix','nail'].includes(page)){
+  const g=guests[page==='mix'?2:1]
+  g.tipAge=(g.tipAge||0)+(performance.now()-service.open383)/1000
+  service.open383=null
+ }
  restVote34=false;
  if(page==='release'&&!play())return dismissUpdate();
  if(s.stage<2||s.failed)return;if(manicure.active)leaveDesk();if(page==="victory")s.showWin=false;lastHint="";
@@ -331,7 +336,7 @@ function report(){
  const a=s.stats,total=a.sales.reduce((x,y)=>x+y,0),n=a.count.reduce((x,y)=>x+y,0);
  return '<div class="revenue"><small>ВЫРУЧКА</small><strong>'+rub(total)+'</strong><p>Средний чек '+rub(n?Math.round(total/n):0)+'</p></div>'+
  '<div class="chart">'+['Детейлинг','Маникюр','Кальянная','Джампинг','ПК-клуб'].map((name,i)=>'<div>'+name+' × '+a.count[i]+'<b>'+rub(a.sales[i])+'</b><i style="width:'+100*a.sales[i]/Math.max(...a.sales,1)+'%"></i></div>').join('')+'</div>'+
- net34()+
+ '<p>'+words('В том числе чаевые','Tips included')+' <b>'+rub(a.tips383||0)+'</b></p>'+net34()+
  (a.equipment?'<p>Из них за ТВ и приставку <b>'+rub(a.equipment)+'</b></p>':'')+
  (district.bonus?'<p>Премии и подарки <b>'+rub(district.bonus)+'</b></p>':'')+
  '<p>Покупки и аренда <b>'+rub(a.spent)+'</b></p><p>Налоги <b>'+rub(a.taxes)+'</b></p><p>Итого <b>'+rub(total+district.bonus-a.spent-a.taxes-(a.interest||0))+'</b></p>'+
@@ -374,6 +379,7 @@ function openPage(id){
  if(id==='store'&&(page!=='store'||play()))storeTab='open';
  if(id==='admin'&&!testBank)id='home';
  if(barOpen)toggleBar(false);
+ if(id==='club'&&(page!=='club'||play())){rig383=confirm383=-1}
  if(id==='club'&&!club.open)id='ads';
  if(s.failed)id='failed';
  const pocket=!s.lightPhone&&play()&&sheet.animate&&!matchMedia('(prefers-reduced-motion: reduce)').matches?phoneAnchor():null;
@@ -446,7 +452,7 @@ function drawPage(id){
  sheet.innerHTML='<h2>Детейлинг открыт!</h2><p>Прими клиента у ворот. На телефоне проводи пальцем по машине. Обойди кузов, нанеси пену и смой её водой. Крыша видна сбоку. На компьютере используй E и левую кнопку мыши. Esc вернёт курсор.</p>'+btn('В гараж',closePage,'primary');return
  }
  if(id==='nail'){enterDesk();return}
- if(id==='mix'){sheet.className='order30 mix30';sheet.innerHTML=serviceUI();return}
+ if(id==='mix'){sheet.className='order30 mix30';sheet.innerHTML=serviceUI();bindCoals383();return}
  renderPhone(id);if(id==='house')loadFurniture()
 }
 let wide=false,back=false;
@@ -513,22 +519,98 @@ function renderPhone(id){
  '<div class="duo-view">'+adPanel+'<main class="duo-main">'+mainContent+'</main></div></div>'+rail+(s.stage>=2?'<aside id="alerts32" hidden></aside>':'')+'</div>';
 }
 function startService(i){
- service={paint:'#de367c',done:[],want:i===2?guests[2].persona.want:0,heat:0,smoke:0};
+ service={open383:performance.now(),paint:'#de367c',done:[],want:i===2?guests[2].persona.want:0,coals:0};
  openPage(i===1?'nail':'mix')
 }
-function finish(i,amount,msg){depart(i);earn(amount,msg,i);closePage()}
+function finish(i,amount,msg,correct){
+ const seconds=(guests[i].tipAge||0)+(performance.now()-(service.open383??performance.now()))/1000
+ service.open383=null
+ depart(i);earn(amount,msg,i,correct&&seconds<=(i===1?52:24));closePage()
+}
+const blends383=[
+ ['Арбуз и мята','Watermelon & mint','#dd4f59','<path fill="#94c66d" d="M7 22h50a25 25 0 0 1-50 0"/><path fill="#ffd7a3" d="M10 22h44a22 22 0 0 1-44 0"/><path fill="#fc646c" d="M12 22h40a20 20 0 0 1-40 0"/><path stroke="#4d2123" stroke-width="2.6" d="M23 27l1 3m9 2v3m8-8-1 3"/>'],
+ ['Манго и маракуйя','Mango & passion fruit','#e59038','<ellipse transform="rotate(32 24 31)" cx="24" cy="31" rx="14" ry="20" fill="#ffb632"/><circle cx="41" cy="37" r="13" fill="#93405f"/><circle cx="41" cy="37" r="10" fill="#ffe175"/><path stroke="#542f20" stroke-width="3" d="M36 35h2m5-3h2m-5 9h2m3-4h2"/>'],
+ ['Ягодный пунш','Berry punch','#876dce','<g fill="#7662c7" stroke="#382857" stroke-width="1.4"><circle cx="31" cy="23" r="11"/><circle cx="20" cy="37" r="12"/><circle cx="43" cy="38" r="11"/></g><path fill="#bdaaff" d="M12 32q4-6 10-3l-5 4zm13-12q5-7 11-2l-7 2zm11 15q2-6 9-5l-5 5z"/>'],
+ ['Цитрусовый фреш','Citrus fresh','#dfa62a','<circle cx="31" cy="32" r="21" fill="#ffe383"/><circle cx="31" cy="32" r="17" fill="#ff9e1d"/><path d="M13 32h36M31 14v36M18 19l26 26m0-26L18 45" stroke="#fff4ba" stroke-width="2"/>']
+]
+function coalDish383(q){
+ const positions=[[113,51],[167,51],[140,94]]
+ return '<div class="dish383"><svg viewBox="0 0 280 150" aria-hidden="true"><defs><radialGradient id="fire383"><stop stop-color="#ffab49"/><stop offset="1" stop-color="#bf3716"/></radialGradient></defs>'+
+ '<circle cx="140" cy="73" r="70" fill="#100f13"/><circle cx="140" cy="73" r="66" fill="#483a31" stroke="#cea06f" stroke-width="4"/><circle cx="140" cy="73" r="57" fill="#251e20" stroke="#79604e" stroke-width="2"/>'+
+ Array.from({length:24},(_,n)=>'<path transform="rotate('+n*15+' 140 73)" stroke="#af8864" stroke-width="2" d="M140 12v4"/>').join('')+
+ positions.map(([x,y],i)=>'<g transform="translate('+x+' '+y+') rotate('+(i-1)*23+')">'+(i<q.coals?
+ '<rect class="ember383" x="-17" y="-17" width="34" height="34" rx="5" fill="url(#fire383)"/><path fill="#392c2d" d="M-14-14h28v8L5 1l8-3v16H0l-3-10-2 10h-9V0l7 1-7-6Z"/>':
+ '<rect x="-16" y="-16" width="32" height="32" rx="6" fill="none" stroke="#e0b48b" stroke-dasharray="4 3"/>')+'</g>').join('')+
+ '</svg>'+(q.ready?'<i></i><i></i><i></i>':'')+'</div>'
+}
 function serviceUI(){
- const id='mix';
- let q=service,out='';
- const step=q.pick==null?1:q.coals>=3?3:2;
- const bowl='M13 5h14l-2 6H15zM20 11v12M13 16h14M16 23h8l6 10-2 2H12l-2-2zM20 20c13 0 6 9 14 9 3 0 2-6 2-12M13 29h14';
- out=orderHead30(words('Кальянная','Lounge'),words('Этап ','Step ')+step+'/3',escapeHTML(guests[2].persona.name)+partyLabel(),bowl,hookahFlavors[q.want].req);
- if(step===1)out+='<div class="flavors30">'+hookahFlavors.map((v,i)=>btn(v.name.slice(v.name.indexOf(' ')+1),()=>{q.pick=i;openPage(id)})).join('')+'</div>';
- else if(step===2)out+='<p>Переложи три уголька щипцами на чашу.</p>'+[1,2,3].map(n=>btn(q['coal'+n]?'✓ На чаше':'◈  Уголь '+n,()=>{if(!q['coal'+n]){q['coal'+n]=true;q.coals=(q.coals||0)+1;openPage(id)}},q['coal'+n]?'row placed30':'row')).join('')
- else out+='<b>'+hookahFlavors[q.pick].name+'</b><p>Прогрев · цель 65–95%</p><progress max="100" value="'+q.heat+'"></progress>'+btn('Раздуть угли · '+q.heat+'%',()=>{q.heat+=18;if(q.heat>95){q.heat=25;toast('Перегрев! Сброс до 25%')}openPage(id)})+(q.smoke===100?btn('Подать гостю',()=>{s.coals--;finish(2,q.pick===q.want?6500:4200,q.pick===q.want?'Микс шикарный. Аромат шин в подарок.':'Вкус перепутали!')},'primary'):q.heat>=65?btn('Раскурить · '+q.smoke+'%',()=>{
- q.smoke+=35;if(q.smoke>=100)q.smoke=100;openPage(id)
- },'primary'):'')
- return out+btn('Отойти',closePage,'back30')
+ const q=service
+ const step=q.pick==null?1:q.coals<3?2:3
+ const name=i=>words(...blends383[i].slice(0,2))
+ const head='<header>'+words('КАЛЬЯННАЯ','LOUNGE')+'<i>0'+step+' / 03</i></header>'
+ const request='<h2>'+escapeHTML(guests[2].persona.name)+partyLabel()+'</h2><p>'+words('Заказ','Order')+' · <b>'+name(q.want)+'</b></p>'
+ let out=''
+ if(step===1)out='<div class="flavors30">'+blends383.map((v,i)=>btn('<svg viewBox="0 0 64 58" aria-hidden="true">'+v[3]+'<path d="M33 17Q35 4 52 7Q48 20 33 17" fill="#81b780"/></svg>'+name(i),()=>{
+  q.pick=i;q.coals=0;openPage('mix')
+ },'blend383').replace('<button','<button style="--flavor:'+v[2]+'"')).join('')+'</div>'
+ else if(step===2)out=coalDish383(q)+'<p>'+words('Перетащи угли на чашу или нажми на каждый','Drag the coals onto the bowl or tap each one')+' · '+q.coals+'/3</p><div class="tray383">'+[0,1,2].map(n=>btn('<span></span>',()=>place383(q,n),q['coal'+n]?'gone383':'coal383').replace('<button','<button aria-label="'+words('Уголь ','Coal ')+(n+1)+'" data-coal="'+n+'"')).join('')+'</div>'
+ else if(!q.ready)out=coalDish383(q)+'<div class="gauge383"><i></i><b></b></div><p role="status">'+(q.hint||words('Останови прогрев в зелёной зоне','Stop when the marker reaches green'))+'</p>'+btn(words('Начать прогрев','Start heating'),()=>heat383(q),'primary heat383')
+ else out=coalDish383(q)+'<p>'+name(q.pick)+' · '+words('Готово','Ready')+'</p>'+btn(words('Подать заказ','Serve guest'),()=>{
+  if(play()||page!=='mix'||service!==q||q.served||!s.coals||guests[2].state!=='ready')return
+  const match=q.pick===q.want
+  q.served=true;s.coals--;finish(2,match?6500:4200,match?'Микс шикарный. Аромат шин в подарок.':'Вкус перепутали!',match)
+ },'primary')
+ return head+'<div class="mixBody383"><div>'+request+(step>1?btn(words('Вкус','Blend')+' · '+name(q.pick)+' ↺',()=>{q.pick=null;q.ready=false;q.started=null;q.hint='';q.coal0=q.coal1=q.coal2=false;openPage('mix')},'back30 choose383'):'')+'</div><div>'+out+'</div></div>'+btn('Отойти',closePage,'back30')
+}
+function place383(q,n){
+ if(q!==service||q['coal'+n]||q.coals>=3||q.pick==null||page!=='mix'||play())return
+ q['coal'+n]=true;q.coals++;openPage('mix')
+}
+function bindCoals383(){
+ const q=service
+ for(const el of sheet.querySelectorAll('.coal383')){
+  let point
+  el.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return
+   el.setPointerCapture(e.pointerId);point=e
+  }
+  el.onpointermove=e=>{
+   if(point?.pointerId!==e.pointerId)return
+   el.style.transform='translate('+(e.clientX-point.clientX)+'px,'+(e.clientY-point.clientY)+'px)'
+  }
+  el.onpointercancel=()=>{el.style.transform='';point=null}
+  el.onpointerup=e=>{
+   if(point?.pointerId!==e.pointerId)return
+   const moved=Math.hypot(e.clientX-point.clientX,e.clientY-point.clientY)>9
+   el.onpointercancel()
+   if(!moved)return
+   // Prevent the synthetic click from turning a missed drop into a placement.
+   el.onclick=ev=>{ev.stopPropagation();el.onclick=null}
+   setTimeout(()=>el.onclick=null,400)
+   const r=sheet.querySelector('.dish383').getBoundingClientRect()
+   if(Math.hypot(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2)<r.height*.59)place383(q,Number(el.dataset.coal))
+  }
+ }
+}
+function heat383(q){
+ if(service!==q||page!=='mix'||play()||q.ready)return
+ const marker=sheet.querySelector('.gauge383 b')
+ if(!marker)return
+ const progress=()=>Math.min(1,(performance.now()-q.started)/2300)
+ if(q.started!=null){
+  const u=progress();q.started=null;q.ready=u>=.58&&u<=.84
+  q.hint=u<.58?words('Рано! Попробуй ещё раз','Too soon! Try again'):words('Перегрев! Попробуй ещё раз','Too hot! Try again')
+  openPage('mix');return
+ }
+ q.started=performance.now()
+ sheet.querySelector('.heat383').textContent=words('Остановить','Stop')
+ function tick(){
+  if(q!==service||q.started==null||page!=='mix'||play()||!marker.isConnected)return
+  const u=progress();marker.style.left=100*u+'%'
+  if(u>=1){heat383(q);return}
+  requestAnimationFrame(tick)
+ }
+ tick()
 }
 document.documentElement.lang=s.lang;document.title=testBank?'Гаражи и бабки · Тест':'Гаражи и бабки';restoreJob();sync();checkVictory();
 const resumePage=s.failed?'failed':secret.pendingLoot?'loot':!s.atHome&&s.firstOffer&&s.stage===4&&!ticket&&!s.orders?'ready':s.stage===1?'ads':null;

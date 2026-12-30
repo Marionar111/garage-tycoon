@@ -5,22 +5,24 @@ function makeScreen(parent,x,y,z,yaw,consoleRoom){
  const w=consoleRoom?1.86:2.24,h=w*9/16;
  obj(unit,0x151d27,0,0,0,w+.089,h+.09,.097);
  obj(unit,0x32353e,0,0,-.125,.36,.25,.19);
- strip(unit,0x80e4aa,.05,-h*.5-.023,.052,.04,.01,.012);
+ const led=strip(unit,0x80e4aa,.05,-h*.5-.023,.052,.04,.01,.012);
  const panel=document.createElement('canvas');panel.width=320;panel.height=180;
  const map=new T.CanvasTexture(panel);map.colorSpace=T.SRGBColorSpace;
  map.generateMipmaps=false;map.minFilter=T.LinearFilter;
  const surface=new T.Mesh(new T.PlaneGeometry(w,h),new T.MeshBasicMaterial({map}));
  surface.position.z=.051;unit.add(surface);
+ let bar;
  if(consoleRoom){
   obj(unit,0x293449,0,-1.052,.143,1.77,.062,.36);
   obj(unit,0x22283e,.541,-.774,.13,.154,.476,.19);
   for(const j of [-1,1])obj(unit,0xe7eef6,.54+j*.094,-.775,.131,.058,.493,.259).rotation.z=-j*.059;
-  strip(unit,0x82cdff,.586,-.775,.232,.014,.453,.011);
+  bar=strip(unit,0x82cdff,.586,-.775,.232,.014,.453,.011);
   obj(unit,0x151628,-.079,-.976,.125,.861,.082,.158);
   for(let i=0;i<4;i++)obj(unit,[0x548fd6,0xffd072,0x87f5cf,0xda6391][i],-.725,-.996+.047*i,.131,.211,.041,.21)
  }
- unit.traverse(m=>m.castShadow=false);mergeFixed(unit,[surface],true);
- return {unit,map,c:panel.getContext('2d'),stamp:-1}
+ unit.traverse(m=>m.castShadow=false);mergeFixed(unit,bar?[surface,bar,led]:[surface],true);
+ if(bar)surface.visible=bar.visible=led.visible=false;
+ return {unit,map,surface,bar,led,c:panel.getContext('2d'),stamp:-1}
 }
 const garageTV=makeScreen(rooms[0].inside,-3.47,2.1,-.28,1.48,false);
 const gameTV=makeScreen(lounge,1.54,2.13,.37,-1.62,true);
@@ -100,9 +102,13 @@ function nextConsoleGame(){
  s.loungeGame=s.consoleQueue.shift();gameTV.stamp=-1
 }
 function updateEntertainment(t){
+ const on=!!(s.extras.loungePad&&gamer&&guests[2].state==='seated')
+ if(on!==gameTV.surface.visible){
+  gameTV.surface.visible=gameTV.bar.visible=gameTV.led.visible=on;gameTV.stamp=-1
+ }
  const stamp=Math.floor(t/(s.quality==='low'?300:132));
  for(const display of [garageTV,gameTV]){
-  if(!display.unit.visible||stamp===display.stamp)continue;
+  if(!display.surface.visible||!display.unit.visible||stamp===display.stamp)continue;
   const gaming=display===gameTV;
   if(display.stamp!==-1&&(Math.abs(s.x-(gaming?10:0))>6||s.z>6))continue;
   display.stamp=stamp;
@@ -115,7 +121,7 @@ function updateEntertainment(t){
   display.map.needsUpdate=true
  }
  const g=gamer;
- pad.visible=!!(g&&guests[2].state==='seated');
+ pad.visible=on;
  if(!pad.visible)return;
  g.hero.rotation.y=.47;g.body.rotation.y=.42;
  g.limbs[1].rotation.set(-.42,.45,0);g.limbs[3].rotation.set(-.42,-.45,0);

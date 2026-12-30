@@ -53,6 +53,27 @@ const houseCatalog=[
 ].map(([id,kind,w,d,x,z,color,ru,en,price])=>({id,kind,w,d,x,z,color,price:price??goods(id).cost,
  basic:price==null&&!!ru,included:price===0,fixed:kind==='bath',get title(){return price!=null?words(ru,en):goods(id).title},
  get name(){return this.basic&&!s.extras[id]?words(ru,en):this.title}}))
+// Editions share one model and photo, but each purchased piece keeps its own placement.
+const limits383={seat:4,high:4,stool:4,pouf38:4,lamp:4,arc:4,orb38:4,plant:4,lemon34:4,
+ dinner:2,table:2,stone34:2,nest38:2,chair:2,shell34:2,bench:2,rack:2,shelf38:2}
+const sets383=new Map()
+for(const item of houseCatalog){
+ if(!limits383[item.kind])continue
+ const id=item.id.replace(/^(oak33|sage33)\d$/,(_,model)=>model+'0')
+ if(!sets383.has(id))sets383.set(id,[])
+ sets383.get(id).push(item)
+}
+for(const [id,set] of sets383){
+ const base=set[0]
+ while(set.length<limits383[base.kind]){
+  const n=set.length+1
+  const copy={...base,id:id+'_'+n,basic:false,source383:id,
+   get title(){return base.title.replace(/(?: №| )1$/,'')+' №'+n},
+   get name(){return this.title}}
+  set.push(copy);houseCatalog.push(copy)
+ }
+ for(const item of set)item.family383=id
+}
 const houseBy=Object.fromEntries(houseCatalog.map(a=>[a.id,a]))
 const papers=[
  ['Лён','Linen','#cebea2','#b6a48b',0],
@@ -148,6 +169,13 @@ function layoutIssue(plan,full=true){
  return ''
 }
 function positionHome(pieces,reading,plan=s.flat.plan){
+ // Lazy clones keep the source geometry and materials, including the night shades.
+ for(const id in plan){
+  const source=houseBy[id]?.source383
+  if(!source||pieces[id]||!s.extras[id])continue
+  const original=pieces[source]
+  pieces[id]=original.clone();original.parent.add(pieces[id])
+ }
  for(const [id,node] of Object.entries(pieces)){
   const key=id.startsWith('old')?'flat'+id.slice(3):id,p=plan[key]
   if(id.startsWith('sink36')){node.visible=id==='sink36'+s.flat.finishes.sink;continue}
@@ -170,7 +198,7 @@ function positionHome(pieces,reading,plan=s.flat.plan){
 
 }
 function decorateHome(world,pieces){
- for(const a of houseCatalog.filter(i=>!goods(i.id)&&!i.included)){
+ for(const a of houseCatalog.filter(i=>!i.source383&&!goods(i.id)&&!i.included)){
   const p=pieces[a.id]=group(world),c=parseInt(a.color.slice(1),16)
   const b=(...v)=>obj(p,...v),r=(...v)=>cyl(p,...v),plush=(...v)=>soft(p,...v)
   const wood=0x663928,cream=0xffe6bd,brass=0xcd954d,w=a.w-.03
@@ -631,7 +659,7 @@ function loadFurniture(){
  }
  if(renderer.readRenderTargetPixels)requestAnimationFrame(step)
 }
-const hsPhoto=id=>'<img alt="" data-furniture="'+id+'"'+(homePhotos.has(id)?' src="'+homePhotos.get(id)+'"':'')+'>'
+const hsPhoto=key=>{const id=houseBy[key]?.family383||key;return '<img alt="" data-furniture="'+id+'"'+(homePhotos.has(id)?' src="'+homePhotos.get(id)+'"':'')+'>'}
 const houseLogo='<svg viewBox="0 0 42 42" aria-hidden="true"><path fill="#f37140" d="M2 17 21 3l19 14v20H2z"/><path fill="#fff3db" d="M10 19h6v6h10v-6h6v14h-6v-4H16v4h-6z"/></svg>'
 icons9.house=['#f96f3c','<path fill="#fff7df" d="M9 24 28 9l19 15v20H9z"/><path fill="#ec6229" d="M17 25h6v5h10v-5h6v14h-6v-5H23v5h-6z"/>']
 // Fixed installations are separate from movable floor-plan objects.
@@ -788,7 +816,7 @@ function houseBuy(a){
  if(!canSpendAtHome(a.price))return
  if(a.id==='flatBath')s.flat.finishes.sink=0;
  spend('HouseShop · '+a.title,a.price);s.extras[a.id]=true
- houseChoice='';houseMessage=a.fixed||placed(a.id)?words('Мебель заменена','Furniture updated'):words('Вещь в запасе. Открой расстановку дома.','In storage. Arrange it at home.')
+ houseChoice='';houseMessage=a.family383?a.title+' · '+words('Куплено ','Owned ')+sets383.get(a.family383).filter(v=>s.extras[v.id]).length+'/'+sets383.get(a.family383).length:a.fixed||placed(a.id)?words('Мебель заменена','Furniture updated'):words('Вещь в запасе. Открой расстановку дома.','In storage. Arrange it at home.')
  sync();houseRerender()
 }
 function applyPaper(i){
@@ -801,10 +829,10 @@ function applyPaper(i){
  s.flat.paper=i;houseChoice='';houseMessage=words('Обои заменены','Wallpaper changed')
  sync();houseRerender()
 }
-function shopAction(id,price,owned,fn,label){
+function shopAction(id,price,owned,fn,label,add=false){
  if(owned)return btn(label,fn,'hsOwned')
  const confirm=houseChoice===id
- return btn((confirm?words('Купить за ','Buy for '):'')+rub(price),()=>{if(confirm)return fn();houseChoice=id;houseMessage='';houseRerender()},confirm?'hsPay':'hsPrice')
+ return btn((confirm?words('Купить за ','Buy for '):add?'+1 · ':'')+rub(price),()=>{if(confirm)return fn();houseChoice=id;houseMessage='';houseRerender()},confirm?'hsPay':'hsPrice')
 }
 function houseShop(){
  const titles=[words('Мебель','Furniture'),words('Декор','Decor'),words('Обои','Wallpaper'),words('Мои вещи','My items'),words('Кухня','Kitchen'),words('Ванная','Bath')]
@@ -821,6 +849,16 @@ function houseShop(){
   houseTab=i;houseChoice=houseMessage='';houseRerender();sheet.querySelector('.duo-content,.pcWindow .hs')?.scrollTo(0,0)
  },i===houseTab?'hsCurrent':'hsOther')).join('')
  function card(a){
+  if(houseTab!==3&&a.family383){
+   const set=sets383.get(a.family383)
+   if(set[0]!==a)return ''
+   const owned=set.filter(item=>s.extras[item.id]),available=set.find(item=>!s.extras[item.id]&&!orderFor(item.id))
+   const pick=owned.find(item=>!placed(item.id))||owned.at(-1)
+   const title=a.title.replace(/(?: №| )1$/,'')
+   const order=available?shopAction(available.id,a.price,false,()=>houseBuy(available),null,owned.length>0):'<span class="hsStatus">'+words('Комплект собран','Full set')+'</span>'
+   const arrange=pick&&s.atHome?btn(placed(pick.id)?words('Расставить','Arrange'):words('Разместить','Place'),()=>beginPlan(pick.id),'hsOwned'):''
+   return `<article><div class="hsPhoto">${hsPhoto(a.id)}</div><b>${title}</b><small>${Math.round(a.w*100)} × ${Math.round(a.d*100)} ${words('см','cm')} · ${owned.length}/${set.length}</small>${order}${arrange}</article>`
+  }
   const owned=a.included||!!s.extras[a.id],stock=houseTab===3
   const active=a.fixed||placed(a.id),order=orderFor(a.id)
   const status=active?words('На месте','Placed'):words('В запасе','Stored')
@@ -881,7 +919,7 @@ function beginPlan(id='flatCouch'){
 }
 function planArt(a,p){
  const w=a.w*100,d=p.wall?19:a.d*100,k=a.kind,tint=a.basic&&!s.extras[a.id]?'#946849':a.color
- const circ=a.id==='round33'||['lamp','arc','plant','stool','table','shell34','stone34','lemon34','pouf38'].includes(k)
+ const circ=(a.source383||a.id)==='round33'||['lamp','arc','plant','stool','table','shell34','stone34','lemon34','pouf38'].includes(k)
  let art=circ?`<circle r="${w/2}" fill="${tint}"/>`:`<rect x="${-w/2}" y="${-d/2}" width="${w}" height="${d}" rx="7" fill="${tint}"/>`
  if(k==='seat')art+='<path d="M-19 -18h38" stroke="#382920" stroke-width="6"/>'
  if(k==='sofa'||k==='dune38'||k==='chair')art+=`<path d="M${12-w/2} 31v-59h${w-24}v59" fill="none" stroke="#18181c55" stroke-width="16"/>`

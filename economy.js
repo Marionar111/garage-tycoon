@@ -91,16 +91,17 @@ function guide(){
  'На Складе доступны три набора отделки. Для финала полностью оснасти ПК-клуб, установи все 14 улучшений и проведи три оплаченных занятия. После награды игра продолжается.',
  words('Сначала наведи точку на центр кольца. Зажми ЛКМ, E или кнопку броска. Направление зафиксируется. Отпусти на зелёной отметке. Сила меняется при каждом броске.','Aim the dot at the center of the hoop. Hold click, E or the shoot button to lock aim. Release on green. Power changes each throw.'),
  'В полночь приходит налог 8%. Кредит возвращается автоматически через три игровых дня. Нехватка денег в этот момент означает проигрыш.',
- words('В HouseShop выбери модель и подтверди покупку нажатием на цену. Новые вещи попадают в запас. На вкладке «Обои» можно сразу поменять отделку.','In HouseShop, tap a price and confirm. New pieces go into storage. The Walls tab applies wallpaper instantly.'),
+ words('В HouseShop выбери модель и подтверди покупку нажатием на цену. Стулья и лампы можно брать по четыре, столы по два. Новые вещи попадают в запас. На вкладке «Обои» можно сразу поменять отделку.','In HouseShop, tap a price and confirm. Buy up to four of each chair or lamp and two of each table. New pieces go into storage. The Walls tab applies wallpaper instantly.'),
  words('Дома нажми H или «Расставить» в HouseShop. Перетаскивай мебель, поворачивай на 90° кнопкой или клавишей R. Синяя точка — ты. Ковёр можно убрать в запас или переложить со стены на пол. Оставь путь к двери и ванной.','At home press H or tap Arrange in HouseShop. Drag items and rotate using R or the rotate button. The blue dot is you. Store the rug or move it from the wall to the floor. Keep the exit and bathroom accessible.')
  ,words('Для тонировки зажми ЛКМ или палец на стекле, затем проведи по всем пузырькам. Задняя полусфера — три стекла, полная тонировка — шесть. Пена не нужна.','For tinting, smooth the film on both rear side windows and the rear windshield. No foam needed.'),
- words('В приложении клуба раскрой «Апгрейд» под нужным ПК. Два уровня видеокарты и периферии повышают тариф. Апгрейды для финала не обязательны.','Expand Upgrade for a PC. Two levels of GPU and gear upgrades boost rates. They are optional for completion.'),
+ words('В приложении клуба нажми «Настроить» у нужного ПК. Два уровня видеокарты и периферии повышают тариф. Апгрейды для финала не обязательны.','Tap Configure on a PC. Two levels of GPU and gear upgrades boost rates. They are optional for completion.'),
  words('С 22:00 до 07:00 подойди к дивану или кровати, чтобы поспать до утра. Сотрудники принесут половину выручки. На домашнем ПК открой браузер, плеер или аркаду.','From 22:00 to 07:00 use a sofa or bed to sleep until morning at half revenue. Try the browser, music or arcade on the home PC.'),
  words('В настройках телефона меняются чувствительность камеры, размер и сторона стика. Там же можно скачать копию прогресса.','Phone settings include camera sensitivity, joystick size and side, and save export.')
  ];
+ pages.push(words('Быстрый заказ своими руками приносит около 10% чаевых. В маникюре повтори рисунок за 52 секунды, в кальянной подай нужный вкус за 24. В ПК-клубе запусти сеанс за 5 секунд. В детейлинге время зависит от работ. Отсчёт начинается, когда клиент готов.','Earn about 10% in tips for quick manual service. Match the nail design within 52 seconds or serve the requested blend within 24. Start a PC session within 5 seconds. Car deadlines vary by job. Timing starts when the customer is ready.'))
  const groups=[
   ['ads','Первые шаги','First steps',0,[0,1,2]],
-  ['store','Детейлинг','Detailing',2,[3,4,5,17]],
+  ['store','Детейлинг','Detailing',2,[3,4,5,17,21]],
   ['hh','Новые гаражи','Expansion',6,[6,7,8,18]],
   ['house','Квартира и мебель','Home and furniture',22,[9,15,16,19]],
   ['shop','Покупки и посылки','Orders and parcels',14,[10,11,12]],

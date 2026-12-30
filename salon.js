@@ -159,7 +159,7 @@ function dryNails(){
  }
  const matched=q.firstMatch&&manicure.colors.every((v,i)=>v===manicure.wish[i]);
  if(matched)district.nailMatches++;
- s.polish--;finish(1,matched?5400:4800,matched?'В точку! Как на образце.':'Ногти огонь. Пока сушила, мне ещё и фары протёрли.')
+ s.polish--;finish(1,matched?5400:4800,matched?'В точку! Как на образце.':'Ногти огонь. Пока сушила, мне ещё и фары протёрли.',matched)
 }
 function leaveDesk(){
  manicure.active=nailDesk.visible=false;crew[1].hero.visible=manicure.hired;

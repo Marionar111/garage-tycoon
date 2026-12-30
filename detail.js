@@ -251,15 +251,15 @@ for(let j of [-1,1]){
 }
 let queue=[];
 function storeJob(){
- s.pending={index:s.orders-1,model:regularCars.indexOf(ticket),phase,...(phase==='tint'?{full36,tintBill36}:{}),left:targets.map(m=>m.left),film:phase==='tint'?targets.map(t=>t.mesh.userData.cleared):undefined}
+ s.pending={index:s.orders-1,tipAge:guests[0].tipAge,manual383:guests[0].manual383,model:regularCars.indexOf(ticket),phase,...(phase==='tint'?{full36,tintBill36}:{}),left:targets.map(m=>m.left),film:phase==='tint'?targets.map(t=>t.mesh.userData.cleared):undefined}
 }
 function restoreJob(){
  if(!s.pending||s.stage<4||s.failed)return;
- const {index,model,phase:step,left,film}=s.pending;
+ const {index,model,phase:step,left,film,tipAge,manual383}=s.pending;
  restoreFilm36=s.pending;legacyJob34=step!=="tint";s.orders=index;arrive(0,model??modelOrder[index%12]);
  restoreFilm36=null;legacyJob34=false;while(phase!==step&&queue.length)nextPhase();
  auto.visible=true;auto.position.set(0,0,-.67);auto.rotation.y=0;
- const g=guests[0];g.state='ready';g.exit=1;g.hero.visible=true;g.hero.position.set(2.18,0,-.81);
+ const g=guests[0];g.tipAge=tipAge||0;g.manual383=!!manual383;g.state='ready';g.exit=1;g.hero.visible=true;g.hero.position.set(2.18,0,-.81);
  targets.forEach(({mesh},i)=>{
   const v=left[i]??1;targets[i].left=v;
   if(step==="tint")tint34(mesh,v,film?.[i]);else if(!polishing){refreshPanel(mesh,v);if(!v&&phase!=='foam')mesh.visible=false}
@@ -298,12 +298,13 @@ function detailPrompt(){
  }
  return [ticket.name+' · '+phaseNames[phase]+' '+(targets.length-left.length)+'/'+targets.length+(s.workers?' · мастер работает':''),(touchInput.active?'Пальцем':'Зажми ЛКМ')+' · '+(hint?.mesh.userData.area||'')+(polishing?'':' · обойди авто'),useTool]
 }
-function workAt(i,amount,uv=null,cell=null){
+function workAt(i,amount,uv=null,cell=null,automatic=false){
  const target=targets[i];if(!target?.left||guests[0].state!=='ready')return;
  if(phase==='foam'&&target.left===1){
   if(s.foam<.12)return;
   s.foam=+(s.foam-.12).toFixed(2)
  }
+ if(!automatic)guests[0].manual383=true
  if(phase!=='tint')target.left=Math.max(0,target.left-amount);
  if(phase==='tint')smooth35(target,amount,cell);
  else if(polishing){
@@ -316,7 +317,10 @@ function workAt(i,amount,uv=null,cell=null){
  progress=100*(1-targets.reduce((sum,t)=>sum+t.left,0)/targets.length);
  if(progress>=100){
   if(queue.length){nextPhase();hudStatus();if(!s.workers)toast(phaseNames[phase]);return}
-  s.pending=null;depart(0);earn(Math.round((ticket.baseReward+750*(job.length-2))*(.55+s.rating*.12)*(s.workers?.72:1)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!')
+  const {tipAge,manual383}=guests[0]
+  const limit=job.slice(1).reduce((total,part)=>total+({tint:full36?68:40,lamps:14,foam:24,rinse:23,windows:26,rims:23}[part]||0),0)
+  const quick=manual383&&tipAge>0&&tipAge<=limit
+  s.pending=null;depart(0);earn(Math.round((ticket.baseReward+750*(job.length-2))*(.55+s.rating*.12)*(s.workers?.72:1)),ticket.name+' · '+job[0]+'. Теперь хоть на выставку!',0,quick)
  }
 }
 function useTool(){if(phase!=='tint'&&aim>=0)workAt(aim,.04)}

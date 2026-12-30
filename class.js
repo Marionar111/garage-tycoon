@@ -40,9 +40,10 @@ function instructor381(dt){
  if(!g.seat)walkPose(g,0,moving,step)
  p.y+=.33*Math.max(0,Math.min(1,(1.13-Math.hypot(p.x-16,p.z-1.05))/.39))
  mobile382.visible=!active&&(!moving||!bench)
+ hand383.visible=!mobile382.visible
  if(mobile382.visible){
   const arm=g.limbs[3]
-  arm.rotation.set(-.65,-.27,-.12);arm.elbow.rotation.x=-1.52+.08*Math.sin(g.rest*2)
+  arm.rotation.set(-.75,-.30,-.10);arm.elbow.rotation.x=-1.45+.055*Math.sin(g.rest*2)
  }
  if(teaching&&lesson.elapsed>=0&&lesson.elapsed<jumpCount){
   dancePose(g,6,lesson.elapsed)

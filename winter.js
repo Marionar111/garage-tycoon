@@ -339,7 +339,7 @@ for(let i=0;i<flakes.array?.length;i+=3){
  const n=i/3;
  driftPhase[n*2]=Math.cos(i);
  driftPhase[n*2+1]=Math.sin(i);
- flakes.array[i]=i%15===0?-14+Math.random()*8:Math.random()*46-16;flakes.array[i+1]=Math.random()*12;
+ flakes.array[i]=i%15===0?-14+Math.random()*8:Math.random()*56-16;flakes.array[i+1]=Math.random()*12;
  if(i%18===3){flakes.array[i]=-19+Math.random()*21;flakes.array[i+2]=20+Math.random()*13;continue}
  flakes.array[i+2]=i%15===0?-5+Math.random()*7.4:2.4+Math.random()*14
 }
@@ -360,7 +360,7 @@ function snowTick(dt,t){
   else if(flakes.array[i+2]<2.4){
    if(flakes.array[i]>-5.3)flakes.array[i]=-14.9;
    if(flakes.array[i]<-15.1)flakes.array[i]=-5.5
-  }else if(flakes.array[i]>36)flakes.array[i]-=55;
+  }else if(flakes.array[i]>42)flakes.array[i]-=61;
   flakes.array[i+1]=(flakes.array[i+1]+12-dt*(.86+.5*snowfall+(i%7)*.105))%12
  }
  flakes.clearUpdateRanges();

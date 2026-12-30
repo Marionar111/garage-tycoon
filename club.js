@@ -8,16 +8,37 @@ function rigRate34(i){
  const [gpu,kit]=club.gear[i]||[0,0];
  return seats[i].rate+(club.snacks?400:0)+gpu*550+kit*250
 }
+let rig383=-1,confirm383=-1
+function openRig383(i){
+ rig383=i;confirm383=-1;openPage('club')
+ const view=sheet.querySelector('.duo-content')
+ if(view)view.scrollTop=0
+}
+function seatPay383(rate){return club.admin?staffPay382('pc',rate):rate}
 function gearPanel34(i){
- if(i===6)return '';
- const g=club.gear[i];
- return '<details class="tune34"><summary>'+words('Апгрейд','Upgrade')+' · GPU '+g[0]+'/2 · '+words('Периферия','Gear')+' '+g[1]+'/2</summary>'+
- g.map((level,k)=>{
-  const label=(k?words('Периферия','Gear'):words('Видеокарта','GPU'))+' '+(level+1);
-  if(level>=2)return '<p>✓ '+(k?words('Периферия','Gear'):'GPU')+' · MAX</p>';
-  return clubBuy(label+' · +'+rub(k?250:550),[ [10500,17500],[6400,9600] ][k][level],
-   ()=>hasSeat(i)&&club.gear[i][k]===level&&!club.faults[i],()=>club.gear[i][k]++)
- }).join('')+'<p>'+words('Бонус за сеанс. Периферия также снижает риск поломки на треть за уровень.','Bonus per session. Gear also cuts breakdown risk by a third per level.')+'</p></details>'
+ const g=club.gear[i],price=rigRate34(i),now=seatPay383(price)
+ const title=seats[i].label
+ const choice=seats.slice(0,6).map((p,n)=>!hasSeat(n)||club.faults[n]?'':btn(p.label,()=>openRig383(n),n===i?'current':'')).join('')
+ const parts=g.map((level,k)=>{
+  const cost=[[10500,17500],[6400,9600]][k][level],gain=k?250:550
+  const label=k?words('Периферия','Peripherals'):words('Видеокарта','Graphics card')
+  const icon=k?'<rect x="3" y="12" width="31" height="17" rx="3"/><path d="M7 17h23M7 21h23M12 25h13"/><rect x="37" y="11" width="10" height="17" rx="5"/><path d="M42 12v5"/>':'<rect x="4" y="8" width="40" height="22" rx="3"/><circle cx="15" cy="19" r="7"/><circle cx="33" cy="19" r="7"/><path d="M12 34h17M1 6v27"/>'
+  const result=seatPay383(price+gain)
+  const risk=level=>((3-level)*.4).toFixed(1)+'%'
+  const extra=k?words('Риск поломки ','Breakdown chance ')+risk(level)+(level<2?' → '+risk(level+1):''):words('Мощность ПК','PC power')+' · '+['Core','Pro','Ultra'][level]
+  const preview=level===2?'': '<div class="gain383">'+rub(now)+' → <b>'+rub(result)+'</b><span>+'+rub(result-now)+'</span></div>'
+  const purchase=level===2?'<small>✓ MAX</small>':confirm383===k?
+    clubBuy(words('Установить на ','Install on ')+title,cost,()=>hasSeat(i)&&!club.faults[i]&&club.gear[i][k]===level,()=>{
+     club.gear[i][k]++;confirm383=-1;toast(title+' · '+label+' · +'+rub(result-now))
+    })+btn(words('Отмена','Cancel'),()=>openRig383(i),'cancel383'):
+    btn(words('Улучшить','Upgrade')+'<b>'+rub(cost)+'</b>',()=>{confirm383=k;openPage('club')},'clubBuy')
+  return '<section><svg viewBox="0 0 50 40" fill="none" stroke="currentColor" stroke-width="2">'+icon+'</svg><h3>'+label+'</h3><small>'+words('Уровень ','Level ')+(level+1)+' / 3</small><p>'+extra+'</p>'+preview+purchase+'</section>'
+ }).join('')
+ return '<div class="clubDash">'+btn(words('‹  Все места','‹  All stations'),()=>openRig383(-1),'back383')+clubCover383(i<4?'rig':'vip',title,rub(now)+words(' за сеанс',' per session'))+
+ '<nav>'+choice+'</nav><div class="rack383">'+parts+'</div><p>'+words('Цена сеанса учитывает автомат и навыки администратора. Бонус вывески начисляется отдельно.','The rate includes vending and staff skills. Sign bonus is paid separately.')+'</p></div>'
+}
+function clubCover383(photo,title,sub){
+ return '<div class="cover383"><img src="previews/club-'+photo+'.jpg" alt=""><div><small>NIGHT SHIFT　/　04</small><strong>'+title+'</strong>'+sub+'</div></div>'
 }
 const clubParts=[['Мышь',1600],['Клавиатура',2900],['Монитор',8600]];
 const clubRent=155000,pcPrice=26500;
@@ -48,6 +69,7 @@ function setPlaying(i){
 }
 function startSession(a){
  if(!a||a.phase!=='waiting')return;
+ a.quick383=!club.admin&&a.patience>=50;
  const g=clubGuests[a.index];a.phase='seating';g.walk=clubRoute(a.index);save()
 }
 function restoreClub(){
@@ -79,14 +101,15 @@ function leaveClub(i){
 function finishSession(i,roll=Math.random()){
  const a=club.sessions[i];
  if(a?.phase!=='playing')return;
- const sum=nightPay34(signBonus27(3)+(club.admin?staffPay382('pc',rigRate34(i)):rigRate34(i)));
+ const rate=signBonus27(3)+seatPay383(rigRate34(i)),tip=gratuity383(rate,a.quick383);
+ const sum=nightPay34(rate)+tip;
  leaveClub(i);
  s.cash+=sum;s.daily+=sum;s.jobs++;s.stats.sales[4]+=sum;s.stats.count[4]++;
  record('ПК-клуб · '+seats[i].label,sum);
  if(i!==6&&roll<.012-club.gear[i][1]*.004){
   club.faults[i]=clubParts[Math.floor(Math.random()*3)][0];
   note('ПК-клуб · '+seats[i].label+' · нужна замена · '+club.faults[i])
- }else if(!club.admin)toast(seats[i].label+' · +'+rub(sum));
+ }else if(!club.admin||tip)toast(seats[i].label+' · +'+rub(sum)+(tip?words(' · чаевые ',' · tip ')+rub(tip):''));
  sync()
 }
 function clubTick(dt,t){
@@ -164,28 +187,31 @@ function clubPanel(){
  if(!club.open)return '';
  if(s.sweep?.room===3&&painting33())return '<h3>'+cleanupText()+'</h3><p>'+words('Покрась стены перед покупкой компьютеров.','Paint the walls before buying PCs.')+'</p>';
  if(s.sweep?.room===3)return '<h3>'+cleanupText()+'</h3><p>Сначала убери весь хлам в гараже.</p>';
- const n=club.pcs,active=club.sessions.filter(a=>a?.phase==='playing').length;
+ if(rig383>=0&&hasSeat(rig383)&&!club.faults[rig383])return gearPanel34(rig383)
+ const n=club.pcs,active=club.sessions.filter(a=>a?.phase==='playing').length
  const stations=seats.map((p,i)=>{
-  if(!hasSeat(i))return '';
-  const session=club.sessions[i],fault=club.faults[i],playing=session?.phase==='playing';
-  const status=fault?'Нужна замена':!session?'Свободно':playing?Math.ceil(session.left)+' с':({arriving:'Идёт с улицы',waiting:'Ждёт запуска',seating:'Идёт к месту',leaving:'Уходит'})[session.phase];
-  let action='';
+  if(!hasSeat(i))return ''
+  const session=club.sessions[i],fault=club.faults[i],playing=session?.phase==='playing'
+  const status=fault?'Нужна замена':!session?'Свободно':playing?Math.ceil(session.left)+' с':({arriving:'Идёт с улицы',waiting:'Ждёт запуска',seating:'Идёт к месту',leaving:'Уходит'})[session.phase]
+  let action=''
   if(fault){
-   const cost=clubParts.find(part=>part[0]===fault)[1];
+   const cost=clubParts.find(part=>part[0]===fault)[1]
    action=clubBuy('Заменить · '+fault,cost,()=>club.faults[i]===fault,()=>club.faults[i]=null)
-  }else if(session?.phase==='waiting')action=btn('Начать сеанс',()=>{startSession(session);sync();openPage('club')},'clubStart');
-  return '<article class="rig '+(fault?'fault':playing?'busy':'')+'"><div><b>'+p.label+'</b><span>'+status+'</span></div><small>'+rub(rigRate34(i))+' / сеанс</small>'+action+'</article>'+(fault?'':gearPanel34(i))
- }).join('');
- return '<div class="clubDash"><header><small>NIGHT SHIFT　/　04</small><strong>'+active+' / '+seats.filter((_,i)=>hasSeat(i)).length+'　·　'+rub(s.stats.sales[4])+'</strong><span>В игре · выручка клуба</span></header>'+
- '<p>В телефоне время на паузе. Закрой его, чтобы пришли гости.</p>'+stations+
- '<h3>Оборудование</h3>'+
- (n<4?clubBuy('Компьютер №'+(n+1),pcPrice,()=>club.open&&club.pcs===n,()=>club.pcs++):'')+
- (club.vip?'':n<4?'<p>VIP · купи четыре ПК для открытия зала</p>':clubBuy('VIP · два компьютера',68000,()=>club.pcs===4&&!club.vip,()=>club.vip=true))+
- (club.console?'':clubBuy('Зона PS5',39000,()=>club.open&&!club.console,()=>club.console=true))+
- (club.admin?'<p>✓ Администратор в штате</p>':adminButton()+'<p>Сам запускает каждый сеанс.</p>')+
- (club.snacks?'<p>✓ Автомат · +400 ₽ за сеанс</p>':clubBuy('Автомат с едой',28500,()=>club.open&&!club.snacks,()=>club.snacks=true)+'<p>+400 ₽ за каждый сеанс</p>')+'</div>'
+  }else if(session?.phase==='waiting')action=btn('Начать сеанс',()=>{startSession(session);sync();openPage('club')},'clubStart')
+  const gear=i===6||fault?'':btn(words('Настроить','Configure')+'　›',()=>openRig383(i),'edit383')
+  return '<section class="'+(fault?'alarm383':playing?'live383':'')+'"><div class="seat383"><b>'+p.label+'</b><span>'+status+'</span></div><small>'+rub(seatPay383(rigRate34(i)))+' / '+words('сеанс','session')+'</small>'+action+gear+'</section>'
+ }).join('')
+ const store=(photo,detail,action)=>'<article><img src="previews/club-'+photo+'.jpg" alt=""><div>'+detail+action+'</div></article>'
+ const items=(n<4?store('rig',words('Основной зал','Main hall')+' · '+n+'/4',clubBuy('Компьютер №'+(n+1),pcPrice,()=>club.open&&club.pcs===n,()=>club.pcs++)):'')+
+ (club.vip?'':store('vip',words('VIP-зал','VIP room'),n<4?'<p>'+words('Сначала купи четыре ПК','Buy four PCs first')+'</p>':clubBuy('VIP · два компьютера',68000,()=>club.pcs===4&&!club.vip,()=>club.vip=true)))+
+ (club.console?'':store('ps',words('Для компаний','Group play'),clubBuy('Зона PS5',39000,()=>club.open&&!club.console,()=>club.console=true)))+
+ (club.snacks?'':store('snack',words('+400 ₽ за сеанс','+₽400 per session'),clubBuy('Автомат с едой',28500,()=>club.open&&!club.snacks,()=>club.snacks=true)))+
+ (club.admin?'':store('room',words('Автозапуск сеансов','Automatic check-in'),adminButton()))
+ return '<div class="clubDash">'+clubCover383('room',words('ПК-клуб','PC Club'),words('В игре ','Playing ')+active+' / '+seats.filter((_,i)=>hasSeat(i)).length+'　·　'+rub(s.stats.sales[4]))+
+ (stations?'<h3>'+words('Игровые места','Stations')+'</h3><div class="rack383">'+stations+'</div>':'')+
+ (items?'<h3>'+words('Развитие','Expansion')+'</h3>'+items:'')+
+ '<p>'+words('В телефоне время на паузе. Закрой его, чтобы пришли гости.','Time pauses here. Close the phone for guests to arrive.')+'</p></div>'
 }
-
 // Building and fittings. Static trim is batched separately from purchasable items.
 const clubShell=group(scene),clubHall=group(scene),clubGate=group(scene);
 const pcInk=0x171c30,pcPanel=0x313650,pcAqua=0x62f9db,pcLilac=0xa790ff;
@@ -339,6 +365,7 @@ function drawChannel(index,t){
 }
 let lastDisplay=-1;
 function animateDisplay(t){
+ if(t&&!fly24&&(s.atHome||s.x<14||s.z>10))return;
  if(t-lastDisplay<115&&lastDisplay>=0)return;
  lastDisplay=t;
  channels.forEach((_,n)=>{if(!t||club.sessions.some((a,i)=>a?.phase==='playing'&&genre(i)===n))drawChannel(n,t*.001)})
@@ -379,7 +406,15 @@ const rigs=seats.map(({x,z,yaw},i)=>{
   strip(rig,accent,0,1.044,-.452,.33,.026,.026)
  }
  for(const j of [-1,1])obj(rig,i<4?0x179498:0x815bda,j*(ps?1.09:.33),1,-.28,.09,.84,.12);
- mergeFixed(rig,[screen],true);return {rig,screen}
+ // An illuminated GPU badge and larger mouse mat identify upgraded units in the room.
+ const badges=[]
+ if(!ps){
+  for(const [color,x,y,z,w,h,d] of [
+   [pcAqua,.453,.699,.557,.28,.022,.021],[pcLilac,.453,.226,.557,.28,.022,.021],
+   [pcAqua,-.425,.908,.704,.21,.012,.16],[pcLilac,0,.916,.835,.558,.011,.014]
+  ])badges.push(strip(rig,color,x,y,z,w,h,d))
+ }
+ mergeFixed(rig,[screen,...badges],true);return {rig,screen,badges}
 });
 for(const node of [clubHall,clubGate,clubShell,vending])mergeFixed(node,[],true);
 const clubGlow=new T.PointLight(0xc5caff,39,12);
@@ -387,7 +422,8 @@ clubGlow.position.set(26,3.4,-2.62);scene.add(clubGlow);
 function syncClub(){
  clubGate.visible=!club.open;clubHall.visible=club.open&&s.sweep?.room!==3;clubGlow.visible=club.open;
  vending.visible=club.snacks;host.hero.visible=club.admin;
- rigs.forEach(({rig,screen},i)=>{
+ rigs.forEach(({rig,screen,badges},i)=>{
+  badges.forEach((b,k)=>b.visible=club.gear[i][k>>1]>(k%2))
   rig.visible=hasSeat(i);
   screen.material=club.faults[i]?pcScreens[2]:club.sessions[i]?.phase==='playing'?channels[genre(i)].mat:pcScreens[0]
  })

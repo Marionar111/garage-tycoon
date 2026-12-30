@@ -41,7 +41,7 @@ function flatAction(){
   return [words('Домашний компьютер','Home computer'),words('Включить ПК','Turn on PC'),()=>openPage('desktop')];
 
  if(s.flat.x< -3.48)return [s.flat.finishes.sink?words(...suites33.sink[s.flat.finishes.sink].slice(0,2)):s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=5;openPage('house')}]
- if(s.extras.flatLight&&nearPiece('flatLight',1.26)&&homeSun31()<.85)
+ if(sets383.get('flatLight').some(a=>s.extras[a.id]&&nearPiece(a.id,1.26))&&homeSun31()<.85)
   return [words('Торшер','Floor lamp'),s.flat.dark?words('Включить','Switch on'):words('Выключить','Switch off'),()=>{s.flat.dark=!s.flat.dark;sync()}];
  return [words('Квартира · H для расстановки','Home · H to arrange'),words('Расставить мебель','Arrange furniture'),()=>beginPlan()]
 }
@@ -489,13 +489,22 @@ function buildApartment(){
   ceiling.intensity=8.5*bulbs
   diffuser.color.copy(cool).lerp(warm,bulbs)
   for(let i=0;i<panes.length;i++)panes[i].color.copy(glassDay).lerp(paneNight[i],night)
-  const on=plan.flatLight&&s.extras.flatLight&&!s.flat.dark?bulbs:0
-  if(plan.orb38)luna.position.set(plan.orb38.x,1.21,plan.orb38.z)
-  luna.intensity=plan.orb38?2.18*bulbs:0
-  if(plan.frost31)frost.position.set(plan.frost31.x,1.48,plan.frost31.z)
-  frost.intensity=plan.frost31?2.45*bulbs:0
+  // Three light pools, even when all twelve shades are in use.
+  function pool(id,light,height,power){
+   let x=0,z=0,n=0
+   for(const a of sets383.get(id)){
+    const pos=plan[a.id]
+    if(!pos||!s.extras[a.id])continue
+    x+=pos.x;z+=pos.z;n++
+   }
+   if(n)light.position.set(x/n,height,z/n)
+   light.intensity=n?power*bulbs*Math.sqrt(n):0
+   return n?bulbs:0
+  }
+  const on=pool('flatLight',reading,1.51,s.flat.dark?0:3.2)*(s.flat.dark?0:1)
+  pool('orb38',luna,1.21,2.18)
+  pool('frost31',frost,1.48,2.45)
   frostShade?.material.color.copy(frostOff).lerp(frostOn,bulbs)
-  reading.intensity=3.2*on
   shade.material.color.copy(unlit).lerp(lit,on)
  }
  function refresh(plan=s.flat.plan){

@@ -22,3 +22,35 @@
 #sheet.duo-club{--duo-ink:#f2f6ff;--duo-muted:#ccd5ff}
 #sheet.duo-club .duo-rail,#sheet.duo-club .duo-nav{color:#f3f6ff}
 #sheet.duo-club .duo-rail svg{color:#f3f6ff}
+#sheet.duo-club .clubDash{container-type:inline-size;font:600 13px/1.35 system-ui;color:#fafaff;letter-spacing:-.02em}
+#sheet.duo-club .cover383{position:relative;overflow:hidden;border-radius:20px;isolation:isolate;display:flex;align-items:end;min-height:clamp(140px,44cqw,208px);background:#201c4d}
+.cover383 img,.cover383:after{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.cover383:after{content:'';background:linear-gradient(transparent 8%,#090f26eb);z-index:-1}
+#sheet.duo-club .cover383 div{padding:16px}
+#sheet.duo-club .cover383 strong{display:block;color:white;font-size:30px;letter-spacing:-1.3px}
+#sheet.duo-club .cover383 small{letter-spacing:1px;color:#89ffdf}
+#sheet.duo-club .clubDash h3{margin:18px 0 10px;letter-spacing:-.03em}
+#sheet.duo-club .rack383{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:9px}
+#sheet.duo-club .clubDash :is(section,article){padding:13px;border-radius:16px;background:#1e253c;border:1px solid #ffffff0f;margin:0}
+#sheet.duo-club .clubDash small{font-size:12px;color:#c1cbea}
+#sheet.duo-club .clubDash b{color:inherit;margin:0}
+#sheet.duo-club .seat383,.gain383{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:15px;margin-bottom:4px}
+#sheet.duo-club :is(.seat383,.gain383) span{margin-left:auto;font-size:11px;padding:4px 8px;border-radius:8px;color:#7bf6d6;background:#1c3e44}
+#sheet.duo-club .alarm383 span{color:#ffb59d;background:#552e33}
+#sheet.duo-club .live383 span{color:#d8bfff;background:#4b3b76}
+#sheet.duo-club .clubDash article{display:grid;grid-template-columns:29% 1fr;gap:10px;margin-bottom:9px;overflow:hidden;padding:0;align-items:stretch}
+#sheet.duo-club .clubDash article img{width:100%;height:100%;object-fit:cover;min-height:92px}
+#sheet.duo-club .clubDash article div{padding:10px 10px 10px 0;align-self:center;min-width:0}
+#sheet.duo-club .clubDash .clubBuy{padding:9px;min-height:40px;line-height:1.24;flex-wrap:wrap}
+#sheet.duo-club .clubDash .clubBuy b{color:#132535}
+#sheet.duo-club .clubDash :is(.edit383,.back383,.cancel383,nav button){background:#303956;color:#dcdeff;font-size:13px;border-radius:10px;padding:10px;margin:9px 0 0;min-height:38px;box-shadow:none;border:0}
+#sheet.duo-club .clubDash .back383{margin:0 0 10px;text-align:left;background:none;padding:0}
+#sheet.duo-club .clubDash nav{display:flex;gap:5px;margin:10px 0 14px;flex-wrap:wrap}
+#sheet.duo-club .clubDash nav button{width:auto;margin:0;padding:7px;flex:auto;font-size:12px}
+#sheet.duo-club .clubDash nav .current{background:#a994ff;color:#14132c}
+#sheet.duo-club .clubDash section svg{width:46px;color:#ad9cff;float:right}
+#sheet.duo-club .clubDash section h3{margin:4px 0}
+#sheet.duo-club .gain383{font-size:13px;letter-spacing:-.035em}
+#sheet.duo-club .clubDash section{display:block;min-width:0}
+#sheet.duo-club .clubDash .seat383 b{font-size:15px}
+#sheet.duo-club .rack383 .edit383{width:100%;text-align:center}

@@ -69,13 +69,19 @@ function humanHead(head,eyes,p){
    const t=u*2-1,w=1-t*t
    return [.035*t,.004+.015*w+.002*j*t,.009+.003*w,(female?.0033:.0021)*w+.00062]
   });
-  const brow=group(head,j*.071,.036,.166);brow.rotation.y=j*.39;brow.rotation.z=j*[-.04,.08,-.13,.025][p.fit];
-  soft(brow,hair,0,0,0,.044,female?.007:.011,.008);
+  // A single tapered arch follows the forehead profile, from temple to nose.
+  line38(head,hair,16,u=>{
+   const t=j<0?1-u:u
+   const x=j*(.027+.096*t),arch=.011+.004*(p.fit%3)
+   const y=.035+arch*Math.sin(t*2.9)-.009*t*t+(p.fit===2?.007*t:0)
+   const z=(.187-.114*(y-.005))*Math.sqrt(1-(x/.175)**2)-.086*(y-.005)
+   return [x,y,z+.004,(female?.0053:.008)*Math.pow(Math.sin(Math.PI*t),.55)*(1.34-t)+.00032]
+  })
   // Lower eyelid, nose, cheeks and a catchlight below the iris.
   detail32(eye,0xffddb5,.004,-.009,.016,.0027,.0025,.0016)
   line38(eye,0xb97156,8,u=>{const t=2*u-1;return [.03*t,-.019+.011*t*t,.007,.0014*(1-t*t)]})
   detail32(head,0x904934,.014*j,-.068,.208,.006,.003,.004)
-  detail32(head,hair,.106*j,.031,.146,.02,.005,.006).rotation.z=-j*.33
+
   if(p.fit===1||p.selfie||female){
    for(let f=0;f<3;f++)detail32(head,0xb7694f,j*(.074+f*.01),-.048+f%2*.008,.161-f*.007,.003,.003,.004)
   }
@@ -204,7 +210,7 @@ function buildLook(p){
   tailor(arm,shirt,[[-.382,.074,.073],[-.304,.086,.091],[-.085,.102,.115],[0,.099,.098],[.059,.063,.069],[.069,.037,.034]],10);
   tailor(elbow,shirt,[[-.279,.059,.064],[-.217,.071,.074],[-.12,.084,.082],[0,.082,.084],[.042,.058,.055]],10);
   tailor(elbow,fit===3?trim:shirt,[[-.304,.061,.062],[-.251,.071,.072]],10);
-  if(!(p.portrait&&j===1)){
+  if(!((p.portrait||p.handset)&&j===1)){
   soft(elbow,skin,0,-.357,0,.053,.092,.062);
   soft(elbow,skin,-j*.04,-.346,.046,.026,.057,.029).rotation.x=-.25;
   for(let n=0;n<4;n++){
@@ -339,11 +345,26 @@ dancers.forEach((g,i)=>dress(g,{female:true,style:['bun','bob','ponytail'][i%3],
  hair:[0xbab9af,0x863e2e,0xd7d1c5,0x8e8279,0x5c4337,0xc69762][i],
  glasses:i%2===0,fit:3,wide:1.08+i%3*.065,height:.793+i%2*.049}));
 
-dress(coach381,{name:'Лера',female:true,style:'ponytail',hair:0x522d24,shirt:0x098575,trim:0xffcb59,pants:0x222934,fit:1,height:.895})
-const mobile382=group(coach381.limbs[3].elbow,0,-.416,0)
-obj(mobile382,dark,0,0,0,.117,.204,.019)
-obj(mobile382,0x93dfff,0,0,.011,.103,.18,.005)
-mobile382.rotation.x=2.12
+dress(coach381,{handset:true,name:'Лера',female:true,style:'ponytail',hair:0x522d24,shirt:0x098575,trim:0xffcb59,pants:0x222934,fit:1,height:.895})
+// The relaxed hand and the grip share the same wrist, never the same fingers.
+const wrist383=coach381.limbs[3].elbow,skin383=coach381.persona.skin
+const hand383=group(wrist383,0,-.357,0)
+soft(hand383,skin383,0,0,0,.053,.092,.062)
+soft(hand383,skin383,-.04,.01,.046,.026,.057,.029)
+const mobile382=group(wrist383,0,-.443,0)
+mobile382.rotation.x=2.76
+// Local +Z points away from the face. Fingers curl around the back.
+obj(mobile382,0x202534,0,0,0,.124,.224,.017)
+obj(mobile382,0x9acae9,0,0,-.009,.111,.202,.003)
+obj(mobile382,0x344657,0,0,.009,.118,.218,.003)
+for(const y of [.062,.032,-.011])obj(mobile382,0xe6f8ff,.008,y,-.012,.076,.015,.002)
+for(const x of [-.038,-.012])soft(mobile382,0x111320,x,.084,.013,.012,.012,.006)
+soft(mobile382,skin383,.042,-.067,.037,.052,.072,.036)
+for(let i=0;i<4;i++)soft(mobile382,skin383,.021,-.085+i*.026,.024,.065-i*.003,.014,.013).rotation.z=-.09
+soft(mobile382,skin383,.062,-.026,-.008,.019,.058,.02).rotation.z=.34
+soft(mobile382,skin383,.04,.013,-.024,.016,.034,.013).rotation.z=.68
+for(const piece of [hand383,mobile382])mergeFixed(piece,[],true)
+mobile382.visible=false
 const residents=[...guests,...crew,...dancers,...clubGuests,...neighbours,clerk,host,rider,coach381];
 function walkPose(g,t,moving,travel){
  const h=g.hero;
@@ -377,7 +398,7 @@ function animatePeople(dt,t){
   g.body.position.y=.96+Math.sin(a*2.35)*.007;
   g.body.rotation.y=g.moving?.084*Math.sin(g.stride):.022*Math.sin(a*1.48);
   g.body.rotation.z=g.seat?0:.016*Math.cos(a*1.4);
-  if(g===coach381&&mobile382.visible){g.head.rotation.x=.43+.038*Math.sin(a);g.head.rotation.y=.27}
+  if(g===coach381&&mobile382.visible){g.head.rotation.x=.56+.035*Math.sin(a);g.head.rotation.y=.13}
   if(g===gamer&&pad.visible){
    g.body.rotation.y=.42;
    g.head.rotation.y=.14;g.head.rotation.x=-.19

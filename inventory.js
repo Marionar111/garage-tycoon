@@ -135,24 +135,26 @@ const suitTime=()=> (secret.due-1)*1440-240;
 function receiveCase(){
  if(secret.state!=='helped'||s.clock<suitTime()||stranger.mode!=='approach')return;
  if(!freeSlots())return toast(words('Освободи одно место для ключа','Make space for the key'));
- secret.state='key';s.cash+=25000;district.bonus+=25000;record('Чемодан Виктора',25000);
+ secret.state='key';secret.boxCash=30000;secret.pendingLoot=true;
  stranger.case.visible=false;leaveVisitor();sync();
  say(stranger,words('Я же обещал! Ключ от ящика у площадки.','As promised! The key is for the box by the court.'));
- note(words('+25 000 ₽ и ключ · стена у баскетбольной площадки','+₽25,000 and a key · wall by the basketball court'))
+ openPage('loot')
 }
 function openSafe(){
  if(secret.state!=='key'||!safe.visible)return;
  keyEquipped=false;secret.state='opened';secret.removing=true;mount27(0,'mega');secret.pendingLoot=true;
- s.cash+=5000;district.bonus+=5000;record('Тайник',5000);sync();
+ // Legacy saves already received the 25k from Victor.
+ const amount=secret.boxCash===30000?30000:5000;
+ s.cash+=amount;district.bonus+=amount;record('Тайник',amount);sync();
  openPage('loot');
- s.notes.length=Math.min(5,s.notes.length);s.notes.unshift(words('+5 000 ₽ · Супер Мега установлена · +1 500 ₽ за авто','+₽5,000 · Super Mega installed · +₽1,500 per car'));save()
+ s.notes.length=Math.min(5,s.notes.length);s.notes.unshift('+'+rub(amount)+words(' · Супер Мега установлена · +1 500 ₽ за авто',' · Super Mega installed · +₽1,500 per car'));save()
 }
 function secretAction(x,z){
  const p=stranger.hero.position;
  if(stranger.hero.visible&&Math.hypot(x-p.x,z-p.z)<1.9){
   if(stranger.mode==='sitting')return [words('Незнакомец','Stranger'),words('Поговорить','Talk'),()=>startTalk(false)];
   if(stranger.mode==='approach'&&!freeSlots()&&carrying())return shippingAction(x,z)||[words('Освободи одно место для ключа','Make space for the key'),'Инвентарь',()=>toggleBar()];
-  if(stranger.mode==='approach')return ['Виктор · '+words('Помнишь меня?','Remember me?'),words('Взять чемодан','Take briefcase'),receiveCase]
+  if(stranger.mode==='approach')return ['Виктор · '+words('Помнишь меня?','Remember me?'),words('Взять ключ','Take key'),receiveCase]
  }
  if(safe.visible&&secret.state!=='opened'&&x< -4.4&&Math.hypot(x+4,z+.8)<2&&!s.duel&&!district.round&&(shot.mode==='idle'||shot.mode==='held'&&secret.state==='key')){
   return secret.state==='key'?[words('Тайник','Lockbox'),words('Открыть ключом','Unlock'),openSafe]:[words('Заперто · нужен секретный ключ','Locked · secret key needed')]
@@ -222,8 +224,12 @@ function lootPanel(){
  const cash='M6 11h30v19H6zM2 16v18h27M16 20a5 5 0 1 1 10 0 5 5 0 1 1-10 0M10 20h1m20 0h1';
  const crown='M4 13l9 6 7-11 7 11 9-6-4 16H8zM10 34h20';
  const reward=(icon,title,detail)=>'<div class="prize30">'+panelIcon30(icon)+'<div><b>'+title+'</b><span>'+detail+'</span></div></div>';
+ if(secret.state==='key')return '<header>'+words('ВИКТОР','VICTOR')+'<i>'+words('ПОЛУЧЕНО','RECEIVED')+'</i></header><h2>'+words('Секретный ключ','Secret key')+'</h2>'+
+ reward('M16 23a9 9 0 1 1 6 5L12 38H4v-7zM27 12a2 2 0 1 0 0 4 2 2 0 1 0 0-4',words('В инвентаре','In your inventory'),words('Выбери ключ, чтобы взять его в руку','Select the key to hold it'))+
+ '<p>'+words('«Я обещал, что не останусь в долгу. Найди ящик у баков со стороны баскетбольной площадки».','“I said I’d repay you. Look for the box beside the bins by the basketball court.”')+'</p>'+
+ btn(words('Понятно','Got it'),endTalk,'primary')
  return '<header>'+words('ТАЙНИК','LOCKBOX')+'　/　01<i>'+words('ОТКРЫТ','OPEN')+'</i></header><h2>'+words('Вот что внутри','What’s inside')+'</h2>'+
- reward(cash,'+5 000 ₽',words('Уже на счёте','Added to your balance'))+
+ reward(cash,secret.boxCash===30000?'+30 000 ₽':'+5 000 ₽',words('Уже на счёте','Added to your balance'))+
  reward(crown,words('Вывеска «Супер Мега»','Super Mega sign'),'+1 500 ₽ '+words('за каждый заказ','per job'))+
  '<p>'+words('Вывеска уже в детейлинге. Перенести её можно в «Складе» → «Вывески».','Installed at Detailing. Move it in Warehouse → Signs.')+'</p>'+
  btn(words('Забрать','Collect'),endTalk,'primary')
@@ -290,7 +296,7 @@ function sceneEffects25(now){
  if(!play()&&page==='stranger'&&!talkPreview){
   camera.position.set(2.77,1.32,3.94);camera.rotation.set(-.27,-.44,0,'YXZ')
  }
- if(!play()&&page==='loot')door23.rotation.y=-1.68;
+ if(!play()&&page==='loot'&&secret.state==='opened')door23.rotation.y=-1.68;
  heldKey.visible=keyEquipped&&secret.state==='key'&&play()&&!photoMode&&!tool.visible&&!pipe.visible&&!spade.visible&&shot.mode==='idle';
  if(!heldKey.visible)return;
  const scale=Math.tan(camera.fov*Math.PI/360)*.48;

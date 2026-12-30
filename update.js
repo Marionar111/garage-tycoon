@@ -1,5 +1,5 @@
 'use strict';
-const version='38.2';
+const version='38.3';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,10 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В «Найме» можно обучать всю команду. Между занятиями Лера отдыхает на скамье.','Train the whole team. Lera rests on the bench between classes.'),
- words('В HouseShop появились кухня «Кашемир», остров, барный стул и четыре вида обоев.','New HouseShop items include a walnut kitchen, island, bar stool and four wallpapers.'),
- words('Обновили парк и зал. На карте остались контуры закрытых гаражей.','New park landscaping and studio. Closed garages show as outlines on the map.')
+ words('В ПК-клубе выбери место и сравни доход до и после улучшения.','Compare earnings before and after each PC upgrade.'),
+ words('За быстрое обслуживание гости оставляют чаевые. В кальянной появились новые этапы приготовления.','Fast service earns tips. Try the new lounge minigame.'),
+ words('В HouseShop можно купить несколько одинаковых стульев, столов и светильников.','Buy matching chairs, tables and lamps in HouseShop.'),
+ words('Обновили лица, позу тренера, освещение и отражения.','Updated faces, coach poses, lighting and reflections.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -158,8 +159,8 @@ function lessonInfo31(id){
    'Нажми «Высушить» и повтори на второй руке.','Tap Dry and repeat for the other hand.'],
   lounge:['Первый микс','Lounge service',
    'Справа в боксе №2 подойди к гостям и выбери заказанный вкус.','Go to the guests on the right in garage 2. Choose the requested flavor.',
-   'Переложи три уголька на чашу и прогрей их до 65–95%.','Place all three coals on the bowl and heat them to 65–95%.',
-   'Доведи дым до 100% и подай заказ.','Get smoke to 100% and serve the order.'],
+   'Перетащи угли на чашу или нажми по очереди на все три.','Drag all three coals onto the bowl or tap each one.',
+   'Останови прогрев в зелёной зоне и подай заказ.','Stop the marker in the green zone and serve the order.'],
   jump:['Группа на батутах','Jump class',
    'В зале открой запись и дождись шести участниц.','Open enrollment at the gym and wait for six attendees.',
    'Встань на жёлтый батут у входа и включи музыку.','Stand on the yellow trampoline by the door and start the music.',

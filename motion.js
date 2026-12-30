@@ -311,5 +311,5 @@ function detailWorker(dt,t){
  spray.scale.z=Math.hypot(x-start.x,q.y-start.y,z-start.z);
  spray.lookAt(x,q.y,z);
  }
- workAt(targets.indexOf(g.target),dt*(s.extras.tools?1.15:1)*(1+.25*s.skill)*(phase==='tint'?.23:polishing?.36:1.9))
+ workAt(targets.indexOf(g.target),dt*(s.extras.tools?1.15:1)*(1+.25*s.skill)*(phase==='tint'?.23:polishing?.36:1.9),null,null,true)
 }
