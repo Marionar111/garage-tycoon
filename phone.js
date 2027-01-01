@@ -118,7 +118,7 @@ function chooseFirstJob(quick){
 let sortMode=0,shopRoom=0;
 let apartmentAds381=false
 function propertyTabs381(){
- return '<div class="pills property381">'+[words('Гаражи','Garages'),words('Квартиры','Apartments')].map((label,i)=>btn(label,()=>{apartmentAds381=!!i;openPage('ads')},apartmentAds381===!!i?'chosen':'')).join('')+'</div>'
+ return '<div class="pills property381">'+[words('Гаражи','Garages'),words('Квартиры','Apartments')].map((label,i)=>btn(label,()=>{listing39=null;apartmentAds381=!!i;openPage('ads')},apartmentAds381===!!i?'chosen':'')).join('')+'</div>'
 }
 function garagePic(i){
  return '<img src="closed'+[3,1,2,0][i]+'.jpg" alt="'+words('Закрытый гараж','Closed garage')+'">'
@@ -361,7 +361,7 @@ function appBody(id){
  case 'offer':return loanPanel(loanOffer);
  case 'settings':return settings();
  case 'guide':return guide();
- case 'ads':if(apartmentAds381)return propertyTabs381()+'<section class="soon381"><svg viewBox="0 0 96 76" aria-hidden="true"><path fill="#d5e5ee" d="M5 72V22h33v50zm52 0V12h34v60z"/><path fill="#4382af" d="M26 72V4h46v68Z"/><path stroke="#fff" stroke-width="8" stroke-dasharray="8 6" d="M31 17h36M31 32h36M31 47h36"/><path fill="#ffc365" d="M43 72V57h12v15z"/></svg><h3>'+words('Квартиры','Apartments')+'</h3><b>'+words('СКОРО...','COMING SOON...')+'</b></section>';return s.stage===1?listings():rentals();
+ case 'ads':if(apartmentAds381)return propertyTabs381()+estateAds39();return s.stage===1?listings():rentals();
  case 'store':return store();
  case 'maps':return garageMap();
  case 'hh':return recruitment();
@@ -423,6 +423,7 @@ function drawPage(id){
  if(id==='sleep34'||id==='morning34'){
   sheet.className='cinema30 rest34';sheet.innerHTML=sleepPage34(id==='morning34');needsFrame=true;return
  }
+ if(id==='trip39'){sheet.className='cinema30';sheet.innerHTML=trip39();return}
  if(id==='plan30'){planner();return}
  if(id==='desktop'||id==='browser30'||String(id).startsWith('pcApp')){
   sheet.className='pc30';sheet.innerHTML=desktop30(id==='browser30',Number(String(id).slice(5)))
@@ -490,8 +491,8 @@ function duoControl(label,d,handler,cls=''){
 function renderPhone(id){
  const app=['misha','sanya','revenue'].includes(id)?'chat':typeof id==='number'?'ads':id==='offer'?'bank':id;
  const title=id==='bank'&&testBank?words('Банк · Тест','Bank · Test'):typeof id==='number'?getListingsData()[id].owner:apps.find(a=>a[0]===app)?.[1]||'Мой гараж';
- const [kicker,sub]=duoMeta[app]||duoMeta.home;
- if(id!=='ads')apartmentAds381=false;
+ const [kicker,sub]=app==='ads'&&apartmentAds381?[words('ЖИЛЬЁ','PROPERTY'),words('Квартиры на продажу','Homes for sale')]:duoMeta[app]||duoMeta.home;
+ if(id!=='ads'){apartmentAds381=false;listing39=null}
  const split=app==='ads'&&s.stage===1&&!apartmentAds381;
  sheet.className='phone duo duo-'+app+(wide?' wide':'')+(back?' duo-back':'');
  sheet.dataset.duo=wide?'wide':'compact';
@@ -669,6 +670,7 @@ function validate36(data,online=false){
  if(!online)check(v.drifts.every(i=>Number.isInteger(i)&&i>=0&&i<fronts.length*2));
  const flat=online?v.apartment:v.flat;
  check(flat?.plan&&flat.purchased&&flat.finishes&&Object.keys(flat.plan).every(id=>Object.hasOwn(houseBy,id)));
+ if(!online&&(v.properties||flat.home!=null))validateHomes39(v,check)
  check(Array.isArray(v.club.gear)&&v.club.gear.length===6&&v.club.gear.every(a=>Array.isArray(a)&&a.length===2&&a.every(n=>[0,1,2].includes(n))));
  check(Array.isArray(v.stats.log)&&Array.isArray(v.stats.cost34)&&Array.isArray(v.stats.base34)&&Array.isArray(v.taxMail||[]));
  check(!v.loan||Number.isFinite(v.loan.left)&&Number.isFinite(v.loan.due));

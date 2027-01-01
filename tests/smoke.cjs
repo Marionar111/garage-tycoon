@@ -14,7 +14,7 @@ let document;
 function el(tag='DIV'){
  const cs=new Set(),props={};
  return Object.assign(eventTarget(),{
-  tagName:tag.toUpperCase(), style:{setProperty(k,v){props[k]=v},removeProperty(k){delete props[k]},getPropertyValue:k=>props[k]},
+  toDataURL(){return 'data:image/png;base64,'},tagName:tag.toUpperCase(), style:{setProperty(k,v){props[k]=v},removeProperty(k){delete props[k]},getPropertyValue:k=>props[k]},
   classList:{add(...xs){xs.forEach(x=>cs.add(x))},remove(...xs){xs.forEach(x=>cs.delete(x))},contains:x=>cs.has(x),toggle(x,v){if(v??!cs.has(x))cs.add(x);else cs.delete(x)}},
   dataset:{}, innerHTML:'',textContent:'',hidden:false, children:[], append(...ch){this.children.push(...ch)},appendChild(e){this.children.push(e);return e},
   remove(){}, focus(){}, blur(){}, scrollTo(){}, setAttribute(){},removeAttribute(){},querySelector(){return null},getAttribute(){}, setPointerCapture(){},releasePointerCapture(){},hasPointerCapture(){return false},
@@ -35,7 +35,7 @@ Object.assign(one,eventTarget(),Object.fromEntries(keys.map(k=>[k,null])));one.w
 const sandbox=vm.createContext(one);
 const run=(code)=>vm.runInContext(code,sandbox);
 const scripts=[...src('index.html').matchAll(/<script src="([^"]+)"/g)].map(m=>m[1].split('?')[0]);
-assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','park.js','arrival.js','ultra.js','flat.js','house.js','phone.js','mobile.js']);
+assert.deepEqual(scripts,['three.min.js','language.js','economy.js','game.js','vehicles.js','street.js','detail.js','class.js','motion.js','district.js','radio.js','orders.js','winter.js','salon.js','audio-ui.js','club.js','district-life.js','courtyard.js','street-photo.js','district-app.js','people.js','entertainment.js','social.js','yard-work.js','update.js','inventory.js','admin.js','park.js','arrival.js','ultra.js','flat.js','house.js','estate.js','phone.js','mobile.js']);
 for(const f of scripts.slice(1))vm.runInContext(src(f),sandbox,{filename:f});
 assert.match(get('sheet').innerHTML,/Гаражи и бабки/);
 run("s.name='Тест';s.stage=1;openPage('ads')");
@@ -498,7 +498,7 @@ run(`
 console.log('Separate launch URLs and bank actions passed.');
 run(`
 {
- const g=neighbours[0];
+ const g=neighbours.find(p=>!p.persona.child)||neighbours[0];g.persona.child=false;
  s.x=0;s.z=4;g.hero.position.set(1,0,4);g.met=false;g.social=true;
  if(clearOfPeople(.7,4)||!clearOfPeople(-.1,4))throw Error('Player collision');
  if(!yieldToPlayer(g,-1,0,.05,1100))throw Error('Pedestrian failed to stop');
@@ -696,7 +696,9 @@ vm.runInContext(`{
  }
  const prev=s.cash;openPage('house');houseBuy(houseBy.cloud);houseBuy(houseBy.cloud);
  if(s.cash!==prev-2900||placed('cloud'))throw Error('Duplicate furniture sale or unexpected placement');
- applyPaper(2);applyPaper(0);applyPaper(2);
+ for(const paper of [2,0,2]){
+  beginPlan();decorating.styles[0].paper=paper;finishPlan(true)
+ }
  if(s.flat.paper!==2||s.cash!==prev-5000)throw Error('Wallpaper charged twice');
  beginPlan('cloud');decorating.plan.cloud={x:1.55,z:.26,r:0};adjustPlan('rotate');adjustPlan('undo');
  if(decorating.plan.cloud.r)throw Error('Rotation undo');
@@ -727,7 +729,7 @@ console.log('HouseShop, planner constraints, undo, wallpaper, moved PC, daily pe
 const home31=vm.createContext({...one,location:{search:''}});
 for(const f of scripts.slice(1))vm.runInContext(src(f),home31,{filename:f});
 vm.runInContext(`{
- Object.assign(s,{cash:400000,atHome:true,stage:4,clock:760});closePage();
+ Object.assign(s,{cash:800000,atHome:true,stage:4,clock:760});closePage();
  const apt=buildApartment()
  if(apt.ceiling.intensity!==0||apt.bathroom.intensity<=0)throw Error('Day lighting');
  s.clock=1440+90;apt.lighting()
@@ -751,10 +753,12 @@ vm.runInContext(`{
  openPage('house')
  for(const entry of houseCatalog){
   const before=s.cash;houseBuy(entry);houseBuy(entry)
-  if(s.cash!==before-(entry.id==='flatPC'?0:entry.price))throw Error('HouseShop '+entry.id)
+  if(s.cash!==before-(entry.local39||entry.id==='flatPC'?0:entry.price))throw Error('HouseShop '+entry.id)
  }
  for(let n=0;n<papers.length;n++){
-  const before=s.cash;applyPaper(n);applyPaper(n);apt.refresh()
+  const before=s.cash
+  for(let i=0;i<2;i++){beginPlan();decorating.styles[0].paper=n;finishPlan(true)}
+  apt.refresh()
   if(before-s.cash!==papers[n][4]||s.flat.paper!==n)throw Error('Paper '+n)
  }
  Object.assign(s,{stage:0,atHome:false});s.learn31=lessonsStart31()
@@ -1000,7 +1004,7 @@ vm.runInContext(`{
  club.open=false;nav36=3;updateMap()
  if(nav36!==-1||!mapped381(0)||mapped381(1)||mapped381(2)||mapped381(3)||orderMap().includes('ПК-клуб'))throw Error('Closed garage on map')
  if(!rentals().includes('closed3.jpg'))throw Error('Missing shutter photo')
- apartmentAds381=true;if(!appBody('ads').includes('СКОРО...'))throw Error('Apartment tab');apartmentAds381=false
+ apartmentAds381=true;if(!appBody('ads').includes('homes/4-0.jpg'))throw Error('Apartment tab');apartmentAds381=false
  s.stage=8;s.coach381=true;lesson.mode='idle';tickClass(.05);if(lesson.mode!=='joining')throw Error('Coach idle')
  for(const g of dancers){g.outPath=[[16,8]];g.started=g.arrived=g.hero.visible=true}
  const count=s.stats.count[3],recordBefore=district.bestDance
@@ -1067,3 +1071,75 @@ s.extras.loungePad=false;nextLoungeGuest(g);g.tipAge=2;startService(2)
  if(s.stats.tips383!==tips+650)throw Error('Late tip')
 }`,features34)
 console.log('Legacy lockbox, furniture quantities, GPU confirmation, console power, lounge and tip rules passed.')
+
+for(let i=1;i<=4;i++)for(let n=0;n<4;n++){
+ const photo=fs.readFileSync(path.join(root,'homes',i+'-'+n+'.jpg'))
+ assert.equal(photo.readUInt16BE(),0xffd8)
+ assert.ok(photo.length>8000)
+}
+const address39=vm.createContext({...one,location:{search:''}})
+for(const f of scripts.slice(1))vm.runInContext(src(f),address39,{filename:f})
+vm.runInContext(`{
+ const ok=(v,why)=>{if(!v)throw Error(why)}
+ Object.assign(s,{stage:8,atHome:true,name:'Тест',cash:2800000})
+ closePage()
+ ok(!buyHome39(1)&&s.cash===2800000,'Home overdraft')
+ s.cash=30000000
+ for(let id=1;id<=4;id++){
+  const before=s.cash
+  ok(buyHome39(id)&&!buyHome39(id)&&before-s.cash===homes39[id].price,'Price or duplicate '+id)
+  changeHome39(id)
+  ok(!layoutIssue(s.flat.plan),'Invalid layout '+id)
+  if(id>1)ok(!Object.keys(s.flat.plan).length&&!houseCatalog.some(hasPiece),'New builds should be empty')
+  for(const [index,r] of home39().rooms.entries()){
+   if(!index)continue
+   for(let z=2.58;z<3.86;z+=.04)ok(roomClear(r.door,z*r.side),'Blocked door '+id+' '+index)
+   ok(!roomClear(r.door+.8,3.06*r.side),'Walked through a wall')
+   Object.assign(s.flat,{x:r.door,z:r.side*3.8})
+   beginPlan()
+   ok(decorating.room===index,'Wrong room')
+   finishPlan(false)
+  }
+ }
+ changeHome39(0);openPage('house')
+ ok(!houseShop().includes('Обои'),'Wallpaper still in shop')
+ houseBuy(houseBy.flatPC);houseBuy(houseBy.studio39);houseBuy(houseBy.jet39)
+ beginPlan('flatPC');adjustPlan('store');finishPlan(true)
+ beginPlan('flatCouch');adjustPlan('store');finishPlan(true)
+ changeHome39(1)
+ ok(s.extras.flatPC&&!placed('flatPC')&&placed('wornflatPC'),'Old desk should remain')
+ changeHome39(2)
+ ok(!placed('flatPC')&&s.extras.flatPC&&s.extras.jet39&&!hasPiece(houseBy.flatCouch),'Transfer')
+ const cost=s.cash
+ beginPlan('studio39')
+ decorating.plan.studio39={x:-.83,z:-3.56,r:0}
+ ok(layoutIssue(decorating.plan),'Furniture blocks door')
+ finishPlan(false)
+ beginPlan('studio39')
+ decorating.styles[1]={paper:3,floor:2,door:1}
+ decorating.styles[0].paper=3
+ const bill=bill39(decorating)
+ ok(bill===papers[3][4]+5200+3200,'Double charge')
+ finishPlan(false);ok(cost===s.cash&&s.flat.styles[1].paper===-1,'Cancel')
+ beginPlan();refreshPlan39(decorating,1,'floor')
+ decorating.styles[1]={paper:3,floor:2,door:1}
+ decorating.plan.studio39={x:1.55,z:-6.6,r:0}
+ finishPlan(true)
+ ok(s.cash===cost-bill&&placed('studio39')&&s.flat.paper===-1,'Room commit')
+ Object.assign(s.flat,{x:1.55,z:-5.34})
+ ok(flatAction()[1]==='Включить ПК','Computer desk interaction')
+ changeHome39(4)
+ ok(!s.extras.studio39&&s.extras.flatPC&&!placed('flatPC'),'Installed PC moved')
+ changeHome39(0)
+ ok(!placed('flatCouch')&&hasPiece(houseBy.flatCouch),'Stored worn sofa lost')
+ changeHome39(2)
+ ok(placed('studio39')&&s.flat.styles[1].floor===2&&s.extras.studio39,'Return home')
+ const snap=JSON.parse(JSON.stringify(snapshot36()))
+ validate36(snap)
+ snap.state.properties[4].styles[1].door=77
+ let rejected=false;try{validate36(snap)}catch{rejected=true}
+ ok(rejected,'Invalid finish imported')
+ s.atHome=false;homeTrip39()
+ ok(page==='trip39'&&sheet.innerHTML.split('dest39').length===6,'Bus options')
+}`,address39)
+console.log('Four listings, empty units, passages, room styles, moving furniture, PC desk, bus and save validation passed.')

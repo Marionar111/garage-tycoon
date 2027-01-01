@@ -452,7 +452,7 @@ function context(){
  if(s.atHome)return photoPrompt()||flatAction();
  if(!photoMode&&s.stage>=2&&Math.abs(s.x-24)<2.57&&s.z>=12.08){
   if(shot.mode!=='idle'||s.duel||lesson.mode==='live'||dig||puffTime>0)return [words('Сначала закончи занятие','Finish your activity first')];
-  return [words('Остановка · автобус №12','Bus stop · Route 12'),words('Поехать домой','Go home'),goHome]
+  return [words('Остановка · автобус №12','Bus stop · Route 12'),words('Поехать домой','Go home'),Object.keys(s.properties).length?homeTrip39:goHome]
  }
  let x=s.x,z=s.z,dist=(a,b)=>Math.hypot(x-a,z-b);
  if(ticket&&guests[0].blocked==='player')return [words('Отойди в сторону, чтобы машина проехала','Step aside to let the car pass')];

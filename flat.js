@@ -3,7 +3,7 @@
 s.flat??={x:.65,z:2.17,visited:false};
 s.prizes??={};
 let interior=null;
-const flatDoor=()=>Math.hypot(s.flat.x-.65,s.flat.z-2.94)<1.45;
+const flatDoor=()=>!current39()&&Math.hypot(s.flat.x-.65,s.flat.z-2.94)<1.45;
 function goHome(){
  if(sequence||s.atHome||s.failed)return;
  const from={x:s.x,z:s.z,yaw:s.yaw,pitch:s.pitch}
@@ -34,16 +34,17 @@ function flatAction(){
  if(parcel)return [goods(parcel.id).title,words('Распаковать','Unpack'),()=>install(parcel)];
  if(flatDoor())return [words('У входной двери · маршрут №12','Front door · Route 12'),words('Поехать к гаражам','Return to the garages'),goToGarages];
  const tv=tvAction36();if(tv)return tv;
+ const pc=['flatPC','studio39'].filter(id=>s.extras[id]&&nearPiece(id,1.62)).sort((a,b)=>pieceDistance(a)-pieceDistance(b))[0]
  const sleeper=night34()&&bed34();
- if(sleeper&&(!s.extras.flatPC||!nearPiece('flatPC',1.62)||pieceDistance(sleeper.id)<pieceDistance('flatPC')))
+ if(sleeper&&(!pc||pieceDistance(sleeper.id)<pieceDistance(pc)))
   return [words('Отдых · доход 50%','Rest · 50% income'),words('Спать до 07:00','Sleep until 07:00'),()=>openPage('sleep34')];
- if(s.extras.flatPC&&nearPiece('flatPC',1.62)&&(!s.extras.flatLight||!nearPiece('flatLight',1.26)||pieceDistance('flatPC')<=pieceDistance('flatLight')))
+ if(pc&&(!s.extras.flatLight||!nearPiece('flatLight',1.26)||pieceDistance(pc)<=pieceDistance('flatLight')))
   return [words('Домашний компьютер','Home computer'),words('Включить ПК','Turn on PC'),()=>openPage('desktop')];
 
- if(s.flat.x< -3.48)return [s.flat.finishes.sink?words(...suites33.sink[s.flat.finishes.sink].slice(0,2)):s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=5;openPage('house')}]
+ if(s.flat.x< -3.48)return [s.flat.finishes.sink?words(...suites33.sink[s.flat.finishes.sink].slice(0,2)):s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):s.flat.home>1?words('Ванная','Bathroom'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=5;openPage('house')}]
  if(sets383.get('flatLight').some(a=>s.extras[a.id]&&nearPiece(a.id,1.26))&&homeSun31()<.85)
   return [words('Торшер','Floor lamp'),s.flat.dark?words('Включить','Switch on'):words('Выключить','Switch off'),()=>{s.flat.dark=!s.flat.dark;sync()}];
- return [words('Квартира · H для расстановки','Home · H to arrange'),words('Расставить мебель','Arrange furniture'),()=>beginPlan()]
+ return [words('Квартира · H для планировки','Home · H to arrange'),words('Планировщик','Room planner'),()=>beginPlan()]
 }
 function roomClear(x,z){
  if(x< -3.14){
@@ -136,20 +137,9 @@ function buildApartment(){
  const day=light(0x9acfff,2.95,1.94,.04,4,7);
  const ceiling=light(0xffd095,0,2.09,.14,8.5,7);
  const reading=light(0xffab5b,-2.8,1.53,-2.24,0,4);
- b(wood,0,-.076,0,6.94,.14,6.2);
- for(let row=0;row<30;row++)for(let i=-3;i<4;i++){
-  const n=(row*17+i*31+95)%5;
-  const x=i*1.28+row%2*.64,left=Math.max(-3.4,x-.6375),right=Math.min(3.4,x+.6375)
-  if(right>left)b([0xb87948,0xb87953,0xb17141,0xa26742,0xba8359][n],(left+right)/2,0,row*.2-2.9,right-left,.012,.196)
- }
- b(ivory,0,2.73,0,7,.14,6.3);
- for(const side of [-1,1]){
-  b(0xcebea2,0,1.34,side*3.07,6.92,2.7,.14);
-  b(wood,0,.068,side*2.97,6.8,.136,.054);
-  b(ivory,0,2.59,side*2.953,6.8,.096,.088);
-  if(side>0)b(wood,side*3.37,.068,0,.062,.136,6);
-  b(ivory,side*3.35,2.59,0,.09,.094,6);
- }
+ const diffuser=new T.MeshBasicMaterial({color:0xfff9d1})
+ const suite=roomShell39(world,shell,wallpaper,light)
+ b(home39().id<2?ivory:0xfaf8f1,0,2.73,0,7,.14,6.2)
  // A doorway leads into the original panel-block bathroom.
  for(const [z,len] of [[-2.45,1.14],[1.13,3.8]])b(0xd0bea5,-3.47,1.34,z,.14,2.7,len)
  b(0xd0bea5,-3.47,2.446,-1.325,.14,.51,1.15)
@@ -178,6 +168,7 @@ function buildApartment(){
  const nearDoor=(x,z)=>Math.abs(x+3.46)<1.36&&Math.abs(z+1.32)<.87
  function slideDoor(){
   const now=performance.now(),dt=Math.min(.1,(now-doorTime)/1000);doorTime=now
+  suite.tick()
   const open=nearDoor(s.flat.x,s.flat.z)
   slide=T.MathUtils.clamp(slide+dt*(open?4.7:-2.2),0,1)
   leaf.position.z=-1.325-1.11*slide*slide*(3-2*slide)
@@ -197,7 +188,7 @@ function buildApartment(){
  b(metal,-5.69,1.99,-2.74,.043,.045,.276)
  cyl(shell,0x646e6a,-5.69,1.961,-2.59,.138,.05).rotation.x=.34
  b(metal,-5.69,.872,-2.864,.405,.074,.1)
- for(let i=0;i<3;i++){
+ if(home39().id<2)for(let i=0;i<3;i++){
   cyl(shell,[0xe29960,0x3882a6,0xffedb6][i],-5.715+i*.145,.734,-.739,.047,.18)
   cyl(shell,white,-5.715+i*.145,.834,-.739,.033,.03)
  }
@@ -243,38 +234,61 @@ function buildApartment(){
  b(wood,.65,1.06,2.848,1.03,2.12,.068);
  for(const y of [.56,1.59])b(0x855036,.65,y,2.805,.8,.82,.025);
  b(0xdeae57,.99,1,2.75,.22,.043,.081);
- b(0x33231f,.65,.018,2.53,1.19,.022,.54);
+ if(home39().id<2)b(0x33231f,.65,.018,2.53,1.19,.022,.54);
+ const appliances=group(world)
+ {
+ const b=(...v)=>obj(appliances,...v)
  b(0x41494b,-3.04,.93,.34,.52,.021,.72);
- for(const z of [.16,.53])cyl(shell,0x13181b,-3.04,.96,z,.127,.03);
- soft(shell,0xc85336,-3.04,1.107,.54,.162,.148,.16);
- cyl(shell,dark,-3.04,1.24,.54,.086,.036);
+ for(const z of [.16,.53])cyl(appliances,0x13181b,-3.04,.96,z,.127,.03);
+ soft(appliances,0xc85336,-3.04,1.107,.54,.162,.148,.16);
+ cyl(appliances,dark,-3.04,1.24,.54,.086,.036);
  // A little enamel sink, a faucet and the old wall clock.
  b(0xa6aba5,-3.04,.935,1.5,.48,.036,.569);
  b(0x535f5b,-3.04,.958,1.5,.397,.022,.49);
- cyl(shell,metal,-3.28,1.08,1.5,.024,.33);
+ cyl(appliances,metal,-3.28,1.08,1.5,.024,.33);
  b(metal,-3.17,1.242,1.5,.26,.043,.046);
- cyl(shell,metal,-3.05,1.2,1.5,.026,.097);
- for(let i=0;i<2;i++)cyl(shell,i?0xf9dcbb:0x5a9073,-2.93,1.019,.821+i*.18,.069,.175);
+ cyl(appliances,metal,-3.05,1.2,1.5,.026,.097);
+ for(let i=0;i<2;i++)cyl(appliances,i?0xf9dcbb:0x5a9073,-2.93,1.019,.821+i*.18,.069,.175);
+ }
+ if(home39().id>1){
+  for(const [z,color] of [[1.18,0xc94130],[1.37,0x3278b2],[1.56,0x504b43]]){
+   const radius=z===1.56?.059:.031
+   cyl(shell,metal,-3.335,.49,z,radius,.14).rotation.z=Math.PI/2
+   cyl(shell,color,-3.26,.49,z,radius+.008,.026).rotation.z=Math.PI/2
+  }
+  for(const z of [.23,.37,2.31]){
+   b(ivory,-3.384,1.08,z,.042,.126,.126)
+   for(const a of [-1,1])b(dark,-3.359,1.08,z+a*.021,.01,.016,.016)
+  }
+ }
+ if(home39().id<2){
  cyl(shell,walnut,1.71,2.11,-2.924,.242,.077).rotation.x=Math.PI/2;
  cyl(shell,ivory,1.71,2.11,-2.88,.216,.022).rotation.x=Math.PI/2;
  for(let i=0;i<12;i++){
   const a=i*Math.PI/6;
   b(walnut,1.71+Math.sin(a)*.177,2.11+Math.cos(a)*.177,-2.86,.014,.032,.01).rotation.z=-a
  }
+ }
  const hands=[.092,.15].map(length=>{
   const pivot=group(world,1.71,2.11,-2.85);
-  obj(pivot,dark,0,length/2,0,.014,length,.01);
+  pivot.visible=home39().id<2;obj(pivot,dark,0,length/2,0,.014,length,.01);
   return pivot
  });
  b(0xfff9d1,-.16,1.23,2.961,.156,.162,.063);
  b(0xe5d6bc,-.16,1.236,2.919,.089,.092,.03);
+ if(home39().id<2){
  // Deep window reveals, central heating and linen curtains.
  for(const side of [-1,1])b(0xd0bea5,3.47,1.34,side*2.17,.14,2.7,1.7);
  b(0xd0bea5,3.47,.412,0,.14,.83,2.72);
  b(0xd0bea5,3.47,2.53,0,.14,.32,2.72);
+ }
  // A courtyard beyond the opening. The outside has its own unlit sky and window materials.
  const blueSky=new T.Color(0x86c9ee),nightSky=new T.Color(0x172753),sunset=new T.Color(0xf19c72)
  world.background=new T.Color(0x86c9ee)
+ const panes=[0x243b59,0xffd48d,0xffe6bc,0xc0adff].map(color=>new T.MeshBasicMaterial({color}))
+ const glassDay=new T.Color(0x7094ae),paneNight=panes.map((x,i)=>new T.Color([0x243b59,0xffd48d,0xffe6bc,0xc0adff][i]))
+ if(home39().id>1)skyline39(shell,home39().id,panes)
+ else{
  b(0xd5e8ff,16,-4.75,0,120,.26,125)
  // A few roofs and parked cars give the view scale even at a steep angle.
  for(let i=-8;i<=8;i++){
@@ -296,8 +310,6 @@ function buildApartment(){
    b(0xeed3a8,11.44+d*.5,-3.916,z-1.695,.32,.151,.021)
   }
  }
- const panes=[0x243b59,0xffd48d,0xffe6bc,0xc0adff].map(color=>new T.MeshBasicMaterial({color}))
- const glassDay=new T.Color(0x7094ae),paneNight=panes.map((x,i)=>new T.Color([0x243b59,0xffd48d,0xffe6bc,0xc0adff][i]))
  function block(x,z,rows,cols,paint){
   const high=rows*2.35
   b(paint,x+1,high/2-5,z,2,high,cols*1.72)
@@ -357,10 +369,13 @@ function buildApartment(){
  for(const y of [.88,2.07,2.36])b(ivory,3.4,y,0,.1,.068,2.71);
  for(let i=-7;i<=7;i++)b(0xf6e3c9,3.314,.43,i*.153,.135,.56,.105);
  for(const side of [-1,1])for(let i=0;i<7;i++)b(i%2?0xa58661:0xc2a780,3.287+i%2*.043,1.36,side*(1.11+.081*i),.08,2.32,.11);
+ }
+ if(home39().id<2){
  cyl(shell,walnut,0,2.54,.14,.013,.32);
- const diffuser=new T.MeshBasicMaterial({color:0xfff9d1})
+
  b(white,0,2.337,.14,.31,.14,.31,bauble).material=diffuser
  cyl(shell,0xbc6c37,0,2.38,.14,.282,.112);
+ }
  function piece(id,x,z){
   const node=pieces[id]=group(world,x,0,z);
   return (...args)=>obj(node,...args)
@@ -507,11 +522,12 @@ function buildApartment(){
   frostShade?.material.color.copy(frostOff).lerp(frostOn,bulbs)
   shade.material.color.copy(unlit).lerp(lit,on)
  }
- function refresh(plan=s.flat.plan){
-  finishes();positionHome(pieces,reading,plan);wallpaper.update();lighting(plan)
+ function refresh(plan=s.flat.plan,styles=s.flat.styles){
+  appliances.visible=!!s.flat.finishes.kitchen||home39().id<2
+  finishes();positionHome(pieces,reading,plan);suite.paint(styles);lighting(plan)
  }
  refresh();
- return {world,view,sky,day,ceiling,bathroom,lighting,hands,refresh,pieces,slideDoor}
+ return {world,view,sky,day,ceiling,suite,bathroom,lighting,hands,refresh,pieces,slideDoor}
 }
 
 icons9.awards=['#5237b6','<path fill="#ffb745" d="M10 10h13l9 23-10 4zm36 0H33l-9 23 10 4z"/><circle cx="28" cy="33" r="16" fill="#ffe588"/><path fill="#9d5017" d="m28 22 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z"/>'];
@@ -561,7 +577,7 @@ function nightPay34(sum){
 }
 function bed34(){
  if(!s.atHome||s.flat.x< -3.14)return;
- return solid30.filter(b=>['sofa','bed','dune38'].includes(houseBy[b.id]?.kind)).find(b=>
+ return solid30.filter(b=>roomIndex39(b.x,b.z)===current39()&&['sofa','bed','dune38','soft39'].includes(houseBy[b.id]?.kind)).find(b=>
   Math.hypot(Math.max(0,Math.abs(b.x-s.flat.x)-b.w/2),Math.max(0,Math.abs(b.z-s.flat.z)-b.d/2))<.96)
 }
 function night34(){return s.clock%1440>=1320||s.clock%1440<420}

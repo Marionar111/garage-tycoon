@@ -1,5 +1,5 @@
 'use strict';
-const version='38.4';
+const version='39.0';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('Вечер на катке. Пройди под гирляндами справа от ПВЗ и по стрелкам выйди на лёд.','An evening at the rink. Follow the lights to the right of the pickup point and the arrows to the ice.'),
- words('Камера плавно отъезжает за спину на льду и возвращается при выходе. Попробуй разогнаться и прыгнуть!','The camera eases back on the ice and returns to first person as you leave. Pick up speed and jump!'),
- words('Согрейся у самовара. Какао бесплатное, а на каждой кружке новая надпись.','Warm up by the samovar. Cocoa is free and the message on your mug changes each time.')
+ words('В «Объявах» четыре квартиры от 3 до 8 млн ₽. На остановке выбирай, куда поехать. Все адреса остаются твоими.','Four apartments in Listings from ₽3M to ₽8M. Keep your homes and choose your destination at the bus stop.'),
+ words('Открой планировщик дома клавишей H. Меняй обои, пол и автоматические двери по комнатам. Перед оплатой посмотри результат в 3D.','Press H at home. Pick wallpaper, floors and automatic doors per room. Preview the changes in 3D before paying.'),
+ words('Новые шкафы, диван, комод и стол с ПК уже в HouseShop. Убери покупку в запас и поставь в другом доме. Потрёпанную мебель перевезти нельзя.','New wardrobes, sofa, sideboard and computer desk in HouseShop. Store purchases to move them between homes. Worn furniture stays behind.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
@@ -169,8 +169,8 @@ function lessonInfo31(id){
    'Когда придёт клиент, запусти сеанс на свободном месте.','When a customer arrives, start a session at a free station.',
    'Меняй сломанные устройства. Администратор поможет с сеансами.','Replace broken gear. Hire an administrator to handle sessions.'],
   home:['Ты дома','Welcome home',
-   'В HouseShop выбирай мебель, обои, кухню и отделку ванной. Столы и стулья ищи в разделе «Кухня».','Find furniture, wallpaper and bathroom finishes in HouseShop. Dining tables and chairs are under Kitchen.',
-   tap?'Нажми «Расставить». Потяни предмет на плане, затем сохрани.':'Нажми H. Тащи мебель мышью, R поворачивает её. Сохрани план.',tap?'Tap Arrange, drag an item on the floor plan and save.':'Press H, drag furniture and rotate with R. Save the layout.',
+   'В HouseShop выбирай мебель, кухню и отделку ванной. Нажми H для выбора обоев, пола и дверей.','Buy furniture, kitchens and bathroom finishes in HouseShop. Press H for wallpaper, flooring and doors.',
+   tap?'Нажми «Планировщик». Выбери комнату, расставь мебель и сохрани.':'Нажми H. Тащи мебель мышью, R поворачивает её. Сохрани план.',tap?'Tap Room planner, choose a room, arrange items and save.':'Press H, drag furniture and rotate with R. Save the layout.',
    'Ковёр можно снять со стены и положить на пол. К гаражам возвращайся через входную дверь.','Move the rug from wall to floor. Return to the garages via your front door.']
  }
  const m=messages[id]

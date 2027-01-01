@@ -391,3 +391,55 @@
 #sheet.cinema30.rest34 .nightRows b{color:var(--cream);white-space:nowrap}
 #sheet.cinema30.rest34 .nightRows div:first-child b{color:var(--amber);font-size:23px}
 #sheet.cinema30.rest34 button:not(.primary){background:transparent;color:var(--cream);width:100%;margin-top:7px;box-shadow:none}
+
+/* Homes and shared storage */
+#sheet .estate39{color:#152633;text-align:left;padding:6px 0 20px;line-height:1.35}
+#sheet .estate39 button,#sheet .trip39 button{display:block;width:100%;margin:0;padding:0;min-height:0;border:0;border-radius:0;color:inherit;background:none;text-align:left;box-shadow:none;font:inherit;white-space:normal}
+#sheet .homes39{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 10px}
+#sheet .estate39 .card39{display:flex;flex-direction:column;align-items:flex-start;font-size:14px;cursor:pointer}
+#sheet .estate39 img,#sheet .layout39{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;margin:0 0 7px;background:#dce7eb}
+#sheet .estate39 .hero39 img,#sheet .layout39{max-height:36dvh;object-fit:contain}
+#sheet .estate39 strong{display:block;font-size:18px;font-weight:800;letter-spacing:-.03em}
+#sheet .estate39 b{display:block;color:#1266c5;font-weight:650;margin:2px 0}
+#sheet .estate39 small,#sheet .estate39 p{display:block;color:#60707d;letter-spacing:normal;text-transform:none;font-size:12px;line-height:1.45;margin:3px 0 0}
+#sheet .estate39 p{margin:8px 0;font-size:14px;color:#213844}
+#sheet .estate39 .return39,#sheet .trip39 .return39{padding:9px 0;color:#1670c7;font-weight:650;font-size:14px}
+#sheet .estate39 .slides39{display:flex;gap:3px;margin:4px 0 14px}
+#sheet .estate39 .slides39 button,#sheet .estate39 button.pay39{border-radius:11px;text-align:center;padding:9px 1px;font-size:12px;font-weight:650;background:#e6edf2}
+#sheet .estate39 .slides39 .active,#sheet .estate39 button.pay39{color:white;background:#1169bd}
+#sheet .estate39 button.pay39{padding:13px;font-size:15px}
+#sheet:has(>.trip39){width:min(420px,92vw);max-height:90dvh;padding:24px;border-radius:21px;background:#15232bfa;color:white;overflow:auto}
+#sheet .trip39 h2{color:white;margin:6px 0 18px;font-size:28px}
+#sheet .trip39 small,#sheet .trip39 .return39{color:#f4c578}
+#sheet .trip39 button.dest39{display:flex;justify-content:space-between;padding:15px 11px;background:#ffffff0e;margin:6px 0;border-radius:11px;font-size:15px;color:white}
+#sheet .trip39 span{color:#f4c578}
+#sheet.planner30:not(.phone){grid-template-rows:auto auto minmax(0,1fr)}
+.rail39,.rail39>div{display:flex;align-items:center;gap:4px}
+.rail39{justify-content:space-between;flex-wrap:wrap;padding:6px 12px 0}
+.rail39>div{max-width:100%;overflow:auto;touch-action:pan-x}
+#sheet.planner30 .rail39 button{padding:9px;font-size:13px;white-space:nowrap;flex:auto;background:#e6e9e1}
+#sheet.planner30 .rail39 .active{background:#215d50;color:white}
+#sheet.planner30 .sw39{display:block;width:100%;height:43px;background-size:cover;border-radius:7px}
+#sheet.planner30 .sw39.door{width:37px;justify-self:center;height:48px;box-shadow:inset 0 0 0 2px #38302566;border-radius:1px}
+#sheet.planner30 .planTile small{font-size:11px;color:#247456;letter-spacing:0}
+#sheet.planner30 .portal39{align-content:center}
+#sheet.planner30 aside{min-width:0}
+#sheet.planner30 header{flex-wrap:wrap}
+#sheet .hs nav .hsPlan{grid-column:span 1}
+@container (min-width:625px){#sheet .hs nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(min-width:780px){#sheet.pc30 .hs nav,#sheet.wide .hs nav{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:840px),(max-height:550px){
+ #sheet.planner30 .rail39 button{padding:7px 5px;font-size:11px}
+ .rail39{padding:4px 7px 0}
+ #sheet.planner30 .sw39{height:31px}
+ #sheet.planner30 header button{font-size:12px;padding:8px}
+ .planner30 aside strong{font-size:15px}
+}
+@media(max-width:620px){
+ .rail39>div{width:100%}
+ #sheet.planner30 .rail39 button{font-size:12px}
+ #sheet.planner30 header b{flex:1}
+}
+#sheet .hsAddress39{color:#436555;font:600 12px/1.35 system-ui;padding:8px 4%}
+#sheet .estate39 .slides39 button{width:auto;flex:1 0 auto;padding:10px 3px}
+@container(max-width:325px){#sheet .estate39 .slides39 button{font-size:11px}}
