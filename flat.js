@@ -3,7 +3,7 @@
 s.flat??={x:.65,z:2.17,visited:false};
 s.prizes??={};
 let interior=null;
-const flatDoor=()=>!current39()&&Math.hypot(s.flat.x-.65,s.flat.z-2.94)<1.45;
+const flatDoor=()=>!current39()&&Math.hypot(s.flat.x-.65,s.flat.z-(topFlat()?5.46:2.94))<1.45;
 function goHome(){
  if(sequence||s.atHome||s.failed)return;
  const from={x:s.x,z:s.z,yaw:s.yaw,pitch:s.pitch}
@@ -17,7 +17,7 @@ function enterApartment(){
   s.notes.unshift(words('Автобус №12 · обратно через входную дверь','Bus 12 · return via the front door'))
  }
  s.atHome=true;
- Object.assign(s.flat,{x:.65,z:2.17,visited:true});
+ Object.assign(s.flat,{...entry39(),visited:true});
  s.yaw=.12;s.pitch=-.085;
  freeJump.y=freeJump.v=walking=0;
  keys.clear();touchInput.reset?.();toggleBar(false);
@@ -41,13 +41,17 @@ function flatAction(){
  if(pc&&(!s.extras.flatLight||!nearPiece('flatLight',1.26)||pieceDistance(pc)<=pieceDistance('flatLight')))
   return [words('Домашний компьютер','Home computer'),words('Включить ПК','Turn on PC'),()=>openPage('desktop')];
 
- if(s.flat.x< -3.48)return [s.flat.finishes.sink?words(...suites33.sink[s.flat.finishes.sink].slice(0,2)):s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):s.flat.home>1?words('Ванная','Bathroom'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=5;openPage('house')}]
+ if(s.flat.x< -3.48&&s.flat.z> -3)return [s.flat.finishes.sink?words(...suites33.sink[s.flat.finishes.sink].slice(0,2)):s.extras.flatBath?words('Новая тумба с подсветкой','New vanity'):s.flat.home>1?words('Ванная','Bathroom'):words('Ванная · старая тумба','Bathroom · worn vanity'),'HouseShop',()=>{houseTab=5;openPage('house')}]
  if(sets383.get('flatLight').some(a=>s.extras[a.id]&&nearPiece(a.id,1.26))&&homeSun31()<.85)
   return [words('Торшер','Floor lamp'),s.flat.dark?words('Включить','Switch on'):words('Выключить','Switch off'),()=>{s.flat.dark=!s.flat.dark;sync()}];
  return [words('Квартира · H для планировки','Home · H to arrange'),words('Планировщик','Room planner'),()=>beginPlan()]
 }
 function roomClear(x,z){
- if(x< -3.14){
+ if(topFlat()&&x< -3.14&&z>=-3.34){
+  if(Math.abs(x+5.68)<.39&&z< -2.72)return true
+  return x> -6.21&&x< -3.78&&z> -2.73&&z< -.215&&!(x> -5.21&&z< -2.19)&&!(x> -4.64&&z> -.95)
+ }
+ if(x< -3.14&&!topFlat()){
   if(x> -3.76)return z> -1.653&&z< -.966
   return x> -5.01&&z> -2.13&&z< -.281&&!(x> -4.62&&z> -.923)
  }
@@ -68,7 +72,7 @@ function syncFlat(){
  }
  $('miniMap').hidden=!!s.atHome;
  if(!s.atHome)return;
- if(!roomClear(s.flat.x,s.flat.z))Object.assign(s.flat,{x:.65,z:2.17});
+ if(!roomClear(s.flat.x,s.flat.z))Object.assign(s.flat,entry39());
  if(interior)interior.refresh()
 }
 function homeSun31(){
@@ -121,7 +125,7 @@ function rugPattern(){
  return new T.MeshStandardMaterial({map,roughness:1})
 }
 function buildApartment(){
- const world=new T.Scene(),view=new T.PerspectiveCamera(72,1,.035,50);
+ const world=new T.Scene(),view=new T.PerspectiveCamera(72,1,.035,s.flat.home>1?240:50);
  const shell=group(world),pieces={},wood=0x9b5b39,oak=0xd69a64,ivory=0xffeed3,walnut=0x542f25;
  const wallpaper=roomPaper()
  const b=(color,x,y,z,w,h,d,...args)=>{
@@ -140,18 +144,35 @@ function buildApartment(){
  const diffuser=new T.MeshBasicMaterial({color:0xfff9d1})
  const suite=roomShell39(world,shell,wallpaper,light)
  b(home39().id<2?ivory:0xfaf8f1,0,2.73,0,7,.14,6.2)
- // A doorway leads into the original panel-block bathroom.
- for(const [z,len] of [[-2.45,1.14],[1.13,3.8]])b(0xd0bea5,-3.47,1.34,z,.14,2.7,len)
- b(0xd0bea5,-3.47,2.446,-1.325,.14,.51,1.15)
- for(const z of [-1.88,-.77])b(0x986842,-3.45,1.1,z,.23,2.2,.086)
- b(wood,-3.45,2.2,-1.325,.23,.093,1.21)
- b(wood,-3.45,.02,-1.325,.25,.04,1.14)
- b(0xcfdad2,-4.88,2.72,-1.48,2.76,.12,3.25)
- b(0x596760,-4.88,-.06,-1.48,2.76,.125,3.26)
- b(0x799687,-6.27,1.32,-1.48,.13,2.7,3.24)
- for(const z of [-3.04,.086])b(0x799687,-4.85,1.32,z,2.77,2.7,.1)
- const leaf=group(world,-3.469,0,-1.325)
+ const pent=topFlat(),west=pent?-7.61:-6.27,mid=(west-3.49)/2,width=-3.51-west
+ if(pent)b(0xd0bea5,-3.47,1.34,0,.14,2.7,6.08)
+ else{
+  for(const [z,len] of [[-2.45,1.14],[1.13,3.8]])b(0xd0bea5,-3.47,1.34,z,.14,2.7,len)
+  b(0xd0bea5,-3.47,2.446,-1.325,.14,.51,1.15)
+ }
+ b(0xcfdad2,mid,2.72,-1.48,width+.08,.12,3.25)
+ b(0x596760,mid,-.06,-1.48,width+.08,.125,3.26)
+ b(0x799687,west,1.32,-1.48,.13,2.7,3.24)
+ b(0x799687,mid,1.32,.086,width,2.7,.1)
+ if(pent){
+  for(const [a,end] of [[-7.56,-6.28],[-5.08,-3.51]])b(0x799687,(a+end)/2,1.33,-3.037,end-a,2.66,.074)
+  b(0x799687,-5.68,2.435,-3.037,1.2,.45,.074)
+ }else b(0x799687,mid,1.32,-3.04,width,2.7,.1)
+ const jamb=group(shell,pent?-5.68:-3.45,0,pent?-3.07:-1.325)
+ if(pent)jamb.rotation.y=Math.PI/2
+ for(const z of [-.555,.555])obj(jamb,pent?0x343338:0x986842,0,1.1,z,.23,2.2,.086)
+ obj(jamb,pent?0x343338:wood,0,2.2,0,.23,.093,1.21)
+ obj(jamb,pent?0xb7ac94:wood,0,.018,0,.25,.036,1.14)
+ const leaf=group(world,pent?-5.68:-3.469,0,pent?-3.07:-1.325)
+ if(pent)leaf.rotation.y=Math.PI/2
  const panel=(...args)=>obj(leaf,...args)
+ if(pent){
+  panel(0x3d4145,0,1.09,0,.058,2.144,1.091)
+  for(const sign of [-1,1]){
+   panel(0xeee9dd,.034*sign,1.09,0,.018,2.096,1.048)
+   panel(0x34383b,.053*sign,1,.397,.024,.266,.046)
+  }
+ }else{
  panel(wood,0,1.09,0,.062,2.144,1.091)
  for(const side of [-1,1]){
   const face=side*.035
@@ -163,19 +184,24 @@ function buildApartment(){
   panel(walnut,face*1.63,1.034,.395,.028,.252,.051)
   panel(0xe4b657,face*1.97,1.037,.395,.017,.218,.019)
  }
+ }
  leaf.scale.x=.81;mergeFixed(leaf,[],true)
  let doorTime=performance.now(),slide=0
- const nearDoor=(x,z)=>Math.abs(x+3.46)<1.36&&Math.abs(z+1.32)<.87
+ const nearDoor=(x,z)=>pent?Math.abs(z+3.07)<1.36&&Math.abs(x+5.68)<.87:Math.abs(x+3.46)<1.36&&Math.abs(z+1.32)<.87
  function slideDoor(){
   const now=performance.now(),dt=Math.min(.1,(now-doorTime)/1000);doorTime=now
   suite.tick()
   const open=nearDoor(s.flat.x,s.flat.z)
   slide=T.MathUtils.clamp(slide+dt*(open?4.7:-2.2),0,1)
-  leaf.position.z=-1.325-1.11*slide*slide*(3-2*slide)
+  if(pent)leaf.position.x=-5.68-1.11*slide*slide*(3-2*slide)
+  else leaf.position.z=-1.325-1.11*slide*slide*(3-2*slide)
  }
  const finishes=finishRoom33(world)
- const bathroom=light(0xfff6de,-4.84,2.25,-1.62,5.1,3.9)
- cyl(shell,white,-4.86,2.59,-1.46,.21,.115).material=lightBox
+ const bathroom=light(0xfff6de,mid,2.25,-1.62,pent?8:5.1,pent?5.1:3.9)
+ for(const x of pent?[-6.78,-5.56,-4.25]:[-4.86])cyl(shell,white,x,2.59,-1.46,pent?.115:.21,.115).material=lightBox
+ {
+ const tub=group(shell,pent?-1.34:0)
+ const b=(...v)=>obj(tub,...v)
  // Enamel tub with raised rim, plug and a hand shower.
  b(ivory,-5.7,.22,-1.77,.86,.43,2.13)
  b(0xadcfc5,-5.7,.45,-1.77,.74,.042,2.04)
@@ -183,11 +209,20 @@ function buildApartment(){
   b(ivory,-5.7+.4*d,.532,-1.77,.094,.22,2.13)
   b(ivory,-5.7,.532,-1.77+d*1.03,.86,.22,.076)
  }
- cyl(shell,metal,-5.7,.48,-2.56,.055,.018)
- cyl(shell,metal,-5.69,1.41,-2.86,.022,1.21)
+ cyl(tub,metal,-5.7,.48,-2.56,.055,.018)
+ cyl(tub,metal,-5.69,1.41,-2.86,.022,1.21)
  b(metal,-5.69,1.99,-2.74,.043,.045,.276)
- cyl(shell,0x646e6a,-5.69,1.961,-2.59,.138,.05).rotation.x=.34
+ cyl(tub,0x646e6a,-5.69,1.961,-2.59,.138,.05).rotation.x=.34
  b(metal,-5.69,.872,-2.864,.405,.074,.1)
+ }
+ if(pent){
+  // Heated towel rail and a glass splash screen along the tub.
+  for(const x of [-5.98,-5.35])b(metal,x,1.32,-.048,.035,1.14,.04)
+  for(let j=0;j<10;j++)b(metal,-5.665,.82+j*.11,-.048,.67,.029,.035)
+  for(const z of [-2.89,-1.99])b(0x35404a,-6.604,1.4,z,.03,1.51,.03)
+  b(0x35404a,-6.604,2.155,-2.44,.03,.03,.93)
+  b(white,-6.604,1.4,-2.44,.014,1.49,.89).material=new T.MeshStandardMaterial({transparent:true,opacity:.18,color:0x8ac7d3,depthWrite:false})
+ }
  if(home39().id<2)for(let i=0;i<3;i++){
   cyl(shell,[0xe29960,0x3882a6,0xffedb6][i],-5.715+i*.145,.734,-.739,.047,.18)
   cyl(shell,white,-5.715+i*.145,.834,-.739,.033,.03)
@@ -199,15 +234,15 @@ function buildApartment(){
  soft(shell,ivory,-4.122,.255,-.386,.226,.226,.312)
  soft(shell,0xe3e1cf,-4.122,.436,-.385,.226,.032,.31)
  cyl(shell,metal,-4.122,1.013,-.118,.041,.018)
- b(metal,-4.92,1.696,-.103,.537,.033,.032)
+ if(!pent)b(metal,-4.92,1.696,-.103,.537,.033,.032)
 
- for(let i=0;i<2;i++)b(ivory,-4.92,1.1+i*.047,-.181,.353,.018,.012)
+ if(!pent)for(let i=0;i<2;i++)b(ivory,-4.92,1.1+i*.047,-.181,.353,.018,.012)
  function vanity(old){
   const v=piece(old?'oldBath':'flatBath',-4.414,-2.708)
-  const c=old?0x94714a:0x1e635f
+  const c=old&&home39().id>1?0x969da0:old?0x94714a:0x1e635f
   v(c,0,.434,0,1.03,.838,.475)
   for(const d of [-1,1]){
-   v(old?0xb5905f:0x378071,.254*d,.429,.255,.49,.764,.04).rotation.z=old?d*.035:0
+   v(old&&home39().id>1?0xe8e5dd:old?0xb5905f:0x378071,.254*d,.429,.255,.49,.764,.04).rotation.z=old&&home39().id<2?d*.035:0
    v(old?0x534135:gold,d*.095,.665,.287,.097,.03,.046)
   }
   v(old?0xc0ad8b:ivory,0,.86,0,1.096,.074,.552)
@@ -216,7 +251,7 @@ function buildApartment(){
   v(metal,0,1.057,-.156,.038,.303,.035);v(metal,0,1.208,-.069,.037,.036,.204)
   v(c,0,1.753,-.197,.923,.951,.091)
   v(0xacd0d1,0,1.753,-.14,.79,.836,.034)
-  if(old){
+  if(old&&home39().id<2){
    for(let i=0;i<17;i++)v(0x745741,-.45+(i*7%17)*.054,.155+(i%6)*.097,.281,.038+.015*(i%4),.012,.013).rotation.z=i*.65
    for(let i=0;i<4;i++)v(0x5d7979,-.31+.048*i,1.481+i*.107,-.119,.009,.14,.007).rotation.z=i%2?.2:-.85
   }else{
@@ -230,11 +265,13 @@ function buildApartment(){
  rug.material=rugPattern();
  for(const x of [-1.67,1.67])for(let n=0;n<36;n++)obj(carpet,0xeece9c,x,-.73+n*.042,0,.066,.019,.008);
  // The entrance and a narrow tiled kitchenette.
+ if(!pent){
  b(walnut,.65,1.1,2.94,1.17,2.2,.14);
  b(wood,.65,1.06,2.848,1.03,2.12,.068);
  for(const y of [.56,1.59])b(0x855036,.65,y,2.805,.8,.82,.025);
  b(0xdeae57,.99,1,2.75,.22,.043,.081);
  if(home39().id<2)b(0x33231f,.65,.018,2.53,1.19,.022,.54);
+ }
  const appliances=group(world)
  {
  const b=(...v)=>obj(appliances,...v)
@@ -287,7 +324,8 @@ function buildApartment(){
  world.background=new T.Color(0x86c9ee)
  const panes=[0x243b59,0xffd48d,0xffe6bc,0xc0adff].map(color=>new T.MeshBasicMaterial({color}))
  const glassDay=new T.Color(0x7094ae),paneNight=panes.map((x,i)=>new T.Color([0x243b59,0xffd48d,0xffe6bc,0xc0adff][i]))
- if(home39().id>1)skyline39(shell,home39().id,panes)
+ let outside
+ if(home39().id>1)outside=skyline39(shell,home39().id,panes)
  else{
  b(0xd5e8ff,16,-4.75,0,120,.26,125)
  // A few roofs and parked cars give the view scale even at a steep angle.
@@ -498,6 +536,7 @@ function buildApartment(){
   const sun=homeSun31(),twilight=4*sun*(1-sun),night=1-sun
   const bulbs=T.MathUtils.clamp((.85-sun)/.67,0,1)
   world.background.copy(nightSky).lerp(blueSky,sun).lerp(sunset,.64*twilight)
+  outside?.update(world,sun,twilight)
   sky.intensity=.56+1.81*sun
   sky.color.copy(cool).lerp(warm,sun)
   day.intensity=1.3+10*sun
@@ -577,7 +616,7 @@ function nightPay34(sum){
 }
 function bed34(){
  if(!s.atHome||s.flat.x< -3.14)return;
- return solid30.filter(b=>roomIndex39(b.x,b.z)===current39()&&['sofa','bed','dune38','soft39'].includes(houseBy[b.id]?.kind)).find(b=>
+ return solid30.filter(b=>roomIndex39(b.x,b.z)===current39()&&['sofa','bed','bed391','dune38','soft39'].includes(houseBy[b.id]?.kind)).find(b=>
   Math.hypot(Math.max(0,Math.abs(b.x-s.flat.x)-b.w/2),Math.max(0,Math.abs(b.z-s.flat.z)-b.d/2))<.96)
 }
 function night34(){return s.clock%1440>=1320||s.clock%1440<420}

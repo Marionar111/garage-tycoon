@@ -1072,7 +1072,7 @@ s.extras.loungePad=false;nextLoungeGuest(g);g.tipAge=2;startService(2)
 }`,features34)
 console.log('Legacy lockbox, furniture quantities, GPU confirmation, console power, lounge and tip rules passed.')
 
-for(let i=1;i<=4;i++)for(let n=0;n<4;n++){
+for(let i=1;i<=4;i++)for(let n=0;n<(i===4?5:4);n++){
  const photo=fs.readFileSync(path.join(root,'homes',i+'-'+n+'.jpg'))
  assert.equal(photo.readUInt16BE(),0xffd8)
  assert.ok(photo.length>8000)
@@ -1093,9 +1093,9 @@ vm.runInContext(`{
   if(id>1)ok(!Object.keys(s.flat.plan).length&&!houseCatalog.some(hasPiece),'New builds should be empty')
   for(const [index,r] of home39().rooms.entries()){
    if(!index)continue
-   for(let z=2.58;z<3.86;z+=.04)ok(roomClear(r.door,z*r.side),'Blocked door '+id+' '+index)
-   ok(!roomClear(r.door+.8,3.06*r.side),'Walked through a wall')
-   Object.assign(s.flat,{x:r.door,z:r.side*3.8})
+   for(let z=-.49;z<.79;z+=.04)ok(roomClear(r.door,r.threshold+z*r.side),'Blocked door '+id+' '+index)
+   ok(!roomClear(r.door+.8,r.threshold),'Walked through a wall')
+   Object.assign(s.flat,{x:r.door,z:r.threshold+r.side*.73})
    beginPlan()
    ok(decorating.room===index,'Wrong room')
    finishPlan(false)
@@ -1143,3 +1143,39 @@ vm.runInContext(`{
  ok(page==='trip39'&&sheet.innerHTML.split('dest39').length===6,'Bus options')
 }`,address39)
 console.log('Four listings, empty units, passages, room styles, moving furniture, PC desk, bus and save validation passed.')
+vm.runInContext(`{
+ const ok=(v,why)=>{if(!v)throw Error(why)}
+ closePage();s.atHome=true;changeHome39(4)
+ const legacy={home:4,x:-1.6,z:-5,plan:{bed30:{x:-1.5,z:-6,r:2},ink391:{x:1.55,z:0,r:3}}}
+ upgrade391(legacy);upgrade391(legacy)
+ ok(legacy.z===-6.72&&legacy.plan.bed30.z===-7.72&&legacy.plan.ink391.z===0,'Move old plan just once')
+ ok(flatDoor()&&flatAction()[1]==='Поехать к гаражам','Exit at entrance hall')
+ for(let j=0;j<93;j++)moveFlat(0,-.05)
+ ok(Math.abs(s.flat.z)<.06&&!flatDoor(),'Exit through vestibule')
+ for(let j=0;j<47;j++)moveFlat(-.05,0)
+ for(let j=0;j<79;j++)moveFlat(0,-.05)
+ for(let j=0;j<80;j++)moveFlat(-.05,0)
+ for(let j=0;j<46;j++)moveFlat(0,.05)
+ ok(Math.abs(s.flat.x+5.7)<.05&&Math.abs(s.flat.z+1.69)<.06,'Cannot walk to new bathroom')
+ ok(!roomClear(-3.4,-1.31)&&roomClear(-6.07,-1.44)&&!roomClear(-6.92,-1.44),'Bathroom wall or tub collision')
+ ok(!roomClear(1.74,-3.05)&&roomClear(-1.68,-3.05),'Hall entrance')
+ Object.assign(s.flat,entry39())
+ s.clock=1441
+ for(const k of ['mori391','noir391','sand391']){
+  s.extras[k]=true
+  const p={x:-2.2,z:-7.38,r:3}
+  s.flat.plan={[k]:p};solid30=houseBounds(s.flat.plan)
+  Object.assign(s.flat,{x:-.66,z:p.z})
+  ok(!layoutIssue(s.flat.plan)&&bed34()?.id===k,'Sleep next to '+k)
+ }
+ const stand=houseBy.ink391,p={x:-1.65,z:-9.85,r:0}
+ mount391(stand,p,1)
+ ok(p.r!==0&&inside39({...p,w:stand.d,d:stand.w}),'Suspended cabinet on glass')
+ ok(sets383.get('ink391').length===2,'Bedside pair')
+ for(const n of [5,6])floorPaint39(document.createElement('canvas').getContext('2d'),n)
+ for(const i of [4,2,3]){
+  changeHome39(i);interior=buildApartment();interior.lighting()
+  ok(interior.suite.doors.length===home39().rooms.length-1,'New-build door count')
+ }
+}`,address39)
+console.log('Horizon upgrade, walk to bath, sleep, wall mounts, parquet and three district models passed.')

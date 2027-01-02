@@ -18,6 +18,12 @@ const houseCatalog=[
  ['blue','chair',.99,.91,0,0,'#537cb7','Кресло «Волна»','Wave chair',3100],
  ['orbit','table',.94,.94,0,0,'#985f3e','Столик «Орбита»','Orbit table',1850],
  ['radio30','radio',1.28,.51,0,0,'#ac6542','Радиола «Вега»','Vega radiogram',4300],
+ ['mori391','bed391',1.88,2.21,0,0,'#b1b2a1','Кровать «Мори»','Mori bed',12600],
+ ['noir391','bed391',2.03,2.21,0,0,'#535961','Кровать «Нуар»','Noir king bed',18500],
+ ['sand391','bed391',1.71,2.21,0,0,'#ded4c8','Кровать «Облако»','Cloud bed',14900],
+ ['ink391','float391',.54,.46,0,0,'#212223','Подвесная тумба «Тушь»','Ink wall nightstand',2850],
+ ['milk391','float391',.54,.46,0,0,'#d9cfc1','Подвесная тумба «Мел»','Chalk wall nightstand',2600],
+ ['line391','float391',1.84,.46,0,0,'#84634c','Подвесная консоль «Линия»','Line floating cabinet',7400],
  ['bed30','bed',1.45,2.12,0,0,'#7c85a8','Кровать «Ночь»','Midnight bed',8900],
  ['birch','chest',1.34,.53,0,0,'#d7ad75','Комод «Берёза»','Birch dresser',3600],
  ['red30','stool',.64,.64,0,0,'#bf3454','Пуф «Вишня»','Cherry pouf',1100],
@@ -60,7 +66,7 @@ const houseCatalog=[
  basic:price==null&&!!ru,included:price===0,fixed:kind==='bath',get title(){return price!=null?words(ru,en):goods(id).title},
  get name(){return this.basic&&!s.extras[id]?words(ru,en):this.title}}))
 // Editions share one model and photo, but each purchased piece keeps its own placement.
-const limits383={seat:4,high:4,stool:4,pouf38:4,lamp:4,arc:4,orb38:4,plant:4,lemon34:4,
+const limits383={float391:2,seat:4,high:4,stool:4,pouf38:4,lamp:4,arc:4,orb38:4,plant:4,lemon34:4,
  dinner:2,table:2,stone34:2,nest38:2,chair:2,shell34:2,bench:2,rack:2,shelf38:2}
 const sets383=new Map()
 for(const item of houseCatalog){
@@ -165,7 +171,7 @@ function routeHouse(solids,plan){
  return false
 }
 function layoutIssue(plan,full=true){
- const list=houseBounds(plan),rug=plan.rug31,blocked=barriers.concat(portals39())
+ const list=houseBounds(plan),rug=plan.rug31,blocked=(topFlat()?barriers.slice(0,3):barriers).concat(portals39())
  if(rug?.wall&&portals39().some(b=>houseHits({...rug,w:3.32,d:.1},b)))return words("Ковёр закрывает дверь","Rug blocks the door")
  if(rug&&!rug.wall){
   const w=rug.r%2?1.55:3.32,d=rug.r%2?3.32:1.55
@@ -350,6 +356,59 @@ function decorateHome(world,pieces){
     r(c,0,.477,0,.46,.046);r(brass,0,.456,0,.463,.012)
     b(0x244a53,-.093,.521,-.046,.224,.036,.275).rotation.y=.34
     r(cream,.161,.557,.071,.061,.113);r(wood,.161,.615,.071,.056,.003);break
+   case 'float391':{
+    const long=w>1,night=a.id==='ink391',height=long?.55:.45
+    b(0x333333,0,height,-.27,w*.86,.206,.091)
+    b(c,0,height,-.046,w,.298,.442)
+    const n=long?3:1
+    for(let i=0;i<n;i++){
+     const x=w*((i+.5)/n-.5)
+     b(0x28252a,x,height,.168,w/n-.011,.283,.024)
+     b(c,x,height-.018,.191,w/n-.012,.244,.034)
+     if(night||i===1)for(let j=-7;j<=7;j++)b(night?0x383735:0xbda288,x+j*w/n/16,height-.014,.213,.012,.22,.012)
+    }
+    b(night?0x736e67:0xe9dbce,0,height+.16,-.023,w+.013,.026,.478)
+    if(long){
+     r(0x3c3935,.51,height+.333,-.026,.111,.32)
+     r(0x3c3935,.51,height+.533,-.026,.063,.082)
+     for(let i=0;i<3;i++)b([0x5d5547,0xc0ad98,0xf5ebd6][i],-.61,height+.195+i*.041,-.021,.33,.041,.21).rotation.y=i*.1
+    }else{
+     b(0x5a4940,-.055,.648,0,.224,.046,.16).rotation.y=-.15
+     b(0xdcd1bc,-.055,.688,0,.22,.032,.16).rotation.y=.15
+    }
+    break
+   }
+   case 'bed391':{
+    const oak=a.id==='mori391',coal=a.id==='noir391',frame=oak?0xa57452:coal?0x363534:0xc2b29f,linen=0xefe9dc
+    b(0x29282a,0,.134,0,w-.32,.247,1.81)
+    b(frame,0,.299,0,w,.19,2.14)
+    b(linen,0,.454,.047,w-.082,.182,1.94)
+    if(oak){
+     b(frame,0,.624,-1.021,w,.875,.097)
+     for(let i=-13;i<=13;i++)b(0xc49365,i*.066,.751,-.959,.046,.58,.045)
+    }else{
+     const panels=coal?3:9
+     for(let i=0;i<panels;i++){
+      const x=w*((i+.5)/panels-.5)
+      b(frame,x,.72,-1.003,w/panels-.009,.94,.18)
+      plush(frame,x,1.177,-1.004,w/(panels*2),.069,.093)
+     }
+    }
+    for(const d of [-1,1]){
+     plush(linen,d*w*.23,.664,-.711,w*.228,.152,.227).rotation.x=.19
+     plush(coal?0xa5aaa7:0xd9cbb9,d*w*.208,.65,-.505,w*.207,.11,.162).rotation.x=.29
+     b(c,d*(w/2-.054),.501,.31,.06,.298,1.359)
+    }
+    b(c,0,.595,.299,w-.057,.122,1.403)
+    b(oak?0xc0b196:linen,0,.677,-.288,w-.047,.063,.188)
+    const plaid=coal?0x746e64:oak?0x455b52:0xb48461
+    b(plaid,0,.686,.574,w-.034,.058,.425)
+    for(const d of [-1,1]){
+     b(plaid,d*(w/2-.016),.497,.574,.029,.417,.425)
+     for(let j=0;j<3;j++)b(0xead8b9,0,.719,.574+d*(.147+j*.021),w-.033,.009,.009)
+    }
+    break
+   }
    case 'bed':
     feet(.57,.84,.27);b(wood,0,.278,0,1.434,.256,2.066)
     b(wood,0,.62,-.991,1.432,.838,.091);b(cream,0,.463,0,1.38,.22,1.94)
@@ -806,7 +865,24 @@ function finishRoom33(world){
  const current={},cache={}
  function build(key,n){
   const g=group(world),b=(...v)=>obj(g,...v),[,,,base,top,accent,trim]=suites33[key][n]
-  if(key==='bath'){
+  if(key==='bath'&&topFlat()){
+   const west=-7.528,east=-3.554,north=-2.982,south=.023
+   const tile=(i,j)=>!n?(j<4?0xb7bdc0:0xe0e2e1):j===4?accent:j>4?top:base
+   for(let i=0;i<10;i++){
+    const dx=(east-west)/10,dz=(south-north)/8,x=west+dx*i
+    for(let j=0;j<10;j++){
+     const y=.134+j*.266,t=tile(i,j)
+     b(t,x+dx/2,y,south,dx-.004,.262,.025)
+     for(const [a,end] of [[x,Math.min(x+dx,-6.28)],[Math.max(x,-5.08),x+dx]]){
+      if(end-a>.01)b(t,(a+end)/2,y,north,end-a-.004,.262,.025)
+     }
+     if(i<8)for(const u of [west,east])b(t,u,y,north+dz*(i+.5),.025,.262,dz-.004)
+    }
+    for(let j=0;j<8;j++)b(n?trim:0x9ca5a8,x+dx/2,.006,north+dz*(j+.5),dx-.004,.012,dz-.004)
+   }
+   b(n?top:0xe0e2e1,-5.68,2.446,north,1.2,.414,.025)
+   if(n){b(base,-6.605,.23,-1.77,.018,.4,2.1);b(accent,-5.07,.028,-1.38,1.03,.024,.72)}
+  }else if(key==='bath'){
    for(let i=0;i<11;i++)for(let j=0;j<10;j++){
     const tile=!n&&s.flat.home>1?0xd4d8da:[
      j===6||j===1?accent:j>6?top:(i+j)%3?base:0x9dc6b6,
@@ -920,7 +996,7 @@ function shopAction(id,price,owned,fn,label,add=false){
 function houseShop(){
  const titles=[words('Мебель','Furniture'),words('Декор','Decor'),null,words('Мои вещи','My items'),words('Кухня','Kitchen'),words('Ванная','Bath')]
  const sections=[
-  [[words('Диваны и кресла','Sofas & armchairs'),'soft39 dune38 pouf38 shell34 sofa chair stool bench'],[words('Кровати','Beds'),'bed'],[words('Столы и рабочее место','Desks & tables'),'nest38 stone34 table desk studio39 arch34'],[words('Хранение','Storage'),'slat38 shelf38 reed34 chest wardrobe closet39 side39 shelf shelves rack']],
+  [[words('Диваны и кресла','Sofas & armchairs'),'soft39 dune38 pouf38 shell34 sofa chair stool bench'],[words('Кровати','Beds'),'bed391 bed'],[words('Подвесные тумбы','Wall-mounted cabinets'),'float391'],[words('Столы и рабочее место','Desks & tables'),'nest38 stone34 table desk studio39 arch34'],[words('Хранение','Storage'),'slat38 shelf38 reed34 chest wardrobe closet39 side39 shelf shelves rack']],
   [[words('Музыка и видео','Music & video'),'vinyl34 radio screen'],[words('Освещение','Lights'),'orb38 arc lamp'],[words('Растения и аквариумы','Plants & aquariums'),'lemon34 plant aquarium']],
   [],
   [[words('В запасе','In storage'),'stored'],[words('В квартире','In the apartment'),'placed']],
@@ -1010,7 +1086,7 @@ function planArt(a,p){
   art=`<rect x="-166" y="${-d/2}" width="332" height="${d}" rx="4" fill="${tint}" stroke="#e1ae6e" stroke-width="4"/>`
   if(!p.wall)art+='<path d="M-145 0L-85 -44L-33 0L0 -47L33 0L85 -44L145 0L85 44L33 0L0 47L-33 0L-85 44Z" fill="#192c40" stroke="#f8ce90" stroke-width="5"/>'
  }
- if(k==='bed')art+='<rect x="-65" y="-98" width="130" height="47" rx="7" fill="#fff6de"/>'
+ if(k==='bed'||k==='bed391')art+='<rect x="-65" y="-98" width="130" height="47" rx="7" fill="#fff6de"/>'
  const picked=a.id===decorating.id
  const color=picked?(decorating.issue?'#ed5445':'#00e7ac'):'#fff7ed'
  const label=(w>85?a.name.split(' «')[0]:'')
@@ -1028,13 +1104,13 @@ function drawPlan(full=true){
  svg.innerHTML=`<defs><pattern id="grid30" width="25" height="25" patternUnits="userSpaceOnUse"><rect width="25" height="25" fill="${library39.floor[ed.styles[ed.room].floor]?.[3]||'#bfc1c0'}" stroke="#ffffff40" stroke-width="1"/></pattern></defs>
  <g transform="scale(${scale39(r)}) translate(${-r.x*100} ${-r.z*100})">
  ${ed.room?'':`<rect x="-340" y="-300" width="680" height="600" fill="url(#grid30)" stroke="#51493e" stroke-width="8"/>
- <path d="M-340-188v111M6 300h118" stroke="#fdf1dd" stroke-width="12"/>
+ <path d="${topFlat()?'':'M-340-188v111'}M6 300h118" stroke="#fdf1dd" stroke-width="12"/>
  <rect x="-340" y="-28" width="70" height="286" rx="4" fill="#5f8276"/>
  <path d="M-334 36h58m-58 72h58m-58 72h58" stroke="#3b564f" stroke-width="3"/>
  <rect x="323" y="-158" width="13" height="316" rx="3" fill="#a2c2d0"/>
  <text transform="translate(-299 105) rotate(-90)" fill="white">${words('Кухня','Kitchen')}</text>
- <text x="-283" y="-125" fill="#596969">${words('← Ванная','← Bath')}</text>
- <text x="65" y="280" fill="#645341">${words('Вход ↓','Exit ↓')}</text>`}
+ <text x="-283" y="-125" fill="#596969">${topFlat()?'':words('← Ванная','← Bath')}</text>
+ <text x="65" y="280" fill="#645341">${topFlat()?words('Прихожая ↓','Hall ↓'):words('Вход ↓','Exit ↓')}</text>`}
  ${edge39(ed,r)}
  ${plan.rug31?planArt(houseBy.rug31,plan.rug31):''}
  ${Object.keys(plan).filter(k=>k!==id&&k!=='rug31'&&hasPiece(houseBy[k])).map(k=>planArt(houseBy[k],plan[k])).join('')}
@@ -1070,7 +1146,7 @@ function adjustPlan(what){
   const r=home39().rooms[ed.room]
   rememberPlan();plan[id]=plan[id]?.wall?{x:r.x,z:r.z+.24,r:0}:initialPlace(houseBy[id])
   snapFurniture(id,plan[id])
- }else if(what==='rotate'&&plan[id]&&!plan[id].wall){rememberPlan();plan[id].r=(plan[id].r+1)%4}
+ }else if(what==='rotate'&&plan[id]&&!plan[id].wall){rememberPlan();if(houseBy[id].kind==='float391')mount391(houseBy[id],plan[id],ed.room,true);else plan[id].r=(plan[id].r+1)%4}
  else if(what==='store'&&plan[id]){rememberPlan();delete plan[id]}
  else if(what==='reset'){
   rememberPlan()
@@ -1091,6 +1167,7 @@ function finishPlan(commit){
 }
 function snapFurniture(id,p){
  const room=decorating?.room||0,R=home39().rooms[room]
+ if(houseBy[id].kind==='float391')return mount391(houseBy[id],p,room)
  if(room){
   if(p.wall){p.z=R.z-R.d/2+.04;p.x=R.x;return}
   const a=houseBy[id],w=p.r%2?a.d:a.w,d=p.r%2?a.w:a.d
@@ -1182,7 +1259,7 @@ function inspectLayout(){
  const R=home39().rooms[ed.room],u=R.w/2-.25,v=R.d/2-.27
  const [x,y,z,tx,ty,tz]=ed.room?[R.x+[-u,u,u][ed.angle],2.08,R.z+[v,v,-v][ed.angle],R.x,.97,R.z]:views[ed.angle]
  interior??=buildApartment()
- const eye=new T.PerspectiveCamera(82,16/10,.035,50)
+ const eye=new T.PerspectiveCamera(82,16/10,.035,s.flat.home>1?240:50)
  eye.position.set(x,y,z);eye.lookAt(tx,ty,tz)
  const sceneSize=new T.Vector2()
  renderer.getSize(sceneSize)

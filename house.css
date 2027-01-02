@@ -443,3 +443,6 @@
 #sheet .hsAddress39{color:#436555;font:600 12px/1.35 system-ui;padding:8px 4%}
 #sheet .estate39 .slides39 button{width:auto;flex:1 0 auto;padding:10px 3px}
 @container(max-width:325px){#sheet .estate39 .slides39 button{font-size:11px}}
+#sheet .estate39 .layout39.pent391{aspect-ratio:1180/1820;max-height:none;max-width:380px;margin:0 auto 8px}
+#sheet .estate39 .slides39:has(button:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr)}
+#sheet .estate39 .slides39:has(button:nth-child(6)) button{width:100%}

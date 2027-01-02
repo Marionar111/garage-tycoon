@@ -1,5 +1,5 @@
 'use strict';
-const version='39.0';
+const version='39.1';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В «Объявах» четыре квартиры от 3 до 8 млн ₽. На остановке выбирай, куда поехать. Все адреса остаются твоими.','Four apartments in Listings from ₽3M to ₽8M. Keep your homes and choose your destination at the bus stop.'),
- words('Открой планировщик дома клавишей H. Меняй обои, пол и автоматические двери по комнатам. Перед оплатой посмотри результат в 3D.','Press H at home. Pick wallpaper, floors and automatic doors per room. Preview the changes in 3D before paying.'),
- words('Новые шкафы, диван, комод и стол с ПК уже в HouseShop. Убери покупку в запас и поставь в другом доме. Потрёпанную мебель перевезти нельзя.','New wardrobes, sofa, sideboard and computer desk in HouseShop. Store purchases to move them between homes. Worn furniture stays behind.')
+ words('В «Горизонте» появилась прихожая. Спальни и ванная теперь выходят в общий холл. Мебель переехала вместе с комнатами.','Horizon has an entryway and a private hall connecting the bedrooms and enlarged bathroom. Your furniture moved with the rooms.'),
+ words('Посмотри в окно. На набережной виден мост, а над парком зажигаются огни города. Новые виды есть и в «Объявах».','Look outside for the bridge over the river and city lights above the park. Preview the new views in Listings.'),
+ words('В HouseShop появились кровати и подвесные тумбы. В планировщике можно постелить тёмный паркет или ясень ёлочкой.','New beds and wall-mounted cabinets in HouseShop. Try smoked oak or ash herringbone in the room planner.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){
