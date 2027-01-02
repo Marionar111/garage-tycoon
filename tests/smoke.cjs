@@ -1072,7 +1072,7 @@ s.extras.loungePad=false;nextLoungeGuest(g);g.tipAge=2;startService(2)
 }`,features34)
 console.log('Legacy lockbox, furniture quantities, GPU confirmation, console power, lounge and tip rules passed.')
 
-for(let i=1;i<=4;i++)for(let n=0;n<(i===4?5:4);n++){
+for(let i=1;i<=4;i++)for(let n=0;n<(i===4?6:4);n++){
  const photo=fs.readFileSync(path.join(root,'homes',i+'-'+n+'.jpg'))
  assert.equal(photo.readUInt16BE(),0xffd8)
  assert.ok(photo.length>8000)
@@ -1093,6 +1093,18 @@ vm.runInContext(`{
   if(id>1)ok(!Object.keys(s.flat.plan).length&&!houseCatalog.some(hasPiece),'New builds should be empty')
   for(const [index,r] of home39().rooms.entries()){
    if(!index)continue
+   if(r.closet){
+    for(let x=-1.42;x<.66;x+=.04)ok(roomClear(x,4.25),'Blocked closet from foyer')
+    ok(!roomClear(-1.42,3.07)&&!roomClear(-.31,5.08),'Old study door or closet side wall')
+    Object.assign(s.flat,{x:-1.43,z:4.25})
+    beginPlan()
+    ok(decorating.room===3&&decorating.styles[3].rail&&!decorating.issue,'Closet selection')
+    decorating.styles[3].rail=false;finishPlan(true)
+    ok(roomClear(-1.89,6.83),'Fixture cannot be removed')
+    beginPlan();decorating.styles[3].rail=true;finishPlan(true)
+    ok(!roomClear(-1.89,6.83),'Fixture collision')
+    continue
+   }
    for(let z=-.49;z<.79;z+=.04)ok(roomClear(r.door,r.threshold+z*r.side),'Blocked door '+id+' '+index)
    ok(!roomClear(r.door+.8,r.threshold),'Walked through a wall')
    Object.assign(s.flat,{x:r.door,z:r.threshold+r.side*.73})
@@ -1149,6 +1161,12 @@ vm.runInContext(`{
  const legacy={home:4,x:-1.6,z:-5,plan:{bed30:{x:-1.5,z:-6,r:2},ink391:{x:1.55,z:0,r:3}}}
  upgrade391(legacy);upgrade391(legacy)
  ok(legacy.z===-6.72&&legacy.plan.bed30.z===-7.72&&legacy.plan.ink391.z===0,'Move old plan just once')
+ const previous=newFlat39(4)
+ delete previous.closet392
+ previous.plan={linen39:{x:-.81,z:4.25,r:1},flatPC:{x:-1.88,z:6.11,r:2}}
+ upgrade392(previous)
+ ok(!previous.plan.linen39&&previous.plan.flatPC&&!previous.styles[3].rail,'Preserve furniture at former window')
+ ok(!planSVG39(home39()).includes('M-319 724')&&planSVG39(home39()).includes('Гардеробная'),'Window on floor plan')
  ok(flatDoor()&&flatAction()[1]==='Поехать к гаражам','Exit at entrance hall')
  for(let j=0;j<93;j++)moveFlat(0,-.05)
  ok(Math.abs(s.flat.z)<.06&&!flatDoor(),'Exit through vestibule')

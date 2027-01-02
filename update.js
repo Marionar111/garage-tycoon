@@ -1,5 +1,5 @@
 'use strict';
-const version='39.1';
+const version='39.2';
 const returningPlayer=!!s.stage&&s.seenUpdate!==version;
 const words=(ru,en)=>s.lang==='en'?en:ru;
 function welcome(){
@@ -8,9 +8,9 @@ function welcome(){
 }
 function releasePanel(){
  return '<small>ГАРАЖИ И БАБКИ　/　'+version+'</small><h2>'+words('Что нового','What’s new')+'</h2><ul>'+[
- words('В «Горизонте» появилась прихожая. Спальни и ванная теперь выходят в общий холл. Мебель переехала вместе с комнатами.','Horizon has an entryway and a private hall connecting the bedrooms and enlarged bathroom. Your furniture moved with the rooms.'),
- words('Посмотри в окно. На набережной виден мост, а над парком зажигаются огни города. Новые виды есть и в «Объявах».','Look outside for the bridge over the river and city lights above the park. Preview the new views in Listings.'),
- words('В HouseShop появились кровати и подвесные тумбы. В планировщике можно постелить тёмный паркет или ясень ёлочкой.','New beds and wall-mounted cabinets in HouseShop. Try smoked oak or ash herringbone in the room planner.')
+ words('В «Горизонте» теперь есть гардеробная без окна. Вход в неё прямо из прихожей.','Horizon now has a windowless walk-in closet right off the foyer.'),
+ words('В планировщике можно снять секцию с полками и вешалками. Если вещи мешали новому проходу, они переместились в запас.','Remove the shelving and clothes rail in the planner. Items blocking the new doorway have moved to storage.'),
+ words('В холле выровняли стену у ванной и закрыли щель в углу.','The hall wall by the bathroom is flush now, and the gap in the corner is closed.')
  ].map(line=>'<li>'+line+'</li>').join('')+'</ul>'+btn(words('Понятно','Got it'),dismissUpdate,'primary')
 }
 function dismissUpdate(){

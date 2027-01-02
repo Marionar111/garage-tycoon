@@ -131,11 +131,14 @@ const barriers=[
  {x:.65,z:2.48,w:1.5,d:1.04},
  {x:-2.89,z:-1.32,w:1.03,d:1.07}
 ]
-function houseBounds(plan){
- return houseCatalog.filter(a=>hasPiece(a)&&!a.included&&plan[a.id]).map(a=>{
+const railBounds392={id:'closetRail',x:-1.89,z:6.90,w:2.64,d:.68}
+function houseBounds(plan,rail=s.flat.styles?.[3]?.rail){
+ const bounds=houseCatalog.filter(a=>hasPiece(a)&&!a.included&&plan[a.id]).map(a=>{
   const {x,z,r}=plan[a.id]
   return {x,z,w:r%2?a.d:a.w,d:r%2?a.w:a.d,id:a.id}
  })
+ if(s.flat.home===4&&rail)bounds.push(railBounds392)
+ return bounds
 }
 let solid30=houseBounds(s.flat.plan)
 function clearRoom30(x,z,solids=solid30){
@@ -171,7 +174,7 @@ function routeHouse(solids,plan){
  return false
 }
 function layoutIssue(plan,full=true){
- const list=houseBounds(plan),rug=plan.rug31,blocked=(topFlat()?barriers.slice(0,3):barriers).concat(portals39())
+ const list=houseBounds(plan,decorating?.plan===plan?decorating.styles[3]?.rail:s.flat.styles?.[3]?.rail),rug=plan.rug31,blocked=(topFlat()?barriers.slice(0,3):barriers).concat(portals39())
  if(rug?.wall&&portals39().some(b=>houseHits({...rug,w:3.32,d:.1},b)))return words("Ковёр закрывает дверь","Rug blocks the door")
  if(rug&&!rug.wall){
   const w=rug.r%2?1.55:3.32,d=rug.r%2?3.32:1.55
@@ -179,6 +182,7 @@ function layoutIssue(plan,full=true){
  }
  for(let i=0;i<list.length;i++){
   const a=list[i]
+  if(a.id==='closetRail')continue
   if(!inside39(a))return words('За стеной','Outside the room')
   if(blocked.some(b=>houseHits(a,b)))return words('Оставь проход свободным','Keep the passage clear')
   if(list.slice(i+1).some(b=>houseHits(a,b,.008)))return words('Предметы пересекаются','Objects overlap')
@@ -734,8 +738,8 @@ function roomPaper(){
  let current=null
  const wallMats=new Map(),swatch=document.createElement('canvas')
  swatch.width=swatch.height=256
- function wall(m,length,height){
-  const u=(Math.abs(m.position.x)>3?Math.sign(m.position.x)*m.position.z:0)-length/2
+ function wall(m,length,height,origin){
+  const u=(origin??(Math.abs(m.position.x)>3?Math.sign(m.position.x)*m.position.z:0))-length/2
   const v=m.position.y-height/2
   const key=[length,height,u,v].join('/')
   if(!wallMats.has(key)){
@@ -1213,7 +1217,7 @@ function planner(){
  <section><div class="planCanvas"><img id="planImage" alt=""><svg id="planMap" viewBox="-350 -310 700 620" xmlns="http://www.w3.org/2000/svg"></svg><div class="lookControls">${btn(words('Вид в 3D','3D view'),inspectLayout,'lookPlan').replace('<button','<button id="lookPlan"')}${btn(words('К плану','Floor plan'),stopInspect,'backPlan')}</div></div>
  <aside><div><strong id="planName"></strong><p id="planStatus"></p></div>
  <nav>${!mode||!items.length?'':` ${btn('',()=>adjustPlan('hang'),'rugSwitch')}${btn('↻ 90°',()=>adjustPlan('rotate'),'turn30')}${btn(words('В запас','Store'),()=>adjustPlan('store'),'store30')}`}${btn('↶ '+words('Назад','Undo'),()=>adjustPlan('undo'),'undo30')}</nav>
- <div class="planStock">${stock}</div>
+ <div class="planStock">${mode&&home39().rooms[ed.room].closet?btn(ed.styles[3].rail?words('Снять секцию','Remove built-in'):words('Вернуть секцию','Restore built-in'),()=>{rememberPlan();ed.styles[3].rail=!ed.styles[3].rail;refreshPlan39(ed)},'planTile portal39'):''}${stock}</div>
  ${mode&&items.length?btn(words('Убрать всё в запас','Store all in this room'),()=>adjustPlan('reset'),'planReset'):''}</aside></section>`
  const map=$('planMap')
  let drag=null
@@ -1257,7 +1261,8 @@ function inspectLayout(){
  ed.angle=((ed.angle??-1)+1)%3
  const views=[[.64,2.25,2.62,0,1.04,-.3], [2.77,2.28,-.04,-.2,.89,0],[-3.14,2.06,-1.34,.4,.96,.6]]
  const R=home39().rooms[ed.room],u=R.w/2-.25,v=R.d/2-.27
- const [x,y,z,tx,ty,tz]=ed.room?[R.x+[-u,u,u][ed.angle],2.08,R.z+[v,v,-v][ed.angle],R.x,.97,R.z]:views[ed.angle]
+ const closetViews=[[-.69,1.58,3.54,-1.89,1.16,6.51],[-3.13,2.1,3.39,-1.68,1.1,6.38],[-2.81,2.12,6.23,-1.62,1.06,4.14]]
+ const [x,y,z,tx,ty,tz]=R.closet?closetViews[ed.angle]:ed.room?[R.x+[-u,u,u][ed.angle],2.08,R.z+[v,v,-v][ed.angle],R.x,.97,R.z]:views[ed.angle]
  interior??=buildApartment()
  const eye=new T.PerspectiveCamera(82,16/10,.035,s.flat.home>1?240:50)
  eye.position.set(x,y,z);eye.lookAt(tx,ty,tz)

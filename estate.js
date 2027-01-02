@@ -9,7 +9,7 @@ const homes39=[
  ['Соседний дом','Next door',3000000,2,'Соседняя пятиэтажка. Старый ремонт, ещё одна комната и тот же вид во двор.','An extra room in the next block. Worn finishes and the same courtyard view.',suite39(.85,5.1,3.8,.47)],
  ['ЖК «Сосны»','Pine Grove',4500000,5,'У парка. Большая спальня, окна на сосны и кирпичные дома.','A spacious bedroom overlooking pine trees and brick buildings.',suite39(0,6.8,4.6,-.84)],
  ['ЖК «Тихая река»','Riverside',6200000,9,'Две спальни и панорамное окно гостиной с видом на реку и мост.','Two bedrooms and a panoramic living room overlooking the river and bridge.',suite39(-1.83,3.14,3.95,-1.69),suite39(1.64,3.52,4.42,1.56)],
- ['ЖК «Горизонт»','Horizon',8000000,16,'Прихожая, кухня-гостиная и кабинет. В тихом крыле две спальни и ванная 12 м². Панорамные окна над парком.','Entry hall, open kitchen and study. Two bedrooms and a 12 m² bathroom in a private wing. Panoramic park views.',suite39(-1.61,3.58,5.24,-1.68,-1,1.72),suite39(1.86,3.08,5.24,1.74,-1,1.72),suite39(-1.89,3.02,4.1,-1.42,1)]
+ ['ЖК «Горизонт»','Horizon',8000000,16,'Из прихожей можно сразу зайти в гардеробную или кухню-гостиную. В тихом крыле две спальни и ванная 12 м². Панорамные окна над парком.','The foyer leads to a walk-in closet and an open-plan kitchen and living room. Two bedrooms and a 12 m² bathroom in a private wing. Panoramic park views.',suite39(-1.61,3.58,5.24,-1.68,-1,1.72),suite39(1.86,3.08,5.24,1.74,-1,1.72),{...suite39(-1.89,3.02,4.1,-1.42,1),closet:true}]
 ].map(([ru,en,price,level,desc,info,...extra],id)=>{
  const rooms=[{x:0,z:0,w:6.8,d:6},...extra]
  return {id,price,level,rooms,area:Math.round(rooms.reduce((v,r)=>v+r.w*r.d,id===4?12+10.2*1.58+2.34*2.4:7.92)),get name(){return words(ru,en)},get desc(){return words(desc,info)}}
@@ -17,7 +17,7 @@ const homes39=[
 const home39=()=>homes39[s.flat.home||0]
 const topFlat=()=>s.flat.home===4
 const entry39=()=>({x:.65,z:topFlat()?4.61:2.17})
-const roomName39=i=>topFlat()?[words('Гостиная','Lounge'),words('Спальня','Bedroom'),words('Детская','Second room'),words('Кабинет','Study')][i]:i?words('Комната ','Room ')+i:words('Гостиная','Living room')
+const roomName39=i=>topFlat()?[words('Гостиная','Lounge'),words('Спальня','Bedroom'),words('Детская','Second room'),words('Гардеробная','Walk-in closet')][i]:i?words('Комната ','Room ')+i:words('Гостиная','Living room')
 const roomIndex39=(x,z)=>Math.max(0,home39().rooms.findIndex(r=>Math.abs(x-r.x)<=r.w/2+.001&&Math.abs(z-r.z)<=r.d/2+.001))
 const current39=()=>roomIndex39(s.flat.x,s.flat.z)
 const library39={
@@ -42,10 +42,30 @@ function upgrade391(f){
  if(f.x< -3.14)Object.assign(f,{x:-5.68,z:-1.84})
  f.wing=true
 }
-upgrade391(s.flat);upgrade391(s.properties[4])
+const closetPortal={x:-.31,z:4.25,w:1.72,d:1.28}
+function upgrade392(f){
+ if(!f||f.home!==4||f.closet392)return
+ const style=f.styles[3]
+ style.rail=true
+ let stored=0
+ for(const [id,p] of Object.entries(f.plan)){
+  const a=houseBy[id]
+  if(!a||p.z<3.14)continue
+  const box={x:p.x,z:p.z,w:p.r%2?a.d:a.w,d:p.r%2?a.w:a.d}
+  if(houseHits(box,closetPortal,.02)){
+   // Removing the placement keeps the purchased item in this home's stock.
+   delete f.plan[id];stored++
+  }else if(houseHits(box,railBounds392,.25))style.rail=false
+ }
+ if(f.x<0&&((f.z>2.72&&f.z<3.39)||(style.rail&&f.z>6.36)))Object.assign(f,{x:.65,z:4.61})
+ if(stored)s.notes.unshift(words('Гардеробная · вещи у нового входа перенесены в запас.','Closet · items blocking the new door were moved to storage.'))
+ f.closet392=true
+}
+for(const f of [s.flat,s.properties[4]]){upgrade391(f);upgrade392(f)}
 solid30=houseBounds(s.flat.plan)
 function newFlat39(home){
  const f=init39({home,wing:home===4,x:.65,z:2.17,visited:false,plan:{},rugReady:true,paper:home>1?-1:0,swatches:[0],finishes:{kitchen:0,bath:0,sink:0},purchased:{kitchen:[0],bath:[0],sink:[0]}})
+ upgrade392(f)
  if(home===1)f.plan={flatCouch:{x:-1.55,z:-2.42,r:0},flatPC:{x:1.9,z:-6.04,r:0},flatShelf:initialPlace(houseBy.flatShelf),flatLight:{x:-1.14,z:-6.38,r:0},rug31:{x:.83,z:-6.9,r:0,wall:true}}
  return f
 }
@@ -120,15 +140,15 @@ function horizonPlan(){
   [-340,-300,680,600,words('Кухня-гостиная','Living / kitchen'),40.8],
   [-340,-1010,358,524,words('Спальня','Bedroom'),18.8],
   [32,-1010,308,524,words('Детская','Second room'),16.1],
-  [-340,314,302,410,words('Кабинет','Study'),12.4],
+  [-340,314,302,410,words('Гардеробная','Walk-in closet'),12.4],
   [-24,314,234,240,words('Прихожая','Entry'),5.6],
   [-755,-300,400,304,words('Ванная','Bath'),12],
   [-680,-472,1020,158,words('Холл','Hall'),16.1]
  ]
  return `<svg class="layout39 pent391" viewBox="-795 -1050 1180 1820" xmlns="http://www.w3.org/2000/svg"><g stroke="#284352" stroke-width="10">
  ${spaces.map(([x,z,w,h],i)=>`<rect x="${x}" y="${z}" width="${w}" height="${h}" fill="${i===5?'#b8dee9':i===4||i===6?'#ebddbf':'#faf8ef'}"/>`).join('')}
- <path stroke="#fff" stroke-width="38" d="M-228-479h120M114-479h120M-628-307h120M-228-307h120M-202 307h120M5 307h120M5 554h120"/>
- <path stroke="#52bce3" stroke-width="18" d="M-320-1010H-4M53-1010H320M340-279V279M-319 724H-59"/>
+ <path stroke="#fff" stroke-width="38" d="M-228-479h120M114-479h120M-628-307h120M-228-307h120M-31 365v120M5 307h120M5 554h120"/>
+ <path stroke="#52bce3" stroke-width="18" d="M-320-1010H-4M53-1010H320M340-279V279"/>
  <path stroke="#95b5a8" stroke-width="60" d="M-302-20v275"/></g>
  <g fill="#203c51" text-anchor="middle" font-family="system-ui" font-weight="700" font-size="41">${spaces.map(([x,z,w,h,name,num])=>`<text x="${x+w/2}" y="${z+h/2-8}">${name}<tspan x="${x+w/2}" dy="49" font-size="35">${num} ${area}</tspan></text>`).join('')}</g></svg>`
 }
@@ -141,14 +161,14 @@ function planSVG39(h){
  '</g><g fill="#203c51" text-anchor="middle" font-family="system-ui" font-weight="700" font-size="41"><text x="-480" y="-140">'+words('Ванная','Bath')+'</text>'+h.rooms.map((r,i)=>'<text x="'+r.x*100+'" y="'+r.z*100+'">'+(r.w*r.d).toFixed(1)+' м²</text>').join('')+'</g></svg>'
 }
 function estateAds39(){
- const photo=(id,n)=>'<img src="homes/'+id+'-'+n+'.jpg?v=39.1" alt="">'
- const area=h=>h.rooms.length+words('-комн.',' rooms')+' · '+h.area+words(' м²',' m²')+' · '+words('этаж ','floor ')+h.level
+ const photo=(id,n)=>'<img src="homes/'+id+'-'+n+'.jpg?v=39.2" alt="">'
+ const area=h=>(h.id===4?3:h.rooms.length)+words('-комн.',' rooms')+' · '+h.area+words(' м²',' m²')+' · '+words('этаж ','floor ')+h.level
  const tag=h=>s.flat.home===h.id?words('Мой дом','My home'):owns39(h.id)?words('В собственности','Owned'):rub(h.price)
  if(listing39==null){
   return '<div class="estate39">'+(s.flat.home?btn('← '+words('Моя первая квартира','My first apartment'),()=>show39(0),'return39'):'')+'<div class="homes39">'+homes39.slice(1).map(h=>btn(photo(h.id,0)+'<strong>'+tag(h)+'</strong><b>'+h.name+'</b><small>'+area(h)+'</small>',()=>show39(h.id),'card39')).join('')+'</div></div>'
  }
  const h=homes39[listing39],id=h.id
- const tabs=[words('Дом','Building'),words('Гостиная','Living room'),words('Комната','Room'),words('Вид','View'),...(id===4?[words('Ванная','Bath')]:[]),words('План','Plan')]
+ const tabs=[words('Дом','Building'),words('Гостиная','Living room'),words('Комната','Room'),words('Вид','View'),...(id===4?[words('Ванная','Bath'),words('Гардероб','Closet')]:[]),words('План','Plan')]
  const buy=owns39(id)?id===s.flat.home?'<p>✓ '+tag(h)+'</p>':btn(s.atHome?words('Переехать сюда','Move here'):words('Сделать основным домом','Set as home'),()=>{changeHome39(id);show39(id)},'pay39'):
  s.stage<2?'<p>'+words('Сначала арендуй гараж','Rent a garage first')+'</p>':s.cash<h.price+(s.stage<4?22000:0)?'<p>'+words('Не хватает ','Short by ')+rub(h.price+(s.stage<4?22000:0)-s.cash)+(s.stage<4?words(' с учётом резерва 22 000 ₽ на мойку',' including the ₽22,000 car wash reserve'):'')+'</p>':
  confirm39?'<p>'+words('Текущая квартира и её мебель останутся у тебя.','You keep your current home and its furniture.')+'</p>'+btn(words('Подтвердить · ','Confirm · ')+rub(h.price),()=>{buyHome39(id);show39(id)},'pay39')+btn(words('Отмена','Cancel'),()=>show39(id,slide39),'return39'):btn(words('Купить за ','Buy for ')+rub(h.price),()=>show39(id,slide39,true),'pay39')
@@ -159,7 +179,7 @@ function estateAds39(){
 
 // A shared opening is reachable from either side. Keep the centre line free for the full travel.
 function portals39(){
- return home39().rooms.slice(1).map(r=>({x:r.door,z:r.threshold,w:1.28,d:1.72})).concat(topFlat()?[{x:-1.68,z:-3.07,w:1.28,d:1.72}]:[])
+ return home39().rooms.slice(1).map(r=>r.closet?closetPortal:{x:r.door,z:r.threshold,w:1.28,d:1.72}).concat(topFlat()?[{x:-1.68,z:-3.07,w:1.28,d:1.72}]:[])
 }
 function pass39(x,z,solids){
  if(!solids.every(b=>Math.abs(x-b.x)>=b.w/2+.19||Math.abs(z-b.z)>=b.d/2+.19))return false
@@ -172,7 +192,7 @@ function pass39(x,z,solids){
  const rooms=home39().rooms
  for(let i=1;i<rooms.length;i++){
   const r=rooms[i]
-  if(Math.abs(x-r.door)<.39&&Math.abs(z-r.threshold)<.38)return true
+  if(r.closet?Math.abs(z-closetPortal.z)<.39&&Math.abs(x-closetPortal.x)<.38:Math.abs(x-r.door)<.39&&Math.abs(z-r.threshold)<.38)return true
   if(Math.abs(x-r.x)<=r.w/2-.23&&Math.abs(z-r.z)<=r.d/2-.23)return true
  }
  return false
@@ -184,7 +204,7 @@ function routes39(solids,plan){
  let tail=0
  function queue(n){if(!seen[n]){seen[n]=1;todo[tail++]=n}}
  queue(131*128+86)
- for(const r of home.rooms.slice(1))goals.push([r.door*10,r.threshold*10+r.side*5,1.9])
+ for(const r of home.rooms.slice(1))goals.push(r.closet?[-9,42,1.9]:[r.door*10,r.threshold*10+r.side*5,1.9])
  if(!clearRoom30(.65,2.17,solids))return false
  if(s.flat.x>=-3.14)goals.push([s.flat.x*10,s.flat.z*10,1.6])
  for(const [k,p] of Object.entries(plan))if(['flatPC','studio39','flatLight','tv31'].includes(k)||['bed','bed391'].includes(houseBy[k]?.kind))goals.push([p.x*10,p.z*10,k==='flatLight'?11:15])
@@ -235,7 +255,7 @@ function floorPaint39(c,i){
 }
 function roomShell39(world,shell,first,light){
  const home=home39(),newBuild=home.id>1,b=(...v)=>obj(shell,...v)
- const paints=[],doors=[],lamps=[]
+ const paints=[],doors=[],lamps=[],rail=topFlat()?closetRail392(world):null
  const finish=(r,wall,axis,x,z,len,y=1.33,h=2.66)=>{
   if(len<=.001)return
   const mesh=b(0xc4bfb4,x,y,z,axis?.068:len,h,axis?len:.068)
@@ -264,17 +284,28 @@ function roomShell39(world,shell,first,light){
   paints.push({wall,cv,tex})
   if(i){
    b(0xfaf8f1,r.x,2.73,r.z,r.w+.16,.14,r.d+.16)
-   for(const side of [-1,1])if(home.id===1&&side===1)glazed(r,true,0,r.d,r.x+r.w/2+.05,r.z,false,wall);else finish(r,wall,true,r.x+side*(r.w/2+.035),r.z,r.d)
-   const far=r.z+r.side*(r.d/2+.05)
-   if(home.id===1){
-    finish(r,wall,false,r.x,far,r.w)
-    // The second room in the panel block has the same courtyard exposure.
-   }else glazed(r,false,0,r.w,r.x,far,home.id>=3,wall)
-   const rear=r.threshold+.036*r.side
    const left=r.x-r.w/2,right=r.x+r.w/2
-   for(const [a,b] of [[left,r.door-.6],[r.door+.6,right]])finish(r,wall,false,(a+b)/2,rear,b-a)
-   finish(r,wall,false,r.door,rear,1.2,2.43,.46)
-   const frame=group(world,r.door,0,r.threshold)
+   const rear=r.threshold+.036*r.side,far=r.z+r.side*(r.d/2+.034)
+   const frame=group(world)
+   if(r.closet){
+    // Full-height party walls face the shared landing. The pocket door opens off the foyer.
+    finish(r,wall,true,left-.034,r.z,r.d+.136)
+    for(const z of [rear,far])finish(r,wall,false,r.x,z,r.w+.006)
+    for(const [start,end] of [[3.07,3.65],[4.85,7.308]])finish(r,wall,true,right+.034,(start+end)/2,end-start)
+    finish(r,wall,true,right+.034,4.25,1.2,2.43,.46)
+    frame.position.set(closetPortal.x,0,closetPortal.z)
+    frame.rotation.y=-Math.PI/2
+   }else{
+    for(const side of [-1,1]){
+     if(home.id===1&&side===1)glazed(r,true,0,r.d,right+.05,r.z,false,wall)
+     else finish(r,wall,true,r.x+side*(r.w/2+.034),r.z,r.d+.136)
+    }
+    if(home.id===1)finish(r,wall,false,r.x,far,r.w+.004)
+    else glazed(r,false,0,r.w,r.x,far+r.side*.016,home.id>=3,wall)
+    for(const [a,end] of [[left,r.door-.6],[r.door+.6,right]])finish(r,wall,false,(a+end)/2,rear,end-a)
+    finish(r,wall,false,r.door,rear,1.2,2.43,.46)
+    frame.position.set(r.door,0,r.threshold)
+   }
    for(const a of [-1,1])obj(frame,0x535453,a*.601,1.1,0,.056,2.2,.195)
    obj(frame,0x535453,0,2.211,0,1.26,.072,.195)
    obj(frame,0x888888,0,.003,0,1.24,.025,.22)
@@ -284,7 +315,7 @@ function roomShell39(world,shell,first,light){
     obj(leaf,0x272d32,-.44,1.03,j*.041,.043,.31,.043)
     obj(leaf,0xb5a070,.35,1.1,j*.024,.016,2.12,.007)
    }
-   doors.push({leaf,panel,r,shift:0,sign:right-r.door>r.door-left?1:-1})
+   doors.push({leaf,panel,r,shift:0,sign:(r.closet||right-r.door>r.door-left)?1:-1})
    lamps.push(light(0xffe6c6,r.x,2.3,r.z,6,6))
   }
   if(newBuild){
@@ -297,7 +328,7 @@ function roomShell39(world,shell,first,light){
  }
  if(newBuild)glazed(home.rooms[0],true,0,6,3.456,0,home.id>=3,first)
  for(const side of [-1,1]){
-  const slots=(topFlat()?side===-1?[{door:-1.68}]:[{door:-1.42},{door:.65}]:home.rooms.slice(1).filter(r=>r.side===side)).sort((a,b)=>a.door-b.door)
+  const slots=(topFlat()?side===-1?[{door:-1.68}]:[{door:.65}]:home.rooms.slice(1).filter(r=>r.side===side)).sort((a,b)=>a.door-b.door)
   let start=-3.48
   for(const r of slots){
    const end=r.door-.6
@@ -311,6 +342,7 @@ function roomShell39(world,shell,first,light){
  let last=performance.now()
  return {
   paint(styles){
+   if(rail)rail.visible=!!styles[3].rail
    paints.forEach(({wall,cv,tex},i)=>{
     const a=styles[i]
     wall.update(a.paper)
@@ -328,7 +360,7 @@ function roomShell39(world,shell,first,light){
   tick(){
    const now=performance.now(),dt=Math.min(.09,(now-last)/1000);last=now
    for(const a of doors){
-    const open=Math.abs(s.flat.x-a.r.door)<1.17&&Math.abs(s.flat.z-a.r.threshold)<1.56
+    const open=a.r.closet?Math.abs(s.flat.x-closetPortal.x)<1.56&&Math.abs(s.flat.z-closetPortal.z)<1.17:Math.abs(s.flat.x-a.r.door)<1.17&&Math.abs(s.flat.z-a.r.threshold)<1.56
     a.shift=T.MathUtils.clamp(a.shift+dt*(open?6:-2.7),0,1)
     a.leaf.position.x=a.sign*1.155*a.shift*a.shift*(3-2*a.shift)
    }
@@ -471,8 +503,13 @@ function samples39(ed){
 function edge39(ed,r){
  const side=r.side||1
  const wall=(pos,z,n)=>'<path d="M'+(pos*100-57)+' '+z+'h114" stroke="'+(library39.door[ed.styles[n].door][3])+'" stroke-width="15"/>'
- if(!ed.room&&topFlat())return wall(-1.42,300,3)+'<path d="M-228 -300h120" stroke="white" stroke-width="13"/><text x="-168" y="-265" fill="#394959">'+words('↑ Холл','↑ Hall')+'</text>'
+ if(!ed.room&&topFlat())return '<path d="M-228 -300h120" stroke="white" stroke-width="13"/><text x="-168" y="-265" fill="#394959">'+words('↑ Холл','↑ Hall')+'</text>'
  if(!ed.room)return home39().rooms.slice(1).map((a,i)=>wall(a.door,a.side*300,i+1)).join('')
+ if(r.closet){
+  const color=library39.door[ed.styles[ed.room].door][3]
+  return '<rect x="-340" y="314" width="302" height="410" fill="url(#grid30)" stroke="#51493e" stroke-width="7"/><path d="M-38 368v114" stroke="'+color+'" stroke-width="15"/><text x="-106" y="393" fill="#263643">'+words('Прихожая →','Foyer →')+'</text>'+
+   (ed.styles[3].rail?'<rect x="-321" y="656" width="264" height="68" rx="3" fill="#654e40"/><path stroke="#ceb795" stroke-width="4" d="M-231 656v68m101-68v68M-225 684h89"/><text x="-189" y="712" fill="white">'+words('Секция','Storage')+'</text>':'')
+ }
  const line=home39().id===1?'M340 -626v252':'M'+(r.x-r.w*.35)*100+' '+(r.z+side*r.d/2)*100+'h'+r.w*70
  return '<rect x="'+(r.x-r.w/2)*100+'" y="'+(r.z-r.d/2)*100+'" width="'+r.w*100+'" height="'+r.d*100+'" fill="url(#grid30)" stroke="#51493e" stroke-width="7"/><path d="'+line+'" stroke="#8abae1" stroke-width="11"/>'+wall(r.door,(r.threshold+side*.07)*100,ed.room)
 }
@@ -484,6 +521,9 @@ function details39(ed,p){
   const option=library39[ed.tab][ed.styles[ed.room][ed.tab]]
   title.textContent=ed.tab==='door'&&!ed.room?words('Выбери проход','Select doorway'):option?words(...option.slice(0,2)):words('Бетон','Concrete')
   status.textContent=ed.issue||(ed.tab==='door'?words('Двери открываются при приближении.','Doors open automatically as you approach.'):words('Примерь в 3D. Оплата при сохранении.','Preview in 3D. Pay on save.'))
+ }else if(!a&&home39().rooms[ed.room].closet){
+  title.textContent=roomName39(3)
+  status.textContent=ed.issue||words('Секцию с полками и штангой можно снять или вернуть.','Remove or restore the built-in shelving and rail.')
  }else if(!a){
   title.textContent=words('Здесь пока пусто','Empty room')
   status.textContent=ed.issue||words('Купи мебель в HouseShop или убери вещи в запас в другой комнате.','Shop in HouseShop or store items in another room.')
@@ -522,7 +562,7 @@ function hall391(shell,wall,paint,light,lamps){
  const b=(...args)=>obj(shell,...args)
  function partition(x,z,w,d,y=1.33,h=2.66){
   const piece=b(0xebe4dc,x,y,z,w,h,d)
-  wall.wall(piece,Math.max(w,d),h)
+  wall.wall(piece,Math.max(w,d),h,w>d?z< -4?x:-x:z)
  }
  function slab(x,z,w,d){
   const f=b(white,x,-.036,z,w,.084,d)
@@ -533,15 +573,24 @@ function hall391(shell,wall,paint,light,lamps){
  b(0x716458,-1.7,-.034,-3.08,10.2,.067,.18)
  b(0x716458,-1.7,-.034,-4.785,10.2,.067,.18)
  b(0x716458,.93,-.034,3.07,2.34,.067,.18)
- partition(-5.09,-3.136,3.44,.012,2.52,.25)
- for(const x of [-6.835,3.435])partition(x,-3.93,.07,1.66)
- for(const x of [-.275,2.135])partition(x,4.34,.07,2.47)
- partition(.93,5.575,2.48,.07)
- partition(-5.1,-4.755,3.4,.07)
- for(const [a,end] of [[-3.4,-2.28],[-1.08,1.14],[2.34,3.4]])partition((a+end)/2,-4.755,end-a,.07)
- for(const x of [-1.68,1.74])partition(x,-4.755,1.2,.07,2.43,.46)
- for(const [a,end] of [[-6.86,-6.28],[-5.08,-3.47]])partition((a+end)/2,-3.105,end-a,.07)
- partition(-5.68,-3.105,1.2,.07,2.43,.46)
+ // Flush interior faces all the way to both end walls, including the bathroom lintel.
+ for(const x of [-6.835,3.435])partition(x,-3.93,.07,1.72)
+ for(const [z,left,openings] of [[-3.105,-6.8,[-5.68,-1.68]],[-4.755,-6.8,[-1.68,1.74]]]){
+  let cursor=left
+  for(const x of openings){
+   partition((cursor+x-.6)/2,z,x-.6-cursor,.07)
+   partition(x,z,1.2,.07,2.43,.46)
+   cursor=x+.6
+  }
+  partition((cursor+3.4)/2,z,3.4-cursor,.07)
+ }
+ // The foyer has a matching opening on its own side of the partition.
+ for(const [a,end] of [[3.07,3.65],[4.85,5.61]])partition(-.275,(a+end)/2,.07,end-a)
+ partition(-.275,4.25,.07,1.2,2.43,.46)
+ partition(2.135,4.34,.07,2.54)
+ partition(.93,5.575,2.34,.07)
+ for(const [a,end] of [[-.24,.05],[1.25,2.1]])partition((a+end)/2,3.105,end-a,.07)
+ partition(.65,3.105,1.2,.07,2.43,.46)
  for(const [x,z] of [[-1.68,-3.07],[.65,3.07]]){
   for(const sign of [-1,1])b(0x555453,x+sign*.6,1.1,z,.046,2.2,.184)
   b(0x555453,x,2.2,z,1.24,.058,.184)
@@ -591,7 +640,7 @@ function mount391(a,p,index,rotate=false){
  for(let k=0;k<4;k++){
   if(rotate&&k===p.r)continue
   if(k===1&&(!index||home39().id===1))continue
-  if(index&&home39().id!==1&&k===(r.side<0?0:2))continue
+  if(index&&!r.closet&&home39().id!==1&&k===(r.side<0?0:2))continue
   const side=k%2,dx=side?r.w/2-a.d/2-.081:r.w/2-half,dz=side?r.d/2-half:r.d/2-a.d/2-.041
   if(dx<0||dz<0)continue
   const x=r.x+(side?(k===1?dx:-dx):T.MathUtils.clamp(p.x-r.x,-dx,dx))
@@ -968,4 +1017,40 @@ function district391(shell,id,panes,base){
   world.fog.color.copy(fog)
   cars.forEach((car,i)=>car.position.z=(i%2?1:-1)*((t*(i%2?7:8.5)+i*21)%145-72))
  }}
+}
+
+// A removable, apartment-specific fixture. Stock and purchased furniture stay separate.
+function closetRail392(world){
+ const rack=group(world,railBounds392.x,0,railBounds392.z)
+ const b=(...v)=>obj(rack,...v)
+ const oak=0xae805a,edge=0xd4ad80,black=0x343338,linen=0xd3c9b9
+ b(0x664a38,0,1.18,.304,2.63,2.36,.052)
+ b(black,0,.06,.02,2.54,.12,.554)
+ for(const x of [-1.29,-.606,.606,1.29])b(oak,x,1.24,0,.051,2.33,.607)
+ for(const y of [.14,1.992,2.39]){
+  b(oak,0,y,0,2.64,.05,.62)
+  b(edge,0,y,-.316,2.64,.037,.016)
+ }
+ for(const x of [-.949,.949]){
+  for(const y of [.513,.882,1.258,1.634])b(oak,x,y,0,.64,.035,.568)
+  for(const y of [.331,.707]){
+   b(linen,x,y,-.055,.622,.332,.472)
+   b(black,x,y+.089,-.301,.195,.017,.024)
+  }
+  for(const y of [1.971,1.612,1.237])b(0xffe6bd,x,y,-.26,.621,.009,.023).material=lightBox
+ }
+ for(const x of [-.88,0,.88]){
+  b(x?linen:0x85837f,x,2.159,.006,.614,.272,.404)
+  b(0x605854,x,2.18,-.204,.119,.047,.015)
+ }
+ cyl(rack,black,0,1.853,0,.018,1.18).rotation.z=Math.PI/2
+ b(0xffebd0,0,1.962,-.246,1.14,.015,.022).material=lightBox
+ for(const x of [-.415,-.302,-.194,.189,.305,.421]){
+  b(black,x,1.805,0,.012,.102,.016)
+  for(const side of [-1,1])b(edge,x,1.699,side*.114,.033,.031,.253).rotation.x=.424*side
+  b(oak,x,1.649,0,.033,.023,.45)
+ }
+ b(oak,0,.419,0,1.15,.036,.565)
+ mergeFixed(rack,[],true)
+ return rack
 }

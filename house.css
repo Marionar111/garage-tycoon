@@ -446,3 +446,4 @@
 #sheet .estate39 .layout39.pent391{aspect-ratio:1180/1820;max-height:none;max-width:380px;margin:0 auto 8px}
 #sheet .estate39 .slides39:has(button:nth-child(6)){display:grid;grid-template-columns:repeat(3,1fr)}
 #sheet .estate39 .slides39:has(button:nth-child(6)) button{width:100%}
+#sheet .estate39 .slides39:has(button:nth-child(7)) button:last-child{grid-column:1/-1}
